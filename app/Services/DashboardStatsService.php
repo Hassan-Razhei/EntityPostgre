@@ -186,4 +186,12 @@ class DashboardStatsService
             ->concat($deletedAuthors)
             ->values();
     }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getAiUsageStats(int $days = 30): array
+    {
+        return app(\App\Services\Ai\AiCostService::class)->getDashboardSummary($days);
+    }
 }

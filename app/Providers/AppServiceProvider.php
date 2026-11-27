@@ -218,6 +218,7 @@ class AppServiceProvider extends ServiceProvider
         // تسجيل cache observer فقط لـ Tag و Category
         Tag::observe($cacheObserver);
         Category::observe($cacheObserver);
+        \App\Models\ContentNode::observe(\App\Observers\ContentNodeObserver::class);
 
 
     }

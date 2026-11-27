@@ -106,6 +106,16 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/editor-test', [EditorTestController::class, 'index'])->name('editor.test');
     });
 
+    // AI Assistant Streaming & Conversations
+    Route::prefix('api/ai')->name('api.ai.')->group(function () {
+        Route::post('stream', [\App\Http\Controllers\Api\AiChatController::class, 'stream'])->name('stream');
+        Route::post('approvals/resume', [\App\Http\Controllers\Api\AiChatController::class, 'resumeApprovals'])->name('approvals.resume');
+        Route::get('admin/metrics', \App\Http\Controllers\Api\AiMetricsController::class)->name('admin.metrics');
+        Route::get('health', \App\Http\Controllers\Api\AiHealthController::class)->name('health');
+        Route::get('conversations', [\App\Http\Controllers\Api\AiChatController::class, 'conversations'])->name('conversations.index');
+        Route::get('conversations/{conversationId}/messages', [\App\Http\Controllers\Api\AiChatController::class, 'messages'])->name('conversations.messages');
+    });
+
     /*
     |--------------------------------------------------------------------------
     | 5. Super Admin Cockpit & Console (Super Admin Only)
