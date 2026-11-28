@@ -2,6 +2,7 @@
 
 namespace App\Ai\Agents;
 
+use App\Ai\Concerns\AcceptsAiContext;
 use App\Ai\Middleware\EnforceAiAccessMiddleware;
 use App\Ai\Tools\GetEntityDetailsTool;
 use App\Ai\Tools\ReadContentNodeTool;
@@ -23,7 +24,7 @@ use Stringable;
 #[Temperature(0.2)]
 class StudioEditorAgent implements Agent, HasMiddleware, HasTools, RemembersConversationsContract
 {
-    use Promptable, RemembersConversations;
+    use AcceptsAiContext, Promptable, RemembersConversations;
 
     public function __construct(
         protected ?User $actor = null,

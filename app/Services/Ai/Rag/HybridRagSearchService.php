@@ -2,28 +2,31 @@
 
 namespace App\Services\Ai\Rag;
 
-use App\Models\ContentChunk;
+use App\Models\ContentNode;
 use App\Models\User;
-use App\Services\Ai\Text\ArabicTextNormalizer;
 use App\Services\AiAccessService;
-use Illuminate\Database\Eloquent\Builder;
+use EntityAi\Contracts\EmbeddingProvider;
+use EntityAi\Rag\HybridSearchService as PackageHybridSearch;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use Laravel\Ai\Embeddings;
 
+/**
+ * EntityPostgre adapter around the package hybrid retriever.
+ *
+ * The package owns embedding, vector/lexical fusion and RRF. This adapter
+ * restores the archive-shaped payload and the legacy per-node visibility
+ * filter that the host tools and tests rely on.
+ */
 class HybridRagSearchService
 {
-    protected const RRF_K = 60;
-
     public function __construct(
-        protected AiAccessService $access = new AiAccessService(),
-        protected ArabicTextNormalizer $normalizer = new ArabicTextNormalizer(),
+        protected ?PackageHybridSearch $search = null,
+        protected ?AiAccessService $access = null,
     ) {}
 
     public function dimensions(): int
     {
-        return (int) env('AI_EMBEDDINGS_DIMENSIONS', ArchiveIndexingService::DEFAULT_DIMENSIONS);
+        return app(EmbeddingProvider::class)->dimensions();
     }
 
     public function search(
@@ -34,149 +37,58 @@ class HybridRagSearchService
         float $minSimilarity = 0.45,
     ): Collection {
         $limit = max(1, min($limit, 20));
-        $cleanQuery = $this->normalizer->cleanForDisplayOrEmbedding($query);
-        $normalizedQuery = $this->normalizer->normalizeForSearch($query);
 
-        if ($cleanQuery === '' || ! $this->access->isActiveActor($user)) {
-            return collect();
-        }
+        $hits = $this->searchService()->search(
+            $query,
+            $user,
+            $scopeEntity,
+            $limit * 3,
+            $minSimilarity,
+        );
 
-        if ($scopeEntity !== null && ! $this->access->canViewEntity($user, $scopeEntity)) {
-            return collect();
-        }
+        $visible = [];
 
-        /** @var Builder<ContentChunk> $baseQuery */
-        $baseQuery = ContentChunk::query()
-            ->whereHas('node', fn (Builder $q) => $this->access->scopeVisibleNodes($q, $user))
-            ->select([
-                'id',
-                'content_node_id',
-                'entity_type',
-                'entity_id',
-                'chunk_index',
-                'hierarchy_path',
-                'content',
-                'normalized_content',
-                'estimated_tokens',
-                'metadata',
-            ]);
+        foreach ($hits as $hit) {
+            $node = ContentNode::query()->find($hit['document_id'] ?? null);
 
-        if ($scopeEntity !== null) {
-            $baseQuery->where('entity_type', $scopeEntity->getMorphClass())
-                ->where('entity_id', $scopeEntity->getKey());
-        }
-
-        $candidateLimit = $limit * 3;
-
-        $queryVector = Embeddings::for([$cleanQuery])
-            ->dimensions($this->dimensions())
-            ->generate()
-            ->first();
-
-        $vectorResults = (clone $baseQuery)
-            ->whereNotNull('embedding')
-            ->whereVectorSimilarTo('embedding', $queryVector, $minSimilarity, order: true)
-            ->limit($candidateLimit)
-            ->get();
-
-        $lexicalResults = collect();
-        $tsQuery = $this->buildOrTsQuery($normalizedQuery);
-
-        if ($tsQuery !== null && DB::getDriverName() === 'pgsql') {
-            $lexicalResults = (clone $baseQuery)
-                ->where(function (Builder $q) use ($tsQuery, $normalizedQuery) {
-                    $q->whereRaw("search_vector @@ to_tsquery('simple', ?)", [$tsQuery])
-                        ->orWhere('normalized_content', 'ilike', "%{$normalizedQuery}%");
-                })
-                ->orderByRaw("ts_rank_cd(COALESCE(search_vector, ''::tsvector), to_tsquery('simple', ?)) DESC", [$tsQuery])
-                ->limit($candidateLimit)
-                ->get();
-        }
-
-        $merged = [];
-
-        /** @var ContentChunk $chunk */
-        foreach ($vectorResults as $rank => $chunk) {
-            $merged[$chunk->id] = [
-                'chunk' => $chunk,
-                'score' => 1.0 / (self::RRF_K + $rank + 1),
-                'matched_by' => ['vector'],
-            ];
-        }
-
-        /** @var ContentChunk $chunk */
-        foreach ($lexicalResults as $rank => $chunk) {
-            $rrf = 1.0 / (self::RRF_K + $rank + 1);
-            if (isset($merged[$chunk->id])) {
-                $merged[$chunk->id]['score'] += $rrf;
-                $merged[$chunk->id]['matched_by'][] = 'lexical';
-            } else {
-                $merged[$chunk->id] = [
-                    'chunk' => $chunk,
-                    'score' => $rrf,
-                    'matched_by' => ['lexical'],
-                ];
-            }
-        }
-
-        return collect($merged)
-            ->sortByDesc('score')
-            ->take($limit)
-            ->values()
-            ->map(function (array $entry): array {
-                /** @var ContentChunk $chunk */
-                $chunk = $entry['chunk'];
-                $meta = $chunk->metadata ?? [];
-
-                return [
-                    'chunk_id' => $chunk->id,
-                    'content_node_id' => $chunk->content_node_id,
-                    'entity_type' => $chunk->entity_type,
-                    'entity_id' => $chunk->entity_id,
-                    'entity_title' => $meta['entity_title'] ?? null,
-                    'entity_slug' => $meta['entity_slug'] ?? null,
-                    'node_title' => $meta['node_title'] ?? null,
-                    'node_slug' => $meta['node_slug'] ?? null,
-                    'hierarchy_path' => $chunk->hierarchy_path,
-                    'folio_number' => $meta['folio_number'] ?? null,
-                    'start_time' => $meta['start_time'] ?? null,
-                    'end_time' => $meta['end_time'] ?? null,
-                    'matched_by' => $entry['matched_by'],
-                    'score' => round((float) $entry['score'], 6),
-                    'excerpt' => $chunk->content,
-                ];
-            });
-    }
-
-    protected function buildOrTsQuery(string $normalizedQuery): ?string
-    {
-        $stopWords = [
-            'ما', 'من', 'في', 'علي', 'عن', 'الي', 'هل', 'كيف', 'متي', 'اين',
-            'او', 'ثم', 'ان', 'لا', 'لم', 'لن', 'قد', 'مع', 'هذا', 'هذه',
-            'ذلك', 'تلك', 'الذي', 'التي', 'كان', 'يكون', 'كل', 'اي',
-        ];
-
-        $clean = preg_replace('/[^\p{Arabic}\p{L}\p{N}\s]+/u', ' ', $normalizedQuery) ?? '';
-        $tokens = preg_split('/\s+/u', trim($clean), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-
-        $terms = [];
-        foreach ($tokens as $token) {
-            if (mb_strlen($token, 'UTF-8') < 2 || in_array($token, $stopWords, true)) {
+            if ($node === null || ! $this->accessService()->canViewNode($user, $node)) {
                 continue;
             }
 
-            $terms[] = $token . ':*';
+            $metadata = $hit['metadata'] ?? [];
+            $visible[] = [
+                'chunk_id' => $hit['chunk_id'],
+                'content_node_id' => $hit['document_id'],
+                'entity_type' => $hit['entity_type'] ?? null,
+                'entity_id' => $hit['entity_id'] ?? null,
+                'entity_title' => $metadata['entity_title'] ?? null,
+                'entity_slug' => $metadata['entity_slug'] ?? null,
+                'node_title' => $metadata['node_title'] ?? null,
+                'node_slug' => $metadata['node_slug'] ?? null,
+                'hierarchy_path' => $hit['hierarchy_path'] ?? null,
+                'folio_number' => $metadata['folio_number'] ?? null,
+                'start_time' => $metadata['start_time'] ?? null,
+                'end_time' => $metadata['end_time'] ?? null,
+                'matched_by' => $hit['matched_by'],
+                'score' => $hit['score'],
+                'excerpt' => $hit['excerpt'],
+            ];
 
-            if (str_starts_with($token, 'و') && mb_strlen($token, 'UTF-8') >= 4) {
-                $withoutWaw = mb_substr($token, 1, null, 'UTF-8');
-                if (! in_array($withoutWaw, $stopWords, true)) {
-                    $terms[] = $withoutWaw . ':*';
-                }
+            if (count($visible) >= $limit) {
+                break;
             }
         }
 
-        $terms = array_slice(array_values(array_unique($terms)), 0, 12);
+        return collect($visible);
+    }
 
-        return $terms === [] ? null : implode(' | ', $terms);
+    protected function searchService(): PackageHybridSearch
+    {
+        return $this->search ??= app(PackageHybridSearch::class);
+    }
+
+    protected function accessService(): AiAccessService
+    {
+        return $this->access ??= app(AiAccessService::class);
     }
 }

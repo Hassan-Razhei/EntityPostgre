@@ -108,12 +108,12 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // AI Assistant Streaming & Conversations
     Route::prefix('api/ai')->name('api.ai.')->group(function () {
-        Route::post('stream', [\App\Http\Controllers\Api\AiChatController::class, 'stream'])->name('stream');
-        Route::post('approvals/resume', [\App\Http\Controllers\Api\AiChatController::class, 'resumeApprovals'])->name('approvals.resume');
+        Route::post('stream', [\EntityAi\Http\Controllers\AiChatController::class, 'stream'])->name('stream');
+        Route::post('approvals/resume', [\EntityAi\Http\Controllers\AiChatController::class, 'resumeApprovals'])->name('approvals.resume');
         Route::get('admin/metrics', \App\Http\Controllers\Api\AiMetricsController::class)->name('admin.metrics');
         Route::get('health', \App\Http\Controllers\Api\AiHealthController::class)->name('health');
-        Route::get('conversations', [\App\Http\Controllers\Api\AiChatController::class, 'conversations'])->name('conversations.index');
-        Route::get('conversations/{conversationId}/messages', [\App\Http\Controllers\Api\AiChatController::class, 'messages'])->name('conversations.messages');
+        Route::get('conversations', [\EntityAi\Http\Controllers\AiChatController::class, 'conversations'])->name('conversations.index');
+        Route::get('conversations/{conversationId}/messages', [\EntityAi\Http\Controllers\AiChatController::class, 'messages'])->name('conversations.messages');
     });
 
     /*

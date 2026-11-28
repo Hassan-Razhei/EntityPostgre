@@ -29,6 +29,8 @@
         <env name="DB_DATABASE" value="entity_test_db"/>
         <env name="DB_USERNAME" value="entity_user"/>
         <env name="DB_PASSWORD" value="entity"/>
+        <!-- Keep tests deterministic: sync queues must not auto-index via live providers. -->
+        <env name="AI_AUTO_INDEX" value="false"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

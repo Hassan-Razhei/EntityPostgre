@@ -2,6 +2,7 @@
 
 namespace App\Ai\Agents;
 
+use App\Ai\Concerns\AcceptsAiContext;
 use App\Ai\Middleware\EnforceAiAccessMiddleware;
 use App\Models\User;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -16,7 +17,7 @@ use Stringable;
 #[Temperature(0.2)]
 class EntityCatalogingAgent implements Agent, HasMiddleware, HasStructuredOutput
 {
-    use Promptable;
+    use AcceptsAiContext, Promptable;
 
     public function __construct(
         protected ?User $actor = null,
