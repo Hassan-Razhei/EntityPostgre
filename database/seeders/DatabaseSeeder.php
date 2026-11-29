@@ -37,6 +37,8 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             UserSeeder::class,
+            LanguageSeeder::class,
+            QuranSeeder::class,
             ActivitySeeder::class,
             AudioSeeder::class,
             BookSeeder::class,
