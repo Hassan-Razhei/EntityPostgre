@@ -15,9 +15,22 @@ class ReadingPosition extends Model
         'user_id',
         'entity_type',
         'entity_id',
+        'node_id',
         'node_slug',
+        'anchor_id',
+        'page_number',
         'scroll_offset',
         'timestamp',
+        'progress_percentage',
+        'last_read_at',
+    ];
+
+    protected $casts = [
+        'page_number' => 'integer',
+        'scroll_offset' => 'integer',
+        'timestamp' => 'integer',
+        'progress_percentage' => 'decimal:2',
+        'last_read_at' => 'datetime',
     ];
 
     public function user()

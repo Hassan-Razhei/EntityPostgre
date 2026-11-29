@@ -55,6 +55,7 @@ class DatabaseSeeder extends Seeder
             MatnNodeSeeder::class,
             EntityRelationsSeeder::class,
             AiUsageLogSeeder::class,
+            ReadingPositionSeeder::class,
         ]);
     }
 }
