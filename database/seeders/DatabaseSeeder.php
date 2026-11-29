@@ -58,6 +58,7 @@ class DatabaseSeeder extends Seeder
             ReadingPositionSeeder::class,
             KnowledgeLinkSeeder::class,
             ContentChunkSeeder::class,
+            AgentConversationSeeder::class,
         ]);
     }
 }
