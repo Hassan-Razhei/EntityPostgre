@@ -53,6 +53,7 @@ class DatabaseSeeder extends Seeder
             BookEcosystemSeeder::class,
             BookContentSeeder::class,
             MatnNodeSeeder::class,
+            EntityRelationsSeeder::class,
         ]);
     }
 }
