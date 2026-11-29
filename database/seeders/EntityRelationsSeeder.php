@@ -19,11 +19,16 @@ use Illuminate\Database\Seeder;
  */
 class EntityRelationsSeeder extends Seeder
 {
+    /** بذرة ثابتة لضمان تكرارية النتيجة بين التشغيلات. */
+    private const RANDOM_SEED = 20261130;
+
     private const TAGS_PER_ENTITY = [1, 3];
     private const CATEGORIES_PER_ENTITY = [1, 2];
 
     public function run(): void
     {
+        mt_srand(self::RANDOM_SEED);
+
         $tags = Tag::query()->pluck('id');
         $categories = Category::query()->pluck('id');
         $collections = Collection::query()->pluck('id');
@@ -51,13 +56,13 @@ class EntityRelationsSeeder extends Seeder
                 $index++;
 
                 if (! $entity->tags()->exists()) {
-                    $tagIds = $tags->random(random_int(...self::TAGS_PER_ENTITY))->all();
+                    $tagIds = $tags->values()->shuffle()->take(mt_rand(...self::TAGS_PER_ENTITY))->all();
                     $entity->tags()->syncWithoutDetaching($tagIds);
                     $stats['tags'] += count($tagIds);
                 }
 
                 if (! $entity->categories()->exists()) {
-                    $categoryIds = $categories->random(random_int(...self::CATEGORIES_PER_ENTITY))->all();
+                    $categoryIds = $categories->values()->shuffle()->take(mt_rand(...self::CATEGORIES_PER_ENTITY))->all();
                     $entity->categories()->syncWithoutDetaching($categoryIds);
                     $stats['categories'] += count($categoryIds);
                 }

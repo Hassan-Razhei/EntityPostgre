@@ -13,8 +13,13 @@ use Illuminate\Database\Seeder;
  */
 class AiUsageLogSeeder extends Seeder
 {
+    /** بذرة ثابتة لضمان تكرارية النتيجة بين التشغيلات. */
+    private const RANDOM_SEED = 20261130;
+
     public function run(): void
     {
+        mt_srand(self::RANDOM_SEED);
+
         if (AiUsageLog::query()->exists()) {
             $this->command?->info('AI usage logs already present; seeder skipped.');
 
@@ -34,16 +39,16 @@ class AiUsageLogSeeder extends Seeder
 
         // توزيع على آخر 30 يوماً
         for ($day = 29; $day >= 0; $day--) {
-            $date = now()->subDays($day)->startOfDay()->addHours(random_int(8, 20));
-            $perDay = random_int(3, 12);
+            $date = now()->subDays($day)->startOfDay()->addHours(mt_rand(8, 20));
+            $perDay = mt_rand(3, 12);
 
             for ($i = 0; $i < $perDay; $i++) {
                 $factory = AiUsageLog::factory()->state([
-                    'user_id' => $users->random(),
-                    'created_at' => $date->copy()->addMinutes(random_int(0, 600)),
+                    'user_id' => $users->values()[mt_rand(0, $users->count() - 1)],
+                    'created_at' => $date->copy()->addMinutes(mt_rand(0, 600)),
                 ]);
 
-                if (random_int(1, 100) <= 20) {
+                if (mt_rand(1, 100) <= 20) {
                     $factory = $factory->embedding();
                 }
 
