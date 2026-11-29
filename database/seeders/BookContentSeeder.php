@@ -36,12 +36,22 @@ class BookContentSeeder extends Seeder
                     'order' => $subBookIndex + 1,
                 ]);
 
+                $service->addBlock($subBook, [
+                    'type' => 'paragraph',
+                    'body' => sprintf('كتاب «%s» من «%s»: مدخل عام يبيّن موضوع الكتاب وأبوابه ومكانته بين أبواب المصنف.', $subBookData['title'], $definition['title']),
+                ]);
+
                 foreach ($subBookData['parts'] as $partIndex => $partData) {
                     $part = $service->addChild($book, [
                         'parent_id' => $subBook->id,
                         'type' => 'part',
                         'title' => $partData['title'],
                         'order' => $partIndex + 1,
+                    ]);
+
+                    $service->addBlock($part, [
+                        'type' => 'paragraph',
+                        'body' => sprintf('باب «%s»: يعرض مسائله المختصرة، ويقدّم لها بتعريف مختصر ثم يفصّل الأدلة والآثار.', $partData['title']),
                     ]);
 
                     foreach ($partData['chapters'] as $chapterIndex => $chapterData) {
@@ -54,6 +64,18 @@ class BookContentSeeder extends Seeder
 
                         foreach ($chapterData['blocks'] as $block) {
                             $service->addBlock($chapter, $block);
+                        }
+
+                        // إثراء النص: فقرات تحليلية تُنمّي المتن وتُغني فهرس RAG
+                        foreach ($this->analyticalParagraphs(
+                            $definition['title'],
+                            $chapterData['title'],
+                            $chapterIndex
+                        ) as $paragraph) {
+                            $service->addBlock($chapter, [
+                                'type' => 'paragraph',
+                                'body' => $paragraph,
+                            ]);
                         }
                     }
                 }
@@ -352,6 +374,38 @@ class BookContentSeeder extends Seeder
                     ],
                 ],
             ],
+        ];
+    }
+
+    /**
+     * فقرات تحليلية لتوسيع متن الفصل (نصوص وصفية لا تُنسب لمؤلف حقيقي).
+     *
+     * @return array<int, string>
+     */
+    private function analyticalParagraphs(string $bookTitle, string $chapterTitle, int $index): array
+    {
+        $openings = [
+            'يبدأ هذا المبحث بتقرير الأصل الذي ينبني عليه الكلام، ثم ينتقل إلى تفصيل المسائل وتحرير محل النزاع.',
+            'يعرض المصنف المسألة عرضاً مرتباً، فيذكر التعريف أولاً، ثم الشروط، ثم ما يترتب على الخلاف من آثار عملية.',
+            'يُقدّم الشارح مقدمة موجزة يبيّن فيها المقصود من العنوان، ثم يعمد إلى تقسيم المبحث إلى مطالب متتابعة.',
+        ];
+
+        $bodies = [
+            'ويُستدل لذلك بما ورد من النصوص والآثار، مع الإشارة إلى مواضع الاتفاق والافتراق، ولا يُغفل التنبيه على ما قد يرد من إشكال في ظاهر العبارة.',
+            'ثم يذكر المصنف وجوه الترجيح بين الأقوال، فيُقدّم القول الموافق للأصل العام، ويُبيّن ضعف ما خالفه من حيث الثبوت أو الدلالة.',
+            'ويعقب ذلك بجملة من الفوائد والتنبيهات، منها ما يتصل بتحرير المصطلح، ومنها ما يتصل بمنهج الاستدلال وترتيب الأدلة.',
+        ];
+
+        $closers = [
+            'وخلاصة المبحث أن الأصل فيه التزام الدليل، وأن ما خرج عنه يُرد إلى أصله، والله أعلم.',
+            'وبذلك يتبين أن المسألة متفرعة عن أصل كلي، فمن حرره حرر فروعه، ومن أغفله اضطربت عليه الجزئيات.',
+            'وينبغي التنبيه على أن هذا التحرير اجتهادي، يقبل المراجعة، ويُستأنس فيه بكلام أهل الاختصاص.',
+        ];
+
+        return [
+            sprintf('وفي فصل «%s» من «%s»: %s', $chapterTitle, $bookTitle, $openings[$index % count($openings)]),
+            sprintf('%s %s', $bodies[$index % count($bodies)], $bodies[($index + 1) % count($bodies)]),
+            sprintf('%s %s', $closers[$index % count($closers)], $closers[($index + 1) % count($closers)]),
         ];
     }
 }
