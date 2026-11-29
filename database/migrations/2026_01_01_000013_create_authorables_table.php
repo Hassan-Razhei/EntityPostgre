@@ -15,7 +15,7 @@ return new class extends Migration {
             $table->comment('جسر ربط');
 
             // البيانات الأساسية
-            $table->foreignUuid('author_id')->constrained('authors')->cascadeOnDelete()->comment('المؤلف');
+            $table->uuid('author_id')->comment('المؤلف');
             $table->string('authorable_type', 50)->comment('نوع الأصل');
             $table->uuid('authorable_id')->comment('معرف الأصل');
             $table->boolean('is_primary')->default(true)->comment('المؤلف الرئيسي');

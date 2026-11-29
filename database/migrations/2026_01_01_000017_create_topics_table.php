@@ -24,7 +24,7 @@ return new class extends Migration {
 
             // الوصف والمحتوى
             $table->text('description')->nullable()->comment('الوصف');
-            $table->foreignUuid('parent_id')->nullable()->constrained('topics')->cascadeOnDelete()->comment('الموضوع الأب');
+            $table->uuid('parent_id')->nullable()->comment('الموضوع الأب');
             if (!$isPgsql) {
                 $table->text('path')->nullable()->comment('المسار الهرمي');
             }
@@ -36,6 +36,11 @@ return new class extends Migration {
 
             // الفهارس
             $table->index('parent_id', 'idx_topics_parent');
+        });
+
+        Schema::table('topics', function (Blueprint $table) {
+            // قيد ذاتي بعد اكتمال PRIMARY KEY (Postgres يرفض FK قبل PK داخل نفس create)
+            $table->foreign('parent_id')->references('id')->on('topics')->cascadeOnDelete();
         });
 
         if ($isPgsql) {

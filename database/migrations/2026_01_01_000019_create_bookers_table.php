@@ -39,6 +39,11 @@ return new class extends Migration {
             $table->index('type', 'idx_bookers_type');
         });
 
+        // قيد الجدول المحوري الذي سُبق في الترتيب (bookers يُنشأ في 000019)
+        Schema::table('bookables', function (Blueprint $table) {
+            $table->foreign('booker_id')->references('id')->on('bookers')->cascadeOnDelete();
+        });
+
         if (Schema::getConnection()->getDriverName() === 'pgsql') {
             DB::statement("ALTER TABLE bookers ADD CONSTRAINT chk_bookers_type CHECK (type IN ('person', 'organization', 'committee', 'academy'));");
             DB::statement('CREATE INDEX IF NOT EXISTS idx_bookers_metadata_gin ON bookers USING GIN (metadata);');

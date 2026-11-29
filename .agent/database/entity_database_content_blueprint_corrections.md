@@ -833,6 +833,9 @@ CREATE INDEX idx_matn_nodes_canonical_urn ON matn_nodes(canonical_urn);
 CREATE INDEX idx_matn_nodes_commentaries_gin ON matn_nodes USING GIN (commentaries);
 ```
 
+-- تثبيت (البنود المعلقة): الارتباط بوليمورفي matn_entity_type/id حصراً ولا عمود book_id ("كل متن كتاب
+-- أو مخطوط")؛ والشروح في commentaries JSONB حصراً (ADR-016) ويُحظر الدمج النصي عبر DB::raw (معاملات مربوطة).
+
 ---
 
 ## 3.5 ميثاق العقد البرمجي الموحد للعُقد (The Unified Node Contract Specification)
@@ -945,6 +948,9 @@ CREATE UNLOGGED TABLE studio_locks (
 
 CREATE INDEX idx_studio_locks_expires ON studio_locks(expires_at);
 
+-- تثبيت (البنود المعلقة): لا عمود node_type عمداً (ADR-013)؛ فجداول UNLOGGED تحظر FKs أصلاً، والتمييز
+-- بين عقد المحتوى والمتون في طبقة الخدمة بمفاتيح ذات نطاق (content_node:{id}:lock مقابل matn_node:{id}:lock).
+
 -- دالة تنظيف الأقفال المنتهية واليتيمة دورياً لجدول studio_locks
 CREATE OR REPLACE FUNCTION cleanup_orphaned_locks()
 RETURNS INTEGER AS $$
@@ -979,13 +985,63 @@ CREATE TABLE pending_tree_operations (
 CREATE INDEX idx_pending_tree_ops ON pending_tree_operations(status, created_at) 
 WHERE status = 'pending';
 
+-- معالج الصندوق الصادر بدفعات CTE محمية بـ FOR UPDATE SKIP LOCKED (ADR-014)
+CREATE OR REPLACE FUNCTION fn_process_pending_tree_operations_batch(p_limit INTEGER DEFAULT 10)
+RETURNS INTEGER AS $$
+DECLARE
+    v_op RECORD;
+    v_affected INTEGER;
+    v_processed INTEGER := 0;
+BEGIN
+    FOR v_op IN
+        SELECT id, entity_type, entity_id, root_path, operation, deleted_at
+        FROM pending_tree_operations
+        WHERE status = 'pending'
+        ORDER BY created_at ASC
+        LIMIT p_limit
+        FOR UPDATE SKIP LOCKED
+    LOOP
+        UPDATE pending_tree_operations SET status = 'processing' WHERE id = v_op.id;
+        BEGIN
+            IF v_op.operation IN ('soft_delete', 'restore') THEN
+                WITH batch AS (
+                    SELECT id FROM content_nodes
+                    WHERE entity_type = v_op.entity_type
+                      AND entity_id = v_op.entity_id
+                      AND path <@ v_op.root_path
+                      AND deleted_at IS DISTINCT FROM
+                          (CASE WHEN v_op.operation = 'soft_delete' THEN NULL ELSE v_op.deleted_at END)
+                    LIMIT 5000
+                    FOR UPDATE SKIP LOCKED
+                )
+                UPDATE content_nodes
+                SET deleted_at = CASE WHEN v_op.operation = 'soft_delete' THEN v_op.deleted_at ELSE NULL END
+                WHERE id IN (SELECT id FROM batch);
+                GET DIAGNOSTICS v_affected = ROW_COUNT;
+            ELSIF v_op.operation = 'hard_delete' THEN
+                v_affected := 0;
+            ELSE
+                v_affected := 0;
+            END IF;
+            UPDATE pending_tree_operations
+            SET status = 'completed', processed_at = NOW() WHERE id = v_op.id;
+            v_processed := v_processed + 1;
+        EXCEPTION WHEN OTHERS THEN
+            UPDATE pending_tree_operations
+            SET status = 'failed', last_error = SQLERRM WHERE id = v_op.id;
+        END;
+    END LOOP;
+    RETURN v_processed;
+END;
+$$ LANGUAGE plpgsql;
+
 -- ====================================================================
--- دالة اشتقاق مفاتيح الأقفال الاستشارية 64-بت المحصنة من التصادم (64-bit Advisory Key)
+-- دالة اشتقاق مفاتيح الأقفال الاستشارية 64-بت (ADR-013: hashtextextended حصراً وتنسخ صيغة md5 السابقة)
 -- ====================================================================
 CREATE OR REPLACE FUNCTION fn_generate_entity_lock_key(p_namespace text, p_entity_id uuid)
 RETURNS bigint AS $$
 BEGIN
-    RETURN ('x' || substr(md5(p_namespace || ':' || p_entity_id::text), 1, 16))::bit(64)::bigint;
+    RETURN pg_catalog.hashtextextended(p_namespace || ':' || p_entity_id::text, 0::bigint);
 END;
 $$ LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE;
 
@@ -1156,15 +1212,16 @@ EXECUTE FUNCTION fn_sync_content_node_soft_delete();
 ```sql
 CREATE TABLE node_redirects (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    scheme VARCHAR(50) NOT NULL DEFAULT 'slug', -- 'slug' أو 'urn' أو 'doi' (ADR-014: المفتاح الرباعي)
     entity_type VARCHAR(50) NOT NULL,
     entity_id UUID NOT NULL,
-    old_slug VARCHAR(255) NOT NULL,
+    old_identifier VARCHAR(255) NOT NULL, -- كان old_slug؛ الرباعي يمنع تصادم المعرف بين المخططات
     node_id UUID NOT NULL REFERENCES content_nodes(id) ON DELETE CASCADE,
     http_status SMALLINT DEFAULT 301 CHECK (http_status IN (301, 302, 308)),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
-CREATE UNIQUE INDEX uq_node_redirects_slug ON node_redirects(entity_type, entity_id, old_slug);
+CREATE UNIQUE INDEX uq_node_redirects_identifier ON node_redirects(scheme, entity_type, entity_id, old_identifier);
 CREATE INDEX idx_node_redirects_target ON node_redirects(node_id);
 ```
 
@@ -1239,12 +1296,12 @@ CREATE TABLE knowledge_links (
     -- الطرف المصدر (مرونة استيعاب UUIDs والأرقام التسلسلية)
     source_type VARCHAR(50) NOT NULL CHECK (source_type IN ('book', 'manuscript', 'audio', 'video', 'content_node', 'quran_ayah', 'matn_node')),
     source_id VARCHAR(100) NOT NULL,
-    source_block_id VARCHAR(100),       -- المعرف الذري للكتلة (anchor_id)
+    source_anchor_id VARCHAR(100),    -- المعرف الذري للكتلة
     
     -- الطرف الهدف (مرونة استيعاب UUIDs والأرقام التسلسلية)
     target_type VARCHAR(50) NOT NULL CHECK (target_type IN ('book', 'manuscript', 'audio', 'video', 'content_node', 'quran_ayah', 'matn_node')),
     target_id VARCHAR(100) NOT NULL,
-    target_block_id VARCHAR(100),       -- المعرف الذري للكتلة (anchor_id)
+    target_anchor_id VARCHAR(100),    -- المعرف الذري للكتلة
     
     -- الطبيعة العلمية والدلالية للرابط
     relation_type VARCHAR(50) NOT NULL, -- cites, explains, parallels, transcribes, refutes, tafsir...
@@ -1267,16 +1324,16 @@ CREATE TABLE knowledge_links (
 > يُحظر قطيعاً استخدام جدول `knowledge_links` لتخزين شروحات المتون المتكررة؛ حيث تُوجّه الشروحات حصراً إلى حقل `commentaries JSONB` بجدول `matn_nodes`، درءاً لانفجار الفهارس وتدهور أداء استعلامات الشبكة المعرفية.
 
 CREATE UNIQUE INDEX uq_knowledge_link_active ON knowledge_links (
-    source_type, source_id, source_block_id, 
-    target_type, target_id, target_block_id, 
+    source_type, source_id, source_anchor_id, 
+    target_type, target_id, target_anchor_id, 
     relation_type
 ) NULLS NOT DISTINCT 
 WHERE deleted_at IS NULL;
 
 CREATE INDEX idx_klinks_source_urn ON knowledge_links(source_urn);
 CREATE INDEX idx_klinks_target_urn ON knowledge_links(target_urn);
-CREATE INDEX idx_klinks_source ON knowledge_links(source_type, source_id, source_block_id);
-CREATE INDEX idx_klinks_target ON knowledge_links(target_type, target_id, target_block_id);
+CREATE INDEX idx_klinks_source ON knowledge_links(source_type, source_id, source_anchor_id);
+CREATE INDEX idx_klinks_target ON knowledge_links(target_type, target_id, target_anchor_id);
 CREATE INDEX idx_klinks_relation ON knowledge_links(relation_type);
 ```
 
@@ -1337,6 +1394,66 @@ class EntityLifecycleObserver
         }
     }
 }
+```
+
+---
+
+## 3.9.1 جدول أنساب الذرات (`block_lineage` — تثبيت ADR-012)
+تتبع أنساب الكتل المنشطرة والمدمجة وحماية الروابط العميقة من الموت، بتسمية `anchor` الموحدة مع `knowledge_links`:
+
+```sql
+CREATE TABLE block_lineage (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    entity_type VARCHAR(50) NOT NULL,
+    entity_id VARCHAR(100) NOT NULL,
+    old_anchor_id VARCHAR(100) NOT NULL,  -- معرف الذرة المصدر
+    new_anchor_id VARCHAR(100),           -- معرف الذرة الناتجة (NULL عند الحذف)
+    action VARCHAR(30) NOT NULL CHECK (action IN ('split', 'merge', 'move', 'delete')),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX uq_block_lineage_forward ON block_lineage(entity_type, entity_id, old_anchor_id, new_anchor_id, action);
+
+-- الفهرس العكسي الجزئي للاستعلام عن النسب (Provenance Lookup) دون Full Table Scan
+CREATE INDEX idx_block_lineage_reverse
+    ON block_lineage(entity_type, entity_id, new_anchor_id)
+    WHERE new_anchor_id IS NOT NULL;
+
+-- دالة استرجاع تاريخ وأصل الكتلة صعوداً (بحد أقصى 10 أجيال)
+CREATE OR REPLACE FUNCTION get_block_provenance(p_entity_type VARCHAR, p_entity_id VARCHAR, p_anchor_id VARCHAR)
+RETURNS TABLE (ancestor_anchor_id VARCHAR, action VARCHAR, created_at TIMESTAMP WITH TIME ZONE, depth INTEGER) AS $$
+WITH RECURSIVE provenance_tree AS (
+    SELECT old_anchor_id, action, created_at, 1 AS depth
+    FROM block_lineage
+    WHERE entity_type = p_entity_type AND entity_id = p_entity_id AND new_anchor_id = p_anchor_id
+    UNION ALL
+    SELECT bl.old_anchor_id, bl.action, bl.created_at, pt.depth + 1
+    FROM block_lineage bl
+    JOIN provenance_tree pt ON bl.new_anchor_id = pt.ancestor_anchor_id
+    WHERE bl.entity_type = p_entity_type AND bl.entity_id = p_entity_id AND pt.depth < 10
+)
+SELECT * FROM provenance_tree ORDER BY depth ASC;
+$$ LANGUAGE sql STABLE;
+
+-- محفز وقائي يمنع علاقات النسب الدائرية عند الحفظ
+CREATE OR REPLACE FUNCTION trg_prevent_cyclic_block_lineage()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM block_lineage
+        WHERE entity_type = NEW.entity_type AND entity_id = NEW.entity_id
+          AND old_anchor_id = NEW.new_anchor_id AND new_anchor_id = NEW.old_anchor_id
+    ) THEN
+        RAISE EXCEPTION 'علاقة نسب دائرية مرفوضة بين % و %', NEW.old_anchor_id, NEW.new_anchor_id;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_block_lineage_no_cycle ON block_lineage;
+CREATE TRIGGER trg_block_lineage_no_cycle
+BEFORE INSERT ON block_lineage
+FOR EACH ROW EXECUTE FUNCTION trg_prevent_cyclic_block_lineage();
 ```
 
 ---

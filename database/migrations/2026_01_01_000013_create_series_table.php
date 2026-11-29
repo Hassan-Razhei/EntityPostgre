@@ -22,7 +22,7 @@ return new class extends Migration {
 
             // الوصف والمحتوى
             $table->text('description')->nullable()->comment('الوصف');
-            $table->foreignUuid('author_id')->nullable()->constrained('authors')->nullOnDelete()->comment('عالم السلسلة');
+            $table->uuid('author_id')->nullable()->comment('عالم السلسلة');
             $table->integer('items_count')->default(0)->comment('عدد الأجزاء');
             $table->integer('order_column')->default(0)->comment('ترتيب السلسلة');
 

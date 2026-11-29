@@ -56,6 +56,14 @@ return new class extends Migration {
             $table->index('canonical_urn', 'idx_authors_canonical_urn');
         });
 
+        // قيود الجداول المحورية التي سُبقت في الترتيب (authors يُنشأ في 000018)
+        Schema::table('authorables', function (Blueprint $table) {
+            $table->foreign('author_id')->references('id')->on('authors')->cascadeOnDelete();
+        });
+        Schema::table('series', function (Blueprint $table) {
+            $table->foreign('author_id')->references('id')->on('authors')->nullOnDelete();
+        });
+
         if (Schema::getConnection()->getDriverName() === 'pgsql') {
             DB::statement('ALTER TABLE authors ADD CONSTRAINT chk_authors_century CHECK (century_hijri IS NULL OR century_hijri BETWEEN 1 AND 15);');
             DB::statement('CREATE INDEX IF NOT EXISTS idx_authors_metadata_gin ON authors USING GIN (metadata);');

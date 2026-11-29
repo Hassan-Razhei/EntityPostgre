@@ -15,7 +15,7 @@ return new class extends Migration {
             $table->comment('جسر ربط');
 
             // البيانات الأساسية
-            $table->foreignUuid('booker_id')->constrained('bookers')->cascadeOnDelete()->comment('المساهم');
+            $table->uuid('booker_id')->comment('المساهم');
             $table->string('bookable_type', 50)->comment('نوع الأصل');
             $table->uuid('bookable_id')->comment('معرف الأصل');
             $table->string('role', 50)->comment('دور المساهم');

@@ -26,10 +26,10 @@ return new class extends Migration {
             $table->string('catalog_number', 100)->nullable()->comment('رقم الفهرس');
             $table->string('parts', 255)->nullable()->comment('أجزاء النسخة');
             $table->foreignUuid('book_id')->nullable()->constrained('books')->nullOnDelete()->comment('المصنف الأصل');
-            $table->foreignUuid('base_manuscript_id')->nullable()->constrained('manuscripts')->nullOnDelete()->comment('النسخة الأصل');
+            $table->uuid('base_manuscript_id')->nullable()->comment('النسخة الأصل');
             $table->boolean('is_composite')->default(false)->comment('جزء المجموع');
             $table->integer('composite_order')->nullable()->comment('ترتيب الرسالة');
-            $table->foreignUuid('composite_parent_id')->nullable()->constrained('manuscripts')->nullOnDelete()->comment('المخطوط الأم');
+            $table->uuid('composite_parent_id')->nullable()->comment('المخطوط الأم');
             $table->boolean('is_autograph')->default(false)->comment('نسخة المؤلف');
             $table->string('completeness_status', 50)->default('complete')->comment('حالة اكتمال');
             $table->string('scribe', 255)->nullable()->comment('كاش نصي');
@@ -92,6 +92,12 @@ return new class extends Migration {
             $table->index(['copy_hijri_year', 'status'], 'idx_manuscripts_year_status');
             $table->index(['book_id', 'status'], 'idx_manuscripts_book_status');
             $table->index('canonical_urn', 'idx_manuscripts_canonical_urn');
+        });
+
+        Schema::table('manuscripts', function (Blueprint $table) {
+            // قيود ذاتية بعد اكتمال PRIMARY KEY (Postgres يرفض FK قبل PK داخل نفس create)
+            $table->foreign('base_manuscript_id')->references('id')->on('manuscripts')->nullOnDelete();
+            $table->foreign('composite_parent_id')->references('id')->on('manuscripts')->nullOnDelete();
         });
 
         if (Schema::getConnection()->getDriverName() === 'pgsql') {

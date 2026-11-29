@@ -20,7 +20,7 @@ return new class extends Migration {
             $table->uuid('entity_id')->comment('معرف الكيان');
             $table->string('anchor_id', 100)->nullable()->comment('المعرف الذري');
             $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete()->comment('المعلّق');
-            $table->foreignUuid('parent_id')->nullable()->constrained('comments')->cascadeOnDelete()->comment('التعليق الأب');
+            $table->uuid('parent_id')->nullable()->comment('التعليق الأب');
 
             // الوصف والمحتوى
             $table->text('content')->comment('نص التعليق');
@@ -37,6 +37,11 @@ return new class extends Migration {
             $table->index('parent_id', 'idx_comments_parent');
             $table->index('user_id', 'idx_comments_user');
             $table->index(['status', 'is_internal'], 'idx_comments_status');
+        });
+
+        Schema::table('comments', function (Blueprint $table) {
+            // قيد ذاتي بعد اكتمال PRIMARY KEY (Postgres يرفض FK قبل PK داخل نفس create)
+            $table->foreign('parent_id')->references('id')->on('comments')->cascadeOnDelete();
         });
 
         if (Schema::getConnection()->getDriverName() === 'pgsql') {
