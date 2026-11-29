@@ -25,14 +25,42 @@ class Deletion extends Model
         'entity_type',
         'user_id',
         'reason',
+        'snapshot_data',
         'data',
     ];
 
     protected $casts = [
+        'snapshot_data' => 'array',
         'data' => 'array',
     ];
 
+    /**
+     * توافقية: data القديم يُخزَّن في snapshot_data (العمود المعتمد في المخطط 3.11).
+     */
+    public function setDataAttribute($value): void
+    {
+        $this->attributes['snapshot_data'] = is_string($value) ? $value : json_encode($value, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function getDataAttribute(): array
+    {
+        return is_array($this->snapshot_data) ? $this->snapshot_data : [];
+    }
+
     public $timestamps = false;
+
+    /**
+     * المخطط يفرض snapshot_data NOT NULL (الوثيقة 3.11)؛ نضمن لقطة افتراضية
+     * عند الإنشاء البرمجي دون تمريرها.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Deletion $deletion) {
+            if (empty($deletion->snapshot_data)) {
+                $deletion->snapshot_data = [];
+            }
+        });
+    }
 
     /**
      * Get the parent entity model.

@@ -122,7 +122,7 @@ class SyncStorage extends Command
                         'slug' => Str::slug($itemFilename) . '-' . Str::random(6),
                         'type' => EntityType::AUDIO->value,
                         'author_id' => 1,
-                        'duration' => 0,
+                        'duration_ms' => 0,
                         'description' => 'Automatically synced from storage.'
                     ]
                 );
@@ -137,7 +137,7 @@ class SyncStorage extends Command
                         'slug' => Str::slug($itemFilename) . '-' . Str::random(6),
                         'type' => EntityType::VIDEO->value,
                         'author_id' => 1,
-                        'duration' => 0,
+                        'duration_ms' => 0,
                         'description' => 'Automatically synced from storage.'
                     ]
                 );
@@ -207,10 +207,10 @@ class SyncStorage extends Command
                 }
                 
                 // Audio/Video Metadata Updates... (Existing Logic)
-                if ($this->option('force') || (($media instanceof Audio || $media instanceof Video) && ($media->duration === 0 || !$media->bitrate))) {
+                if ($this->option('force') || (($media instanceof Audio || $media instanceof Video) && (empty($media->duration_ms) || !$media->bitrate))) {
                      $meta = $this->getMetadata($fullPath);
                      $updates = [];
-                     if ($meta['duration'] > 0) $updates['duration'] = $meta['duration'];
+                     if ($meta['duration'] > 0) $updates['duration_ms'] = (int) round($meta['duration'] * 1000);
                      if ($meta['bitrate'] > 0) $updates['bitrate'] = $meta['bitrate'];
                      if ($meta['format']) $updates['format'] = $meta['format'];
                      

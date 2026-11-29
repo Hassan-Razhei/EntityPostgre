@@ -21,7 +21,7 @@ class TagFactory extends Factory
         return [
             'name' => ucfirst($name),
             'slug' => Str::slug($name) . '-' . $this->faker->unique()->numberBetween(1, 999999),
-            'type' => $this->faker->optional()->word(),
+            'type' => $this->faker->randomElement(['general', 'topic', 'period', 'theme', 'keyword']),
             'created_at' => now(),
             'updated_at' => now(),
         ];

@@ -59,7 +59,7 @@ class EntityControllerTest extends TestCase
         $response = $this->post(route('authors.store'), $data);
 
         $response->assertRedirect(route('authors.index'));
-        $this->assertDatabaseHas('authors', ['name' => 'Test Author']);
+        $this->assertDatabaseHas('authors', ['full_name' => 'Test Author']);
     }
 
     #[Test]
@@ -79,7 +79,7 @@ class EntityControllerTest extends TestCase
         $response = $this->put(route('authors.update', $author), $data);
 
         $response->assertRedirect(route('authors.show', $author));
-        $this->assertDatabaseHas('authors', ['name' => 'New Name']);
+        $this->assertDatabaseHas('authors', ['full_name' => 'New Name']);
     }
 
     #[Test]

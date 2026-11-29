@@ -21,6 +21,13 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 class Activity extends Model
 {
     use HasFactory, HasUuids;
+
+    /**
+     * سجل تدقيق غير قابل للتعديل: الجدول يحمل created_at فقط (الوثيقة الحاكمة، سطر 1711–1723).
+     * الاعتماد على DEFAULT NOW() لختم الإنشاء.
+     */
+    public $timestamps = false;
+
     protected $fillable = [
         'activity_type',
         'description',
@@ -32,6 +39,7 @@ class Activity extends Model
 
     protected $casts = [
         'changes' => 'array',
+        'created_at' => 'datetime',
     ];
 
     public function entity(): MorphTo

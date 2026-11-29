@@ -20,7 +20,7 @@ class AuthorController extends EntityController
     //Customization
     protected function getRelations(): array { return ['books', 'videos', 'audios', 'manuscripts']; }
     protected function getWithCount(): array { return ['books', 'videos', 'audios', 'manuscripts']; }
-    protected function getSearchFields(): array { return ['name', 'bio']; }
+    protected function getSearchFields(): array { return ['full_name', 'famous_name', 'bio']; }
     protected function getPerPage(): int { return 12; }
 
     protected function getCreateSuccessMessage(): string { return 'تم إضافة المؤلف بنجاح'; }

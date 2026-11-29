@@ -7,7 +7,7 @@ namespace App\Models;
  * @property string $id
  * @property string $title
  * @property string $slug
- * @property int $duration
+ * @property int|null $duration_ms
  * @property string $format
  * @property string|null $description
  * @property string|null $cover_path
@@ -24,8 +24,11 @@ class Video extends Entity
         'code',
         'slug',
         'status',
+        'duration_ms',
         'duration',
         'format',
+        'video_codec',
+        'audio_codec',
         'description',
         'cover_path',
         'file_path',
@@ -33,4 +36,16 @@ class Video extends Entity
         'updated_at'
     ];
 
+    /**
+     * توافقية: duration بالثواني ← duration_ms.
+     */
+    public function getDurationAttribute(): ?int
+    {
+        return $this->duration_ms !== null ? (int) round($this->duration_ms / 1000) : null;
+    }
+
+    public function setDurationAttribute($value): void
+    {
+        $this->attributes['duration_ms'] = $value !== null ? (int) round($value * 1000) : null;
+    }
 }

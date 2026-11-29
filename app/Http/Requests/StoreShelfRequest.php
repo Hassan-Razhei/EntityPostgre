@@ -14,8 +14,8 @@ class StoreShelfRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'location_code' => 'required|string|max:255|unique:shelves,location_code',
-            'capacity' => 'required|integer|min:0',
+            'location_code' => 'required|string|max:255|unique:shelves,shelf_number',
+            'capacity' => 'nullable|integer|min:0',
         ];
     }
 }

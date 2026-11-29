@@ -78,7 +78,7 @@ trait HasPolymorphicRelations
             : 'taggables';
 
         return $this->morphToMany(Tag::class, 'entity', $pivotTable)
-            ->withTimestamps();
+            ->withPivot('created_at');
     }
 
     public function categories()
@@ -88,7 +88,7 @@ trait HasPolymorphicRelations
             : 'categorizables';
 
         return $this->morphToMany(Category::class, 'entity', $pivotTable)
-            ->withTimestamps();
+            ->withPivot('created_at');
     }
 
     public function collections()

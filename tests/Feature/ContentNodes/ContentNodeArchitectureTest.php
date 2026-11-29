@@ -26,7 +26,7 @@ class ContentNodeArchitectureTest extends TestCase
         ]);
 
         $node = ContentNode::create([
-            'entity_type' => Book::class,
+            'entity_type' => 'book',
             'entity_id' => $book->id,
             'type' => 'chapter',
             'title' => 'فصل في الطهارة',
@@ -53,7 +53,7 @@ class ContentNodeArchitectureTest extends TestCase
         $this->assertDatabaseHas('content_nodes', [
             'id' => $node->id,
             'title' => 'فصل في الطهارة',
-            'entity_type' => Book::class,
+            'entity_type' => 'book',
             'entity_id' => $book->id,
         ]);
 
@@ -76,7 +76,7 @@ class ContentNodeArchitectureTest extends TestCase
 
         // عقدة الأب: باب
         $parent = ContentNode::create([
-            'entity_type' => Book::class,
+            'entity_type' => 'book',
             'entity_id' => $book->id,
             'type' => 'volume',
             'title' => 'كتاب الإخلاص',
@@ -85,7 +85,7 @@ class ContentNodeArchitectureTest extends TestCase
 
         // عقدتان فرعيتان: فصلان
         $child1 = ContentNode::create([
-            'entity_type' => Book::class,
+            'entity_type' => 'book',
             'entity_id' => $book->id,
             'parent_id' => $parent->id,
             'type' => 'chapter',
@@ -94,7 +94,7 @@ class ContentNodeArchitectureTest extends TestCase
         ]);
 
         $child2 = ContentNode::create([
-            'entity_type' => Book::class,
+            'entity_type' => 'book',
             'entity_id' => $book->id,
             'parent_id' => $parent->id,
             'type' => 'chapter',
@@ -163,7 +163,7 @@ class ContentNodeArchitectureTest extends TestCase
         $book = Book::create(['title' => 'شرح المقدمة', 'slug' => 'sharh-muqaddimah']);
 
         $node = ContentNode::create([
-            'entity_type' => Book::class,
+            'entity_type' => 'book',
             'entity_id' => $book->id,
             'type' => 'chapter',
             'title' => 'المقدمة',
@@ -226,7 +226,7 @@ class ContentNodeArchitectureTest extends TestCase
         $book = Book::create(['title' => 'تاريخ دمشق', 'slug' => 'tarikh-dimashq']);
 
         $node = ContentNode::create([
-            'entity_type' => Book::class,
+            'entity_type' => 'book',
             'entity_id' => $book->id,
             'type' => 'chapter',
             'title' => 'ترجمة فلان',

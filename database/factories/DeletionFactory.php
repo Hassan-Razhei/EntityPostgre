@@ -21,6 +21,10 @@ class DeletionFactory extends Factory
             'entity_type' => 'book',
             'reason' => $this->faker->sentence(),
             'user_id' => \App\Models\User::factory(),
+            'snapshot_data' => json_encode([
+                'title' => $this->faker->sentence(3),
+                'deleted_by' => 'factory',
+            ]),
             'deleted_at' => now(),
         ];
     }

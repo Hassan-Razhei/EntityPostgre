@@ -14,7 +14,7 @@ class StoreLanguageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255|unique:languages,name',
+            'name' => 'required|string|max:255|unique:languages,name_arabic',
             'code' => 'required|string|max:10|unique:languages,code',
         ];
     }

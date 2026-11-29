@@ -264,7 +264,7 @@ class CoreEntitiesCRUDTest extends TestCase
             'bio' => 'مؤرخ وفيلسوف مغربي أندلسي',
         ]);
         $authorRes->assertRedirect(route('authors.index'));
-        $author = Author::where('name', 'العلامة ابن خلدون')->firstOrFail();
+        $author = Author::where('full_name', 'العلامة ابن خلدون')->firstOrFail();
 
         $this->put(route('authors.update', $author), ['name' => 'عبد الرحمن بن خلدون'])
             ->assertRedirect(route('authors.show', $author));
@@ -332,7 +332,7 @@ class CoreEntitiesCRUDTest extends TestCase
             'capacity' => 100,
         ]);
         $shelfRes->assertRedirect(route('shelves.index'));
-        $shelf = Shelf::where('location_code', 'SH-A1')->firstOrFail();
+        $shelf = Shelf::where('shelf_number', 'SH-A1')->firstOrFail();
 
         $this->put(route('shelves.update', $shelf), ['capacity' => 150])
             ->assertRedirect(route('shelves.index'));
@@ -417,7 +417,7 @@ class CoreEntitiesCRUDTest extends TestCase
             'code' => 'ar',
         ]);
         $response->assertRedirect(route('languages.index'));
-        $this->assertDatabaseHas('languages', ['name' => 'اللغة العربية الفصحى', 'code' => 'ar']);
+        $this->assertDatabaseHas('languages', ['name_arabic' => 'اللغة العربية الفصحى', 'code' => 'ar']);
 
         $language = Language::where('code', 'ar')->firstOrFail();
 

@@ -18,7 +18,7 @@ class UpdateLanguageRequest extends FormRequest
         $id = ($language instanceof Language) ? $language->id : $language;
 
         return [
-            'name' => 'required|string|max:255|unique:languages,name,' . $id,
+            'name' => 'required|string|max:255|unique:languages,name_arabic,' . $id,
             'code' => 'required|string|max:10|unique:languages,code,' . $id,
         ];
     }

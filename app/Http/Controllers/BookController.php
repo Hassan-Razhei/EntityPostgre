@@ -27,7 +27,7 @@ class BookController extends EntityController
     //Customization
     protected function getRelations(): array { return ['tags', 'categories', 'authors', 'versions.publisher', 'comments.user']; }
     protected function getSearchFields(): array { return ['title']; }
-    protected function getSearchRelations(): array { return ['authors' => 'name']; }
+    protected function getSearchRelations(): array { return ['authors' => ['full_name', 'famous_name']]; }
     protected function getPerPage(): int { return 16; }
     protected function getFileUploads(): array { return ['file' => 'books', 'cover' => 'covers']; }
     protected function shouldLoadFirstChild(): bool { return true; }
@@ -39,7 +39,7 @@ class BookController extends EntityController
     protected function getFormData(): array
     {
         return [
-            'authors' => \App\Models\Author::orderBy('name')->get(['id', 'name']),
+            'authors' => \App\Models\Author::orderBy('full_name')->get(['id', 'full_name']),
             'publishers' => \App\Models\Publisher::orderBy('name')->get(['id', 'name']),
             'categories' => \App\Models\Category::orderBy('name')->get(['id', 'name']),
         ];

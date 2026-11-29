@@ -40,10 +40,10 @@ class SearchArchiveTaxonomyTool implements Tool
         if ($kind === 'author') {
             $authors = Author::query()
                 ->where(function ($q) use ($queryTerm) {
-                    $q->where('name', 'ilike', "%{$queryTerm}%")
+                    $q->where('full_name', 'ilike', "%{$queryTerm}%")
+                        ->orWhere('famous_name', 'ilike', "%{$queryTerm}%")
                         ->orWhere('madhab', 'ilike', "%{$queryTerm}%")
-                        ->orWhere('original_region', 'ilike', "%{$queryTerm}%")
-                        ->orWhere('century_lived', 'ilike', "%{$queryTerm}%");
+                        ->orWhere('original_region', 'ilike', "%{$queryTerm}%");
                 })
                 ->limit($limit)
                 ->get();
@@ -81,7 +81,7 @@ class SearchArchiveTaxonomyTool implements Tool
                     'name' => $author->name,
                     'madhab' => $author->getAttribute('madhab'),
                     'original_region' => $author->getAttribute('original_region'),
-                    'century_lived' => $author->getAttribute('century_lived'),
+                    'century_hijri' => $author->getAttribute('century_hijri'),
                     'visible_works' => [
                         'books' => $visibleBooks,
                         'manuscripts' => $visibleManuscripts,

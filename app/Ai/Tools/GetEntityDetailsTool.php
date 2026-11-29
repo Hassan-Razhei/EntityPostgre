@@ -135,7 +135,7 @@ class GetEntityDetailsTool implements Tool
             $payload['isbn'] = $entity->isbn;
         } else {
             $payload['media_meta'] = [
-                'duration' => $entity->getAttribute('duration'),
+                'duration_ms' => $entity->getAttribute('duration_ms'),
                 'format' => $entity->getAttribute('format'),
             ];
         }

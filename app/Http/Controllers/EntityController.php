@@ -598,11 +598,13 @@ abstract class EntityController extends Controller
                 $q->orWhere($field, 'like', "%{$search}%");
             }
 
-            // Search in related fields
-            foreach ($searchRelations as $relation => $field) {
-                $q->orWhereHas($relation, function ($subQ) use ($search, $field) {
-                    $subQ->where($field, 'like', "%{$search}%");
-                });
+            // Search in related fields (يقبل حقلاً واحداً أو عدة حقول لكل علاقة)
+            foreach ($searchRelations as $relation => $fields) {
+                foreach ((array) $fields as $field) {
+                    $q->orWhereHas($relation, function ($subQ) use ($search, $field) {
+                        $subQ->where($field, 'like', "%{$search}%");
+                    });
+                }
             }
         });
     }

@@ -20,7 +20,7 @@ class ShelfController extends EntityController
     // Customization
     protected function getRelations(): array { return ['versions.versionable']; }
     protected function getWithCount(): array { return ['versions']; }
-    protected function getSearchFields(): array { return ['location_code']; }
+    protected function getSearchFields(): array { return ['name', 'shelf_number', 'library_name']; }
     protected function getPerPage(): int { return 12; }
 
     protected function getCreateSuccessMessage(): string { return 'تم إنشاء الرف بنجاح'; }

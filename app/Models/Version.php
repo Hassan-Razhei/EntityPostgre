@@ -47,12 +47,58 @@ class Version extends Model
         'file_path',
         'cover_path',
         'format',
+        'file_size_bytes',
         'file_size',
         'isbn',
+        'pages_count',
         'pages',
+        'edition_gregorian_year',
         'published_year',
+        'edition_hijri_year',
         'edition_number',
+        'is_default',
+        'ocr_status',
+        'metadata',
     ];
+
+    /**
+     * توافقية: pages ← pages_count.
+     */
+    public function getPagesAttribute(): ?int
+    {
+        return $this->pages_count !== null ? (int) $this->pages_count : null;
+    }
+
+    public function setPagesAttribute($value): void
+    {
+        $this->attributes['pages_count'] = $value;
+    }
+
+    /**
+     * توافقية: published_year ← edition_gregorian_year.
+     */
+    public function getPublishedYearAttribute(): ?int
+    {
+        return $this->edition_gregorian_year !== null ? (int) $this->edition_gregorian_year : null;
+    }
+
+    public function setPublishedYearAttribute($value): void
+    {
+        $this->attributes['edition_gregorian_year'] = $value;
+    }
+
+    /**
+     * توافقية: file_size ← file_size_bytes.
+     */
+    public function getFileSizeAttribute(): ?int
+    {
+        return $this->file_size_bytes !== null ? (int) $this->file_size_bytes : null;
+    }
+
+    public function setFileSizeAttribute($value): void
+    {
+        $this->attributes['file_size_bytes'] = $value;
+    }
 
     /**
      * العنصر المرتبط بهذه النسخة (كتاب، فيديو، إلخ)
