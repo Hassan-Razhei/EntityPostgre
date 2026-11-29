@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -12,19 +13,28 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->string('role', 50)->default('guest')->index();
-            $table->boolean('is_active')->default(true)->index();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->string('last_studio_type')->nullable();
-            $table->string('last_studio_slug')->nullable();
-            $table->string('last_studio_child_id')->nullable();
+            $table->comment('المستخدمون');
+
+            $table->uuid('id')->primary()->comment('المعرّف');
+            $table->string('name')->comment('الاسم');
+            $table->string('email')->unique()->comment('البريد');
+            $table->string('role', 50)->default('guest')->index()->comment('الدور');
+            $table->boolean('is_active')->default(true)->index()->comment('نشط');
+            $table->timestamp('email_verified_at')->nullable()->comment('التحقق');
+            $table->string('password')->comment('المرور');
+            $table->jsonb('metadata')->default('{}')->comment('البيانات');
+            $table->string('last_studio_type')->nullable()->comment('الاستوديو');
+            $table->string('last_studio_slug')->nullable()->comment('الأصل');
+            $table->string('last_studio_child_id')->nullable()->comment('العقدة');
             $table->rememberToken();
             $table->timestamps();
+
+            $table->index('created_at', 'idx_users_created_at');
         });
+
+        if (Schema::getConnection()->getDriverName() === 'pgsql') {
+            DB::statement('CREATE INDEX IF NOT EXISTS idx_users_metadata_gin ON users USING GIN (metadata);');
+        }
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
