@@ -18,7 +18,8 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $defaultPassword = Hash::make('password123');
+        // كلمة المرور تُهشَّر تلقائياً عبر cast 'hashed' في نموذج User
+        $defaultPassword = 'password123';
 
         foreach (UserRole::cases() as $role) {
             $user = User::firstOrNew(['email' => "{$role->value}@archive.org"]);
