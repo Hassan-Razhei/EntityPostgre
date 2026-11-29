@@ -28,3 +28,6 @@ architecture_analysis_*.md
 nohup.out
 database/migrations_legacy_backup/
 /excel_samples/
+
+# بيئات Dusk (تحتوي مفاتيح حقيقية)
+.env.dusk*
