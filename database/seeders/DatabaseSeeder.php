@@ -52,6 +52,7 @@ class DatabaseSeeder extends Seeder
             VideoSeeder::class,
             BookEcosystemSeeder::class,
             BookContentSeeder::class,
+            MatnNodeSeeder::class,
         ]);
     }
 }
