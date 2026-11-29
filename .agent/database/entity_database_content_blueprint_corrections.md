@@ -1422,8 +1422,8 @@ CREATE INDEX idx_block_lineage_reverse
 -- دالة استرجاع تاريخ وأصل الكتلة صعوداً (بحد أقصى 10 أجيال)
 CREATE OR REPLACE FUNCTION get_block_provenance(p_entity_type VARCHAR, p_entity_id VARCHAR, p_anchor_id VARCHAR)
 RETURNS TABLE (ancestor_anchor_id VARCHAR, action VARCHAR, created_at TIMESTAMP WITH TIME ZONE, depth INTEGER) AS $$
-WITH RECURSIVE provenance_tree AS (
-    SELECT old_anchor_id, action, created_at, 1 AS depth
+WITH RECURSIVE provenance_tree(ancestor_anchor_id, action, created_at, depth) AS (
+    SELECT old_anchor_id, action, created_at, 1
     FROM block_lineage
     WHERE entity_type = p_entity_type AND entity_id = p_entity_id AND new_anchor_id = p_anchor_id
     UNION ALL

@@ -12,22 +12,10 @@ return new class extends Migration {
     public function up(): void
     {
         /*
-         * ⚠️ تعارض (1) INFO/conflict - لم يُحسم بعد:
-         * CORR:842-855 يعرّف UnifiedNodeContract (origin_table, entity_type, entity_id, node_type,
-         * path, content_json, plain_text, order_index...) بينما CORR:2549-2560 (ADR-015) يعرّف
-         * INodeContract (urn, entityType, entityId, nodeType, treePath, bodyContent, ...).
-         * لم أختر أياً منهما؛ أضفت أعمدة content_nodes وفق DDL في CORR:864-921 فقط.
-         * السؤال للمستخدم/الوكيل الرئيسي: أي ميثاق عقد برمجي موحد نعتمد لتسمية حقول العقد؟
-         *
-         * ⚠️ تعارض (7) INFO/conflict - لم يُحسم بعد:
-         * CORR:168-169 يستبعد page من شجرة الكتاب ويجعله page_break_anchor داخل content_json،
-         * بينما CORR:882 وCORR:1890 يعيدان page كنوع عقدة هيكلية في content_nodes/structureMarker.
-         * لم أضع قيد CHECK يمنع أو يجيز page صراحةً؛ السؤال: هل page سطر في content_nodes أم علامة داخل content_json فقط؟
-         *
-         * ⚠️ تعارض (8) INFO/conflict - لم يُحسم بعد:
-         * CORR:164 يجعل section/qism عقدة DB، بينما CORR:163 يجعل chapter هو الحد الأقصى لعتبة التفكيك.
-         * حُذف الافتراض 'section' عملاً بـ CORR:882 (لا افتراض للعمود type)، ولم يُضف قيد يمنع section.
-         * السؤال: هل نسمح بـ section/qism كأسطر DB أم نوقف عند chapter فقط؟
+         * تثبيت (البنود المعلقة) وفق الوثيقة الحاكمة:
+         * (1) ميثاق العقد الموحد هو INodeContract حصراً (ADR-015) — التزام طبقة التطبيق، لا أثر على الأعمدة.
+         * (7) الصفحة: page_break_anchor داخل content_json للكتب، وpage سطر للمخطوط فقط (قيد chk_book_no_page_row).
+         * (8) section/qism داخل content_json حصراً لجميع الأصول (قيد chk_no_section_row).
          */
         $isPgsql = Schema::getConnection()->getDriverName() === 'pgsql';
 
@@ -99,6 +87,8 @@ return new class extends Migration {
                 "ALTER TABLE content_nodes ADD CONSTRAINT chk_folio_side CHECK (folio_side IS NULL OR folio_side IN ('a', 'b', 'recto', 'verso'));",
                 'ALTER TABLE content_nodes ADD CONSTRAINT chk_time_range CHECK (start_ms IS NULL OR end_ms IS NULL OR start_ms <= end_ms);',
                 "ALTER TABLE content_nodes ADD CONSTRAINT chk_entity_type CHECK (entity_type IN ('book', 'manuscript', 'audio', 'video'));",
+                "ALTER TABLE content_nodes ADD CONSTRAINT chk_book_no_page_row CHECK (NOT (entity_type = 'book' AND type = 'page'));",
+                "ALTER TABLE content_nodes ADD CONSTRAINT chk_no_section_row CHECK (type NOT IN ('section', 'qism'));",
                 "ALTER TABLE content_nodes ADD CONSTRAINT chk_transcription_status CHECK (transcription_status IN ('draft', 'in_progress', 'transcribed', 'verified', 'published'));",
                 'CREATE INDEX IF NOT EXISTS idx_content_nodes_path_gist ON content_nodes USING GIST (path);',
                 'CREATE INDEX IF NOT EXISTS idx_content_nodes_time ON content_nodes(entity_id, start_ms) WHERE start_ms IS NOT NULL;',
