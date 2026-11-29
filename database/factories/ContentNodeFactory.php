@@ -123,6 +123,91 @@ class ContentNodeFactory extends Factory
         return $this->state(fn () => ['type' => $type]);
     }
 
+    // ==================== أنواع العُقَد المعجمية ====================
+
+    /** كتاب فرعي (أعلى مستوى في شجرة الكتاب). */
+    public function subBook(): static
+    {
+        return $this->forBook()->state(fn () => ['type' => 'sub-book']);
+    }
+
+    /** مجلد أو جزء. */
+    public function part(): static
+    {
+        return $this->forBook()->state(fn () => ['type' => 'part']);
+    }
+
+    /** باب. */
+    public function bab(): static
+    {
+        return $this->forBook()->state(fn () => ['type' => 'bab']);
+    }
+
+    /** فصل (الحد الأعلى لعتبة التفكيك في الكتاب). */
+    public function chapter(): static
+    {
+        return $this->forBook()->state(fn () => ['type' => 'chapter']);
+    }
+
+    /** علامة كسر صفحة داخل شجرة الكتاب (لا سطر page). */
+    public function pageBreakAnchor(): static
+    {
+        return $this->forBook()->state(fn () => [
+            'type' => 'page_break_anchor',
+            'page_number' => $this->faker->numberBetween(1, 500),
+        ]);
+    }
+
+    /** عقدة اقتباس آية: تربط بمعرّف آية قائم دون اختلاق نص. */
+    public function ayahQuote(?int $quranAyahId = null): static
+    {
+        return $this->forBook()->state(fn () => [
+            'type' => 'ayah_quote',
+            'metadata' => array_filter([
+                'quran_ayah_id' => $quranAyahId,
+                'reference' => 'urn:entity:quran:ayah:'.($quranAyahId ?? 'غير محدد'),
+            ], fn ($v) => $v !== null),
+        ]);
+    }
+
+    /** عقدة اقتباس نص حديثي. */
+    public function hadithQuote(): static
+    {
+        return $this->forBook()->state(fn () => [
+            'type' => 'hadith_quote',
+            'metadata' => ['reference' => 'حديث مشهور — يُستكمل من المصدر'],
+        ]);
+    }
+
+    /** اقتباس نصي عام من مصدر مذكور. */
+    public function quote(): static
+    {
+        return $this->forBook()->state(fn () => [
+            'type' => 'quote',
+            'metadata' => ['source' => 'مصدر تجريبي'],
+        ]);
+    }
+
+    /** عقدة ابن داخل عقدة أب. */
+    public function childOf(ContentNode $parent): static
+    {
+        return $this->state(fn () => [
+            'entity_type' => $parent->entity_type,
+            'entity_id' => $parent->entity_id,
+            'parent_id' => $parent->getKey(),
+            'depth' => (int) $parent->depth + 1,
+        ]);
+    }
+
+    /** ربط العقدة بأصل قائم بدل UUID عشوائي. */
+    public function forEntity(\Illuminate\Database\Eloquent\Model $entity): static
+    {
+        return $this->state(fn () => [
+            'entity_type' => $entity->getMorphClass(),
+            'entity_id' => $entity->getKey(),
+        ]);
+    }
+
     /** عقدة معلّمة كمحرَّرة يدوياً. */
     public function manuallyEdited(): static
     {
