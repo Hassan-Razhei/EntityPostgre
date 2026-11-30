@@ -25,13 +25,18 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::firstOrCreate(
+        // حساب الإدارة الأول: يجب أن يكون super_admin صراحةً،
+        // وإلا أخذ الافتراضي guest فحُجب عن لوحة التحكم بـ403.
+        $admin = User::firstOrCreate(
             ['email' => 'admin@admin.com'],
             [
                 'name' => 'Admin User',
                 'password' => \Illuminate\Support\Facades\Hash::make('password'),
             ]
         );
+        $admin->role = \App\Enums\UserRole::SUPER_ADMIN;
+        $admin->is_active = true;
+        $admin->save();
 
         User::factory(10)->create();
 
