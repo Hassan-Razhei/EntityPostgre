@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Factories;
 
+use App\Enums\ContentNodeType;
+use App\Enums\EntityType;
 use App\Helpers\SlugHelper;
 use App\Models\AiUsageLog;
 use App\Models\Audio;
@@ -23,8 +25,10 @@ use App\Models\ReadingPosition;
 use App\Models\Shelf;
 use App\Models\Version;
 use App\Models\Video;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -153,7 +157,7 @@ class FactorySmokeTest extends TestCase
 
         $viaAlias = Deletion::create([
             'entity_type' => 'book',
-            'entity_id' => (string) \Illuminate\Support\Str::uuid(),
+            'entity_id' => (string) Str::uuid(),
             'reason' => 'اختبار',
             'data' => ['title' => 'لقطة'],
         ]);
@@ -204,19 +208,25 @@ class FactorySmokeTest extends TestCase
         $book = Book::factory()->create();
 
         $expected = [
-            'subBook' => 'sub-book',
-            'part' => 'part',
-            'bab' => 'bab',
-            'chapter' => 'chapter',
-            'pageBreakAnchor' => 'page_break_anchor',
-            'ayahQuote' => 'ayah_quote',
-            'hadithQuote' => 'hadith_quote',
-            'quote' => 'quote',
+            'subBook' => ['book', 'sub-book'],
+            'volume' => ['book', 'volume'],
+            'part' => ['book', 'part'],
+            'bab' => ['book', 'bab'],
+            'chapter' => ['book', 'chapter'],
+            'folio' => ['manuscript', 'folio'],
+            'page' => ['manuscript', 'page'],
+            'segment' => ['audio', 'segment'],
+            'scene' => ['video', 'scene'],
         ];
 
-        foreach ($expected as $state => $type) {
-            $node = ContentNode::factory()->forEntity($book)->{$state}()->create();
+        foreach ($expected as $state => [$entityType, $type]) {
+            $node = ContentNode::factory()->{$state}()->create();
+            $this->assertSame($entityType, $node->entity_type, "الحالة {$state}");
             $this->assertSame($type, $node->type, "الحالة {$state}");
+            $this->assertTrue(
+                ContentNodeType::from($node->type)->isValidFor(EntityType::from($node->entity_type)),
+                "الحالة {$state} أنتجت نوعاً خارج المصفوفة المعتمدة"
+            );
         }
 
         $parent = ContentNode::factory()->forEntity($book)->chapter()->create();
@@ -273,7 +283,7 @@ class FactorySmokeTest extends TestCase
         $dims = DB::selectOne('SELECT vector_dims(embedding) AS d FROM content_chunks WHERE id = ?', [$withVector->id])->d;
         $this->assertSame(1536, (int) $dims);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         ContentChunk::factory()->forNode($node)->withIndex(0)->create();
     }
 

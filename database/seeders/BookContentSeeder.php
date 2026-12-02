@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\EditorNodeType;
 use App\Models\Book;
 use App\Models\ContentNode;
 use App\Services\BookContentService;
@@ -15,7 +16,7 @@ class BookContentSeeder extends Seeder
 {
     public function run(): void
     {
-        $service = new BookContentService();
+        $service = new BookContentService;
 
         foreach ($this->books() as $definition) {
             $book = Book::firstOrCreate(
@@ -79,9 +80,9 @@ class BookContentSeeder extends Seeder
                             ]);
                         }
 
-                        // أنواع العُقَد الخاصة: تُبذر مرة واحدة في أول فصل من كل كتاب
+                        // أنواع الكُتل الخاصة: تُبذر مرة واحدة في أول فصل من كل كتاب
                         if ($subBookIndex === 0 && $partIndex === 0 && $chapterIndex === 0) {
-                            $this->seedTypedNodes($service, $book, $chapter, $definition['title']);
+                            $this->seedTypedNodes($service, $chapter, $definition['title']);
                         }
                     }
                 }
@@ -416,40 +417,57 @@ class BookContentSeeder extends Seeder
     }
 
     /**
-     * بذر الأنواع الخاصة من العُقَد داخل أول فصل من الكتاب:
-     * اقتباس آية (مرجع فقط بلا نص مختلق)، اقتباس حديثي، اقتباس نصي، وعلامة كسر صفحة.
+     * بذر الكُتل النصية الخاصة داخل content_json لأول فصل من الكتاب:
+     * اقتباس آية (مرجع فقط بلا نص مختلق)، حديث، اقتباس تراثي، وعلامة كسر صفحة.
      */
-    private function seedTypedNodes(BookContentService $service, Book $book, ContentNode $chapter, string $bookTitle): void
+    private function seedTypedNodes(BookContentService $service, ContentNode $chapter, string $bookTitle): void
     {
-        $service->addChild($book, [
-            'parent_id' => $chapter->id,
-            'type' => 'ayah_quote',
-            'title' => 'اقتباس قرآني (مرجع) — '.mb_substr($bookTitle, 0, 30),
-            'metadata' => [
+        $service->addBlock($chapter, [
+            'type' => EditorNodeType::QURANIC_VERSE->value,
+            'attrs' => [
                 'reference' => 'urn:entity:quran:ayah:غير محدد',
                 'note' => 'يُربط بمعرّف آية بعد استيراد النص الموثوق؛ لا يُختلق نص قرآني.',
             ],
+            'content' => [
+                [
+                    'type' => 'text',
+                    'text' => 'اقتباس قرآني (مرجع) — '.mb_substr($bookTitle, 0, 30),
+                ],
+            ],
         ]);
 
-        $service->addChild($book, [
-            'parent_id' => $chapter->id,
-            'type' => 'hadith_quote',
-            'title' => 'اقتباس حديثي — حديث مشهور',
-            'metadata' => ['reference' => 'حديث «إنما الأعمال بالنيات»'],
+        $service->addBlock($chapter, [
+            'type' => EditorNodeType::HADITH->value,
+            'attrs' => [
+                'reference' => 'حديث «إنما الأعمال بالنيات»',
+            ],
+            'content' => [
+                [
+                    'type' => 'text',
+                    'text' => 'اقتباس حديثي — حديث مشهور',
+                ],
+            ],
         ]);
 
-        $service->addChild($book, [
-            'parent_id' => $chapter->id,
-            'type' => 'quote',
-            'title' => 'اقتباس نصي من مصدر تراثي',
-            'metadata' => ['source' => 'مصدر تراثي (نص وصفي للعرض)'],
+        $service->addBlock($chapter, [
+            'type' => EditorNodeType::BLOCKQUOTE->value,
+            'attrs' => [
+                'source' => 'مصدر تراثي (نص وصفي للعرض)',
+            ],
+            'content' => [
+                [
+                    'type' => 'text',
+                    'text' => 'اقتباس نصي من مصدر تراثي',
+                ],
+            ],
         ]);
 
-        $service->addChild($book, [
-            'parent_id' => $chapter->id,
-            'type' => 'page_break_anchor',
-            'title' => 'علامة كسر صفحة',
-            'metadata' => ['page_number' => 12],
+        $service->addBlock($chapter, [
+            'type' => EditorNodeType::PAGE_BREAK_ANCHOR->value,
+            'attrs' => [
+                'page_number' => 12,
+            ],
+            'content' => [],
         ]);
     }
 }
