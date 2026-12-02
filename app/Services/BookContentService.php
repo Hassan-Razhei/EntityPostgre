@@ -8,6 +8,7 @@ use App\Helpers\SlugHelper;
 use App\Models\Book;
 use App\Models\ContentNode;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -86,17 +87,39 @@ class BookContentService
     }
 
     /**
-     * Batch update order of content items.
+     * Batch reorder and move content items through the atomic tree function.
+     *
+     * يحافظ على الأب الحالي إذا غاب parent_id، وعلى الترتيب الحالي إذا غاب order.
+     *
+     * @param  array<int, array{id?: string, order?: int|string|null, parent_id?: string|null}>  $items
+     *
+     * @throws ValidationException
      */
     public function updateOrder(Book $book, array $items): void
     {
-        foreach ($items as $item) {
-            $book->nodes()
-                ->where('id', $item['id'])
-                ->update([
-                    'order' => $item['order'],
-                    'parent_id' => $item['parent_id'] ?? null,
-                ]);
-        }
+        DB::transaction(function () use ($book, $items): void {
+            foreach ($items as $index => $item) {
+                $node = $book->nodes()->whereKey($item['id'] ?? null)->first();
+
+                if ($node === null) {
+                    throw ValidationException::withMessages([
+                        "items.{$index}.id" => 'The content node does not belong to this book.',
+                    ]);
+                }
+
+                $parentId = array_key_exists('parent_id', $item)
+                    ? $item['parent_id']
+                    : $node->parent_id;
+
+                $order = array_key_exists('order', $item) && $item['order'] !== null
+                    ? (int) $item['order']
+                    : (int) $node->order;
+
+                DB::select(
+                    'SELECT move_content_node(?::uuid, ?::uuid, ?::integer)',
+                    [$node->id, $parentId, $order],
+                );
+            }
+        });
     }
 }
