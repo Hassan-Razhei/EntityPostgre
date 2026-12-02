@@ -3,24 +3,39 @@
 namespace App\Services;
 
 use App\Enums\ContentNodeType;
+use App\Enums\EntityType;
+use App\Helpers\SlugHelper;
 use App\Models\Book;
 use App\Models\ContentNode;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class BookContentService
 {
+    /**
+     * @throws ValidationException
+     */
     public function addChild(Book $book, array $data): ContentNode
     {
+        $type = $data['type'] ?? ContentNodeType::CHAPTER->value;
+        $allowedTypes = ContentNodeType::allowedValuesFor(EntityType::BOOK);
+
+        if (! in_array($type, $allowedTypes, true)) {
+            throw ValidationException::withMessages([
+                'type' => "Content type '{$type}' is not allowed for 'book'. Allowed: ".implode(', ', $allowedTypes),
+            ]);
+        }
+
         $order = $data['order'] ?? (($book->nodes()->max('order') ?? 0) + 1);
         $content = $data['content'] ?? null;
         $contentHtml = $data['content_html'] ?? $content;
 
         return $book->nodes()->create([
             'parent_id' => $data['parent_id'] ?? null,
-            'type' => $data['type'] ?? ContentNodeType::CHAPTER->value,
+            'type' => $type,
             'title' => $data['title'],
-            'slug' => $data['slug'] ?? (\App\Helpers\SlugHelper::generate($data['title']) ?: Str::uuid()->toString()),
+            'slug' => $data['slug'] ?? (SlugHelper::generate($data['title']) ?: Str::uuid()->toString()),
             'order' => $order,
             'content_html' => $contentHtml,
             'plain_text' => $contentHtml ? strip_tags($contentHtml) : null,
@@ -52,13 +67,13 @@ class BookContentService
                 'content' => [
                     [
                         'type' => 'text',
-                        'text' => $block['body']
-                    ]
-                ]
+                        'text' => $block['body'],
+                    ],
+                ],
             ];
 
             $currentContent = $child->content_html ?? '';
-            $child->content_html = $currentContent . '<p>' . htmlspecialchars($block['body']) . '</p>';
+            $child->content_html = $currentContent.'<p>'.htmlspecialchars($block['body']).'</p>';
             $child->plain_text = strip_tags($child->content_html);
         } else {
             $blocks[] = $block;
@@ -80,7 +95,7 @@ class BookContentService
                 ->where('id', $item['id'])
                 ->update([
                     'order' => $item['order'],
-                    'parent_id' => $item['parent_id'] ?? null
+                    'parent_id' => $item['parent_id'] ?? null,
                 ]);
         }
     }

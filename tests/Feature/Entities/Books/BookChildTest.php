@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Entities\Books;
 
+use App\Models\Audio;
 use App\Models\Book;
 use App\Models\ContentNode;
+use App\Models\Video;
 use App\Services\BookContentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -18,7 +20,7 @@ class BookChildTest extends TestCase
     {
         // 1. Create a Book in PostgreSQL
         $book = Book::factory()->create([
-            'title' => 'Test Book for ContentNode'
+            'title' => 'Test Book for ContentNode',
         ]);
 
         // 2. Create ContentNode in PostgreSQL
@@ -31,16 +33,16 @@ class BookChildTest extends TestCase
                     'type' => 'heading',
                     'attrs' => ['level' => 1],
                     'content' => [
-                        ['type' => 'text', 'text' => 'Chapter 1: The Beginning']
-                    ]
+                        ['type' => 'text', 'text' => 'Chapter 1: The Beginning'],
+                    ],
                 ],
                 [
                     'type' => 'paragraph',
                     'content' => [
-                        ['type' => 'text', 'text' => 'Hello from PostgreSQL!']
-                    ]
-                ]
-            ]
+                        ['type' => 'text', 'text' => 'Hello from PostgreSQL!'],
+                    ],
+                ],
+            ],
         ]);
 
         // 3. Assertions
@@ -62,11 +64,11 @@ class BookChildTest extends TestCase
         $content = $book->nodes()->create([
             'type' => 'chapter',
             'title' => 'Chapter Test',
-            'content_json' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Old Title']]]]
+            'content_json' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Old Title']]]],
         ]);
 
         $content->update([
-            'content_json' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'New Title']]]]
+            'content_json' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'New Title']]]],
         ]);
 
         $this->assertEquals('New Title', ContentNode::find($content->id)->content_json[0]['content'][0]['text']);
@@ -79,7 +81,7 @@ class BookChildTest extends TestCase
 
         $book->nodes()->create([
             'type' => 'chapter',
-            'title' => 'Chapter 1'
+            'title' => 'Chapter 1',
         ]);
 
         $this->assertCount(1, $book->children);
@@ -89,14 +91,14 @@ class BookChildTest extends TestCase
     #[Test]
     public function book_content_service_can_manage_hierarchy(): void
     {
-        $service = new BookContentService();
+        $service = new BookContentService;
         $book = Book::factory()->create();
 
         // Add a Part
         $part = $service->addChild($book, [
             'type' => 'part',
             'title' => 'Part One',
-            'order' => 1
+            'order' => 1,
         ]);
 
         // Add a Chapter under that Part
@@ -104,7 +106,7 @@ class BookChildTest extends TestCase
             'parent_id' => $part->id,
             'type' => 'chapter',
             'title' => 'Chapter One',
-            'order' => 1
+            'order' => 1,
         ]);
 
         $hierarchy = $service->getHierarchy($book);
@@ -117,11 +119,11 @@ class BookChildTest extends TestCase
     #[Test]
     public function it_can_add_annotated_blocks_via_service(): void
     {
-        $service = new BookContentService();
+        $service = new BookContentService;
         $book = Book::factory()->create();
         $child = $book->nodes()->create([
-            'type' => 'masalah',
-            'title' => 'Masala 1'
+            'type' => 'chapter',
+            'title' => 'Chapter 1',
         ]);
 
         $service->addBlock($child, [
@@ -133,11 +135,11 @@ class BookChildTest extends TestCase
                     'marks' => [
                         [
                             'type' => 'scholarlyFootnote',
-                            'attrs' => ['content' => 'Footnote 1', 'marker' => '*']
-                        ]
-                    ]
-                ]
-            ]
+                            'attrs' => ['content' => 'Footnote 1', 'marker' => '*'],
+                        ],
+                    ],
+                ],
+            ],
         ]);
 
         $updatedChild = ContentNode::find($child->id);
@@ -154,7 +156,7 @@ class BookChildTest extends TestCase
 
         $node = $book->nodes()->create([
             'type' => 'chapter',
-            'title' => 'Chapter to be deleted'
+            'title' => 'Chapter to be deleted',
         ]);
 
         $this->assertDatabaseHas('content_nodes', ['id' => $node->id, 'deleted_at' => null]);
@@ -175,7 +177,7 @@ class BookChildTest extends TestCase
         $bookChild = ContentNode::create([
             'book_id' => $book->id,
             'title' => 'Adapter Chapter',
-            'slug' => 'adapter-chapter-' . uniqid(),
+            'slug' => 'adapter-chapter-'.uniqid(),
             'order' => 1,
             'content_blocks' => [['type' => 'paragraph', 'text' => 'Hello']],
         ]);
@@ -184,11 +186,11 @@ class BookChildTest extends TestCase
         $this->assertEquals('book', $bookChild->entity_type);
         $this->assertEquals($book->id, $bookChild->book->id);
 
-        $audio = \App\Models\Audio::factory()->create();
+        $audio = Audio::factory()->create();
         $segment = ContentNode::create([
             'audio_id' => $audio->id,
             'title' => 'Adapter Audio Segment',
-            'slug' => 'adapter-audio-seg-' . uniqid(),
+            'slug' => 'adapter-audio-seg-'.uniqid(),
             'order' => 1,
             'start_time' => 10.5,
             'end_time' => 20.5,
@@ -198,11 +200,11 @@ class BookChildTest extends TestCase
         $this->assertEquals(10.5, $segment->start_time);
         $this->assertEquals($audio->id, $segment->audio->id);
 
-        $video = \App\Models\Video::factory()->create();
+        $video = Video::factory()->create();
         $vSegment = ContentNode::create([
             'video_id' => $video->id,
             'title' => 'Adapter Video Segment',
-            'slug' => 'adapter-video-seg-' . uniqid(),
+            'slug' => 'adapter-video-seg-'.uniqid(),
             'order' => 1,
             'description' => 'A test scene',
         ]);

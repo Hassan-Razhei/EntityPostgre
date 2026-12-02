@@ -2,14 +2,12 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\User;
+use App\Models\Audio;
 use App\Models\Book;
 use App\Models\Manuscript;
-use App\Models\Audio;
+use App\Models\User;
 use App\Models\Video;
-use App\Models\ContentNode;
-use App\Enums\ContentNodeType;
+use Illuminate\Database\Seeder;
 
 class SeedRealisticData extends Seeder
 {
@@ -29,7 +27,7 @@ class SeedRealisticData extends Seeder
         $book = Book::create([
             'title' => 'The Book of Knowledge',
             'slug' => 'book-of-knowledge',
-            'type' => 'book'
+            'type' => 'book',
         ]);
 
         $this->createBookHierarchy($book);
@@ -38,7 +36,7 @@ class SeedRealisticData extends Seeder
         $manuscript = Manuscript::create([
             'title' => 'Ancient Manuscript',
             'slug' => 'ancient-manuscript',
-            'type' => 'manuscript'
+            'type' => 'manuscript',
         ]);
 
         $this->createManuscriptHierarchy($manuscript);
@@ -48,7 +46,7 @@ class SeedRealisticData extends Seeder
             'title' => 'Lecture Series',
             'slug' => 'lecture-series',
             'type' => 'audio',
-            'file_path' => 'audio/sample.mp3'
+            'file_path' => 'audio/sample.mp3',
         ]);
 
         $this->createAudioSegments($audio);
@@ -58,7 +56,7 @@ class SeedRealisticData extends Seeder
             'title' => 'Cinema Masterpiece',
             'slug' => 'cinema-masterpiece',
             'type' => 'video',
-            'file_path' => 'video/sample.mp4'
+            'file_path' => 'video/sample.mp4',
         ]);
 
         $this->createVideoSegments($video);
@@ -67,16 +65,16 @@ class SeedRealisticData extends Seeder
     private function createBookHierarchy($book)
     {
         $levels = [
-            ['type' => 'sub_book', 'title' => 'Volume 1'],
+            ['type' => 'sub-book', 'title' => 'Volume 1'],
             ['type' => 'part', 'title' => 'Part 1'],
             ['type' => 'bab', 'title' => 'Chapter 1 (Bab)'],
             ['type' => 'chapter', 'title' => 'Section 1 (Fasl)'],
-            ['type' => 'masalah', 'title' => 'Issue 1'],
-            ['type' => 'section', 'title' => 'Point 1'],
         ];
 
+        $chapter = null;
+
         foreach ($levels as $index => $level) {
-            $book->nodes()->create([
+            $node = $book->nodes()->create([
                 'title' => $level['title'],
                 'slug' => \Str::slug($level['title']),
                 'type' => $level['type'],
@@ -84,7 +82,30 @@ class SeedRealisticData extends Seeder
                 'content_html' => "<p>Content for {$level['title']}</p>",
                 'plain_text' => "Content for {$level['title']}",
             ]);
+
+            if ($level['type'] === 'chapter') {
+                $chapter = $node;
+            }
         }
+
+        $chapter->update([
+            'content_json' => [
+                [
+                    'type' => 'heading',
+                    'attrs' => ['level' => 5],
+                    'content' => [
+                        ['type' => 'text', 'text' => 'Issue 1'],
+                    ],
+                ],
+                [
+                    'type' => 'heading',
+                    'attrs' => ['level' => 6],
+                    'content' => [
+                        ['type' => 'text', 'text' => 'Point 1'],
+                    ],
+                ],
+            ],
+        ]);
     }
 
     private function createManuscriptHierarchy($manuscript)
@@ -93,7 +114,7 @@ class SeedRealisticData extends Seeder
         $manuscript->nodes()->create([
             'title' => 'Introduction',
             'slug' => 'intro',
-            'type' => 'part',
+            'type' => 'page',
             'order' => 1,
             'content_html' => '<p>Introductory text.</p>',
             'plain_text' => 'Introductory text.',
@@ -117,11 +138,11 @@ class SeedRealisticData extends Seeder
         $audio->nodes()->create([
             'title' => 'Opening Theme',
             'slug' => 'opening',
-            'type' => 'track',
+            'type' => 'segment',
             'start_time' => 0,
             'end_time' => 60,
             'order' => 1,
-            'content_html' => '<h4 class="structure-marker" data-type="track" data-start-time="0">Opening Theme:</h4>',
+            'content_html' => '<h4 class="structure-marker" data-type="segment" data-start-time="0">Opening Theme:</h4>',
         ]);
 
         $audio->nodes()->create([
