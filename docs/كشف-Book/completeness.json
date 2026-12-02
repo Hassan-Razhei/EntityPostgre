@@ -1,0 +1,182 @@
+{
+  "target": "app/Models/Book.php",
+  "deliverable": "docs/كشف-Book/Book-المثالي.php",
+  "generated": "2026-11-30",
+  "method": {
+    "universe": "كل عضو أعلنه Book نفسه في أي من النسخ التسع (بعد دمج docblocks الفرعية في صفوفها)",
+    "weights": { "relation": 3, "function": 2, "schema_key": 2, "const": 1, "doc": 1 },
+    "classification_rules": [
+      "موروث من Entity أو سماته → مستبعد",
+      "مخالف للوثيقة الحاكمة أو لمخطط books → مستبعد",
+      "مفتاح fillable/casts/hidden/appends بلا عمود → مستبعد",
+      "منطق نموذج شقيق → مستبعد",
+      "غير ذلك → صالح"
+    ]
+  },
+  "universe_totals": {
+    "all_members": 22,
+    "all_weight": 43,
+    "valid_members": 16,
+    "valid_weight": 29,
+    "excluded_members": 6,
+    "excluded_weight": 14,
+    "excluded_members_replaced_by_inheritance": 1,
+    "excluded_members_replaced_by_inheritance_list": [
+      "use HasFactory (+ import) → الوراثة من Entity"
+    ],
+    "substituted_by_new_member": 0,
+    "excluded_list": [
+      "use HasFactory (+ import)",
+      "use HybridRelations (+ import)",
+      "versions()",
+      "authors()",
+      "bookers()",
+      "children() (BookChild)"
+    ]
+  },
+  "versions": [
+    {
+      "order": 1,
+      "blob": "ddbae16e4c275c3f2168cad53ee0a6a0cb1a4672",
+      "short": "ddbae1",
+      "date": "2025-12-26T18:01:47+03:00",
+      "commit": "4434edff5abdf9225e409dcb59f201699fb7f884",
+      "present_all": 10,
+      "raw_all": 0.4545,
+      "weighted_all": 0.3953,
+      "present_valid": 9,
+      "raw_valid": 0.5625,
+      "weighted_valid": 0.5517
+    },
+    {
+      "order": 2,
+      "blob": "b71d9a3e94dc42b97d1a895ef1bb81067892e3a3",
+      "short": "b71d9a",
+      "date": "2025-12-26T21:03:27+03:00",
+      "commit": "d3117441884183d7bc233e1df8822cf977554fca",
+      "present_all": 13,
+      "raw_all": 0.5909,
+      "weighted_all": 0.5349,
+      "present_valid": 12,
+      "raw_valid": 0.75,
+      "weighted_valid": 0.7586
+    },
+    {
+      "order": 3,
+      "blob": "76d3f7eb71c947e6e05b868bd4214724d76416d7",
+      "short": "76d3f7",
+      "date": "2025-12-28T18:45:26+03:00",
+      "commit": "1aa7fa5cc542518fe6211a1d0b565c06da390114",
+      "present_all": 18,
+      "raw_all": 0.8182,
+      "weighted_all": 0.8372,
+      "present_valid": 14,
+      "raw_valid": 0.875,
+      "weighted_valid": 0.8966
+    },
+    {
+      "order": 4,
+      "blob": "dc590a8b84c758ebf3d03cf19ad4dc6dfdfba0c0",
+      "short": "dc590a",
+      "date": "2025-12-28T19:50:36+03:00",
+      "commit": "33a791e93d0bdd7f78e0f186eca7ba9ba2b10d1d",
+      "present_all": 18,
+      "raw_all": 0.8182,
+      "weighted_all": 0.8372,
+      "present_valid": 14,
+      "raw_valid": 0.875,
+      "weighted_valid": 0.8966
+    },
+    {
+      "order": 5,
+      "blob": "8c2643c200cc1d3cbaa6dd78362a0e6591480187",
+      "short": "8c2643",
+      "date": "2025-12-28T20:18:46+03:00",
+      "commit": "4b9a88733c371ed06f3a51aa0ba105a9b8870a0a",
+      "present_all": 15,
+      "raw_all": 0.6818,
+      "weighted_all": 0.6279,
+      "present_valid": 14,
+      "raw_valid": 0.875,
+      "weighted_valid": 0.8966
+    },
+    {
+      "order": 6,
+      "blob": "4bd3fb2256b0427e54921524c8301c64fbc8f23a",
+      "short": "4bd3fb",
+      "date": "2025-12-29T23:02:35+03:00",
+      "commit": "1df7060ba1a7df75d215c6312effbf5d157f2fe6",
+      "present_all": 17,
+      "raw_all": 0.7727,
+      "weighted_all": 0.7209,
+      "present_valid": 14,
+      "raw_valid": 0.875,
+      "weighted_valid": 0.8966
+    },
+    {
+      "order": 7,
+      "blob": "e2b43a6b2b90f907133ae191efe74a01c6b96266",
+      "short": "e2b43a",
+      "date": "2026-01-12T17:02:26+03:00",
+      "commit": "6d387f5d61c3990ed984fb55a223b64808c173d9",
+      "present_all": 18,
+      "raw_all": 0.8182,
+      "weighted_all": 0.7442,
+      "present_valid": 15,
+      "raw_valid": 0.9375,
+      "weighted_valid": 0.931
+    },
+    {
+      "order": 8,
+      "blob": "854a3109d3f81dbaffc2bdc636a1b14751a09ab3",
+      "short": "854a31",
+      "date": "2026-09-30T01:33:02+03:00",
+      "commit": "ddf0011267482f68a8d81c7326939c00fa554008",
+      "present_all": 16,
+      "raw_all": 0.7273,
+      "weighted_all": 0.6512,
+      "present_valid": 15,
+      "raw_valid": 0.9375,
+      "weighted_valid": 0.931
+    },
+    {
+      "order": 9,
+      "blob": "00f386cdbd6fca9f47e2e2326d411854073c7f22",
+      "short": "00f386",
+      "date": "2026-10-13T01:42:40+03:00",
+      "commit": "91af14faaad6caa183c4d961498eac4874b0f13f",
+      "present_all": 17,
+      "raw_all": 0.7727,
+      "weighted_all": 0.6977,
+      "present_valid": 16,
+      "raw_valid": 1.0,
+      "weighted_valid": 1.0
+    }
+  ],
+  "basis": {
+    "blob": "00f386cdbd6fca9f47e2e2326d411854073c7f22",
+    "short": "00f386",
+    "date": "2026-10-13T01:42:40+03:00",
+    "commit": "91af14faaad6caa183c4d961498eac4874b0f13f",
+    "weighted_valid": 1.0,
+    "raw_valid": 1.0,
+    "selection_rule": "الأعلى weighted_valid؛ عند التعادل الأحدث. لا تعادل هنا.",
+    "note_on_raw_all": "لو حُسب الخام/الموزون على كل الأعضاء لكان الأساس 76d3f7 أو dc590a (0.8182 خام، 0.8372 موزون) بسبب علاقات كانت محلية أقل من ساعتين ثم انتقلت للتريت. e2b43a يتساوى خاماً (0.8182) لكن موزونه 0.7442، وزيادته الخامّة عن 854a31 هي بالضبط HybridRelations + children() المستبعدان."
+  },
+  "ideal_file": {
+    "path": "docs/كشف-Book/Book-المثالي.php",
+    "lines": 50,
+    "bytes": 1090,
+    "sha256": "c5cf5bd6f8495f81dae0d2810590597fad1549110073093dd2f06e4dc6980c33",
+    "valid_members": 16,
+    "valid_members_total": 16,
+    "raw_valid": 1.0,
+    "weighted_valid": 1.0,
+    "raw_all": 0.7727,
+    "weighted_all": 0.6977,
+    "added_members": 0,
+    "excluded_members": 6,
+    "excluded_members_replaced_by_inheritance": 1,
+    "substituted_by_new_member": 0
+  }
+}

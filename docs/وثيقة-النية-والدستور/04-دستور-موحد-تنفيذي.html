@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدستور الموحد التنفيذي</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f7f8fa; --panel:#fff; --ink:#1b2430; --muted:#667085; --line:#dde3ea;
+  --accent:#0f766e; --accent2:#0b4f6c; --code:#f2f4f7; --quote:#eef7f6;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 10px 30px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0b1220;--panel:#111a2b;--ink:#e6edf7;--muted:#9aa8bd;--line:#223149;
+        --accent:#2dd4bf;--accent2:#7dd3fc;--code:#0d1626;--quote:#0f2430;
+        --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  line-height:1.85;font-size:16px;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;width:min(1380px,calc(100% - 40px));margin:0 auto}
+aside{
+  position:sticky;top:0;height:100vh;overflow:auto;padding:22px 0;
+  border-inline-start:1px solid var(--line);
+}
+aside .brand{font-weight:800;color:var(--accent2);margin:0 0 6px;font-size:1.05rem}
+aside .meta{color:var(--muted);font-size:.78rem;margin:0 0 14px}
+.toc-wrap{margin:0}
+.toc-wrap > summary{display:none;cursor:pointer;color:var(--muted);font-size:.82rem;padding:6px 0}
+.toc-wrap > summary::marker{color:var(--accent)}
+.toc{list-style:none;padding:0;margin:0}
+.toc li{margin:2px 0}
+.toc a{display:block;padding:5px 8px;border-radius:8px;color:var(--muted);font-size:.84rem}
+.toc a:hover{background:var(--panel);color:var(--ink);text-decoration:none}
+.toc-l1 a{font-weight:800;color:var(--ink)}
+.toc-l2 a{padding-inline-start:18px}
+.toc-l3 a{padding-inline-start:32px;font-size:.8rem}
+.doc-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.doc-nav a{
+  border:1px solid var(--line);background:var(--panel);border-radius:999px;
+  padding:4px 9px;font-size:.76rem;color:var(--muted)
+}
+.doc-nav a:hover{color:var(--ink);text-decoration:none;border-color:var(--accent)}
+main{min-width:0;padding:28px 0 68px}
+.doc-head{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:26px 28px;margin:0 0 22px;box-shadow:var(--shadow)
+}
+.doc-head h1{margin:0 0 6px;font-size:clamp(1.45rem,2.6vw,2.15rem);line-height:1.35;letter-spacing:-.01em}
+.subtitle{color:var(--muted);font-size:1.02rem;margin:0 0 10px}
+.source-line{color:var(--muted);font-size:.8rem;margin:8px 0 0;word-break:break-all}
+h1,h2,h3,h4{line-height:1.4;letter-spacing:-.005em}
+h2{margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--line);font-size:1.35rem;color:var(--accent2)}
+h3{margin:1.7em 0 .5em;font-size:1.1rem;color:var(--accent)}
+h4{margin:1.4em 0 .4em;font-size:1rem}
+p{margin:.7em 0}
+blockquote{
+  margin:1em 0;padding:12px 16px;background:var(--quote);
+  border-inline-start:4px solid var(--accent);border-radius:10px;color:var(--ink)
+}
+blockquote p{margin:.35em 0}
+code{
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  background:var(--code);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:.88em
+}
+pre{
+  background:var(--code);border:1px solid var(--line);border-radius:12px;
+  padding:14px;overflow:auto;line-height:1.6
+}
+pre code{background:none;border:0;padding:0}
+.table-wrap{overflow:auto;margin:1em 0;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:.88rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{background:var(--quote);font-weight:800;color:var(--accent2)}
+tr:last-child td{border-bottom:0}
+ul,ol{margin:.6em 0;padding-inline-start:1.5em}
+li{margin:.25em 0}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.status{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.74rem;font-weight:800;background:var(--quote);color:var(--accent2)}
+.evidence{color:var(--muted);font-size:.82rem}
+.note{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;color:var(--muted);font-size:.8rem}
+@media (max-width: 900px){
+  .layout{display:block;width:min(100% - 24px, 900px)}
+  aside{position:static;height:auto;max-height:none;border-inline-start:0;border-bottom:1px solid var(--line);padding:16px 0}
+  main{padding-top:16px}
+  .toc-wrap > summary{display:block}
+  .toc-wrap:not([open]) > .toc{display:none}
+}
+@media print{
+  aside,.doc-nav{display:none!important}
+  .layout{display:block;width:100%}
+  body{background:#fff;color:#000;font-size:11pt}
+  .doc-head{box-shadow:none}
+  a{color:#000;text-decoration:none}
+  pre,table,blockquote{break-inside:avoid}
+}
+</style>
+</head>
+<body id="top">
+<div class="layout">
+<aside>
+  <p class="brand">وثائق النية والدستور</p>
+  <p class="meta">مبنية من سجل المحادثة فقط</p>
+  <nav class="doc-nav"><a href="index.html">الرئيسية</a><a href="01-نية-ومتطلبات-شاملة.html">نية شاملة</a><a href="02-نية-ومتطلبات-تنفيذية.html">نية تنفيذية</a><a href="03-دستور-موحد-شامل.html">دستور شامل</a><a href="04-دستور-موحد-تنفيذي.html">دستور تنفيذي</a></nav>
+  <p class="meta">فهرس الصفحة</p>
+  <details class="toc-wrap">
+    <summary>إظهار/إخفاء الفهرس</summary>
+    <ul class="toc"><li class="toc-l2"><a href="#h-1">الديباجة</a></li><li class="toc-l2"><a href="#h-2">المواد الحاكمة</a></li><li class="toc-l2"><a href="#h-3">ما لا يعتمده الدستور</a></li><li class="toc-l2"><a href="#h-4">معايير القبول</a></li><li class="toc-l2"><a href="#h-5">الخلاصة</a></li></ul>
+  </details>
+</aside>
+<main>
+  <header class="doc-head">
+    <h1>الدستور الموحد التنفيذي</h1>
+    <p class="subtitle">خلاصة المواد الحاكمة — النسخة التنفيذية</p>
+    <p class="source-line">المصدر: سجل المحادثة JSONL · SHA-256: 1600cba9a86ab076…</p>
+  </header>
+  <blockquote><p><strong>المصدر الوحيد:</strong> <code>/home/z/Desktop/conversation_d1565ff2-8dd6-4a82-a311-711ae8298c45_full.jsonl</code></p><p><strong>بصمة المصدر (SHA-256):</strong> <code>1600cba9a86ab076101a66db801b5445a02ffb997773bb7978e2668006a31ed2</code></p><p><strong>إجمالي السجلات:</strong> 3521 · <strong>رسائل المستخدم:</strong> 302 · <strong>المدى:</strong> 2026-10-13T15:31:05Z → 2026-12-01T18:51:07Z</p><p><strong>حجم نصوص المستخدم:</strong> 203,698 حرفاً</p><p><strong>تاريخ البناء:</strong> 2026-12-02</p><p><strong>القيد المنهجي:</strong> لم يُستخدم أي مصدر خارج السجل: لا ملفات المشروع الحالية، ولا الكود، ولا الويب، ولا أي وثيقة سابقة.</p><p><strong>النسخة:</strong> 1.0 — مختصرة، مع إحالة إلى المواد الكاملة.</p></blockquote><hr><h2 id="h-1">الديباجة</h2><p>هذا دستور المحتوى والفهرسة الذرية، مُعاد بناؤه من كلام المستخدم فقط. لا يعتمد ما لم يقله المستخدم أو يعتمده صراحة. والمواد المؤجلة معلنة، لا مخفية.</p><hr><h2 id="h-2">المواد الحاكمة</h2><div class="table-wrap"><table>
+<thead><tr>
+<th>المادة</th>
+<th>الحكم</th>
+</tr></thead><tbody>
+<tr>
+<td>المادة 1</td>
+<td>تنظيم المحتوى في الأصول الأربعة، والجمع بين الفهرسة الكبرى والدقة الذرية.</td>
+</tr>
+<tr>
+<td>المادة 2</td>
+<td>الأصول أربعة: كتاب، مخطوط، صوت، فيديو؛ ولكل أصل نص.</td>
+</tr>
+<tr>
+<td>المادة 3</td>
+<td>النص هو الجامع المشترك، وكل ما في المحرر نص.</td>
+</tr>
+<tr>
+<td>المادة 4</td>
+<td>مستويان: عقد نوعية، وعقد نصية ذرية مشتركة.</td>
+</tr>
+<tr>
+<td>المادة 5</td>
+<td>كل عقدة تُخزَّن مع نصها، لا فهرس منفصل.</td>
+</tr>
+<tr>
+<td>المادة 6</td>
+<td>هوية ثابتة لكل جزء، وربط عميق، وتعليق/وسم/تصنيف ذري.</td>
+</tr>
+<tr>
+<td>المادة 7</td>
+<td>عقد الكتاب صفوف، والفصل مثال لعتبة التفكيك.</td>
+</tr>
+<tr>
+<td>المادة 8</td>
+<td>المخطوط صور/صفحات PDF، والفوليو/الوجه الواحد، وعقده المشابهة في JSONB.</td>
+</tr>
+<tr>
+<td>المادة 9</td>
+<td>الوسائط نقاط زمنية لا تراتبية بينها.</td>
+</tr>
+<tr>
+<td>المادة 10</td>
+<td>المحرر سطح نصي جامع، والعقدة عنوان/سطر/وحدة.</td>
+</tr>
+<tr>
+<td>المادة 11</td>
+<td>لا تداخل إلا في رتب الكتاب؛ والمخطوط يشبهه من زاوية.</td>
+</tr>
+<tr>
+<td>المادة 12</td>
+<td>عتبة التفكيك قابلة للضبط، لا رقم ثابت.</td>
+</tr>
+<tr>
+<td>المادة 13</td>
+<td>PostgreSQL وJSONB أساس التخزين.</td>
+</tr>
+<tr>
+<td>المادة 14</td>
+<td>content_nodes وعاء جامع، وحدود JSONB غير محسومة.</td>
+</tr>
+<tr>
+<td>المادة 15</td>
+<td>matn_nodes مستقل، جملة المتن صف، الشروح JSON، وموديلان.</td>
+</tr>
+<tr>
+<td>المادة 16</td>
+<td>quran_ayahs مستقل، بالرسم العثماني والإملائي.</td>
+</tr>
+<tr>
+<td>المادة 17</td>
+<td>الربط والتعليق والوسم مطلوبة؛ بنية الشبكة غير محسومة.</td>
+</tr>
+<tr>
+<td>المادة 18</td>
+<td>لا ALTER TABLE، والـEnums مطابقة، والجداول الـ11 نطاق عمل.</td>
+</tr>
+<tr>
+<td>المادة 19</td>
+<td>علاقات الجداول ومفاتيحها مؤجلة.</td>
+</tr>
+<tr>
+<td>المادة 20</td>
+<td>المحرر سطح نصي جامع.</td>
+</tr>
+<tr>
+<td>المادة 21</td>
+<td>للمتون موضع في الاستوديو، بلا انقسام المحرك.</td>
+</tr>
+<tr>
+<td>المادة 22</td>
+<td>تصميم شاشات المتون/القرآن مؤجل.</td>
+</tr>
+<tr>
+<td>المادة 23</td>
+<td>سيادة المستخدم، والعرض قبل التثبيت.</td>
+</tr>
+<tr>
+<td>المادة 24</td>
+<td>حظر التعديل دون إذن.</td>
+</tr>
+<tr>
+<td>المادة 25</td>
+<td>تصحيحات تفاعلية شاملة، بجدول لكل جزء وصف لكل استدراك.</td>
+</tr>
+<tr>
+<td>المادة 26</td>
+<td>لا تملق، واعتراض عند الخطأ، ومسؤولية القرار على المستخدم.</td>
+</tr>
+<tr>
+<td>المادة 27</td>
+<td>المسار (أ): corrections.md أولاً، ست مراحل، صفر خسارة.</td>
+</tr>
+<tr>
+<td>المادة 28</td>
+<td>الوثيقة مرجع حاكم، وتحديث blueprint ليطابق 3.4.</td>
+</tr>
+<tr>
+<td>المادة 29</td>
+<td>ما لا يحسمه الدستور: Two-Tier، Unified Contract، ADRs، DDL، والفجوات.</td>
+</tr>
+<tr>
+<td>المادة 30</td>
+<td>لا ترقية لمادة مؤجلة بالصمت؛ تلحق بنص صريح.</td>
+</tr>
+</tbody></table></div><hr><h2 id="h-3">ما لا يعتمده الدستور</h2><ul><li><code>Two-Tier Architecture</code>.</li><li><code>Unified Node Contract</code> / <code>INodeContract</code>.</li><li>تفاصيل الجداول الـ11 وأعمدتها.</li><li>نصوص <code>ADR-001</code> إلى <code>ADR-016</code>.</li><li>حل فروق الروايات، وآلية الإدخال، وتصميم الاستوديو التفصيلي.</li><li>الحد النهائي بين <code>content_nodes</code> وJSONB.</li><li>علاقات <code>content_nodes</code> و<code>matn_nodes</code> و<code>quran_ayahs</code>.</li></ul><hr><h2 id="h-4">معايير القبول</h2><ul><li>[ ] الأصول الأربعة والنص الجامع.</li><li>[ ] مستويان من العقد، وكل عقدة مع نصها.</li><li>[ ] هوية ثابتة وربط عميق وتعليق/وسم/تصنيف ذري.</li><li>[ ] <code>matn_nodes</code> مستقل، وجملة المتن صف، والشروح JSON.</li><li>[ ] موديلان للمتن والشرح، والمتن يشارك الكتاب/المخطوط ويتميز.</li><li>[ ] القرآن مستقل بالرسمين.</li><li>[ ] المخطوط صور/صفحات، والفوليو/الوجه الواحد، وعقده المشابهة في JSONB.</li><li>[ ] الوسائط نقاط زمنية.</li><li>[ ] لا <code>ALTER TABLE</code>، والـEnums مطابقة.</li><li>[ ] لا تعديل دون إذن، ولا تثبيت دون عرض، ولا تملق.</li><li>[ ] التكامل صفر خسارة، ست مراحل، توقف بعد كل مرحلة، &gt;2600 سطر.</li></ul><hr><h2 id="h-5">الخلاصة</h2><p>الدستور يحكم <strong>النية</strong>، لا كل تفصيل تقني. ما هو محكم: الأصول، النص الجامع، العقدان، وحدة العقدة والنص، العنونة، المخطوط، المتون، القرآن، الوسائط، والحوكمة. وما هو مؤجل: أسماء العقود، والجداول الـ11، وADRs، والعلاقات، وفروق الروايات، والإدخال، والاستوديو التفصيلي.</p><blockquote><p><strong>للتتبع الكامل:</strong> <code>03-دستور-موحد-شامل.md</code>.</p></blockquote>
+  <footer>
+    هذه الوثيقة مبنية من سجل المحادثة فقط. راجع <code>README.md</code> للمنهج والقيود.
+    <p><a href="#top">العودة إلى أعلى الصفحة</a></p>
+  </footer>
+</main>
+</div>
+<script>
+(function () {
+  function syncToc() {
+    var d = document.querySelector('details.toc-wrap');
+    if (!d) return;
+    d.open = window.matchMedia('(min-width: 901px)').matches;
+  }
+  syncToc();
+  window.addEventListener('resize', syncToc);
+})();
+</script>
+</body>
+</html>

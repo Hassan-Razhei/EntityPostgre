@@ -1,0 +1,22 @@
+@@ -1152,6 +1152,7 @@
+     parent_id UUID REFERENCES comments(id) ON DELETE CASCADE,
+     content TEXT NOT NULL,
+     status VARCHAR(20) DEFAULT 'approved' CHECK (status IN ('pending', 'approved', 'rejected', 'flagged')),
++    is_internal BOOLEAN DEFAULT FALSE, -- هل التعليق ملاحظة تحريرية داخلية لفريق التحقيق أم تعليق قرائي عام
+     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+ );
+@@ -1158,4 +1158,5 @@
+ CREATE INDEX idx_comments_entity ON comments(entity_type, entity_id, anchor_id);
++CREATE INDEX idx_comments_parent ON comments(parent_id);
+ CREATE INDEX idx_comments_user ON comments(user_id);
+ 
+ -- 2. جداول التصنيف والوسوم البوليمورفية
+@@ -1188,6 +1188,7 @@
+ | 5 | **الأسطر (321 – 322، 339 – 340):**<br>حصر الأوعية الحاملة للمخطوط في اللوحة (`folio`) فقط. | قصر الأعمدة والقيود الصريحة للمخطوط في `content_nodes` على اللوحة بوجه وظهر (`folio_number`, `folio_side`)، وإغفال النسخ والمخطوطات المرقمة بالصفحة المفردة (`page`). | تعديل حقول الأوعية الحاملة والقيود الصريحة في `content_nodes` لتستوعب الصفحة المفردة (`page`) إما بجعل `folio_side` اختيارياً أو بالنص على استيعاب الترقيم بالصفحة. | تحديث قيود الفحص والتعليق في الأسطر (321 – 322 و 339 – 340) لبيان مرونة الترقيم باللوحة أو الصفحة. |
+ | 6 | **الأسطر (916 – 940):**<br>جدول شبكة المعرفة (`knowledge_links`) وإغفال سجلات العقد السيادية وخطر التضخم. | 1. قصر `source_type` و `target_type` على الأصول والـ `content_node` دون استيعاب `quran_ayah` و `matn_node`.<br>2. فتح باب استخدام الجدول لربط شروح المتون، مما يهدد بتضخمه إلى 10 ملايين سطر. | 1. توسيع أطراف الرابط لتشمل `quran_ayah` و `matn_node`.<br>2. النص الصريح على حظر استخدام `knowledge_links` لشروح المتون المتكررة، وتكريسه للروابط المتصالبة الكبرى بين الأصول. | تحديث عمودي `source_type` و `target_type` وإلحاق تنبيه تحذيري يمنع تفريغ شروح المتون في جدول الروابط. |
+ | 7 | **السطر 909:**<br>حصر مراقب دورة الحياة (`EntityLifecycleObserver`) على الأصول الأربعة و `ContentNode`. | إغفال كائن `MatnNode` من رقابة دورة الحياة والحذف الناعم/الاسترجاع في `knowledge_links`، مما يفتح ثغرة تكوّن روابط شبحية (Ghost Links) عند حذف أو تعديل المتون. | تسجيل كائن `MatnNode` صراحةً ضمن النماذج المحكومة بـ `EntityLifecycleObserver` لضمان نزاهة الحذف المشترك للروابط. | إضافة `MatnNode` إلى قائمة النماذج في السطر 909 لضمان تغطية الحذف المتسلسل برمجياً. |
++| 8 | **الأسطر (66 – 1070):**<br>بنية الجداول التأسيسية للأصول والعُقد وسجلات المصحف والمتون وشبكة المعرفة. | سقوط أعمدة جوهرية لازمة للفهرسة العالمية (ISBN)، والكوديكولوجيا التراثية (حالة الاكتمال ومجاميع المخطوطات والقيود)، والأداء الشجري الفائق (العمق depth، الورقة is_leaf، بصمة المحتوى hash)، وهوية التحقيق والمحررين، مع نشوء ثغرة قاتلة لتناقض الأنواع (Type Mismatch) في شبكة المعرفة لتعريف المفتاح بـ UUID مقابل معرف الآية Integer. | إدراج كافة الأعمدة مباشرة في صلب أوامر `CREATE TABLE` التأسيسية للجداول دون ترقيع بـ ALTER TABLE:<br>1. **books:** إضافة `isbn`, `file_path`, `author_death_hijri_year`, `volumes_count`, `pages_count`, `canonical_urn`.<br>2. **manuscripts:** إضافة `catalog_number`, `completeness_status`, ثلاثية المجاميع الخطية (`is_composite`, `composite_order`, `composite_parent_id`), `inscriptions`, `canonical_urn`.<br>3. **audios & videos:** إضافة `stream_url`, `external_id`, `video_codec`, `audio_codec`, `bitrate`, `canonical_urn`.<br>4. **quran_ayahs:** إضافة `uuid` بوليمورفي سيادي, `manzil`, `sajdah_type`, `canonical_urn` توليدي.<br>5. **matn_nodes:** إضافة `author_id`, `bayt_number`, `meter`, `rhyme`, `canonical_urn`, `deleted_at`.<br>6. **content_nodes:** إضافة `canonical_urn`, `depth`, `is_leaf`, `word_count`, `char_count`, `reading_time_minutes`, `content_hash`, `transcription_status`, `is_manually_edited`, `last_editor_id`.<br>7. **knowledge_links:** إدراج العنونة الكونية الصريحة (`source_urn`, `target_urn`), `is_bidirectional`, `verified_by`, `verified_at`, واستيعاب المعرفات النصية والـ UUIDs بمرونة لحل تعارض الأنواع.<br>8. **comments:** إضافة `is_internal` وفهرس الردود الشجرية `parent_id`. | تحديث كود الـ DDL التأسيسي في المباحث (3.1 – 3.9) بدمج الأعمدة وفهارسها صراحة في بنية الجداول التأسيسية. |
+ 
+ ---
+ 

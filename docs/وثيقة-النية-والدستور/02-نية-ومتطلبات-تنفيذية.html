@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وثيقة النية والمتطلبات التنفيذية</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f7f8fa; --panel:#fff; --ink:#1b2430; --muted:#667085; --line:#dde3ea;
+  --accent:#0f766e; --accent2:#0b4f6c; --code:#f2f4f7; --quote:#eef7f6;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 10px 30px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0b1220;--panel:#111a2b;--ink:#e6edf7;--muted:#9aa8bd;--line:#223149;
+        --accent:#2dd4bf;--accent2:#7dd3fc;--code:#0d1626;--quote:#0f2430;
+        --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  line-height:1.85;font-size:16px;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;width:min(1380px,calc(100% - 40px));margin:0 auto}
+aside{
+  position:sticky;top:0;height:100vh;overflow:auto;padding:22px 0;
+  border-inline-start:1px solid var(--line);
+}
+aside .brand{font-weight:800;color:var(--accent2);margin:0 0 6px;font-size:1.05rem}
+aside .meta{color:var(--muted);font-size:.78rem;margin:0 0 14px}
+.toc-wrap{margin:0}
+.toc-wrap > summary{display:none;cursor:pointer;color:var(--muted);font-size:.82rem;padding:6px 0}
+.toc-wrap > summary::marker{color:var(--accent)}
+.toc{list-style:none;padding:0;margin:0}
+.toc li{margin:2px 0}
+.toc a{display:block;padding:5px 8px;border-radius:8px;color:var(--muted);font-size:.84rem}
+.toc a:hover{background:var(--panel);color:var(--ink);text-decoration:none}
+.toc-l1 a{font-weight:800;color:var(--ink)}
+.toc-l2 a{padding-inline-start:18px}
+.toc-l3 a{padding-inline-start:32px;font-size:.8rem}
+.doc-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.doc-nav a{
+  border:1px solid var(--line);background:var(--panel);border-radius:999px;
+  padding:4px 9px;font-size:.76rem;color:var(--muted)
+}
+.doc-nav a:hover{color:var(--ink);text-decoration:none;border-color:var(--accent)}
+main{min-width:0;padding:28px 0 68px}
+.doc-head{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:26px 28px;margin:0 0 22px;box-shadow:var(--shadow)
+}
+.doc-head h1{margin:0 0 6px;font-size:clamp(1.45rem,2.6vw,2.15rem);line-height:1.35;letter-spacing:-.01em}
+.subtitle{color:var(--muted);font-size:1.02rem;margin:0 0 10px}
+.source-line{color:var(--muted);font-size:.8rem;margin:8px 0 0;word-break:break-all}
+h1,h2,h3,h4{line-height:1.4;letter-spacing:-.005em}
+h2{margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--line);font-size:1.35rem;color:var(--accent2)}
+h3{margin:1.7em 0 .5em;font-size:1.1rem;color:var(--accent)}
+h4{margin:1.4em 0 .4em;font-size:1rem}
+p{margin:.7em 0}
+blockquote{
+  margin:1em 0;padding:12px 16px;background:var(--quote);
+  border-inline-start:4px solid var(--accent);border-radius:10px;color:var(--ink)
+}
+blockquote p{margin:.35em 0}
+code{
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  background:var(--code);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:.88em
+}
+pre{
+  background:var(--code);border:1px solid var(--line);border-radius:12px;
+  padding:14px;overflow:auto;line-height:1.6
+}
+pre code{background:none;border:0;padding:0}
+.table-wrap{overflow:auto;margin:1em 0;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:.88rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{background:var(--quote);font-weight:800;color:var(--accent2)}
+tr:last-child td{border-bottom:0}
+ul,ol{margin:.6em 0;padding-inline-start:1.5em}
+li{margin:.25em 0}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.status{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.74rem;font-weight:800;background:var(--quote);color:var(--accent2)}
+.evidence{color:var(--muted);font-size:.82rem}
+.note{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;color:var(--muted);font-size:.8rem}
+@media (max-width: 900px){
+  .layout{display:block;width:min(100% - 24px, 900px)}
+  aside{position:static;height:auto;max-height:none;border-inline-start:0;border-bottom:1px solid var(--line);padding:16px 0}
+  main{padding-top:16px}
+  .toc-wrap > summary{display:block}
+  .toc-wrap:not([open]) > .toc{display:none}
+}
+@media print{
+  aside,.doc-nav{display:none!important}
+  .layout{display:block;width:100%}
+  body{background:#fff;color:#000;font-size:11pt}
+  .doc-head{box-shadow:none}
+  a{color:#000;text-decoration:none}
+  pre,table,blockquote{break-inside:avoid}
+}
+</style>
+</head>
+<body id="top">
+<div class="layout">
+<aside>
+  <p class="brand">وثائق النية والدستور</p>
+  <p class="meta">مبنية من سجل المحادثة فقط</p>
+  <nav class="doc-nav"><a href="index.html">الرئيسية</a><a href="01-نية-ومتطلبات-شاملة.html">نية شاملة</a><a href="02-نية-ومتطلبات-تنفيذية.html">نية تنفيذية</a><a href="03-دستور-موحد-شامل.html">دستور شامل</a><a href="04-دستور-موحد-تنفيذي.html">دستور تنفيذي</a></nav>
+  <p class="meta">فهرس الصفحة</p>
+  <details class="toc-wrap">
+    <summary>إظهار/إخفاء الفهرس</summary>
+    <ul class="toc"><li class="toc-l2"><a href="#h-1">1. النية في فقرة</a></li><li class="toc-l2"><a href="#h-2">2. عشرة قرارات حاكمة</a></li><li class="toc-l2"><a href="#h-3">3. أربعة وعشرون متطلباً أساسياً</a></li><li class="toc-l2"><a href="#h-4">4. ما رفضه المستخدم</a></li><li class="toc-l2"><a href="#h-5">5. التعارضات الكبرى</a></li><li class="toc-l2"><a href="#h-6">6. ما لم يحسمه السجل</a></li><li class="toc-l2"><a href="#h-7">7. معايير القبول</a></li><li class="toc-l2"><a href="#h-8">8. توصية تنفيذية</a></li></ul>
+  </details>
+</aside>
+<main>
+  <header class="doc-head">
+    <h1>وثيقة النية والمتطلبات التنفيذية</h1>
+    <p class="subtitle">خلاصة قرارات المستخدم ومعايير القبول — النسخة التنفيذية</p>
+    <p class="source-line">المصدر: سجل المحادثة JSONL · SHA-256: 1600cba9a86ab076…</p>
+  </header>
+  <blockquote><p><strong>المصدر الوحيد:</strong> <code>/home/z/Desktop/conversation_d1565ff2-8dd6-4a82-a311-711ae8298c45_full.jsonl</code></p><p><strong>بصمة المصدر (SHA-256):</strong> <code>1600cba9a86ab076101a66db801b5445a02ffb997773bb7978e2668006a31ed2</code></p><p><strong>إجمالي السجلات:</strong> 3521 · <strong>رسائل المستخدم:</strong> 302 · <strong>المدى:</strong> 2026-10-13T15:31:05Z → 2026-12-01T18:51:07Z</p><p><strong>حجم نصوص المستخدم:</strong> 203,698 حرفاً</p><p><strong>تاريخ البناء:</strong> 2026-12-02</p><p><strong>القيد المنهجي:</strong> لم يُستخدم أي مصدر خارج السجل: لا ملفات المشروع الحالية، ولا الكود، ولا الويب، ولا أي وثيقة سابقة.</p><p><strong>النسخة:</strong> 1.0 — مختصرة، مع إحالات سريعة إلى step.</p></blockquote><hr><h2 id="h-1">1. النية في فقرة</h2><p>أراد المستخدم نظاماً أرشيفياً موحداً للأصول الأربعة (كتاب، مخطوط، صوت، فيديو)، يقوم على النص كجامع مشترك، ويجمع بين الفهرسة الهرمية الكبرى والدقة الذرية. كل عقدة تُخزَّن مع نصها، ولكل جزء هوية ثابتة تسمح بالربط العميق والتعليق والوسم والتصنيف. ثم حسم جدولاً مستقلاً للمتون (<code>matn_nodes</code>) لأن شروحها تضخم <code>content_nodes</code>، وجعل جملة المتن سطراً وشروحها JSON، مع موديلين للمتن والشرح. وأراد للقرآن تمثيلاً مستقلاً بالرسم العثماني والإملائي. والمخطوط صفوفه صور/صفحات PDF، وعقده المشابهة للكتاب في JSONB. والوسائط نقاط زمنية. وفوق ذلك حوكمة صارمة: لا تعديل دون إذن، ولا تثبيت دون عرض، ولا تملق، وتكامل صفر خسارة على ست مراحل.</p><h2 id="h-2">2. عشرة قرارات حاكمة</h2><div class="table-wrap"><table>
+<thead><tr>
+<th>#</th>
+<th>القرار</th>
+<th>step</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>الأصول أربعة، والنص جامع مشترك.</td>
+<td>1673 · 1679</td>
+</tr>
+<tr>
+<td>2</td>
+<td>مستويان: عقد نوعية وعقد نصية مشتركة.</td>
+<td>1679</td>
+</tr>
+<tr>
+<td>3</td>
+<td>كل عقدة تُخزَّن مع نصها، لا فهرس منفصل.</td>
+<td>1681 · 1734</td>
+</tr>
+<tr>
+<td>4</td>
+<td>لكل جزء هوية ثابتة، وربط عميق، وتعليق/وسم/تصنيف ذري.</td>
+<td>1755</td>
+</tr>
+<tr>
+<td>5</td>
+<td>المخطوط صفوفه صور/صفحات PDF، وعقده المشابهة للكتاب في JSONB.</td>
+<td>2485 · 2724</td>
+</tr>
+<tr>
+<td>6</td>
+<td>جدول <code>matn_nodes</code> مستقل، جملة المتن صف، الشروح JSON، وموديلان.</td>
+<td>2776 · 2791 · 2794</td>
+</tr>
+<tr>
+<td>7</td>
+<td>القرآن مستقل، بالرسم العثماني والإملائي.</td>
+<td>2797 · 2865</td>
+</tr>
+<tr>
+<td>8</td>
+<td>لا <code>ALTER TABLE</code> في التطوير، والـEnums مطابقة.</td>
+<td>3210 · 3359</td>
+</tr>
+<tr>
+<td>9</td>
+<td>لا تعديل دون إذن، ولا تثبيت دون عرض، ولا تملق.</td>
+<td>2139 · 2584 · 2757</td>
+</tr>
+<tr>
+<td>10</td>
+<td>المسار (أ): <code>corrections.md</code> أولاً، صفر خسارة، ست مراحل.</td>
+<td>3527</td>
+</tr>
+</tbody></table></div><h2 id="h-3">3. أربعة وعشرون متطلباً أساسياً</h2><div class="table-wrap"><table>
+<thead><tr>
+<th>ID</th>
+<th>المتطلب</th>
+<th>step</th>
+<th>الحالة</th>
+</tr></thead><tbody>
+<tr>
+<td>R-001</td>
+<td>تنظيم المحتوى استراتيجياً</td>
+<td>1607</td>
+<td>صريح</td>
+</tr>
+<tr>
+<td>R-002</td>
+<td>الجمع بين الفهرسة الكبرى والذرية</td>
+<td>1607</td>
+<td>صريح</td>
+</tr>
+<tr>
+<td>R-006</td>
+<td>الفلسفة التأسيسية</td>
+<td>1662</td>
+<td>اعتماد صريح</td>
+</tr>
+<tr>
+<td>R-009</td>
+<td>الأصول الأربعة</td>
+<td>1673</td>
+<td>صريح</td>
+</tr>
+<tr>
+<td>R-010</td>
+<td>لكل أصل نص</td>
+<td>1673</td>
+<td>صريح</td>
+</tr>
+<tr>
+<td>R-011</td>
+<td>النص هو الجامع المشترك الأعظم</td>
+<td>1679</td>
+<td>صريح</td>
+</tr>
+<tr>
+<td>R-012</td>
+<td>مستويان من العقد</td>
+<td>1679</td>
+<td>صريح</td>
+</tr>
+<tr>
+<td>R-014</td>
+<td>تخزين كل عقدة مع نصها</td>
+<td>1681</td>
+<td>صريح</td>
+</tr>
+<tr>
+<td>R-017</td>
+<td>هوية رقمية ثابتة لكل جزء</td>
+<td>1755</td>
+<td>اعتماد صريح</td>
+</tr>
+<tr>
+<td>R-018</td>
+<td>الربط العميق والإحالة الأكاديمية</td>
+<td>1755</td>
+<td>اعتماد صريح</td>
+</tr>
+<tr>
+<td>R-019</td>
+<td>تعليق وتصنيف ووسم مستقل</td>
+<td>1755</td>
+<td>اعتماد صريح</td>
+</tr>
+<tr>
+<td>R-020</td>
+<td>الربط المتصالب بين الأصول</td>
+<td>1755</td>
+<td>اعتماد صريح</td>
+</tr>
+<tr>
+<td>R-028</td>
+<td>صفوف المخطوط صور/صفحات PDF</td>
+<td>2485</td>
+<td>صريح</td>
+</tr>
+<tr>
+<td>R-030</td>
+<td>عقد الكتاب صفوف وعقد المخطوط المشابهة في JSONB</td>
+<td>2724</td>
+<td>صريح</td>
+</tr>
+<tr>
+<td>R-032</td>
+<td>جدول matn_nodes مستقل</td>
+<td>2776</td>
+<td>اعتماد بعد نقاش</td>
+</tr>
+<tr>
+<td>R-034</td>
+<td>جملة المتن صف والشروح JSON</td>
+<td>2791</td>
+<td>صريح</td>
+</tr>
+<tr>
+<td>R-035</td>
+<td>موديلان للمتن والشرح</td>
+<td>2794</td>
+<td>اعتماد بعد نقاش</td>
+</tr>
+<tr>
+<td>R-041</td>
+<td>الرسم العثماني والإملائي</td>
+<td>2865</td>
+<td>صريح</td>
+</tr>
+<tr>
+<td>R-046</td>
+<td>لا ALTER TABLE في التطوير</td>
+<td>3210</td>
+<td>تصحيح</td>
+</tr>
+<tr>
+<td>R-048</td>
+<td>مطابقة Enums</td>
+<td>3359</td>
+<td>صريح</td>
+</tr>
+<tr>
+<td>R-050</td>
+<td>لا تعديل دون إذن</td>
+<td>2139</td>
+<td>تصحيح</td>
+</tr>
+<tr>
+<td>R-055</td>
+<td>ملف التصحيحات فارغ ويُبنى معاً</td>
+<td>2511</td>
+<td>صريح</td>
+</tr>
+<tr>
+<td>R-065</td>
+<td>المسار (أ)</td>
+<td>3527</td>
+<td>اعتماد صريح</td>
+</tr>
+<tr>
+<td>R-067</td>
+<td>ست مراحل وتوقف بعد كل مرحلة</td>
+<td>3527</td>
+<td>صريح</td>
+</tr>
+</tbody></table></div><blockquote><p>التفاصيل والاقتباسات الكاملة في الوثيقة الشاملة، القسم 5.</p></blockquote><h2 id="h-4">4. ما رفضه المستخدم</h2><div class="table-wrap"><table>
+<thead><tr>
+<th>step</th>
+<th>الرفض</th>
+<th>البديل</th>
+</tr></thead><tbody>
+<tr>
+<td>298</td>
+<td>قواعد المساعد</td>
+<td>المستخدم يضع القواعد.</td>
+</tr>
+<tr>
+<td>1772</td>
+<td>التاريخ قبل PostgreSQL</td>
+<td>حذفه.</td>
+</tr>
+<tr>
+<td>1826</td>
+<td>مخرج جزئي</td>
+<td>مخرج شامل.</td>
+</tr>
+<tr>
+<td>2139</td>
+<td>تعديل دون إذن</td>
+<td>إذن مسبق.</td>
+</tr>
+<tr>
+<td>2511</td>
+<td>بناء التصحيحات منفرداً</td>
+<td>بناء تفاعلي.</td>
+</tr>
+<tr>
+<td>2584</td>
+<td>تثبيت دون عرض</td>
+<td>عرض أولاً.</td>
+</tr>
+<tr>
+<td>2605</td>
+<td>جدول للترتيب فقط</td>
+<td>جدول شامل.</td>
+</tr>
+<tr>
+<td>2794</td>
+<td>خلط المتن بالكتاب</td>
+<td>عقد مميز للمتن.</td>
+</tr>
+<tr>
+<td>2804</td>
+<td>انقسام محرك الاستوديو</td>
+<td><code>matn_nodes</code> مثل <code>content_nodes</code>.</td>
+</tr>
+<tr>
+<td>3210</td>
+<td><code>ALTER TABLE</code></td>
+<td>DDL نظيف.</td>
+</tr>
+<tr>
+<td>3645</td>
+<td>أي تعديل</td>
+<td>مقارنة فقط.</td>
+</tr>
+</tbody></table></div><h2 id="h-5">5. التعارضات الكبرى</h2><div class="table-wrap"><table>
+<thead><tr>
+<th>التعارض</th>
+<th>الحل</th>
+</tr></thead><tbody>
+<tr>
+<td><code>content_nodes</code> أم <code>matn_nodes</code>؟</td>
+<td><code>matn_nodes</code> مستقل، مع تسجيل المتن في الأصل و<code>content_nodes</code>.</td>
+</tr>
+<tr>
+<td>عقد الكتاب صفوف وعقد المخطوط JSONB؟</td>
+<td>نعم: الكتاب صفوف، المخطوط المشابه JSONB.</td>
+</tr>
+<tr>
+<td>النص جامع أم الوسائط نقاط زمنية؟</td>
+<td>النص جامع في المحرر، والوسائط نقاط زمنية في التخزين.</td>
+</tr>
+<tr>
+<td>القرآن داخل <code>content_nodes</code> أم مستقل؟</td>
+<td>مستقل، برسمين.</td>
+</tr>
+<tr>
+<td>لا تعديل دون إذن مقابل تعديل سابق؟</td>
+<td>القاعدة صارت ملزمة.</td>
+</tr>
+<tr>
+<td>ترتيب الأجزاء؟</td>
+<td>الفلسفة، المعجم، قاعدة البيانات، الاستوديو، ADRs.</td>
+</tr>
+<tr>
+<td>التصحيحات لقاعدة البيانات أم لكل المشروع؟</td>
+<td>لكل الطبقات.</td>
+</tr>
+<tr>
+<td>المتن نثر أم نظم؟</td>
+<td>يستوعب الاثنين.</td>
+</tr>
+</tbody></table></div><h2 id="h-6">6. ما لم يحسمه السجل</h2><ol><li>الحد بين صفوف <code>content_nodes</code> وJSONB.</li><li>المفاتيح والعلاقات بين <code>content_nodes</code> و<code>matn_nodes</code> و<code>quran_ayahs</code>.</li><li>تفاصيل الجداول الـ11 وأعمدتها.</li><li><code>Two-Tier Architecture</code>.</li><li><code>Unified Node Contract</code> / <code>INodeContract</code>.</li><li>نصوص <code>ADR-001</code> إلى <code>ADR-016</code>.</li><li>فروق الروايات.</li><li>آلية الإدخال.</li><li>تصميم الاستوديو التفصيلي.</li><li>رتب العقد الكاملة لكل أصل.</li><li>عتبة التفكيك العامة.</li><li>ربط النص المفرغ بنقاط الوسائط.</li></ol><h2 id="h-7">7. معايير القبول</h2><ul><li>[ ] الأصول الأربعة ممثلة.</li><li>[ ] النص جامع، مع عقد نوعية ومشتركة.</li><li>[ ] كل عقدة مخزنة مع نصها.</li><li>[ ] هوية ثابتة وربط عميق لكل جزء.</li><li>[ ] تعليق/وسم/تصنيف على مستوى الفقرة/السطر.</li><li>[ ] ربط متصالب بين الأصول.</li><li>[ ] <code>matn_nodes</code> مستقل، وجملة المتن صف، والشروح JSON.</li><li>[ ] موديلان للمتن والشرح، والمتن يشارك الكتاب/المخطوط ويتميز.</li><li>[ ] القرآن مستقل بالرسمين.</li><li>[ ] المخطوط صور/صفحات، والفوليو/الوجه الواحد، والصفحة عقدة محتملة.</li><li>[ ] عقد المخطوط المشابهة في JSONB، وعقد الكتاب صفوف.</li><li>[ ] الوسائط نقاط زمنية.</li><li>[ ] لا <code>ALTER TABLE</code>، والـEnums مطابقة.</li><li>[ ] لا تعديل دون إذن، ولا تثبيت دون عرض، ولا تملق.</li><li>[ ] التصحيحات شاملة، بجدول لكل جزء وصف لكل استدراك.</li><li>[ ] التكامل صفر خسارة، ست مراحل، توقف بعد كل مرحلة، حفظ الترويسة، منع التلخيص، &gt;2600 سطر.</li><li>[ ] المواد غير المحسومة معلنة، لا منسوبة إلى المستخدم.</li></ul><h2 id="h-8">8. توصية تنفيذية</h2><ol><li><strong>اعتمد الدستور المستخرج</strong> كمرجع للنية، لا كنص DDL نهائي.</li><li><strong>أبقِ المواد المؤجلة</strong> في ملحق تقني منفصل حتى يحسمها المستخدم.</li><li><strong>ابدأ بحسم G-01 وG-02</strong> (الحد بين الصفوف وJSONB، وعلاقات الجداول) لأنهما يمنعان تجميد الـDDL.</li><li><strong>لا تعامل <code>corrections.md</code> كنية مستخدم</strong>؛ هي وعاء تنفيذي تأثر بقرارات المستخدم، لكن كثيراً من نصوصها نموذجية.</li><li><strong>استخدم الوثيقة الشاملة</strong> كسجل تتبع عند أي تعديل لاحق: كل بند له step.</li></ol><blockquote><p><strong>ملاحظة:</strong> النسخة الكاملة (76 متطلباً + كل رسائل المستخدم) في <code>01-نية-ومتطلبات-شاملة.md</code>.</p></blockquote>
+  <footer>
+    هذه الوثيقة مبنية من سجل المحادثة فقط. راجع <code>README.md</code> للمنهج والقيود.
+    <p><a href="#top">العودة إلى أعلى الصفحة</a></p>
+  </footer>
+</main>
+</div>
+<script>
+(function () {
+  function syncToc() {
+    var d = document.querySelector('details.toc-wrap');
+    if (!d) return;
+    d.open = window.matchMedia('(min-width: 901px)').matches;
+  }
+  syncToc();
+  window.addEventListener('resize', syncToc);
+})();
+</script>
+</body>
+</html>

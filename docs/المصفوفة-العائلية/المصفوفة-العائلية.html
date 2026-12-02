@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كشف Entity المجرد — الكشف الشامل</title>
+<style>
+:root{--bg:#f7f7f5;--fg:#1f2933;--muted:#52606d;--line:#d9e2ec;--accent:#1f6feb;--code:#f0f3f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.9}
+main{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+h1,h2,h3,h4{line-height:1.4;color:#102a43;margin:1.6em 0 .6em}
+h1{font-size:2rem;border-bottom:3px solid var(--accent);padding-bottom:.3em}
+h2{font-size:1.5rem;border-bottom:1px solid var(--line);padding-bottom:.2em}
+h3{font-size:1.2rem}
+p,li{font-size:1.02rem}
+a{color:var(--accent)}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:.9em;direction:ltr;unicode-bidi:embed}
+pre{background:#0f172a;color:#e2e8f0;padding:16px;border-radius:10px;overflow:auto;direction:ltr;text-align:left}
+pre code{background:transparent;color:inherit;padding:0}
+table{width:100%;border-collapse:collapse;margin:16px 0;background:#fff;font-size:.92rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+th{background:#e8eef7;color:#102a43;font-weight:700}
+tr:nth-child(even) td{background:#fbfcfe}
+blockquote{margin:16px 0;padding:10px 16px;border-right:4px solid var(--accent);background:#eef4ff;color:#243b53}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+ul,ol{padding-right:1.4em}
+@media print{body{background:#fff}main{max-width:none}}
+</style>
+</head>
+<body><main>
+<h1>المصفوفة العائلية الموحّدة لأصول <code>Entity</code></h1>
+<blockquote><p><strong>النطاق:</strong> <code>Book</code> · <code>Manuscript</code> · <code>Audio</code> · <code>Video</code> والأب <code>Entity</code>، الحالة الحالية عبر الكشوف الأربعة + كشف Entity. <strong>الرموز:</strong> <code>[حقيقة]</code> من الكشوف · <code>[استنتاج]</code> تحليلي · <code>[توصية]</code> قرار. <strong>القاعدة:</strong> لا إعادة اشتقاق؛ git للحسم فقط. لا Patch.</p></blockquote>
+<p>---</p>
+<h2>1. الملخص التنفيذي</h2>
+<ol>
+<li><code>[حقيقة]</code> <strong><code>Entity</code> يعلن 49 عضواً فعّالاً</strong>: 5 سمات، 3 خصائص، 3 hooks، 10 دوال، 12 علاقة، 13 دالة مساعدة، 3 scopes.</li>
+<li><code>[حقيقة]</code> <strong>التظليل الوظيفي 6/196 = 3.06%</strong>: <code>$fillable</code> في الأبناء الأربعة، <code>HasFactory</code> في Book، <code>versions()</code> في Manuscript. وبإضافة docblocks: 10/236 = 4.24%.</li>
+<li><code>[توصية]</code> <strong>0 أعضاء ينتقلون إلى <code>Entity</code></strong>: <code>$table</code> و<code>$fillable</code> بقيم مختلفة، ولا دالة مشتركة في 3 ملفات مثالية.</li>
+<li><code>[حقيقة]</code> <strong>الملكية: 147 حقلاً</strong> — 86 مالكاً، 44 مكرراً، <strong>5 متنازعة</strong>، 12 غائباً.</li>
+<li><code>[حقيقة]</code> <strong>البوليمورفي: 21 قيمة</strong> — 6 مستخدمة فعلياً، 14 غير مستخدمة كقيمة morph، و1 مسموحة بلا استهلاك.</li>
+<li><code>[حقيقة]</code> <strong>التماثل: 8 فجوات 3/4</strong> — 2 بقرار، 6 بإهمال.</li>
+<li><code>[حقيقة]</code> <strong>الزمن: 100 صفاً / 23 قدرة</strong> — 43 متسقاً، 31 drift، 18 غائباً، 8 غير متاح.</li>
+<li><code>[حقيقة]</code> <strong>أخطر فجوة علائقية:</strong> <code>book_id</code> و<code>audio_id</code> أعمدة FK بلا <code>belongsTo</code>/<code>hasMany</code> في أي طرف.</li>
+<li><code>[حقيقة]</code> <strong>التراث:</strong> <code>BookChild</code>/<code>AudioSegment</code>/<code>VideoSegment</code> حُذفت 2026-10-13، بلا جداول SQL، والبديل <code>ContentNode</code>.</li>
+<li><code>[توصية]</code> <strong>لا تغيير على <code>Entity</code> الآن</strong>؛ القرارات المعلّقة تخص <code>status</code>/<code>transcription_status</code> والعلاقات اليتيمة، لا نقل أعضاء.</li>
+</ol>
+<p>---</p>
+<h2>2. خريطة العائلة</h2>
+<pre><code>Entity (abstract)
+├── Book ──book_id (nullable, SET NULL)──► Manuscript
+│                                      ✗ لا Manuscript::book()
+│                                      ✗ لا Book::manuscripts()
+├── Audio ─audio_id (nullable, SET NULL)─► Video
+│                                      ✗ لا Video::audio()
+│                                      ✗ لا Audio::videos()
+├── Book ──book_id──► Audio / Video     (أعمدة فقط)
+└── الأشقاء عبر ContentNode/Version/Pivots (polymorphic)</code></pre>
+<ul>
+<li><code>[حقيقة]</code> لا توجد علاقة Eloquent بين <code>Book</code> و<code>Manuscript</code>، ولا بين <code>Audio</code> و<code>Video</code>؛ الأعمدة في المخطط فقط.</li>
+<li><code>[حقيقة]</code> الحذف: soft delete لا يمس الـFK؛ force delete يجعله <code>NULL</code>؛ لا cascade/restrict.</li>
+<li><code>[حقيقة]</code> العلاقات الأفقية عبر <code>content_nodes</code>, <code>versions</code>, <code>taggables</code>, <code>categorizables</code>, <code>collectables</code>, <code>seriables</code>, <code>authorables</code>, <code>bookables</code>, <code>comments</code>, <code>notes</code>, <code>activities</code>, <code>deletions</code>.</li>
+</ul>
+<p>---</p>
+<h2>3. الوراثة والتظليل</h2>
+<p><code>[حقيقة]</code> سطح <code>Entity</code>: 49 عضواً. <code>inheritance.csv</code>: 236 صفاً (190 موروثاً، 10 مظلَّلاً، 36 خاصاً).</p>
+<table><thead><tr><th>الابن</th><th>العضو المظلَّل</th><th>الأثر</th></tr></thead><tbody>
+<tr><td>Book</td><td><code>$fillable</code></td><td>استبدال قائمة الأب (10 مفاتيح)</td></tr>
+<tr><td>Book</td><td><code>HasFactory</code></td><td>تكرار حرفي يحجب تخصيص الأب</td></tr>
+<tr><td>Manuscript</td><td><code>$fillable</code></td><td>51 مفتاحاً تحلّ محل مفتاحَي الأب</td></tr>
+<tr><td>Manuscript</td><td><code>versions()</code></td><td><code>hasMany</code> + <code>self::class</code> تخالف morphMap alias <code>manuscript</code> → صفر نتائج</td></tr>
+<tr><td>Audio</td><td><code>$fillable</code></td><td>استبدال كامل</td></tr>
+<tr><td>Video</td><td><code>$fillable</code></td><td>استبدال كامل</td></tr>
+<tr><td>الأربعة</td><td><code>docblock</code></td><td>توثيق لا سلوك</td></tr>
+</tbody></table>
+<p><code>[استنتاج]</code> إضافة دلالية: <code>Manuscript</code> يعلن المفتاح <code>notes</code> في <code>$fillable</code> و<code>Entity</code> يعلن علاقة <code>notes()</code>؛ السمة قد تحجب العلاقة عند تحميل العمود.</p>
+<p><code>[توصية]</code> <code>$fillable</code> و<code>$table</code> يبقيان في الأبناء؛ لا نقل إلى <code>Entity</code>.</p>
+<p>---</p>
+<h2>4. الملكية الحقلية</h2>
+<p><code>[حقيقة]</code> <code>ownership.csv</code>: <strong>147 صفاً</strong> (135 حقلاً + 12 غائباً): 86 مالكاً، 44 مكرراً، <strong>5 متنازعة</strong>، 12 غائباً.</p>
+<h3>أخطر الحالات</h3>
+<table><thead><tr><th>الحقل</th><th>الحالة</th><th>المالك/الملاحظة</th></tr></thead><tbody>
+<tr><td><code>duration</code></td><td><strong>غائب</strong></td><td>لا عمود؛ accessor فوق <code>duration_ms</code> في Audio/Video</td></tr>
+<tr><td><code>duration_ms</code></td><td>مكرر</td><td><code>audios</code> + <code>videos</code></td></tr>
+<tr><td><code>transcription_status</code></td><td><strong>متنازع</strong></td><td><code>audios</code>/<code>videos</code> (4 قيم) مقابل <code>content_nodes</code> (5 قيم)</td></tr>
+<tr><td><code>status</code></td><td><strong>متنازع</strong></td><td>7 قيم كتب، 6 صوت/فيديو، 5 مخطوطات</td></tr>
+<tr><td><code>book_id</code></td><td>متنازع</td><td><code>manuscripts</code> + <code>audios</code> + <code>videos</code> بلا علاقات</td></tr>
+<tr><td><code>audio_id</code></td><td>متنازع</td><td><code>videos</code> فقط، بلا علاقة/<code>fillable</code>، 0/100</td></tr>
+<tr><td><code>series_id</code></td><td>متنازع</td><td>عمود <code>audios</code>/<code>videos</code> + pivot <code>seriables</code></td></tr>
+<tr><td><code>canonical_urn</code></td><td>مكرر</td><td>5 جداول + <code>versions</code>، بلا مستهلك</td></tr>
+<tr><td><code>segments_count</code></td><td>مكرر</td><td><code>audios</code> + <code>videos</code>، بلا مُزامِن</td></tr>
+<tr><td><code>thumbnail_path</code>/<code>stream_url</code></td><td>عمود ميت</td><td>بلا مستهلك في الكود</td></tr>
+</tbody></table>
+<p><code>[توصية]</code> لا تُعاد الحقول إلى <code>Entity</code>؛ تُحسم الملكية في <code>content_nodes</code> مقابل الأصول.</p>
+<p>---</p>
+<h2>5. البوليمورفي</h2>
+<p><code>[حقيقة]</code> <code>polymorphic.csv</code>: 21 قيمة.</p>
+<ul>
+<li><strong>مستخدمة فعلياً (6):</strong> <code>book</code>, <code>manuscript</code>, <code>audio</code>, <code>video</code>, <code>content_node</code>, <code>matn_node</code>.</li>
+<li><strong>غير مستخدمة كقيمة morph (14):</strong> <code>tag</code>, <code>category</code>, <code>activity</code>, <code>comment</code>, <code>note</code>, <code>deletion</code>, <code>collection</code>, <code>series</code>, <code>author</code>, <code>booker</code>, <code>publisher</code>, <code>topic</code>, <code>shelf</code>, <code>version</code> — تُستخدم أطرافاً/أهدافاً لا أنواعاً.</li>
+<li><strong>مسموحة بلا استهلاك (1):</strong> <code>quran_ayah</code>.</li>
+</ul>
+<p><code>[حقيقة]</code> قوائم القيم غير متطابقة: <code>content_nodes</code>/<code>versions</code> = 4 أنواع، <code>knowledge_links</code> = 7، وبعض الجداول بلا CHECK.</p>
+<p><code>[استنتاج]</code> <code>morphMap</code> متضخم: 14 alias لا تُكتب أبداً كقيمة نوع. <code>EntityManagerService</code> يكتب FQCN في <code>deletions</code>/<code>activities</code> بينما المراقبون يكتبون alias.</p>
+<p><code>[توصية]</code> لا تُضاف قيمة morph جديدة؛ تُوحّد كتابة alias/FQCN لاحقاً.</p>
+<p>---</p>
+<h2>6. التماثل بين الأشقاء</h2>
+<p><code>[حقيقة]</code> المصفوفة: <strong>150 صفاً × 5 أعمدة</strong> (Entity + Four). <code>[حقيقة]</code> <strong>8 فجوات 3/4</strong>.</p>
+<table><thead><tr><th>#</th><th>القدرة</th><th>المالكون (3/4)</th><th>الغائب</th><th>التصنيف</th></tr></thead><tbody>
+<tr><td>1</td><td><code>code</code></td><td>Manuscript/Audio/Video</td><td>Book</td><td><strong>إهمال</strong></td></tr>
+<tr><td>2</td><td><code>language_id</code></td><td>Manuscript/Audio/Video</td><td>Book</td><td>قرار (لغات الكتاب مختلفة)</td></tr>
+<tr><td>3</td><td><code>abstract</code></td><td>Book/Audio/Video</td><td>Manuscript</td><td><strong>إهمال</strong></td></tr>
+<tr><td>4</td><td><code>is_featured</code></td><td>Book/Audio/Video</td><td>Manuscript</td><td><strong>إهمال</strong></td></tr>
+<tr><td>5</td><td><code>subtitle</code></td><td>Book/Audio/Video</td><td>Manuscript</td><td><strong>إهمال</strong></td></tr>
+<tr><td>6</td><td><code>copyright_status</code></td><td>Book/Audio/Video</td><td>Manuscript</td><td><strong>إهمال</strong></td></tr>
+<tr><td>7</td><td><code>license_type</code></td><td>Book/Audio/Video</td><td>Manuscript</td><td><strong>إهمال</strong></td></tr>
+<tr><td>8</td><td><code>book_id</code></td><td>Manuscript/Audio/Video</td><td>Book</td><td>قرار (الجذر)</td></tr>
+</tbody></table>
+<p><code>[توصية]</code> الفجوات الست «بإهمال» تحتاج قراراً معمارياً، لا إصلاحاً فورياً.</p>
+<p>---</p>
+<h2>7. الانحراف الزمني</h2>
+<p><code>[حقيقة]</code> <code>timeline-drift.csv</code>: 100 صفاً / 23 قدرة — 43 متسقاً، 31 drift، 18 غائباً، 8 غير متاح.</p>
+<table><thead><tr><th>الحدث</th><th>التاريخ</th><th>الدليل</th></tr></thead><tbody>
+<tr><td><code>status</code> للأربعة معاً</td><td>2026-10-13</td><td><code>91af14f</code></td></tr>
+<tr><td><code>nodes()</code>/<code>children()</code> في <code>Entity</code></td><td>2026-09-30</td><td><code>ddf0011</code></td></tr>
+<tr><td><code>content_nodes</code> (الجيل الثاني)</td><td>2026-10-04</td><td><code>5563536</code></td></tr>
+<tr><td>حذف <code>BookChild</code>/<code>AudioSegment</code>/<code>VideoSegment</code></td><td>2026-10-13</td><td><code>85f84fe</code></td></tr>
+<tr><td><code>book_id</code> (Manuscript)</td><td>2026-11-29</td><td><code>310b7de</code></td></tr>
+<tr><td><code>audio_id</code> (Video)</td><td>2026-11-29</td><td><code>310b7de</code></td></tr>
+<tr><td><code>duration_ms</code> (Audio/Video)</td><td>2026-11-30</td><td><code>651b24e</code></td></tr>
+</tbody></table>
+<p><code>[حقيقة]</code> من حالات drift: <code>$fillable</code> في الأربعة، و<code>status</code> جيل2 خالص، و<code>book_id</code>/<code>audio_id</code> أعمدة يتيمة 2026-11-29، و<code>duration_ms</code> في Audio/Video فقط.</p>
+<p><code>[توصية]</code> لا دمج لأرقام postgre (101) مع zaidd/hassan (299/318)؛ التواريخ وُسمت بالجيل.</p>
+<p>---</p>
+<h2>8. التراث: <code>BookChild</code> / <code>AudioSegment</code> / <code>VideoSegment</code></h2>
+<p><code>[حقيقة]</code> الثلاثة حُذفت في <code>85f84fe</code> — <strong>2026-10-13 22:11</strong>.</p>
+<table><thead><tr><th>النموذج</th><th>أول ظهور</th><th>التخزين</th><th>البديل</th></tr></thead><tbody>
+<tr><td><code>BookChild</code></td><td>2025-12-29</td><td>MongoDB/<code>book_children</code></td><td><code>ContentNode</code></td></tr>
+<tr><td><code>AudioSegment</code></td><td>2026-01-07</td><td>MongoDB/<code>audio_segments</code> ثم <code>ContentNode</code></td><td><code>ContentNode</code> (<code>entity_type='audio'</code>)</td></tr>
+<tr><td><code>VideoSegment</code></td><td>2026-01-07</td><td>MongoDB/<code>video_segments</code> ثم <code>ContentNode</code></td><td><code>ContentNode</code> (<code>entity_type='video'</code>)</td></tr>
+</tbody></table>
+<p><code>[حقيقة]</code> لا جدول SQL لأي منها؛ بقي كود ميت: <code>MongoIndexSeeder</code> + اختبارات Dusk + أسماء seeder.</p>
+<p><code>[توصية]</code> لا يُدمج أي عضو منها في <code>Audio</code>/<code>Video</code>/<code>Book</code>.</p>
+<p>---</p>
+<h2>9. محتوى <code>content_nodes</code></h2>
+<table><thead><tr><th>الحقل</th><th>الأصل</th><th>العقدة</th><th>الحكم</th></tr></thead><tbody>
+<tr><td><code>folio_number</code></td><td>—</td><td><code>content_nodes</code> + <code>metadata</code></td><td>ملك العقدة</td></tr>
+<tr><td><code>page_number</code></td><td>—</td><td><code>content_nodes</code> + <code>metadata</code></td><td>ملك العقدة</td></tr>
+<tr><td><code>transcription_status</code></td><td><code>audios</code>/<code>videos</code> (4 قيم)</td><td><code>content_nodes</code> (5 قيم)</td><td><strong>متنازع</strong></td></tr>
+<tr><td><code>duration_ms</code></td><td><code>audios</code>/<code>videos</code></td><td>—</td><td>ملك الأصل</td></tr>
+<tr><td><code>segments_count</code></td><td><code>audios</code>/<code>videos</code></td><td>—</td><td>ملك الأصل</td></tr>
+<tr><td><code>canonical_urn</code></td><td>كل الأصول</td><td><code>content_nodes</code>/<code>versions</code></td><td>مكرر</td></tr>
+<tr><td><code>path</code></td><td>—</td><td><code>content_nodes</code></td><td>ملك العقدة</td></tr>
+</tbody></table>
+<p><code>[توصية]</code> إبقاء <code>duration_ms</code>/<code>segments_count</code> في الأصول، وحقول الصفحة/اللوحة في العقدة؛ فصل <code>transcription_status</code> بالمعنى.</p>
+<p>---</p>
+<h2>10. الحد الفاصل المقترح</h2>
+<h3>ينتقل إلى <code>Entity</code></h3>
+<p><strong>لا شيء.</strong> <code>[حقيقة]</code> لا عضو مشترك في 3 ملفات مثالية أو أكثر باستثناء <code>$fillable</code> و<code>$table</code>، وكلاهما بقيم مختلفة/تظليل.</p>
+<h3>يبقى في الابن</h3>
+<table><thead><tr><th>العضو</th><th>السبب</th></tr></thead><tbody>
+<tr><td><code>$table</code></td><td>كل ابن له جدول مختلف</td></tr>
+<tr><td><code>$fillable</code></td><td>قائمة مختلفة؛ نقلها يكسر التعبئة</td></tr>
+<tr><td>accessors (<code>getDisplayName</code>, <code>getDuration<em></code>, <code>getPages</em></code>, <code>isAncient</code>…)</td><td>خاصة بالمجال</td></tr>
+<tr><td><code>book_id</code>/<code>audio_id</code></td><td>مفاتيح تبعية لا عمومية</td></tr>
+<tr><td><code>duration</code>/<code>thumbnail</code>/<code>transcription</code></td><td>حقول/عقد مجال</td></tr>
+</tbody></table>
+<h3>يجب ألا ينتقل</h3>
+<p><code>book_id</code> · <code>audio_id</code> · <code>videos()</code> · <code>book()</code> · <code>segments()</code> · أي عضو من <code>BookChild</code>/<code>AudioSegment</code>/<code>VideoSegment</code>.</p>
+<p>---</p>
+<h2>11. المخاطر والقرارات</h2>
+<table><thead><tr><th>#</th><th>الخطر</th><th>الأثر</th><th>القرار</th></tr></thead><tbody>
+<tr><td>R1</td><td><code>Book→Manuscript</code> و<code>Audio→Video</code> بلا علاقات</td><td>لا traverse، يتامى عند الحذف</td><td>معلّق: إضافة علاقات أم إزالة أعمدة</td></tr>
+<tr><td>R2</td><td><code>duration</code>/<code>file_size</code> في fillable بلا أعمدة</td><td>فقدان/خطأ SQL</td><td>محسوم: المثالي يستبعدهما؛ يلزم تعديل الخدمة</td></tr>
+<tr><td>R3</td><td><code>status</code> و<code>transcription_status</code> بقواميس مختلفة</td><td>نقل صف يخالف CHECK</td><td>معلّق: فصل المجال/التسمية</td></tr>
+<tr><td>R4</td><td><code>Manuscript::versions()</code> FQCN</td><td>صفر نتائج دائماً</td><td>محسوم: المثالي يستبعد المحلي</td></tr>
+<tr><td>R5</td><td><code>reviews()</code> مفقودة</td><td>كاش معطّل</td><td>معلّق: إزالة الاستدعاء أو تعريف العلاقة</td></tr>
+<tr><td>R6</td><td><code>canonical_urn</code> مكرر/ميت</td><td>تضخم بلا استهلاك</td><td>معلّق: مالك واحد</td></tr>
+<tr><td>R7</td><td>تراث MongoDB/Dusk</td><td>كود ميت</td><td>محسوم: لا دمج</td></tr>
+</tbody></table>
+<p>القرارات الكاملة في <code>قرارات.md</code>، والتعارضات في <code>contradictions.csv</code>.</p>
+<p>---</p>
+<h2>12. الأدلة والفجوات</h2>
+<h3>الأدلة</h3>
+<ul>
+<li><code>family-matrix.csv</code> — 150 صفاً × 5 أعمدة، لا خلية فارغة.</li>
+<li><code>ownership.csv</code> — 147 صفاً، 10 أعمدة، لا خلية فارغة.</li>
+<li><code>polymorphic.csv</code> — 21 صفاً × 9 أعمدة.</li>
+<li><code>inheritance.csv</code> — 236 صفاً.</li>
+<li><code>timeline-drift.csv</code> — 100 صفاً.</li>
+<li><code>parity-gaps.md</code> — 8 فجوات 3/4.</li>
+<li><code>relation-graph.md</code> — العلاقات والحذف.</li>
+<li><code>contradictions.csv</code> — 8 تعارضات، كلها بدليل.</li>
+<li><code>الحد-الفاصل.md</code> — 0 نقل إلى Entity.</li>
+<li><code>قرارات.md</code> — 6 قرارات + 4 معلّقة.</li>
+</ul>
+<h3>ما لم يُتحقق منه</h3>
+<ol>
+<li>سلوك الحذف التشغيلي لـ<code>book_id</code>/<code>audio_id</code> (لا اختبارات).</li>
+<li>وجود بيانات فعلية في collections <code>audio_segments</code>/<code>video_segments</code>.</li>
+<li>ما إذا كانت <code>transcription_status</code> في <code>content_nodes</code> مرجعاً أم نسخة.</li>
+<li>أثر <code>Entity::$fillable</code> على أبناء لم تُفحص نماذجهم.</li>
+<li>هل <code>status</code> الموحّد مطلوب أم تعدد الدورات مقصود.</li>
+</ol>
+<p><strong>لا تعديل على الكشوف أو الكود أو المستودعات.</strong></p>
+</main></body></html>

@@ -1,0 +1,137 @@
+{
+  "generated_at": "2026-12-02T01:08:25.996753",
+  "source_log": "/home/z/Desktop/conversation_d1565ff2-8dd6-4a82-a311-711ae8298c45_full.jsonl",
+  "source_log_size": 10565640,
+  "bundle": "/home/z/Documents/0-project/EntityAdapter/docs/استخراج-الملفات-الثلاثة-خام",
+  "records_total": 3521,
+  "records_relevant": 843,
+  "by_source": {
+    "MODEL": 613,
+    "USER_EXPLICIT": 219,
+    "SYSTEM": 11
+  },
+  "by_type": {
+    "PLANNER_RESPONSE": 130,
+    "USER_INPUT": 219,
+    "CODE_ACTION": 89,
+    "VIEW_FILE": 292,
+    "CHECKPOINT": 11,
+    "GREP_SEARCH": 21,
+    "RUN_COMMAND": 58,
+    "LIST_DIRECTORY": 3,
+    "GENERIC": 20
+  },
+  "date_min": "2026-10-13T19:19:16Z",
+  "date_max": "2026-12-01T18:49:19Z",
+  "filter_terms": [
+    "entity_database_content_blueprint.md",
+    "entity_database_content_blueprint_corrections_draft.md",
+    "entity_database_content_blueprint_corrections.md",
+    "CONSTITUTION.md",
+    "rules.md",
+    "SESSION_HANDOVER_EntityAdapter.md",
+    "INodeContract",
+    "UnifiedNodeContract",
+    "العقد البرمجي الموحد",
+    "ADR-015",
+    "ADR-016",
+    "matn_nodes",
+    "quran_ayahs",
+    "two-tier",
+    "Two-Tier",
+    "الطبقتين المعرفية",
+    "canonical_urn",
+    "NodeContentPayload"
+  ],
+  "formats": [
+    "jsonl",
+    "json",
+    "md",
+    "html",
+    "csv",
+    "txt",
+    "sqlite"
+  ],
+  "files": [
+    {
+      "path": "analysis/h4-verdict.md",
+      "bytes": 3582,
+      "sha256": "5286e2f64fea799073f6dce1914164303a9eed76dbf032729a732894c1854e95"
+    },
+    {
+      "path": "analysis/queries.sql",
+      "bytes": 712,
+      "sha256": "adcaa940e37dba4b797838856a2aed6f47b800a51d2bfc9d7e68845268273424"
+    },
+    {
+      "path": "analysis/timeline.md",
+      "bytes": 210604,
+      "sha256": "180c803d80bca4c3accf6394c644fcf232d20617b94644ef996a224c8f41defc"
+    },
+    {
+      "path": "analysis/verification.md",
+      "bytes": 4437,
+      "sha256": "2a2b02ead423c4432da20cbbaa3ec496f712384798161bf15053e1684754e276"
+    },
+    {
+      "path": "exports/index.csv",
+      "bytes": 249384,
+      "sha256": "2697cec81429a7b163758ede88444749f64d1f712d025b7265309285192fcc0f"
+    },
+    {
+      "path": "exports/relevant.csv",
+      "bytes": 8828673,
+      "sha256": "36312b40b38c33c0a6c98734c03fa6a4a70a7875da2d5c4ace591fb5b0e07ee3"
+    },
+    {
+      "path": "exports/relevant.html",
+      "bytes": 10562312,
+      "sha256": "9f2a31bc8e70b62284fe587bfc214a8a574182aca89d5378175deff40a3fadeb"
+    },
+    {
+      "path": "exports/relevant.json",
+      "bytes": 4490875,
+      "sha256": "bae97f3ed6a445b65c35f963e0f59b0f5a1fbe3eb02c15859a5917eba2adf858"
+    },
+    {
+      "path": "exports/relevant.jsonl",
+      "bytes": 4454000,
+      "sha256": "528fb6d945cec1772a8a99362f0a01627e531d822c21d83913665f76733d0a3f"
+    },
+    {
+      "path": "exports/relevant.md",
+      "bytes": 8908639,
+      "sha256": "90c158c31c5d4f3e95a1fb93e150299d337c558f7f2d9b3f7dad74320eb0a3a4"
+    },
+    {
+      "path": "exports/relevant.sqlite",
+      "bytes": 11001856,
+      "sha256": "197564bc67c41cf3b52ae118e232d26e113e426d2ae3b862f2b4072d922e72d3"
+    },
+    {
+      "path": "exports/relevant.txt",
+      "bytes": 4706740,
+      "sha256": "c850eb1a385857f13d46713789320aff9a50c590e98806eec7dff59d9d52b23d"
+    },
+    {
+      "path": "source/conversation_full.jsonl",
+      "bytes": 10565640,
+      "sha256": "1600cba9a86ab076101a66db801b5445a02ffb997773bb7978e2668006a31ed2"
+    },
+    {
+      "path": "source/entity_database_content_blueprint.md",
+      "bytes": 98928,
+      "sha256": "f4e0abd5b920e29dba9c3a23df9da9ea7d3e97798815d842bcb26774cf0c912b"
+    },
+    {
+      "path": "source/entity_database_content_blueprint_corrections.md",
+      "bytes": 228396,
+      "sha256": "ec3ad8263221adc46da8046fcb7d100fbc79695dd5744fb7704d78b04adbb048"
+    },
+    {
+      "path": "source/entity_database_content_blueprint_corrections_draft.md",
+      "bytes": 220904,
+      "sha256": "6b7afb54a5e09f348c396e01b4fec19cef570cd2e66a4964bf3691791eb7c1f4"
+    }
+  ]
+}

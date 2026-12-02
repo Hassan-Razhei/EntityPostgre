@@ -1,0 +1,652 @@
+@@ -218,26 +218,631 @@
+ 
+ > [!IMPORTANT]
+ > **استثناء المتون التأسيسية من عتبة التفكيك (The Matn Decomposition Exception):**  
+-> تُستثنى المتون التأسيسية المستقرة في سجل `matn_nodes` من قاعدة التوقف عند الفصل؛ حيث يُسمح بتفكيك المتن المعياري ذرياً إلى مستوى **(الجملة النثرية / البيت الشعري)** كأسطر فيزيائية مستقلة، لكونه يمثل الأصل الحاكم والمحور الثابت الذي تُربط به وتُقارن عليه شروح الأئمة وحواشيهم في شاشات المقارنة المتزامنة.
+-
+----
+-
+-## 1.5 عقيدة "قابلية العنونة المطلقة" (Universal Addressability)
+-أن يمتلك كل جزء في المنصة — بدءاً من الباب والفصل واللوحة والمشهد، ونزولاً إلى **الفقرة المفردة، وبيت الشعر، والحاشية، واللحظة الزمنية، والآية، وجملة المتن** — **هوية رقمية ومعرفاً ثابتاً (Deterministic Anchor ID / Canonical URI)**، يُمكّن الباحث والنظام من:
+-1. **الإحالة برابط قطعي دائم (Deep Linking & Academic Citation)** إلى أدق تفاصيل المتن.
+-2. **التعليق والتصنيف والوسم المستقل (Independent Anchoring)** دون حشو متن الأصل أو تشويهه.
+-3. **الربط المتصالب الفائق بين الأصول (Cross-Entity Scholarly Linking)** كربط دقيقة صوتية بفقرة في كتاب أو لوحة في مخطوط أو بيت في متن.
+-
+----
+-
+-## 📋 5. جدول استدراك الجزء الأول: الفلسفة والرؤية التأسيسية (الأسطر 22 – 65)
+-
+-| # | الخلل | بيان الخلل | التصحيح | الخطوة العملية |
+-| :---: | :--- | :--- | :--- | :--- |
+-| 1 | **الأسطر (32 – 41):**<br>المبحث 1.2 [الأصول الأربعة وجامعها المعرفي]. | حصر المنظومة المعرفية في أربعة أصول مسطحة، وتجاهل **معمارية الطبقتين (Two-Tier Architecture)**، مما طمس التمايز السيادي بين "السجلات المعيارية الحاكمة" (المصحف الشريف والمتون) وسائر "الأصول التفسيرية والتطبيقية". | إعادة صياغة المبحث ليؤصل **معمارية الطبقتين**:<br>1. **الطبقة الأولى (السجلات المعيارية الحاكمة):** المصحف الشريف (`quran_ayahs`) والمتون التأسيسية (`matn_nodes`) مع تقرير أصلها الوجودي: («كل متن كتاب أو مخطوط...»).<br>2. **الطبقة الثانية (الأصول التفسيرية الأربعة):** الكتب، المخطوطات، الصوت، والفيديو الدائرة فلكياً حول نصوص الطبقة الأولى. | إعادة صياغة المبحث 1.2 ليرسخ معمارية الطبقتين ويبرز موقع السجلات المعيارية الحاكمة وعلاقتها بالأصول التفسيرية الأربعة. |
+-| 2 | **السطر 46:**<br>المبحث 1.3 [البعد الثالث للعقدة في قاعدة البيانات]. | حصر البعد الفيزيائي للعقدة كـ "سطر في جدول `content_nodes` الموحد" فقط، مما يوقع تناقضاً مع وجود جداول السجلات المعيارية (`quran_ayahs` و `matn_nodes`)، ويغفل مفهوم **"العقد البرمجي الموحد" (The Unified Node Contract)**. | تصحيح البعد الثالث ليرتكز على **العقد البرمجي الموحد (Unified Node Contract)**: العقدة هي السطر الملتزم بنفس العقد البرمجي الموحد، سواء استقر في جدول `content_nodes` العام أو في السجلات المعيارية الحاكمة؛ لضمان تعامل المحرر والاستوديو معها ككائن متجانس دون انقسام المحرك. | تعديل البند 3 في السطر 46 ليرتكز على مفهوم "العقد البرمجي الموحد" واستيعاب سجلات العقد السيادية. |
+-| 3 | **السطر 53:**<br>المبحث 1.4 [عتبة التفكيك للمخطوط]. | إدراج الكراسة (`quire`) والسفر ضمن أسطر شجرة المخطوط فوق العتبة في DB، وهو ما يناقض حقيقة طوبولوجيا المخطوط المقرة (أنه شريط مسطح من اللوحات والصفحات، والكراسة بيان وصفي كوديكولوجي ملحق). | تصحيح عتبة المخطوط لتقتصر أسطرها في قاعدة البيانات على: الأوعية الحاملة المسطحة (`folio`: لوحة بوجه وظهر، أو `page`: صفحة مفردة) دون تداخل شجري. | حذف `سفر` و `كراسة` من عتبة المخطوط في السطر 53، وتقييد الأسطر الفيزيائية باللوحات والصفحات فقط. |
+-| 4 | **الأسطر (48 – 57):**<br>المبحث 1.4 [القانون الذهبي: عتبة التفكيك الهيكلي]. | إطلاق قاعدة حظر تفكيك أسطر قاعدة البيانات لما دون الفصل، دون إيراد **الاستثناء المنهجي للمتون التأسيسية (The Matn Decomposition Exception)**، مما يوهم حظر تجزئة المتن إلى جمله التأسيسية في أسطر DB. | إدراج استثناء صريح للمتون التأسيسية في سجل `matn_nodes` من التوقف عند الفصل؛ حيث يُسمح بتفكيك المتن إلى مستوى (الجملة النثرية / البيت الشعري) كأسطر فيزيائية مستقلة، لتمكين شاشات المقارنة المتزامنة للشروح وربط الحواشي. | إلحاق بند استثناء دستوري صريح في نهاية المبحث 1.4 يقر خصوصية تفكيك المتون التأسيسية ذرياً في سجلها المعياري. |
++> تُستثنى المتون التأسيسية المستقرة في سجل `matn_nodes` من قاعدة التوقف عند الفصل؛ حيث يُسمح بتفكيك المتن المعياري ذرياً إلى مستوى **(الجملة النثرية / البيت الشعري)** كأسطر فيزيائية مستقلة، لكونه يمثل الأصل الحاكم والمحور الثابت الذي تُربط به وتُقارن عليه شرو�## 🎼 8. الصياغة التنفيذية المقترحة: الاستوديو ومحرك التجزئة الجراحية (الجزء الرابع)
++*(الصياغة التنفيذية الشاملة والجاهزة للاستقرار في الدستور المعماري كعصب تشغيلي للمنظومة بدلاً من الأسطر 1127 – 1490)*
++
++---
++
++# 🎼 الجزء الرابع: الاستوديو ومحرك التجزئة الجراحية (Studio Pipeline)
++
++> [!IMPORTANT]
++> ### 🧭 الميزان التشغيلي للاستوديو كعصب حي للمنظومة (The Operational Nervous System)
++> الاستوديو ليس مجرد واجهة تحرير مكتبية أو عارض نصوص تقليدي، بل هو **غرفة العمليات المركزية المتزامنة والمحرك التشغيلي الحافظ لسلامة الأصول المعرفية (The Living Engine & Orchestrator)**؛ حيث تلتقي فيه ثلاث طبقات سيادية في تناغم لحظي مطلق:
++> 1. **طبقة قاعدة البيانات المحصنة (PostgreSQL & Redis):** بصرامتها الهيكلية، وعقدها الموحدة، وأقفالها اللحظية، وجداول سجلاتها المعيارية الحاكمة.
++> 2. **طبقة المحرك الجراحي الخلفي (The Pipeline & Aggregation Engine):** المتمثلة في خدمات التجميع الذكي، واجتياز شجرة الـ AST برمجياً، وخطافات الحفظ الذرية، ونمط الصندوق الصادر المتوازي.
++> 3. **طبقة الواجهة التفاعلية الفائقة (Tiptap & Multi-View Studio):** التي تُعامل "كل شيء داخل المحرر كنص متدفق بسلاسة"، بينما تضبط تحت السطح أدق التفاصيل المعرفية والزمنية والكوديكولوجية دون شعور المستخدم بأي تعقيد تخزيني.
++
++---
++
++## 4.1 بيئات العمل التفاعلية الحية (`Technologies/Studio`)
++يجمع الاستوديو خمس بيئات تشغيلية متكاملة ومتزامنة تخدم الطبيعة التراثية والمعرفية المتعددة للمنصة:
++
++### 1. المحرر التراثي الموحد (`Technologies/Editor`):
++* **نواة التحرير:** مبني على محرر Tiptap المعتمد على شجرة كائنات ProseMirror AST.
++* **الإضافات السيادية للتراث (`HeritageExtensions`):**
++  * عقدة البيت الشعري المنظوم (`heritageBayt`) المقسمة لصدور وأعجاز مع وزن البحر العروضي.
++  * عقدة عتبات الفصول والأبواب الهيكلية (`structureMarker`).
++  * عقدة التهميش والتحشية الذرية (`inlineFootnote`).
++  * علامات أرقام الصفحات ومواضع اللوحات المخطوطة (`pageBreakAnchor`, `folioAnchor`).
++* **نمطا العرض:**
++  * **وضع العقدة المنفردة (Single-Node Focus Mode):** يركز على تحرير فصل أو ورقة مفردة معزولة لضمان سرعة التحقيق وحصر التغييرات.
++  * **وضع القراءة والتعديل المجمع (Aggregated Stream Mode):** يجمع نصوص المصنف كاملة في مسطح قراءة متصل مع الحفاظ على الفواصل الهيكلية برمجياً.
++
++### 2. مشغل الوسائط المتزامن اللحظي (`Technologies/Player`):
++* **النافذة العائمة المنسجمة:** مشغل صوتي ومرئي عائم متزامن لحظياً مع مساحة المحرر.
++* **دعم الصوتيات والتلاوات (Audio Engine):**
++  * عرض مصفوفة القمم الترددية (`waveform_data`) لحركة الصوت.
++  * القفز اللحظي الدقيق (Sub-second Seeking) عند النقر على أي علامة زمنية (`data-start-time`) في النص.
++* **دعم المرئيات والمحاضرات (Video Engine):**
++  * مشغل HLS متكيف متزامن مع المشاهد (`scenes`) واللقطات المفرغة.
++* **وضع التفريغ اللحظي (Live Transcription & Diarization Canvas):**
++  * مزامنة الكلمات المنطوقة لحظة بلحظة مع الصوت بمعدل إنعاش فائق ($60\text{ fps}$) مع تلوين المقطع المقروء تلقائياً.
++
++### 3. عارض المخطوطات والتحقيق المقارن (`Technologies/Manuscripter`):
++* **محرك العرض:** عارض `DetailViewer` الفائق المعتمد على مواصفة **IIIF Image API 3.0** ومربعات Deep Zoom الهرمية (PTIF).
++* **التحكم الكوديكولوجي:** تقريب وتدوير وانزلاق فائق النعومة (Ultra-smooth Pan & Zoom) لفحص خبايا الأحبار والقيود.
++* **مصفوفة المقابلة بين النسخ الخطية (`CompareView`):**
++  * شاشة انقسام متزامنة (Synchronized Split-Screen) تقابل نسختين خطيتين أو أكثر جنباً إلى جنب مع مسطح التفريغ التحريري.
++  * محاذاة مسطرة الأسطر (`line-level alignment`) مع إثبات فوارق النسخ، والطُرر، وقراءات البلاغات في هوامش المحرر الحية.
++
++### 4. وضع دراسة وتحقيق الشروح المقارنة للمتون (Comparative Commentary Workspace):
++* **الارتكاز على العقدة الذرية للمتن:** ترتكز الشاشة كلياً على جملة المتن النثري أو بيته الشعري المستدعى سيادياً من جدول `matn_nodes` (مثل: جملة من *مختصر خليل* أو بيت من *ألفية ابن مالك*).
++* **المصفوفة التزامنية متعددة الأعمدة (Multi-Column Synchronized Grid):**
++  * **العمود الفقري الأوسط:** يعرض نص المتن التأسيسي مضبوطاً بالشكل التام وعلامات الوقف.
++  * **الأعمدة الجانبية المتقابلة:** تصطف حوله شروحات وحواشي كبار الأئمة المقترنة بتلك العقدة (مثل: عمود لشرح الدردير، وآخر لحاشية الدسوقي، وثالث لتقريرات الرهوني).
++* **محرك التمرير المترابط ثنائي الاتجاه (Bi-Directional Scroll Lock):**
++  * تمرير عمود المتن يقفز فوراً بكافة أعمدة الشروح إلى مواضع تعليقها على تلك المسألة المحددة.
++  * النقر على أي فقرة استدلالية في أي شرح يركز الإضاءة (Highlight Anchor) على جملة المتن المعنية ويحاذي بقية الشروح إليها.
++* **أدوات التصفية والعزل التفاعلية (Workspace Filter Controls):**
++  * **زر "المتن مجرداً" (Matn Isolation):** إخفاء سائر الشروح لعرض المتن سرداً متصلاً لغايات الحفظ والاستظهار والمراجعة.
++  * **زر "الشرح المنفرد" (Single Commentary Focus):** تخصيص كامل مساحة الشاشة لشرح محدد مع بقاء المتن كشريط مرجعي علوي مثبت (Sticky Header).
++  * **زر "المصفوفة المقارنة الكاملة" (Full Comparative Matrix):** فتح الأعمدة المتزامنة للموازنة والترجيح بين أقوال الشراح.
++
++### 5. شاشة علوم القرآن والتفسير التزامني (Quranic Exegesis & Sciences Canvas):
++* **المرجعية المعصومة السيادية:** استدعاء نصوص الآيات حصراً من جدول `quran_ayahs`.
++* **العرض المصحفي المزدوج:**
++  * **الرسم العثماني التوقيفي:** خط مجمع الملك فهد بالمدينة المنورة برواية حفص عن عاصم، مع علامات الوقف، ورؤوس الآيات، وأسماء الأحزاب والأجزاء.
++  * **الرسم الإملائي القياسي:** معروض بالتوازي للبحث الدلالي والنسخ الآمن والاستشهاد العلمي.
++* **درج علوم القرآن والتفاسير المتزامنة (Auxiliary Exegesis Drawer):**
++  * ربط الآية تلقائياً برقمها (`surah_number`, `ayah_number`) مع أمهات كتب التفسير (الطبري، القرطبي، ابن كثير)، وأسباب النزول للواحدي، ومعاجم إعراب القرآن، والقراءات المتواترة.
++* **محرك التناص القرآني العام (Cross-Referencing Engine):**
++  * تمكين المحقق في أي أصل (كتاب، مخطوط، متن، تفريغ صوتي) من إدراج استشهاد قرآني ذري يفتح بطاقة الآية وتفسيرها المعتمد بنقرة واحدة.
++
++---
++
++## 4.2 محرك التجميع والتجزئة الجراحية (Smart Aggregator & Splitter)
++لحفظ تجربة المستخدم الانسيابية دون المساس بانضباط وانفصال جداول قاعدة البيانات:
++
++### 1. العرض المجمع (Full View Aggregation Pipeline):
++يقوم النظام بتجميع نصوص فصول الكتاب، أو أوراق المخطوط، أو أبيات المتن في مساحة قراءة واحدة متصلة، مع حقن علامات هيكلية صريحة في شجرة الـ AST:
++```json
++{
++  "type": "structureMarker",
++  "attrs": {
++    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
++    "type": "chapter",
++    "order": 1,
++    "startTime": "00:15:30.000"
++  }
++}
++```
++
++### 2. التجزئة الجراحية التلقائية عبر اجتياز الشجرة (Recursive AST Traversal on Save):
++عند ضغط زر الحفظ (`Ctrl+S` أو الحفظ التلقائي)، يستلم `UnifiedEditorController` وثيقة Tiptap JSON كاملة. يقوم محرك `EntityContentService` باجتياز شجرة الكائنات برمجياً (Recursive AST Traversal) بدلاً من هشاشة التعبيرات النمطية (`Regex`). ويُطبّق المحرك قاعدة التمييز المعماري الصارم:
++
++* **في الكتب والمخطوطات والوسائط (`content_nodes`):**  
++  يُقسّم المحرك الشجرة عند كل علامة `structureMarker`، مستخرجاً الحقول النصية والميتاداتا بدقة جراحية، ويعيد توزيعها كسطور مفهرسة في جدول `content_nodes`.
++* **في المتون التأسيسية المعيارية (`matn_nodes`):**  
++  يجتاز المحرك شجرة المتن متقيداً بـ **العقد البرمجي الموحد (The Unified Node Contract)**؛ فيحفظ نص جملة أو بيت المتن في سجله المستقل بجدول `matn_nodes` حامياً حدوده الذرية، ويفرز الشروحات والتحشيات المصاحبة ليرحلها لمستودع `commentaries JSONB` أو حواشي الأصل، دون تفتيت المتن ودون تشويه شاشات المقارنة.
++
++### 3. التطبيق البرمجي لمحرك التجزئة والفرز الجراحي (`EntityContentService.php`):
++
++```php
++namespace App\Services;
++
++use App\Models\BlockLineage;
++use App\Models\Comment;
++use App\Models\ContentNode;
++use App\Models\KnowledgeLink;
++use App\Models\MatnNode;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Str;
++
++class EntityContentService
++{
++    /**
++     * اجتياز شجرة الـ AST وتجزئتها جراحياً وإسقاط محتواها حسب معمارية الأصل
++     */
++    public function persistEditorAst(string $entityType, string $entityId, array $tiptapJson): void
++    {
++        DB::transaction(function () use ($entityType, $entityId, $tiptapJson) {
++            if ($entityType === 'matn') {
++                $this->saveMatnNodesWithCommentaries($entityId, $tiptapJson);
++            } else {
++                $this->saveContentNodesTree($entityType, $entityId, $tiptapJson);
++            }
++        });
++    }
++
++    /**
++     * حفظ وتحديث المتن التأسيسي مع فرز شروحاته في commentaries JSONB
++     */
++    protected function saveMatnNodesWithCommentaries(string $matnId, array $ast): void
++    {
++        $nodes = $ast['content'] ?? [];
++        $order = 0;
++
++        foreach ($nodes as $node) {
++            // معالجة البيت الشعري أو جملة المتن النثرية
++            if (in_array($node['type'] ?? '', ['heritageBayt', 'matnSentence'])) {
++                $order++;
++                $nodeId = $node['attrs']['id'] ?? (string) Str::uuid();
++                $plainText = $this->extractPlainText($node);
++
++                // استخراج الشروحات المقترنة بهذه العقدة الذرية من شجرة الـ AST
++                $extractedCommentaries = $this->extractInlineCommentaries($node);
++
++                MatnNode::updateOrCreate(
++                    ['id' => $nodeId],
++                    [
++                        'book_id'          => $matnId,
++                        'order_index'      => $order,
++                        'content_json'     => $node,
++                        'plain_text'       => $plainText,
++                        'commentaries'     => DB::raw("COALESCE(commentaries, '{}'::jsonb) || '" . json_encode($extractedCommentaries) . "'::jsonb"),
++                        'metadata'         => $node['attrs'] ?? [],
++                    ]
++                );
++            }
++        }
++    }
++
++    /**
++     * الفصل الدلالي متكامل الأطراف عند انشطار الفقرات لمنع يتيم الروابط والتعليقات
++     */
++    public function splitBlock(
++        string $entityType, 
++        string $entityId, 
++        string $originalBlockId, 
++        array $firstHalfAst, 
++        array $secondHalfAst
++    ): void {
++        $firstBlockId = (string) Str::uuid();
++        $secondBlockId = (string) Str::uuid();
++
++        $linksInSecondHalf = $this->extractLinkIdsFromAst($secondHalfAst);
++        $commentsInSecondHalf = $this->extractCommentIdsFromAst($secondHalfAst);
++
++        DB::transaction(function () use (
++            $entityType, $entityId, $originalBlockId, 
++            $firstBlockId, $secondBlockId, 
++            $linksInSecondHalf, $commentsInSecondHalf
++        ) {
++            // 1. تسجيل أنساب الكتل للجهتين لضمان خط التعقب التاريخي
++            BlockLineage::create([
++                'entity_type'  => $entityType,
++                'entity_id'    => $entityId,
++                'old_block_id' => $originalBlockId,
++                'new_block_id' => $firstBlockId,
++                'action'       => 'split',
++            ]);
++
++            BlockLineage::create([
++                'entity_type'  => $entityType,
++                'entity_id'    => $entityId,
++                'old_block_id' => $originalBlockId,
++                'new_block_id' => $secondBlockId,
++                'action'       => 'split',
++            ]);
++
++            // 2. ترحيل الروابط المعرفية للنصف الصحيح دلالياً
++            if (!empty($linksInSecondHalf)) {
++                KnowledgeLink::whereIn('id', $linksInSecondHalf)
++                    ->update(['source_block_id' => $secondBlockId]);
++            }
++
++            // 3. ترحيل التعليقات الذرية للنصف الصحيح لحمايتها من اليُتم
++            if (!empty($commentsInSecondHalf)) {
++                Comment::where('entity_type', $entityType)
++                    ->where('entity_id', $entityId)
++                    ->where('anchor_id', $originalBlockId)
++                    ->whereIn('id', $commentsInSecondHalf)
++                    ->update(['anchor_id' => $secondBlockId]);
++            }
++        });
++    }
++
++    protected function extractPlainText(array $astNode): string
++    {
++        $text = '';
++        array_walk_recursive($astNode, function ($value, $key) use (&$text) {
++            if ($key === 'text') $text .= $value . ' ';
++        });
++        return trim($text);
++    }
++
++    protected function extractInlineCommentaries(array $astNode): array
++    {
++        // استخراج الشروحات والتعليقات الموسومة داخل الـ AST وتنسيقها لمستودع JSONB
++        $commentaries = [];
++        if (isset($astNode['attrs']['commentaries'])) {
++            $commentaries = $astNode['attrs']['commentaries'];
++        }
++        return $commentaries;
++    }
++}
++```
++
++### 4. مواصفات عقد واجهة الـ AST في TypeScript (`studioAstContracts.ts`):
++
++```typescript
++export interface StructureMarkerNode {
++  type: 'structureMarker';
++  attrs: {
++    id: string; // UUID
++    type: 'part' | 'bab' | 'chapter' | 'folio' | 'page' | 'segment' | 'scene';
++    title: string;
++    orderIndex: number;
++    startTime?: string;
++    folioNumber?: number;
++    folioSide?: 'recto' | 'verso';
++  };
++}
++
++export interface HeritageBaytNode {
++  type: 'heritageBayt';
++  attrs: {
++    id: string; // UUID of MatnNode
++    meter: string; // بحر الطويل، البسيط، الكامل...
++    rhyme: string; // الروي
++    orderIndex: number;
++  };
++  content: [
++    { type: 'sadr'; content: Array<{ type: 'text'; text: string }> },
++    { type: 'ajuz'; content: Array<{ type: 'text'; text: string }> }
++  ];
++}
++
++export interface CommentaryMarkerNode {
++  type: 'commentarySpan';
++  attrs: {
++    matnNodeId: string;
++    authorId: string;
++    authorName: string;
++    bookId: string;
++    commentaryTitle: string;
++  };
++}
++```
++
++---
++
++## 4.3 نمط الإسقاط البياني المحدث للروابط (Materialized Graph Projection)
++حلاً لمعادلة (سلاسة وسرعة القراءة والتحرير في الواجهة مقابل سرعة الاستعلامات البيانية الميكرو-ثانية):
++
++### 1. دورة حياة الرابط الدلالي:
++* **أثناء التحرير والقراءة في الاستوديو:**  
++  يعيش الرابط كعلامة تدفقية خفيفة الوزن ومضمنة داخل الـ AST:  
++  `<span data-segment-link="true" data-target-type="quran_ayah" data-target-id="UUID" data-relation="tafsir">نص الشاهد</span>`.
++* **لحظة الحفظ وفرز المسارات الدلالية (Save Hook & Semantic Edge Routing):**  
++  يجتاز الخادم شجرة الـ AST ويقوم بـ **فرز دلالي صارم لمسارات الروابط**:
++  1. **الروابط المتصالبة الكبرى (Macro Cross-Entity Edges):**  
++     كإحالة فقرة في كتاب إلى لوحة مخطوط، أو ارتباط بختم زمني في تسجيل صوتي أو مرئي، أو استشهاد بآية من `quran_ayahs`؛ تُسقط فوراً في جدول **`knowledge_links`**.
++  2. **روابط شروحات المتون والتحشية المقارنة (Micro Commentary Edges):**  
++     **تُستثنى استثناءً قاطعاً من الإسقاط في جدول `knowledge_links`**؛ وذلك درءاً لخطر تفجير الجدول بعشرات ملايين السجلات الميكرو-ذرية التي تؤدي إلى تدهور فهارس B-Tree واختناق عمليات الصيانة. وتُوجّه هذه الروابط حصراً لتحديث مستودع **`commentaries JSONB`** في جدول `matn_nodes`.
++
++### 2. الكود البرمجي لخطاف الحفظ وفرز الروابط (`projectGraphEdges.php`):
++
++```php
++public function projectGraphEdgesFromAst(string $sourceType, string $sourceId, array $ast): void
++{
++    $edges = $this->extractEdgesFromAst($ast);
++    $macroLinks = [];
++
++    foreach ($edges as $edge) {
++        // حظر إسقاط شروحات المتون في knowledge_links
++        if ($edge['relation_type'] === 'matn_commentary') {
++            continue; // تُدار حصراً عبر matn_nodes.commentaries JSONB
++        }
++
++        $macroLinks[] = [
++            'id'             => (string) Str::uuid(),
++            'source_type'    => $sourceType,
++            'source_id'      => $sourceId,
++            'target_type'    => $edge['target_type'],
++            'target_id'      => $edge['target_id'],
++            'relation_type'  => $edge['relation_type'],
++            'created_at'     => now(),
++            'updated_at'     => now(),
++        ];
++    }
++
++    if (!empty($macroLinks)) {
++        DB::table('knowledge_links')->upsert(
++            $macroLinks,
++            ['source_type', 'source_id', 'target_type', 'target_id', 'relation_type'],
++            ['updated_at']
++        );
++    }
++}
++```
++
++* **النتيجة المعمارية:**  
++  يظل جدول `knowledge_links` رشيقاً، فائق السرعة، ومخصصاً للمسارات الكبرى ومخطط المعرفة العام (Knowledge Graph)، بينما تنعم دراسة الشروح المقارنة للمتون بمرونة وسرعة هائلة دون إثقال قاعدة البيانات.
++
++---
++
++## 4.4 إدارة الوسائط والمشتقات الشبكية (Media & Derivatives Architecture)
++لضمان الأداء الفائق على شبكات التوزيع العالمية (CDN) وتجربة تشغيل لحظية دون تقطيع:
++
++1. **الصوتيات والتلاوات (Audio Pipeline):**  
++   * توليد ملفات HLS AAC للتدفق التكيفي المتوافق مع كافة المتصفحات.
++   * حساب مصفوفة القمم الترددية (`waveform_data`) بدقة 100 عينة بالثانية وتخزينها في حقل الـ JSONB بالأصل لتمكين الرسم اللحظي لخط الصوت دون تحميل الملف الصوتي كاملاً.
++2. **المرئيات والمحاضرات (Video Pipeline):**  
++   * توليد تدفق HLS بمستويات جودة متعددة (Adaptive Bitrate: 1080p, 720p, 480p) مع ملف الفهرس الرئيسي (`master.m3u8`).
++   * توليد شبكة شرائح المعاينة المصغرة (Video Scrubbing Sprites) بصيغة WebP خفيفة لتمكين القفز البصري السلس فوق شريط التقدم.
++3. **المخطوطات والوثائق الخطية (Manuscript Pyramidal Tiles):**  
++   * تحويل الصور الخطية عالية الدقة (TIFF/RAW) إلى أهرامات صور مصفوفة بتنسيق PTIF (Pyramidal TIFF) أو Deep Zoom (DZI).
++   * التغذية المباشرة لخوادم بروتوكول IIIF Image API 3.0، مما يسمح لعارض `Manuscripter` بطلب المربعات المحددة فقط لحظة التكبير (Tiles on Demand) وتوفير 95% من استهلاك الباندويث.
++
++---
++
++## 4.5 بروتوكول التزامن وعزل أقفال الاستوديو (Studio Concurrency & Ephemeral Locking)
++لحماية غرف العمليات والتحقيق المشتركة من الكتابة المتزامنة المتضاربة (Race Conditions) وتجنب تدمير أداء قاعدة البيانات بانتفاخ MVCC Churn:
++
++### 1. العزل التام عن جداول المحتوى (Zero-MVCC Churn):
++* **قاعدة معمارية قطعية:** يُحظر حظراً باتاً تخزين نبضات القفل وحالات التحرير في جداول المحتوى الأساسية (`content_nodes` أو `matn_nodes`).
++* **القفل التوزيعي فائق السرعة (Redis Layer):** يُدار القفل حصراً عبر **Redis** معتمداً على صيغة العقد البرمجي الموحد:  
++  `SET {entity_type}:{id}:lock {user_id} EX 45 NX`  
++  مستوعباً صراحةً: `content_node:{id}:lock` و `matn_node:{id}:lock`.
++* **الجدول الاحتياطي (PostgreSQL Fallback Layer):** يُعتمد على جدول `studio_locks` كجدول من نوع **`UNLOGGED TABLE`** في PostgreSQL؛ لا يُكتب في سجلات الـ WAL ولا يُثقل محرك الـ Autovacuum، ويضمن استمرارية الأقفال في حال انقطاع Redis.
++
++### 2. النبضات الحية وتجديد القفل والشفاء الذاتي (Self-Healing Heartbeat Lease):
++* يرسل محرر المتصفح نبضة تجديد (`Heartbeat Pulse`) كل 30 ثانية تلقائياً.
++* تنتهي صلاحية القفل تلقائياً بعد 45 ثانية من انقطاع الاتصال دون الحاجة لأي تدخل يدوي.
++* في حال إعادة تشغيل خادم قاعدة البيانات أو انهياره وتفريغ جدول `UNLOGGED` تلقائياً، يقوم الخادم بإعادة حيازة القفل بشفافية تامة (`reacquired_after_crash`) دون مقاطعة المحقق أو تشويش واجهته.
++
++### 3. التطبيق البرمجي لنموذج وخدمة الأقفال الموحدة:
++
++```php
++// 1. نموذج قفل الاستوديو الموجه للكاتب الأساسي (StudioLock.php)
++namespace App\Models;
++
++use Illuminate\Database\Eloquent\Model;
++use Illuminate\Support\Facades\DB;
++
++class StudioLock extends Model
++{
++    protected $connection = 'pgsql::write'; // حظر القراءة من النسخ المتماثلة (Replicas) حظراً باتاً
++    protected $table = 'studio_locks';
++    protected $primaryKey = 'node_id';
++    public $incrementing = false;
++    protected $keyType = 'string';
++    public $timestamps = false;
++
++    protected $fillable = [
++        'node_type', 'node_id', 'user_id', 'lock_token', 'locked_at', 'expires_at'
++    ];
++
++    public static function acquire(string $nodeType, string $nodeId, string $userId, string $token): bool
++    {
++        try {
++            return DB::connection('pgsql::write')->table('studio_locks')->insertOrIgnore([
++                'node_type'  => $nodeType, // content_node أو matn_node
++                'node_id'    => $nodeId,
++                'user_id'    => $userId,
++                'lock_token' => $token,
++                'locked_at'  => now(),
++                'expires_at' => now()->addSeconds(45),
++            ]) > 0;
++        } catch (\Throwable $e) {
++            return false;
++        }
++    }
++}
++
++// 2. خدمة إدارة الأقفال والشفاء الذاتي (StudioLockService.php)
++namespace App\Services\Studio;
++
++use Illuminate\Support\Facades\DB;
++use Carbon\Carbon;
++
++class StudioLockService
++{
++    protected string $connection = 'pgsql::write';
++
++    public function heartbeat(string $nodeType, string $nodeId, string $userId, string $lockToken): array
++    {
++        $now = Carbon::now();
++        $expiresAt = $now->copy()->addSeconds(45);
++
++        return DB::connection($this->connection)->transaction(function () use ($nodeType, $nodeId, $userId, $lockToken, $now, $expiresAt) {
++            $lock = DB::connection($this->connection)
++                ->table('studio_locks')
++                ->where('node_id', $nodeId)
++                ->lockForUpdate()
++                ->first();
++
++            if ($lock && $lock->lock_token === $lockToken) {
++                DB::connection($this->connection)->table('studio_locks')
++                    ->where('node_id', $nodeId)
++                    ->update(['expires_at' => $expiresAt]);
++
++                return ['status' => 'renewed', 'expires_at' => $expiresAt->toIso8601String()];
++            }
++
++            if ($lock && $lock->expires_at > $now && $lock->user_id !== $userId) {
++                return ['status' => 'locked_by_other', 'locked_by' => $lock->user_id];
++            }
++
++            // الشفاء الذاتي وإعادة الحيازة بعد انهيار الخادم أو تفريغ جدول الـ UNLOGGED
++            DB::connection($this->connection)->table('studio_locks')->updateOrInsert(
++                ['node_id' => $nodeId],
++                [
++                    'node_type'  => $nodeType,
++                    'user_id'    => $userId,
++                    'lock_token' => $lockToken,
++                    'locked_at'  => $now,
++                    'expires_at' => $expiresAt,
++                ]
++            );
++
++            return ['status' => 'reacquired_after_crash', 'expires_at' => $expiresAt->toIso8601String()];
++        });
++    }
++}
++```
++
++```javascript
++// 3. نبضة قلب الواجهة الأمامية الشاملة (studioHeartbeat.js)
++export class StudioHeartbeat {
++    constructor(nodeType, nodeId, userId, token) {
++        this.nodeType = nodeType; // 'content_node' | 'matn_node'
++        this.nodeId = nodeId;
++        this.userId = userId;
++        this.lockToken = token || crypto.randomUUID();
++        this.timer = null;
++    }
++
++    start() {
++        this.timer = setInterval(() => this.pulse(), 30000);
++        this.pulse();
++    }
++
++    async pulse() {
++        try {
++            const res = await fetch(`/api/studio/${this.nodeType}s/${this.nodeId}/lock/heartbeat`, {
++                method: 'POST',
++                headers: { 'Content-Type': 'application/json' },
++                body: JSON.stringify({ 
++                    user_id: this.userId, 
++                    lock_token: this.lockToken 
++                })
++            });
++            const data = await res.json();
++            if (data.status === 'locked_by_other') {
++                window.dispatchEvent(new CustomEvent('studio:locked', { detail: data }));
++            }
++        } catch (e) {
++            console.warn('⚠️ تعذر إرسال نبضة القفل، سيتم إعادة المحاولة تلقائياً...');
++        }
++    }
++
++    stop() {
++        if (this.timer) clearInterval(this.timer);
++    }
++}
++```
++
++### 4.5.1 حظر الكتابة فوق قفل مسروق (Stale Lease Save Override Protection):
++* **قاعدة معمارية صارمة:** يُحظر على خادم الـ API قبول أي طلب حفظ (`POST /api/nodes/{id}/save`) دون التحقق الذري داخل نفس المعاملة من أن الـ `lock_token` المصاحب للطلب ما زال حياً ويطابق القفل المسجل في `studio_locks`.
++* **سلوك الرفض الآمن:** إذا انتهت صلاحية القفل أو استحوذ عليه محقق آخر، يُرفض الحفظ فوراً برمز `HTTP 423 Locked (Precondition Failed)` مع منع الكتابة في قاعدة البيانات، وإرجاع أحدث نسخة للمحرر السابق لتمكينه من دمج الفروقات يدوياً (Diff & Merge) بدلاً من سحق التعديلات الصامت.
++
++---
++
++## 4.6 حوكمة الحذف الناعم للأشجار المليارية وتجريد القراءة صفرية التكلفة (Zero-Cost Read Abstraction)
++لحماية النظام من تجمد واجهة المستخدم وبلوغ مهلة الاتصال (504 Gateway Timeout) عند حذف أو استرجاع أصول عملاقة تحوي أكثر من 100,000 عقدة، مع حماية أداء استعلامات القراءة بنسبة 100%:
++
++### 1. الفرز اللحظي ونمط الصندوق الصادر (Threshold Routing & Transactional Outbox):
++* **الأشجار الفرعية الصغيرة ($\le 500$ عقدة):** تُحذف متزامنة في نفس المعاملة عبر الـ Trigger في أقل من $5\text{ ms}$.
++* **الأشجار الكبرى ($> 500$ عقدة):** تكتفي قاعدة البيانات بحذف العقدة الجذر فوراً، وتُدرج سجلاً في جدول **`pending_tree_operations`** في نفس المعاملة دون استخدام `pg_notify` المعرض لفقدان الرسائل.
++
++### 2. تجريد القراءة صفرية التكلفة (Zero-Cost Read Abstraction):
++* **حظر أغطية الاستعلام الهرمية:** يُحظر دستورياً استخدام أية أغطية استعلام هرمية (`AncestorSoftDeleteScope` أو GiST Self-Joins) على استعلامات القراءة العادية لنموذج `ContentNode` أو `MatnNode`.
++* يعتمد النظام حصراً على الـ Trigger والتحديث المتسلسل للـ Outbox مدعوماً بقيد `deleted_at IS NULL` الافتراضي في Laravel؛ وبذلك تُسترجع العقد المفردة بسرعة البرق ($O(1)$ Primary Key Scan) بتكلفة حاسوبية صفرية.
++
++### 3. معالج الصندوق الصادر عبر تجزئة CTE المحمية من الأقفال (PostgreSQL CTE Batch Worker):
++تُعالج المهمة الخلفية دفعات الشجرة عبر Common Table Expression مدعومة بـ **`FOR UPDATE SKIP LOCKED`** لضمان التشغيل المتوازي الآمن ومنع الـ Deadlocks:
++
++```php
++// معالج دفعات الشجرة بالصندوق الصادر (ProcessPendingTreeOperationsJob.php)
++namespace App\Jobs;
++
++use Illuminate\Bus\Queueable;
++use Illuminate\Contracts\Queue\ShouldQueue;
++use Illuminate\Contracts\Queue\ShouldBeUnique;
++use Illuminate\Support\Facades\DB;
++use Throwable;
++
++class ProcessPendingTreeOperationsJob implements ShouldQueue, ShouldBeUnique
++{
++    use Queueable;
++
++    public int $uniqueFor = 300; // قفل ذري يمنع تزامن عاملين على نفس الأصل لمدة 5 دقائق
++    public string $entityType;
++    public string $entityId;
++
++    public function __construct(string $entityType = '', string $entityId = '')
++    {
++        $this->entityType = $entityType;
++        $this->entityId = $entityId;
++    }
++
++    public function uniqueId(): string
++    {
++        return $this->entityType . ':' . $this->entityId;
++    }
++
++    public function handle(): void
++    {
++        $pendingOps = DB::table('pending_tree_operations')
++            ->where('status', 'pending')
++            ->orderBy('created_at', 'asc')
++            ->limit(10)
++            ->get();
++
++        foreach ($pendingOps as $op) {
++            DB::table('pending_tree_operations')->where('id', $op->id)->update(['status' => 'processing']);
++
++            try {
++                do {
++                    if ($op->operation === 'soft_delete') {
++                        // معالجة دفعات الحذف الناعم للأشجار الكبرى
++                        $sql = "
++                            WITH batch AS (
++                                SELECT id FROM content_nodes
++                                WHERE entity_type = ? 
++                                  AND entity_id = ? 
++                                  AND path <@ ?::ltree 
++                                  AND deleted_at IS NULL
++                                LIMIT 5000
++                                FOR UPDATE SKIP LOCKED
++                            )
++                            UPDATE content_nodes
++                            SET deleted_at = ?
++                            WHERE id IN (SELECT id FROM batch)
++                        ";
++                        $affected = DB::update($sql, [
++                            $op->entity_type, 
++                            $op->entity_id, 
++                            $op->root_path, 
++                            $op->deleted_at
++                        ]);
++                    } elseif ($op->operation === 'restore') {
++                        // معالجة دفعات الاسترجاع للأشجار الكبرى مع المطابقة الصارمة للختم الزمني
++                        $sql = "
++                            WITH batch AS (
++                                SELECT id FROM content_nodes
++                                WHERE entity_type = ? 
++                                  AND entity_id = ? 
++                                  AND path <@ ?::ltree 
++                                  AND deleted_at = ?
++                                LIMIT 5000
++                                FOR UPDATE SKIP LOCKED
++                            )
++                            UPDATE content_nodes
++                            SET deleted_at = NULL
++                            WHERE id IN (SELECT id FROM batch)
++                        ";
++                        $affected = DB::update($sql, [
++                            $op->entity_type, 
++                            $op->entity_id, 
++                            $op->root_path, 
++                            $op->deleted_at
++                        ]);
++                    } else {
++                        $affected = 0;
++                    }
++
++                } while ($affected > 0);
++
++                DB::table('pending_tree_operations')->where('id', $op->id)->update([
++                    'status'       => 'completed',
++                    'processed_at' => now(),
++                ]);
++            } catch (Throwable $e) {
++                DB::table('pending_tree_operations')->where('id', $op->id)->update([
++                    'status'     => 'failed',
++                    'last_error' => $e->getMessage(),
++                ]);
++                report($e);
++            }
++        }
++    }
++}
++```
++
++---�ثناء المنهجي للمتون التأسيسية (The Matn Decomposition Exception)**، مما يوهم حظر تجزئة المتن إلى جمله التأسيسية في أسطر DB. | إدراج استثناء صريح للمتون التأسيسية في سجل `matn_nodes` من التوقف عند الفصل؛ حيث يُسمح بتفكيك المتن إلى مستوى (الجملة النثرية / البيت الشعري) كأسطر فيزيائية مستقلة، لتمكين شاشات المقارنة المتزامنة للشروح وربط الحواشي. | إلحاق بند استثناء دستوري صريح في نهاية المبحث 1.4 يقر خصوصية تفكيك المتون التأسيسية ذرياً في سجلها المعياري. |
+ 
+ ---
+ 

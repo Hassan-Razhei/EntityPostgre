@@ -1,0 +1,369 @@
+{
+  "repo": "ZaiddCloud/Entity",
+  "source_local": "/home/z/Documents/0-project/.git-refs/entity/zaidd.git",
+  "path": "app/Models/Entity.php",
+  "file_kind": "abstract class Entity extends Model",
+  "refs_total": 13,
+  "refs_with_file": 13,
+  "unique_blobs": 8,
+  "loc_min": 92,
+  "loc_max": 114,
+  "oldest": {
+    "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6",
+    "commit": "4434edff5abdf9225e409dcb59f201699fb7f884",
+    "date": "2025-12-26T18:01:47+03:00"
+  },
+  "newest": {
+    "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980",
+    "commit": "1a0aefa0b8d1ed94c0b3538e97733cf09ad62c33",
+    "date": "2026-01-26T23:39:27+03:00"
+  },
+  "refs": [
+    {
+      "name": "refs/heads/BookContents",
+      "kind": "branch",
+      "object_type": "commit",
+      "ref_object": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+      "commit": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+      "date": "2026-01-24T20:06:54+03:00",
+      "has_file": true,
+      "blob": "730ca9bf268815027139e5b783606481d9a232ef"
+    },
+    {
+      "name": "refs/heads/BookEditor",
+      "kind": "branch",
+      "object_type": "commit",
+      "ref_object": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+      "commit": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+      "date": "2026-01-24T20:06:54+03:00",
+      "has_file": true,
+      "blob": "730ca9bf268815027139e5b783606481d9a232ef"
+    },
+    {
+      "name": "refs/heads/IndexedDB",
+      "kind": "branch",
+      "object_type": "commit",
+      "ref_object": "2a497df1e2007b4496d224f9e782b367a64a3e65",
+      "commit": "2a497df1e2007b4496d224f9e782b367a64a3e65",
+      "date": "2026-02-11T20:25:47+03:00",
+      "has_file": true,
+      "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980"
+    },
+    {
+      "name": "refs/heads/Reader",
+      "kind": "branch",
+      "object_type": "commit",
+      "ref_object": "4ef1968d08144bcc4a08025e352313292f99ba7b",
+      "commit": "4ef1968d08144bcc4a08025e352313292f99ba7b",
+      "date": "2026-02-02T22:53:52+03:00",
+      "has_file": true,
+      "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980"
+    },
+    {
+      "name": "refs/heads/TechEnhance",
+      "kind": "branch",
+      "object_type": "commit",
+      "ref_object": "609edf73ce5e1ab1a903124406c38d66d834163b",
+      "commit": "609edf73ce5e1ab1a903124406c38d66d834163b",
+      "date": "2026-04-05T00:52:28+03:00",
+      "has_file": true,
+      "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980"
+    },
+    {
+      "name": "refs/heads/editor",
+      "kind": "branch",
+      "object_type": "commit",
+      "ref_object": "d5429c4a501b3a944ddfba8d981f81888d05ea9c",
+      "commit": "d5429c4a501b3a944ddfba8d981f81888d05ea9c",
+      "date": "2026-01-08T16:28:03+03:00",
+      "has_file": true,
+      "blob": "e45a828b145b0589c009c590a8a05b3cec946f80"
+    },
+    {
+      "name": "refs/heads/master",
+      "kind": "branch",
+      "object_type": "commit",
+      "ref_object": "609edf73ce5e1ab1a903124406c38d66d834163b",
+      "commit": "609edf73ce5e1ab1a903124406c38d66d834163b",
+      "date": "2026-04-05T00:52:28+03:00",
+      "has_file": true,
+      "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980"
+    },
+    {
+      "name": "refs/heads/technologies",
+      "kind": "branch",
+      "object_type": "commit",
+      "ref_object": "13317d67612bebcac393c821f9d27b7d6d046e70",
+      "commit": "13317d67612bebcac393c821f9d27b7d6d046e70",
+      "date": "2026-01-25T02:00:37+03:00",
+      "has_file": true,
+      "blob": "730ca9bf268815027139e5b783606481d9a232ef"
+    },
+    {
+      "name": "refs/tags/Basics",
+      "kind": "tag",
+      "object_type": "commit",
+      "ref_object": "686e7cae1cd9f6ed96cccc8a874d7be457b7e36b",
+      "commit": "686e7cae1cd9f6ed96cccc8a874d7be457b7e36b",
+      "date": "2025-12-29T21:52:34+03:00",
+      "has_file": true,
+      "blob": "e45a828b145b0589c009c590a8a05b3cec946f80"
+    },
+    {
+      "name": "refs/tags/v1.0.0",
+      "kind": "tag",
+      "object_type": "tag",
+      "ref_object": "9c8e02ce3a1bafddb966ed8d113e8a793446b70e",
+      "commit": "99296e9aee747fc152586a6e4a4bbfd6d04b022e",
+      "date": "2025-12-26T22:34:33+03:00",
+      "has_file": true,
+      "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6"
+    },
+    {
+      "name": "refs/tags/v1.0.1",
+      "kind": "tag",
+      "object_type": "commit",
+      "ref_object": "73fd6461daa0c6b69e31e6d1fa2c7b8f65cca9f3",
+      "commit": "73fd6461daa0c6b69e31e6d1fa2c7b8f65cca9f3",
+      "date": "2025-12-26T23:18:35+03:00",
+      "has_file": true,
+      "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6"
+    },
+    {
+      "name": "refs/tags/v1.0.2",
+      "kind": "tag",
+      "object_type": "commit",
+      "ref_object": "99f74244e73a8ae0222bbe56767a2cefafdeb24a",
+      "commit": "99f74244e73a8ae0222bbe56767a2cefafdeb24a",
+      "date": "2025-12-27T00:17:37+03:00",
+      "has_file": true,
+      "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6"
+    },
+    {
+      "name": "refs/tags/v1.0.3",
+      "kind": "tag",
+      "object_type": "commit",
+      "ref_object": "fa85dec71301a00c01f71adf395eccd39a166f1f",
+      "commit": "fa85dec71301a00c01f71adf395eccd39a166f1f",
+      "date": "2025-12-27T00:49:46+03:00",
+      "has_file": true,
+      "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6"
+    }
+  ],
+  "blobs": [
+    {
+      "version": 1,
+      "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6",
+      "commit": "4434edff5abdf9225e409dcb59f201699fb7f884",
+      "commit_short": "4434edff",
+      "date": "2025-12-26T18:01:47+03:00",
+      "subject": "Initial commit",
+      "bytes": 2796,
+      "loc": 92,
+      "sha256": "525c663cc444afac6a8e61a9e7fe96ad75d193cbf2fb72c72f2071a5a19cebb3",
+      "first_seen_commit": "4434edff5abdf9225e409dcb59f201699fb7f884",
+      "first_seen_date": "2025-12-26T18:01:47+03:00",
+      "refs_containing": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/editor",
+        "refs/heads/master",
+        "refs/heads/technologies",
+        "refs/tags/Basics",
+        "refs/tags/v1.0.0",
+        "refs/tags/v1.0.1",
+        "refs/tags/v1.0.2",
+        "refs/tags/v1.0.3"
+      ],
+      "diff_from_previous": null
+    },
+    {
+      "version": 2,
+      "blob": "a5678fe0ab911ed666dd041094e2181c537cc98f",
+      "commit": "fa2dd04db5037f21d5dfa293209cd062843e10c2",
+      "commit_short": "fa2dd04d",
+      "date": "2025-12-27T17:30:13+03:00",
+      "subject": "Implement slug-based routing for all entities and standardize factories for automatic slug generation",
+      "bytes": 2765,
+      "loc": 94,
+      "sha256": "b67ff2aee28e0bb45f83244e82c63133011292877c21ce1e40c2bd192fdfa171",
+      "first_seen_commit": "fa2dd04db5037f21d5dfa293209cd062843e10c2",
+      "first_seen_date": "2025-12-27T17:30:13+03:00",
+      "refs_containing": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/editor",
+        "refs/heads/master",
+        "refs/heads/technologies",
+        "refs/tags/Basics"
+      ],
+      "diff_from_previous": {
+        "added": 9,
+        "deleted": 7
+      }
+    },
+    {
+      "version": 3,
+      "blob": "a669731ce7f825538bd18d0e78da290f806cf1f4",
+      "commit": "3f5feb2b63c11e8e89b9f5b1879aa7a9079f2639",
+      "commit_short": "3f5feb2b",
+      "date": "2025-12-27T18:15:22+03:00",
+      "subject": "Consolidate migrations, update admin credentials, and fix seeder/test issues",
+      "bytes": 2740,
+      "loc": 92,
+      "sha256": "8f311c2d9b30121c92829929d75848e173d54977a2452f7ad91ee9e85608a965",
+      "first_seen_commit": "3f5feb2b63c11e8e89b9f5b1879aa7a9079f2639",
+      "first_seen_date": "2025-12-27T18:15:22+03:00",
+      "refs_containing": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/editor",
+        "refs/heads/master",
+        "refs/heads/technologies",
+        "refs/tags/Basics"
+      ],
+      "diff_from_previous": {
+        "added": 3,
+        "deleted": 5
+      }
+    },
+    {
+      "version": 4,
+      "blob": "e45a828b145b0589c009c590a8a05b3cec946f80",
+      "commit": "912a69283f9da9ac60fe082b2f6a7d41ff6800c4",
+      "commit_short": "912a6928",
+      "date": "2025-12-28T21:12:16+03:00",
+      "subject": "Implement auto-incrementing serial numbers for all entities",
+      "bytes": 2954,
+      "loc": 99,
+      "sha256": "573e16cede1edaef0cbdf6436a04bc9bf40012e9059c9b8a3568aacecd306045",
+      "first_seen_commit": "912a69283f9da9ac60fe082b2f6a7d41ff6800c4",
+      "first_seen_date": "2025-12-28T21:12:16+03:00",
+      "refs_containing": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/editor",
+        "refs/heads/master",
+        "refs/heads/technologies",
+        "refs/tags/Basics"
+      ],
+      "diff_from_previous": {
+        "added": 7,
+        "deleted": 0
+      }
+    },
+    {
+      "version": 5,
+      "blob": "622f0d369324acaab636afaac0717a739baddec6",
+      "commit": "6d387f5d61c3990ed984fb55a223b64808c173d9",
+      "commit_short": "6d387f5d",
+      "date": "2026-01-12T17:02:26+03:00",
+      "subject": "Refactor: Core Services Standardization and Model Cleanup",
+      "bytes": 3332,
+      "loc": 110,
+      "sha256": "1c8595bc14cebe6b605f8ed74b520b2714a18c605daa8e1bfac0f6918d1327a0",
+      "first_seen_commit": "6d387f5d61c3990ed984fb55a223b64808c173d9",
+      "first_seen_date": "2026-01-12T17:02:26+03:00",
+      "refs_containing": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master",
+        "refs/heads/technologies"
+      ],
+      "diff_from_previous": {
+        "added": 14,
+        "deleted": 3
+      }
+    },
+    {
+      "version": 6,
+      "blob": "475ee36438ea3a795ea48d45fa5cf39188cc73cb",
+      "commit": "c2ed907a6e95e1c8b64f26d3e448a04dd37d8e5b",
+      "commit_short": "c2ed907a",
+      "date": "2026-01-12T17:22:54+03:00",
+      "subject": "refactor: PHPStan improvements - reduce errors from 233 to 167",
+      "bytes": 3425,
+      "loc": 112,
+      "sha256": "516abed14ef20106cbac5bd2a8f19c06bec3c736e8613e4b36cc9c7b08712d38",
+      "first_seen_commit": "c2ed907a6e95e1c8b64f26d3e448a04dd37d8e5b",
+      "first_seen_date": "2026-01-12T17:22:54+03:00",
+      "refs_containing": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master",
+        "refs/heads/technologies"
+      ],
+      "diff_from_previous": {
+        "added": 2,
+        "deleted": 0
+      }
+    },
+    {
+      "version": 7,
+      "blob": "730ca9bf268815027139e5b783606481d9a232ef",
+      "commit": "1603267be857efe012709ec9cf519a007514cb5f",
+      "commit_short": "1603267b",
+      "date": "2026-01-12T18:18:57+03:00",
+      "subject": "refactor: Standardize controller types and reduce PHPStan errors to 101",
+      "bytes": 3493,
+      "loc": 114,
+      "sha256": "05bd838da8218aaf0b0d69752334d91ecff0bc5a74a48992be5ef409ba263451",
+      "first_seen_commit": "1603267be857efe012709ec9cf519a007514cb5f",
+      "first_seen_date": "2026-01-12T18:18:57+03:00",
+      "refs_containing": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master",
+        "refs/heads/technologies"
+      ],
+      "diff_from_previous": {
+        "added": 2,
+        "deleted": 0
+      }
+    },
+    {
+      "version": 8,
+      "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980",
+      "commit": "1a0aefa0b8d1ed94c0b3538e97733cf09ad62c33",
+      "commit_short": "1a0aefa0",
+      "date": "2026-01-26T23:39:27+03:00",
+      "subject": "refactor: replace magic strings with EntityType and ContentNodeType enums, fix SyncStorage bugs and update tests",
+      "bytes": 3517,
+      "loc": 114,
+      "sha256": "fb63d5641a23957bf59c23cd8c53d0e730c3580863e7177c1a0d6f7c0cb77895",
+      "first_seen_commit": "1a0aefa0b8d1ed94c0b3538e97733cf09ad62c33",
+      "first_seen_date": "2026-01-26T23:39:27+03:00",
+      "refs_containing": [
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master"
+      ],
+      "diff_from_previous": {
+        "added": 1,
+        "deleted": 1
+      }
+    }
+  ]
+}

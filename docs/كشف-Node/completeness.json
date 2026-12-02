@@ -1,0 +1,255 @@
+{
+  "target": "app/Models/ContentNode.php",
+  "deliverable": "docs/كشف-Node/Node-المثالي.php",
+  "generated": "2026-12-01",
+  "method": {
+    "universe": "كل عضو أعلنه ContentNode نفسه في أي من النسخ الثماني (بعد نقل 12 زوج accessor/mutator إلى HasNodeMetadata اعتباراً من V7)",
+    "weights": {
+      "relation": 3,
+      "function": 2,
+      "schema_key": 2,
+      "property": 1,
+      "doc": 1
+    },
+    "structural_not_counted": [
+      "namespace App\\Models;",
+      "class ContentNode extends Model"
+    ],
+    "classification_rules": [
+      "موروث من Model أو من السمات (HasFactory/HasUuids/SoftDeletes/HasNodeMetadata) → مستبعد من الجسم",
+      "مخالف للوثيقة الحاكمة أو لمخطط content_nodes (31 عموداً) → مستبعد",
+      "مفتاح fillable/casts بلا عمود → مستبعد",
+      "منطق MatnNode/QuranAyah أو content_chunks → مستبعد",
+      "غير ذلك → صالح"
+    ]
+  },
+  "universe_totals": {
+    "all_members": 99,
+    "all_weight": 199,
+    "valid_members": 59,
+    "valid_weight": 119,
+    "excluded_members": 40,
+    "excluded_weight": 80,
+    "excluded_members_replaced_by_inheritance": 24,
+    "excluded_members_replaced_by_inheritance_list": [
+      "12 زوج accessor/mutator انتقلت إلى HasNodeMetadata"
+    ],
+    "substituted_by_new_member": 0,
+    "excluded_groups": {
+      "trait_moved_accessors": 24,
+      "fillable_keys_without_columns": 15,
+      "cast_keys_without_columns": 1
+    },
+    "excluded_list": [
+      "getIsManuallyEditedAttribute()",
+      "setIsManuallyEditedAttribute()",
+      "getLastEditorIdAttribute()",
+      "setLastEditorIdAttribute()",
+      "getLastUpdatedAttribute()",
+      "setLastUpdatedAttribute()",
+      "getStartTimeAttribute()",
+      "setStartTimeAttribute()",
+      "getEndTimeAttribute()",
+      "setEndTimeAttribute()",
+      "getDurationAttribute()",
+      "setDurationAttribute()",
+      "getFolioNumberAttribute()",
+      "setFolioNumberAttribute()",
+      "getImageUrlAttribute()",
+      "setImageUrlAttribute()",
+      "getDescriptionAttribute()",
+      "setDescriptionAttribute()",
+      "getResourceUrlAttribute()",
+      "setResourceUrlAttribute()",
+      "getTranscriptionStatusAttribute()",
+      "setTranscriptionStatusAttribute()",
+      "getPageNumberAttribute()",
+      "setPageNumberAttribute()",
+      "fillable:content",
+      "fillable:content_blocks",
+      "fillable:json_content",
+      "fillable:last_updated",
+      "fillable:start_time",
+      "fillable:end_time",
+      "fillable:image_url",
+      "fillable:description",
+      "fillable:resource_url",
+      "fillable:book_id",
+      "fillable:manuscript_id",
+      "fillable:audio_id",
+      "fillable:video_id",
+      "fillable:duration",
+      "fillable:versions",
+      "casts:versions"
+    ]
+  },
+  "versions": [
+    {
+      "order": 1,
+      "blob": "84569b36715d331a6d8789251e261aa278ac2548",
+      "short": "84569b",
+      "date": "2026-09-30T00:47:54+03:00",
+      "commit": "071fc196",
+      "present_valid": 25,
+      "raw_valid": 0.4237,
+      "weighted_valid": 0.4118,
+      "present_all": 31,
+      "raw_all": 0.3131,
+      "weighted_all": 0.3065
+    },
+    {
+      "order": 2,
+      "blob": "3efc824947aee925df210f7398aa899c20c71fdc",
+      "short": "3efc82",
+      "date": "2026-09-30T02:28:11+03:00",
+      "commit": "f495c3fd",
+      "present_valid": 46,
+      "raw_valid": 0.7797,
+      "weighted_valid": 0.7647,
+      "present_all": 83,
+      "raw_all": 0.8384,
+      "weighted_all": 0.8291
+    },
+    {
+      "order": 3,
+      "blob": "6ae17e0d2d62b7607b317b3cf242a695f3d5564e",
+      "short": "6ae17e",
+      "date": "2026-10-02T00:03:00+03:00",
+      "commit": "0385499a",
+      "present_valid": 50,
+      "raw_valid": 0.8475,
+      "weighted_valid": 0.8235,
+      "present_all": 90,
+      "raw_all": 0.9091,
+      "weighted_all": 0.8945
+    },
+    {
+      "order": 4,
+      "blob": "e043b46da80b52129224bd0cce094d9f314f38e8",
+      "short": "e043b4",
+      "date": "2026-10-02T02:24:47+03:00",
+      "commit": "e5965a3b",
+      "present_valid": 50,
+      "raw_valid": 0.8475,
+      "weighted_valid": 0.8235,
+      "present_all": 90,
+      "raw_all": 0.9091,
+      "weighted_all": 0.8945
+    },
+    {
+      "order": 5,
+      "blob": "90c4d209ed5e30d749928aad18f215b1ca657df5",
+      "short": "90c4d2",
+      "date": "2026-10-02T20:18:18+03:00",
+      "commit": "a1929763",
+      "present_valid": 52,
+      "raw_valid": 0.8814,
+      "weighted_valid": 0.8571,
+      "present_all": 92,
+      "raw_all": 0.9293,
+      "weighted_all": 0.9146
+    },
+    {
+      "order": 6,
+      "blob": "461139fbf0acf2193b4b88eec1cc3c15296c88f8",
+      "short": "461139",
+      "date": "2026-10-13T22:11:15+03:00",
+      "commit": "85f84fe7",
+      "present_valid": 56,
+      "raw_valid": 0.9492,
+      "weighted_valid": 0.958,
+      "present_all": 96,
+      "raw_all": 0.9697,
+      "weighted_all": 0.9749
+    },
+    {
+      "order": 7,
+      "blob": "356bb039220258fb3f3f3264b473722a72364990",
+      "short": "356bb0",
+      "date": "2026-10-13T22:44:00+03:00",
+      "commit": "d8fd4aee",
+      "present_valid": 57,
+      "raw_valid": 0.9661,
+      "weighted_valid": 0.9664,
+      "present_all": 73,
+      "raw_all": 0.7374,
+      "weighted_all": 0.7387
+    },
+    {
+      "order": 8,
+      "blob": "46f2c27586893bb56ce5d9b6a2ed326d6e49653d",
+      "short": "46f2c2",
+      "date": "2026-11-30T00:28:39+03:00",
+      "commit": "651b24e2",
+      "present_valid": 59,
+      "raw_valid": 1.0,
+      "weighted_valid": 1.0,
+      "present_all": 73,
+      "raw_all": 0.7374,
+      "weighted_all": 0.7387
+    }
+  ],
+  "basis": {
+    "blob": "46f2c27586893bb56ce5d9b6a2ed326d6e49653d",
+    "short": "46f2c2",
+    "date": "2026-11-30T00:28:39+03:00",
+    "commit": "651b24e2",
+    "weighted_valid": 1.0,
+    "raw_valid": 1.0,
+    "selection_rule": "الأعلى weighted_valid؛ عند التعادل الأحدث. لا تعادل: V8 = 119/119، ويليه V7 = 0.9664.",
+    "note_on_raw_all": "V8 يعلن 14 مفتاح fillable بلا أعمدة، لذلك raw_all = 73/99 لا 1.0. الملف المثالي يحذفها فيصبح 59/99 على كل الكون، لكن 59/59 على الصالح."
+  },
+  "ideal_file": {
+    "path": "docs/كشف-Node/Node-المثالي.php",
+    "lines": 329,
+    "bytes": 9826,
+    "sha256": "bf19d7311040ab6f363a34d5959edac81cc8b3074e23e06699611b1e8736865e",
+    "valid_members": 59,
+    "valid_members_total": 59,
+    "raw_valid": 1.0,
+    "weighted_valid": 1.0,
+    "added_members": 0,
+    "excluded_members": 40,
+    "excluded_members_replaced_by_inheritance": 24,
+    "substituted_by_new_member": 0,
+    "extends": "Illuminate\\Database\\Eloquent\\Model",
+    "implements": null
+  },
+  "conflicts": [
+    {
+      "id": "C1",
+      "topic": "fillable بلا أعمدة",
+      "count": 15,
+      "resolution": "حُذفت من $fillable وأُبقيت accessors/mutators المكافئة",
+      "evidence": "schema.md §1 وسطر 243"
+    },
+    {
+      "id": "C2",
+      "topic": "تظليل HasNodeMetadata لخمسة أعمدة",
+      "count": 5,
+      "resolution": "السِمة باقية تشغيلياً؛ التظليل موثّق في shadowing.md ولا يُدّعى إصلاحه",
+      "evidence": "schema.md §8 · traits.md §3"
+    },
+    {
+      "id": "C3",
+      "topic": "INodeContract غير منفّذ",
+      "count": 1,
+      "resolution": "لم يُضف implements؛ الفجوة في contract-gap.md",
+      "evidence": "grep -n implements = 0/8"
+    },
+    {
+      "id": "C4",
+      "topic": "content_json",
+      "count": 1,
+      "resolution": "شكل موثّق واحد (Tiptap AST)؛ لا mutator تطبيعي جديد",
+      "evidence": "الوثيقة الحاكمة §3.5 · schema.md §5"
+    },
+    {
+      "id": "C5",
+      "topic": "العلاقات",
+      "count": 2,
+      "resolution": "8 علاقات معلنة فقط؛ لا chunks()/revisions()/redirects()",
+      "evidence": "relations.csv §1-2"
+    }
+  ]
+}

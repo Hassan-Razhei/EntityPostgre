@@ -1,0 +1,278 @@
+{
+  "repo": "Hassan-Razhei/EntityPostgre",
+  "repo_local": "/home/z/Documents/0-project/.git-refs/entity/postgre.git",
+  "repo_kind": "bare",
+  "path": "app/Models/Entity.php",
+  "scope": "الملف المجرد app/Models/Entity.php فقط داخل المستودع postgre.git",
+  "generated_by": "R3",
+  "generated_at": "2026-12-01",
+  "refs_count": 7,
+  "refs_with_file": 7,
+  "unique_blobs_count": 3,
+  "method": {
+    "refs": "git for-each-ref --format='%(refname:short)|%(objectname)|%(committerdate:iso-strict)' refs/heads",
+    "file_presence": "git ls-tree <ref> -- app/Models/Entity.php",
+    "history_objects": "git rev-list --all --objects | grep -E 'app/Models/Entity\\.php$'",
+    "blob_identity": "git cat-file -t/-s/-p <blob> + sha256sum",
+    "first_seen": "git log --all --find-object=<blob> -- app/Models/Entity.php",
+    "diff": "git diff --numstat <prev-blob> <next-blob>"
+  },
+  "refs": [
+    {
+      "name": "EntityAISDK",
+      "commit": "2f40a1df4e8cb2eb592329fd3d09112acad7af68",
+      "committer_date": "2026-11-27T18:31:00+03:00",
+      "has_file": true,
+      "blob": "4c1d893d4911e6110c17a5d25dc8d58956d30c1a"
+    },
+    {
+      "name": "EntityAdapter",
+      "commit": "1d8e483c772abe9762e934b19bcba6f491ce1625",
+      "committer_date": "2026-11-30T15:55:59+03:00",
+      "has_file": true,
+      "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de"
+    },
+    {
+      "name": "EntityAuth",
+      "commit": "84f20b7372dbfdb4ac8a0cb70afdd08492c4eefd",
+      "committer_date": "2026-10-06T20:11:57+03:00",
+      "has_file": true,
+      "blob": "4c1d893d4911e6110c17a5d25dc8d58956d30c1a"
+    },
+    {
+      "name": "EntityFront",
+      "commit": "7e5639e31f760ff9bb2dacc32f6ebf2d5b3797ec",
+      "committer_date": "2026-10-13T19:37:02+03:00",
+      "has_file": true,
+      "blob": "4c1d893d4911e6110c17a5d25dc8d58956d30c1a"
+    },
+    {
+      "name": "EntityRefactor",
+      "commit": "82d03e8cf79a53bc0e2c43225c90cc4598e68360",
+      "committer_date": "2026-10-17T16:30:12+03:00",
+      "has_file": true,
+      "blob": "4c1d893d4911e6110c17a5d25dc8d58956d30c1a"
+    },
+    {
+      "name": "entity-storage",
+      "commit": "f15fd8885157c6df7afda1614d20d5afeee247eb",
+      "committer_date": "2026-10-04T19:46:16+03:00",
+      "has_file": true,
+      "blob": "4c1d893d4911e6110c17a5d25dc8d58956d30c1a"
+    },
+    {
+      "name": "main",
+      "commit": "7e5639e31f760ff9bb2dacc32f6ebf2d5b3797ec",
+      "committer_date": "2026-10-13T19:37:02+03:00",
+      "has_file": true,
+      "blob": "4c1d893d4911e6110c17a5d25dc8d58956d30c1a"
+    }
+  ],
+  "blobs": [
+    {
+      "order": 1,
+      "version": "v1",
+      "blob": "1f191704e3359f39e8df319bea22c0a574d54296",
+      "object_type": "blob",
+      "loc": 138,
+      "bytes": 4222,
+      "sha256": "65bb16d16f2c3b85ba83918b424239903d8910e6257918bc25d145be9014beed",
+      "first_seen": {
+        "commit": "5563536aef9c83bf8725cd298f7867776f52e5c1",
+        "datetime": "2026-10-04T00:18:50+03:00",
+        "author": "Hassan-Razhei <hsnm774330213@gmail.com>",
+        "message": "نسخة عند آخر تعديل في entity-postgres ك أساس جديد",
+        "change_type": "create",
+        "parent": null
+      },
+      "removed_in": {
+        "commit": "f15fd8885157c6df7afda1614d20d5afeee247eb",
+        "datetime": "2026-10-04T19:46:16+03:00",
+        "message": "تكامل منظومة الوسائط: مواءمة واجهات العرض والروابط التلقائية وحزمة الاختبارات الشاملة"
+      },
+      "refs_history_containing": [
+        "EntityAISDK",
+        "EntityAdapter",
+        "EntityAuth",
+        "EntityFront",
+        "EntityRefactor",
+        "entity-storage",
+        "main"
+      ],
+      "refs_at_tip": [],
+      "diff_vs_previous": null,
+      "change_summary": "الإصدار الأول: abstract Entity extends Model، سمات HasFactory/SoftDeletes/HasPolymorphicRelations/HasCommonScopes/HasUuids، fillable(title,slug)، dates(deleted_at)، hook saving لتوليد slug عند الفراغ عبر SlugHelper مع بديل UUID، hook deleting لحذف nodes تسلسلياً (forceDelete عند الحذف النهائي)، علاقة nodes من نوع morphMany إلى ContentNode مرتبة بالحقل order، alias children، route key = slug، appends(type,formatted_serial_number)، accessors للنوع والرقم التسلسلي المنسق، ودوال كاش getCached (ساعة) وgetCachedWithRelations (ساعة) وgetCachedStats (30 دقيقة).",
+      "classification": ["use_traits", "fields", "hooks", "relations", "accessors", "caching", "documentation"]
+    },
+    {
+      "order": 2,
+      "version": "v2",
+      "blob": "4c1d893d4911e6110c17a5d25dc8d58956d30c1a",
+      "object_type": "blob",
+      "loc": 166,
+      "bytes": 4979,
+      "sha256": "bd55fd959014078c7bf02c46962daaf035b165ba598d0843882f8464777e3a02",
+      "first_seen": {
+        "commit": "f15fd8885157c6df7afda1614d20d5afeee247eb",
+        "datetime": "2026-10-04T19:46:16+03:00",
+        "author": "Hassan-Razhei <hsnm774330213@gmail.com>",
+        "message": "تكامل منظومة الوسائط: مواءمة واجهات العرض والروابط التلقائية وحزمة الاختبارات الشاملة",
+        "change_type": "modify",
+        "parent": "30d8412ba2a8cc7c1fa3fd58decfa275c3240fff"
+      },
+      "removed_in": {
+        "commit": "651b24e291274e0cf07ebb4aef2a527e25776812",
+        "datetime": "2026-11-30T00:28:39+03:00",
+        "message": "مواءمة المصانع والنماذج مع المخطط الجديد وإصلاح البحث والنسخ"
+      },
+      "refs_history_containing": [
+        "EntityAISDK",
+        "EntityAdapter",
+        "EntityAuth",
+        "EntityFront",
+        "EntityRefactor",
+        "entity-storage",
+        "main"
+      ],
+      "refs_at_tip": [
+        "EntityAISDK",
+        "EntityAuth",
+        "EntityFront",
+        "EntityRefactor",
+        "entity-storage",
+        "main"
+      ],
+      "diff_vs_previous": {
+        "from": "1f191704e3359f39e8df319bea22c0a574d54296",
+        "numstat": "+29/-1",
+        "loc_before": 138,
+        "loc_after": 166,
+        "bytes_before": 4222,
+        "bytes_after": 4979,
+        "hunks": [
+          "سطر appends: إضافة cover_url وfile_url",
+          "إضافة getCoverUrlAttribute(): يُرجع المسار كما هو إن كان http/https، وإلا Storage::disk('media')->url()",
+          "إضافة getFileUrlAttribute(): نفس المنطق على file_path"
+        ]
+      },
+      "change_summary": "إضافة accessors لروابط الغلاف والملف (cover_url/file_url) إلى appends، مع تمرير الروابط المطلقة كما هي واستخدام قرص media للروابط النسبية. لا تغيير في السمات أو العلاقات أو الـhooks أو الحقول المعرّفة سابقاً.",
+      "classification": ["fields", "accessors"]
+    },
+    {
+      "order": 3,
+      "version": "v3",
+      "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+      "object_type": "blob",
+      "loc": 179,
+      "bytes": 5545,
+      "sha256": "450f0960f55f82513e6c2c07caa034e9179987e26e549e8ff80dc3cb128a9d77",
+      "first_seen": {
+        "commit": "651b24e291274e0cf07ebb4aef2a527e25776812",
+        "datetime": "2026-11-30T00:28:39+03:00",
+        "author": "ZaiddCloud <hsnm774330213@gmail.com>",
+        "message": "مواءمة المصانع والنماذج مع المخطط الجديد وإصلاح البحث والنسخ",
+        "change_type": "modify",
+        "parent": "67e69f1a53c1b6a2a7ee821f565a3fc97c5bad11"
+      },
+      "removed_in": null,
+      "refs_history_containing": ["EntityAdapter"],
+      "refs_at_tip": ["EntityAdapter"],
+      "diff_vs_previous": {
+        "from": "4c1d893d4911e6110c17a5d25dc8d58956d30c1a",
+        "numstat": "+15/-2",
+        "loc_before": 166,
+        "loc_after": 179,
+        "bytes_before": 4979,
+        "bytes_after": 5545,
+        "hunks": [
+          "hook saving: الشرط أصبح empty($entity->slug) || $entity->isDirty('title')",
+          "توليد $base ثم حلقة تفرّد تلحق -2/-3 عند التصادم",
+          "استثناء السجل الحالي عبر whereKeyNot عند exists",
+          "إضافة تعليق توضيحي عربي فوق المنطق"
+        ]
+      },
+      "change_summary": "إعادة توليد الـslug عند تغيّر العنوان (isDirty('title')) بالإضافة إلى حالة الفراغ، مع ضمان التفرّد عبر لاحقة رقمية -2/-3 واستثناء السجل الحالي عند التحديث، وإضافة تعليق توضيحي. لا تغيير في الحقول أو السمات أو العلاقات أو الـaccessors.",
+      "classification": ["hooks", "documentation"],
+      "verified_against_worktree": {
+        "repo": "/home/z/Documents/0-project/EntityAdapter",
+        "head": "1d8e483c772abe9762e934b19bcba6f491ce1625",
+        "git_hash_object": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+        "worktree_sha256": "450f0960f55f82513e6c2c07caa034e9179987e26e549e8ff80dc3cb128a9d77",
+        "dirty": false
+      }
+    }
+  ],
+  "oldest": {
+    "blob": "1f191704e3359f39e8df319bea22c0a574d54296",
+    "first_seen_commit": "5563536aef9c83bf8725cd298f7867776f52e5c1",
+    "datetime": "2026-10-04T00:18:50+03:00",
+    "loc": 138
+  },
+  "newest": {
+    "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+    "first_seen_commit": "651b24e291274e0cf07ebb4aef2a527e25776812",
+    "datetime": "2026-11-30T00:28:39+03:00",
+    "loc": 179
+  },
+  "entity_adapter_confirmation": {
+    "ref": "refs/heads/EntityAdapter",
+    "commit": "1d8e483c772abe9762e934b19bcba6f491ce1625",
+    "matches_required": true,
+    "blob_at_tip": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+    "descends_from": "651b24e291274e0cf07ebb4aef2a527e25776812",
+    "worktree_head": "1d8e483c772abe9762e934b19bcba6f491ce1625"
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "claim": "7 مراجع/فروع، كلها تحتوي app/Models/Entity.php",
+      "command": "git ls-tree <ref> -- app/Models/Entity.php",
+      "result": "7/7 موجود؛ 6 فروع على 4c1d893 وEntityAdapter وحده على 0ad16f6"
+    },
+    {
+      "id": "E2",
+      "claim": "3 blobs فريدة فقط تحت المسار",
+      "command": "git rev-list --all --objects | grep 'app/Models/Entity.php$' | awk '{print $1}' | sort -u",
+      "result": "1f19170 / 4c1d893 / 0ad16f6"
+    },
+    {
+      "id": "E3",
+      "claim": "EntityAdapter = 1d8e483c772abe9762e934b19bcba6f491ce1625",
+      "command": "git rev-parse refs/heads/EntityAdapter && git rev-parse 1d8e483:app/Models/Entity.php",
+      "result": "1d8e483c772abe9762e934b19bcba6f491ce1625 / 0ad16f6200d89b4ccbc8568e76e48fc9e90103de"
+    },
+    {
+      "id": "E4",
+      "claim": "أحجام وبصمات الـblobs",
+      "command": "git cat-file -s <blob>; git cat-file -p <blob> | wc -l; git cat-file -p <blob> | sha256sum",
+      "result": "v1: 4222/138/65bb16..؛ v2: 4979/166/bd55fd..؛ v3: 5545/179/450f09.."
+    },
+    {
+      "id": "E5",
+      "claim": "تاريخ الإنشاء/التعديل لكل blob",
+      "command": "git log --all --find-object=<blob> -- app/Models/Entity.php; git log --all --diff-filter=A -- app/Models/Entity.php",
+      "result": "إنشاء واحد فقط: 5563536 (v1). v2 أُضيف f15fd88 وأُزيل 651b24e. v3 أُضيف 651b24e."
+    },
+    {
+      "id": "E6",
+      "claim": "لا إعادة تسمية أو نسخ للمسار",
+      "command": "git log --all --follow --diff-filter=RC --summary -- app/Models/Entity.php",
+      "result": "مخرج فارغ"
+    },
+    {
+      "id": "E7",
+      "claim": "نسخة Git في EntityAdapter تطابق ملف العمل",
+      "command": "cd /home/z/Documents/0-project/EntityAdapter && git rev-parse HEAD && git hash-object app/Models/Entity.php && sha256sum app/Models/Entity.php",
+      "result": "1d8e483.. / 0ad16f6.. / 450f096.. بلا تعديل غير مرحّل"
+    }
+  ],
+  "notes": [
+    "لم يُفتح أي وارث (Book/Manuscript/Audio/Video أو غيرها) ولم يُعدَّل أي ملف أو مرجع في أي مستودع.",
+    "التحليل يقتصر على المستودع postgre.git؛ لم تُستخدم مستودعات أخرى كدليل.",
+    "الفرعان EntityFront وmain يشيران إلى نفس الـcommit 7e5639e ونفس الـblob 4c1d893.",
+    "الـcommit 30d8412 (والد f15fd88) غير مصدر بفرع محلي لكنه سلف لـf15fd88، وملفه عند المسار هو v1 (1f19170)؛ لذلك لا يضيف نسخة جديدة.",
+    "v1 هو أقدم إصدار (138 سطراً، 2026-10-04) وv3 هو أحدث إصدار (179 سطراً، 2026-11-30).",
+    "التطور تراكمي: v1 → v2 إضافة accessors روابط الوسائط (+29/−1) → v3 إعادة توليد slug عند تغيّر العنوان مع تفرّد (+15/−2).",
+    "لم توجد مخرجات سابقة موثوقة داخل docs/كشف-Entity-المجرد/agents/R3 (المجلد كان فارغاً)؛ وملفات /tmp/opencode/entity-scope/agents/R3 أُعيد التحقق منها ولم يُعتمد عليها."
+  ]
+}

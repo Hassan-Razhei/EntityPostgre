@@ -1,0 +1,63 @@
+@@ -82,7 +82,7 @@
+ 
+ * **ما فوق العتبة (مستوى الأسطر في قاعدة البيانات `content_nodes`):**  
+   تتوقف أسطر قاعدة البيانات عند العُقد الهيكلية المنظومة الكبرى التي يُبنى بها الفهرس وشجرة التصفح:
+-  * **الكتاب:** (كتاب فرعي `sub_book`، مجلد/جزء `volume/part`، باب `bab`، **فصل `chapter`**).
++  * **الكتاب:** (كتاب فرعي `sub-book`، مجلد/جزء `volume/part`، باب `bab`، **فصل `chapter`**).
+   * **المخطوط:** شريط مسطح من الأوعية الحاملة (**ورقة/لوحة `folio`** بوجه وظهر، أو **صفحة `page`**) دون تداخل شجري في الأسطر.
+   * **الصوتيات والمرئيات:** خط زمني مسطح من الفترات المتزامنة (**مقطع زمني رئيسي/مشهد `segment / scene`**).
+ * **ما تحت العتبة (مستوى الجيسون `content_json`):**  
+@@ -140,7 +140,7 @@
+ ## 2.1 عُقَد الكتاب (Book Taxonomy)
+ 
+ ### أ) العُقَد الهيكلية الكبرى (أسطر فيزيائية شجرية في `content_nodes` عبر `LTREE`):
+-1. **`sub_book` (كتاب فرعي / مصنف جامع):** الكتب والمصنفات المستقلة المندرجة ضمن الجوامع والموسوعات الكبرى (مثل: *كتاب الإيمان*، *كتاب الصلاة* في صحيحي البخاري ومسلم).
++1. **`sub-book` (كتاب فرعي / مصنف جامع):** الكتب والمصنفات المستقلة المندرجة ضمن الجوامع والموسوعات الكبرى (مثل: *كتاب الإيمان*، *كتاب الصلاة* في صحيحي البخاري ومسلم).
+ 2. **`volume` (مجلد) / `part` (جزء حديثي/تراثي) / `sifr` (سفر):** التقسيمات التجليدية والمادية المعتمدة في المطولات التراثية.
+ 3. **`bab` (باب رئيسي):** الجامع للأبواب والفصول العلمية المتجانسة موضوعياً.
+ 4. **`chapter` / `fasl` (فصل معياري):** الوحدة البنائية المعيارية الأساسية في المتن (وهي الحد الأقصى لعتبة التفكيك الهيكلي الشجري).
+@@ -401,7 +401,7 @@
+     subtitle VARCHAR(500),
+     slug VARCHAR(255) UNIQUE NOT NULL,
+     code VARCHAR(50),
+-    status VARCHAR(30) DEFAULT 'draft' CHECK (status IN ('draft', 'uploaded', 'transcribed', 'verified', 'published')),
++    status VARCHAR(30) DEFAULT 'draft' CHECK (status IN ('draft', 'transcribed', 'verified', 'revised', 'curriculum', 'published')),
+     content_type VARCHAR(50) DEFAULT 'lecture',
+     speaker VARCHAR(255),
+     series_id UUID REFERENCES series(id) ON DELETE SET NULL,
+@@ -461,7 +461,7 @@
+     subtitle VARCHAR(500),
+     slug VARCHAR(255) UNIQUE NOT NULL,
+     code VARCHAR(50),
+-    status VARCHAR(30) DEFAULT 'draft' CHECK (status IN ('draft', 'uploaded', 'transcribed', 'verified', 'published')),
++    status VARCHAR(30) DEFAULT 'draft' CHECK (status IN ('draft', 'transcribed', 'verified', 'revised', 'curriculum', 'published')),
+     content_type VARCHAR(50) DEFAULT 'lecture',
+     speaker VARCHAR(255),
+     series_id UUID REFERENCES series(id) ON DELETE SET NULL,
+@@ -700,7 +700,7 @@
+     booker_id UUID NOT NULL REFERENCES bookers(id) ON DELETE CASCADE,
+     bookable_type VARCHAR(50) NOT NULL,
+     bookable_id UUID NOT NULL,
+-    role VARCHAR(50) NOT NULL CHECK (role IN ('investigator', 'scribe', 'translator', 'reviser', 'reader', 'commentator', 'preface_writer')),
++    role VARCHAR(50) NOT NULL CHECK (role IN ('contributor', 'investigator', 'scribe', 'translator', 'reviser', 'reader', 'commentator', 'preface_writer')),
+     order_index INTEGER DEFAULT 0,
+     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+     PRIMARY KEY (booker_id, bookable_type, bookable_id, role)
+@@ -779,7 +779,7 @@
+     path LTREE,
+     
+     -- هوية العقدة ونمطها التراثي والعروضي
+-    type VARCHAR(50) NOT NULL,                           -- 'sub_book', 'bab', 'fasl', 'matn_sentence', 'matn_bayt'
++    type VARCHAR(50) NOT NULL,                           -- 'sub-book', 'bab', 'fasl', 'matn_sentence', 'matn_bayt'
+     matn_style VARCHAR(20) DEFAULT 'prose' CHECK (matn_style IN ('prose', 'verse')), -- نمط المتن: نثري أم منظوم
+     bayt_number INTEGER,                                 -- الترقيم التسلسلي الصريح لبيت المنظومة (1 إلى 1002 في الألفية)
+     meter VARCHAR(100),                                  -- بحر النظم (الرجز، الطويل، البسيط، الكامل...)
+@@ -857,7 +857,7 @@
+     is_leaf BOOLEAN DEFAULT FALSE,                       -- هل العقدة ورقة نهائية خالية من الأبناء لتسريع استعراض شجرة الاستوديو بنسبة 300%
+     
+     -- هوية العقدة ونوعها وترتيبها (منضبطة بالعتبة ومستبعد منها المسائل)
+-    type VARCHAR(50) NOT NULL, -- sub_book, part, bab, chapter, folio, page, segment, scene...
++    type VARCHAR(50) NOT NULL, -- sub-book, part, bab, chapter, folio, page, segment, scene... (منضبط بـ ContentNodeType ومستبعد منه المسائل)
+     title VARCHAR(500) NOT NULL,
+     slug VARCHAR(255) NOT NULL,
+     "order" INTEGER DEFAULT 0,

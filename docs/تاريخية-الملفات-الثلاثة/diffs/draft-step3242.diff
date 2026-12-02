@@ -1,0 +1,67 @@
+@@ -984,6 +984,11 @@
+     content_json JSONB,
+     plain_text TEXT,
+     
++    -- إحصائيات المراجعة ومؤشرات التحقيق
++    word_count INTEGER DEFAULT 0,      -- عدد كلمات النسخة لحساب مؤشرات الفارق (Diff Metrics)
++    char_count INTEGER DEFAULT 0,      -- عدد الحروف
++    change_summary TEXT,               -- بيان ملخص للتغييرات التحريرية المجراة
++    
+     -- بيانات التعديل والتدقيق
+     reason VARCHAR(255),               -- سبب التعديل (تصحيح سقط، تحقيق لفظ، مقابلة)
+     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+@@ -1017,7 +1017,7 @@
+ ---
+ 
+ ## 3.8 جدول شبكة المعرفة والربط المتصالب الموحد (`knowledge_links`)
+-يمثل جدولاً بيانياً موحداً فائق القوة يربط بين الأصول والعُقد وسجلات المصحف والمتون في شبكة معرفية متكاملة (Knowledge Graph):
++يمثل جدولاً بيانياً موحداً فائق القوة يربط بين الأصول والعُقد وسجلات المصحف والمتون في شبكة معرفية متكاملة (Knowledge Graph)، مدعوماً بالعنونة الكونية القياسية لحل أي تعارض في الأنواع الفيزيائية للمفاتيح:
+ 
+ ```sql
+ CREATE TABLE knowledge_links (
+@@ -1024,12 +1024,16 @@
+     
+-    -- الطرف المصدر (يشمل الأصول الأربعة، العقدة العامة، وسجلات المصحف والمتون)
++    -- العنونة الكونية الصريحة (Universal URN Addressing)
++    source_urn VARCHAR(255) NOT NULL,   -- e.g., "urn:entity:book:sahih-bukhari", "urn:entity:quran:ayah:2:255"
++    target_urn VARCHAR(255) NOT NULL,   -- e.g., "urn:entity:matn:alfiyyah:node:10"
++    
++    -- الطرف المصدر (مرونة استيعاب UUIDs والأرقام التسلسلية)
+     source_type VARCHAR(50) NOT NULL CHECK (source_type IN ('book', 'manuscript', 'audio', 'video', 'content_node', 'quran_ayah', 'matn_node')),
+-    source_id UUID NOT NULL,
++    source_id VARCHAR(100) NOT NULL,
+     source_block_id VARCHAR(100),       -- المعرف الذري للكتلة (anchor_id)
+     
+-    -- الطرف الهدف (يشمل الأصول الأربعة، العقدة العامة، وسجلات المصحف والمتون)
++    -- الطرف الهدف (مرونة استيعاب UUIDs والأرقام التسلسلية)
+     target_type VARCHAR(50) NOT NULL CHECK (target_type IN ('book', 'manuscript', 'audio', 'video', 'content_node', 'quran_ayah', 'matn_node')),
+-    target_id UUID NOT NULL,
++    target_id VARCHAR(100) NOT NULL,
+     target_block_id VARCHAR(100),       -- المعرف الذري للكتلة (anchor_id)
+     
+     -- الطبيعة العلمية والدلالية للرابط
+@@ -1036,5 +1036,6 @@
+-    
+-    -- التوثيق والموثوقية
++    is_bidirectional BOOLEAN DEFAULT FALSE, -- هل الرابط متماثل ثنائي الاتجاه (معارضة، نظير، موازاة)
++    
++    -- التوثيق والموثوقية والاعتماد العلمي
+     weight NUMERIC(3, 2) DEFAULT 1.00,
+     confidence NUMERIC(3, 2) DEFAULT 1.00,
+     metadata JSONB DEFAULT '{}'::jsonb,  -- يحمل: timestamp_display, folio_label, notes...
+@@ -1041,4 +1041,6 @@
+     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
++    verified_by UUID REFERENCES users(id) ON DELETE SET NULL, -- المحقق المعتمد لصحة الرابط
++    verified_at TIMESTAMP WITH TIME ZONE,
+     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+     deleted_at TIMESTAMP WITH TIME ZONE
+ );
+@@ -1053,6 +1053,8 @@
+ ) NULLS NOT DISTINCT 
+ WHERE deleted_at IS NULL;
+ 
++CREATE INDEX idx_klinks_source_urn ON knowledge_links(source_urn);
++CREATE INDEX idx_klinks_target_urn ON knowledge_links(target_urn);
+ CREATE INDEX idx_klinks_source ON knowledge_links(source_type, source_id, source_block_id);
+ CREATE INDEX idx_klinks_target ON knowledge_links(target_type, target_id, target_block_id);
+ CREATE INDEX idx_klinks_relation ON knowledge_links(relation_type);

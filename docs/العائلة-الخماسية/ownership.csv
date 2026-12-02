@@ -1,0 +1,157 @@
+field,books,manuscripts,audios,videos,content_nodes,content_chunks,owner,status,used_in_code,evidence
+id,معلن,معلن,معلن,معلن,معلن,معلن,"مشترك (6: books, manuscripts, audios, videos, content_nodes, content_chunks)",مكرر,نعم (1317),schema: books=000020:18؛ manuscripts=000021:18؛ audios=000022:18؛ videos=000023:18؛ content_nodes=000030:26؛ code: app/Jobs/Ai/IndexEntityArchiveJob.php:41؛ content_chunks=2026_11_26_220215:17
+serial_number,معلن,معلن,معلن,معلن,غائب,غائب,"مشترك (4: books, manuscripts, audios, videos)",مكرر,نعم (17),schema: books=000020:19؛ manuscripts=000021:19؛ audios=000022:19؛ videos=000023:19؛ code: app/Http/Controllers/AdminDashboardController.php:100
+canonical_urn,معلن,معلن,معلن,معلن,معلن,غائب,"مشترك (5: books, manuscripts, audios, videos, content_nodes)",مكرر,جزئي (4 — MatnNode/QuranAyah فقط),schema: books=000020:20؛ manuscripts=000021:20؛ audios=000022:20؛ videos=000023:20؛ content_nodes=000030:27؛ versions=000024:19؛ لا FK/اشتقاق بين المستويات (Audio/schema.md:277؛ Manuscript/schema.md:228)
+title,معلن,معلن,معلن,معلن,معلن,غائب,"مشترك (5: books, manuscripts, audios, videos, content_nodes)",مكرر,نعم (1173),"schema: books=000020:21؛ manuscripts=000021:21؛ audios=000022:21؛ videos=000023:21؛ content_nodes=000030:37؛ code: EntityLifecycleObserver.php:17,34"
+subtitle,معلن,غائب,معلن,معلن,غائب,غائب,"مشترك (3: books, audios, videos)",مكرر,نعم (1),schema: books=000020:22؛ audios=000022:22؛ videos=000023:22؛ code: database/factories/BookFactory.php:19
+original_title,معلن,معلن,غائب,غائب,غائب,غائب,"مشترك (2: books, manuscripts)",مكرر,نعم (24),schema: books=000020:23؛ manuscripts=000021:22؛ code: app/Http/Controllers/AdminDashboardController.php:137
+slug,معلن,معلن,معلن,معلن,معلن,غائب,"مشترك (5: books, manuscripts, audios, videos, content_nodes)",مكرر,نعم (510),schema: books=000020:24؛ manuscripts=000021:23؛ audios=000022:23؛ videos=000023:23؛ content_nodes=000030:38؛ code: SlugHelper.php:10؛ EntityLifecycleObserver.php:17
+isbn,معلن,غائب,غائب,غائب,غائب,غائب,books,مالك,نعم (66),schema: books=000020:25؛ code: app/Ai/Tools/GetEntityDetailsTool.php:135
+author,معلن,غائب,غائب,غائب,غائب,غائب,books,مالك,نعم (224),schema: books=000020:26؛ code: app/Providers/AppServiceProvider.php:181
+author_death_hijri_year,معلن,غائب,غائب,غائب,غائب,غائب,books,مالك,نعم (1),schema: books=000020:27؛ code: database/factories/BookFactory.php:23
+volumes_count,معلن,غائب,غائب,غائب,غائب,غائب,books,مالك,نعم (1),schema: books=000020:28؛ code: database/factories/BookFactory.php:24
+pages_count,معلن,معلن,غائب,غائب,غائب,غائب,"مشترك (2: books, manuscripts)",مكرر,نعم (11),schema: books=000020:29؛ manuscripts=000021:43؛ code: app/Models/Version.php:53
+status,معلن,معلن,معلن,معلن,غائب,غائب,"مشترك (4: books, manuscripts, audios, videos)",متنازع,نعم (197),"schema: books=000020:30,70؛ manuscripts=000021:24,105؛ audios=000022:25,87؛ videos=000023:25,96؛ CHECK مختلفة: books=7 قيم (تضم scholarly)؛ manuscripts=5 (typeset/collated/edited)؛ audios/videos=6 (transcribed/curriculum)"
+original_language_id,معلن,غائب,غائب,غائب,غائب,غائب,books,مالك,لا (0),schema: books=000020:31؛ code: 0
+translation_language_id,معلن,غائب,غائب,غائب,غائب,غائب,books,مالك,لا (0),schema: books=000020:32؛ code: 0
+ddc_number,معلن,غائب,غائب,غائب,غائب,غائب,books,مالك,نعم (1),schema: books=000020:33؛ code: database/factories/BookFactory.php:27
+lc_classification,معلن,غائب,غائب,غائب,غائب,غائب,books,مالك,نعم (1),schema: books=000020:34؛ code: database/factories/BookFactory.php:28
+abstract,معلن,غائب,معلن,معلن,غائب,غائب,"مشترك (3: books, audios, videos)",مكرر,نعم (9),schema: books=000020:37؛ audios=000022:60؛ videos=000023:68؛ code: app/Providers/AppServiceProvider.php:162
+description,معلن,معلن,معلن,معلن,غائب,غائب,"مشترك (4: books, manuscripts, audios, videos)",مكرر,نعم (331),schema: books=000020:38؛ manuscripts=000021:75؛ audios=000022:61؛ videos=000023:69؛ code: app/Jobs/Ai/RunEntityCatalogingJob.php:61
+cover_path,معلن,معلن,معلن,معلن,غائب,غائب,"مشترك (4: books, manuscripts, audios, videos)",مكرر,نعم (35),schema: books=000020:41؛ manuscripts=000021:67؛ audios=000022:42؛ videos=000023:55؛ code: Entity.php:112؛ Version.php:143-151
+file_path,معلن,معلن,معلن,معلن,غائب,غائب,"مشترك (4: books, manuscripts, audios, videos)",مكرر,نعم (64),schema: books=000020:42؛ manuscripts=000021:68؛ audios=000022:41؛ videos=000023:54؛ code: Entity.php:126؛ Version.php:130-135
+license_type,معلن,غائب,معلن,معلن,غائب,غائب,"مشترك (3: books, audios, videos)",مكرر,لا (0),schema: books=000020:43؛ audios=000022:65؛ videos=000023:73؛ code: 0
+copyright_status,معلن,غائب,معلن,معلن,غائب,غائب,"مشترك (3: books, audios, videos)",مكرر,لا (0),schema: books=000020:44؛ audios=000022:66؛ videos=000023:74؛ code: 0
+metadata,معلن,معلن,معلن,معلن,معلن,معلن,"مشترك (6: books, manuscripts, audios, videos, content_nodes, content_chunks)",مكرر,نعم (130),schema: books=000020:47؛ manuscripts=000021:73؛ audios=000022:64؛ videos=000023:72؛ content_nodes=000030:56؛ code: HasNodeMetadata.php؛ VideoFactory يكتب [] لا {} (Video/schema.md:336)؛ content_chunks=2026_11_26_220215:29
+created_by,معلن,معلن,معلن,معلن,غائب,غائب,"مشترك (4: books, manuscripts, audios, videos)",مكرر,نعم (3),schema: books=000020:48؛ manuscripts=000021:77؛ audios=000022:67؛ videos=000023:75؛ code: app/Models/KnowledgeLink.php:53
+reviewed_by,معلن,غائب,غائب,غائب,غائب,غائب,books,مالك,لا (0),schema: books=000020:49؛ code: 0
+reviewed_at,معلن,غائب,غائب,غائب,غائب,غائب,books,مالك,نعم (1),schema: books=000020:52؛ code: database/factories/BookFactory.php:45
+is_featured,معلن,غائب,معلن,معلن,غائب,غائب,"مشترك (3: books, audios, videos)",مكرر,نعم (4),schema: books=000020:53؛ audios=000022:68؛ videos=000023:76؛ code: database/factories/AudioFactory.php:41
+views_count,معلن,معلن,معلن,معلن,غائب,غائب,"مشترك (4: books, manuscripts, audios, videos)",مكرر,نعم (2),schema: books=000020:54؛ manuscripts=000021:80؛ audios=000022:69؛ videos=000023:77؛ code: app/Observers/EntityCacheObserver.php:249
+citations_count,معلن,غائب,غائب,غائب,غائب,غائب,books,مالك,لا (0),schema: books=000020:55؛ code: 0
+created_at,معلن,معلن,معلن,معلن,معلن,معلن,"مشترك (6: books, manuscripts, audios, videos, content_nodes, content_chunks)",مكرر,نعم (153),schema: books=000020:56؛ manuscripts=000021:83؛ audios=000022:72؛ videos=000023:80؛ content_nodes=000030:62؛ code: app/Helpers/SlugHelper.php:97؛ content_chunks=2026_11_26_220215:30
+updated_at,معلن,معلن,معلن,معلن,معلن,معلن,"مشترك (6: books, manuscripts, audios, videos, content_nodes, content_chunks)",مكرر,نعم (47),schema: books=000020:57؛ manuscripts=000021:84؛ audios=000022:73؛ videos=000023:81؛ content_nodes=000030:63؛ code: app/Ai/Adapters/LegacyConversationStore.php:40؛ content_chunks=2026_11_26_220215:30
+deleted_at,معلن,معلن,معلن,معلن,معلن,غائب,"مشترك (5: books, manuscripts, audios, videos, content_nodes)",مكرر,نعم (27),schema: books=000020:58؛ manuscripts=000021:85؛ audios=000022:74؛ videos=000023:82؛ content_nodes=000030:64؛ code: app/Http/Controllers/DeletionController.php:27
+code,غائب,معلن,معلن,معلن,غائب,غائب,"مشترك (3: manuscripts, audios, videos)",مكرر,نعم (156 — Manuscript/بحث),schema: manuscripts=000021:25؛ audios=000022:24؛ videos=000023:24؛ books غائب؛ code: EntityLifecycleObserver.php:20-22 (Manuscript فقط)؛ SearchArchiveEntitiesTool.php:66-68
+catalog_number,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (31),schema: manuscripts=000021:26؛ code: app/Ai/Tools/GetEntityDetailsTool.php:125
+parts,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (65),schema: manuscripts=000021:27؛ code: app/Http/Controllers/AdminDashboardController.php:143
+book_id,غائب,معلن,معلن,معلن,غائب,غائب,"مشترك (3: manuscripts, audios, videos)",متنازع,جزئي (2 — fillable فقط، بلا relation),schema: manuscripts=000021:28؛ audios=000022:58؛ videos=000023:66؛ code: ContentNode.php:64 (fillable بلا عمود في 000030)؛ Manuscript.php:35 (fillable بلا دالة book())
+base_manuscript_id,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,لا (0),schema: manuscripts=000021:29؛ code: 0
+is_composite,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (3),schema: manuscripts=000021:30؛ code: app/Models/Manuscript.php:63
+composite_order,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (2),schema: manuscripts=000021:31؛ code: app/Models/Manuscript.php:64
+composite_parent_id,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (1),schema: manuscripts=000021:32؛ code: app/Models/Manuscript.php:65
+is_autograph,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (13),schema: manuscripts=000021:33؛ code: app/Ai/Tools/GetEntityDetailsTool.php:130
+completeness_status,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (3),schema: manuscripts=000021:34؛ code: app/Models/Manuscript.php:66
+scribe,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (25),schema: manuscripts=000021:35؛ code: app/Ai/Tools/GetEntityDetailsTool.php:126
+copy_date,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (24),schema: manuscripts=000021:36؛ code: app/Ai/Tools/GetEntityDetailsTool.php:127
+copy_hijri_year,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (2),schema: manuscripts=000021:37؛ code: app/Models/Manuscript.php:39
+copy_gregorian_year,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,لا (0),schema: manuscripts=000021:38؛ code: 0
+century,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (38),schema: manuscripts=000021:39؛ code: app/Ai/Tools/GetEntityDetailsTool.php:129
+script_type,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (24),schema: manuscripts=000021:40؛ code: app/Ai/Tools/GetEntityDetailsTool.php:128
+material_type,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (2),schema: manuscripts=000021:41؛ code: app/Models/Manuscript.php:42
+folios_count,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (2),schema: manuscripts=000021:42؛ code: app/Models/Manuscript.php:44
+quires_count,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (2),schema: manuscripts=000021:44؛ code: app/Models/Manuscript.php:46
+lines_per_page,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (15),schema: manuscripts=000021:45؛ code: app/Http/Controllers/AdminDashboardController.php:169
+width_cm,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (6),schema: manuscripts=000021:46؛ code: app/Models/Manuscript.php:47
+height_cm,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (6),schema: manuscripts=000021:47؛ code: app/Models/Manuscript.php:48
+binding_type,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (3),schema: manuscripts=000021:48؛ code: database/factories/ManuscriptFactory.php:39
+physical_condition,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (1),schema: manuscripts=000021:49؛ code: database/factories/ManuscriptFactory.php:40
+has_tashkeel,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (1),schema: manuscripts=000021:50؛ code: database/factories/ManuscriptFactory.php:41
+has_gold_illumination,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (1),schema: manuscripts=000021:51؛ code: database/factories/ManuscriptFactory.php:42
+has_marginalia,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (1),schema: manuscripts=000021:52؛ code: database/factories/ManuscriptFactory.php:43
+incipit,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (6),schema: manuscripts=000021:53؛ code: app/Models/Manuscript.php:55
+explicit,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (7),schema: manuscripts=000021:54؛ code: app/Http/Controllers/EntityController.php:333
+colophon,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (3),schema: manuscripts=000021:55؛ code: app/Models/Manuscript.php:57
+inscriptions,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (16),schema: manuscripts=000021:58؛ code: app/Http/Requests/UpdateManuscriptRequest.php:30
+repository,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (5),schema: manuscripts=000021:59؛ code: app/Models/Manuscript.php:49
+shelf_mark,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (2),schema: manuscripts=000021:60؛ code: app/Models/Manuscript.php:50
+collection_name,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (1),schema: manuscripts=000021:61؛ code: app/Models/Manuscript.php:51
+country,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (14),schema: manuscripts=000021:62؛ code: app/Http/Controllers/AdminDashboardController.php:344
+city,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (4),schema: manuscripts=000021:63؛ code: app/Models/Manuscript.php:53
+iiif_manifest_url,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,لا (0),schema: manuscripts=000021:66؛ code: 0
+images_count,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,لا (0),schema: manuscripts=000021:69؛ code: 0
+codicological_records,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (2),schema: manuscripts=000021:70؛ code: app/Models/Manuscript.php:70
+language_id,غائب,معلن,معلن,معلن,غائب,غائب,"مشترك (3: manuscripts, audios, videos)",مكرر,نعم (7 — Language/Manuscript/Version),schema: manuscripts=000021:74؛ audios=000022:59؛ videos=000023:67؛ books غائب (يستخدم original_language_id/translation_language_id=000020:31-32)
+notes,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (44),schema: manuscripts=000021:76؛ code: app/Http/Controllers/AdminDashboardController.php:175
+collated_by,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,لا (0),schema: manuscripts=000021:78؛ code: 0
+is_verified,غائب,معلن,غائب,غائب,غائب,غائب,manuscripts,مالك,نعم (7),schema: manuscripts=000021:79؛ code: app/Models/Manuscript.php:68
+content_type,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,نعم (2),schema: audios=000022:28؛ videos=000023:28؛ code: database/factories/AudioFactory.php:25
+speaker,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,نعم (4),schema: audios=000022:29؛ videos=000023:29؛ code: app/Console/Commands/ImportTranscripts.php:242
+series_id,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",متنازع,جزئي (1 — pivot فقط),schema: audios=000022:30؛ videos=000023:30؛ seriables=000031:18-21؛ code: SeriesController.php:49 (يكتب series_id للـpivot لا للعمود)
+episode_number,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,نعم (2),schema: audios=000022:31؛ videos=000023:32؛ code: database/factories/AudioFactory.php:27
+event_name,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,لا (0),schema: audios=000022:32؛ videos=000023:33؛ code: 0
+recording_date,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,نعم (2),schema: audios=000022:33؛ videos=000023:34؛ code: database/factories/AudioFactory.php:28
+recording_hijri_year,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,نعم (1),schema: audios=000022:34؛ videos=000023:35؛ code: database/factories/AudioFactory.php:29
+recording_location,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,لا (0),schema: audios=000022:35؛ videos=000023:36؛ code: 0
+recording_city,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,نعم (1),schema: audios=000022:36؛ videos=000023:37؛ code: database/factories/AudioFactory.php:30
+recording_country,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,نعم (1),schema: audios=000022:37؛ videos=000023:38؛ code: database/factories/AudioFactory.php:31
+duration_ms,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,نعم (24 — Audio/Video/SyncStorage),"schema: audios=000022:38؛ videos=000023:39؛ code: Audio.php:34,60؛ Video.php:27,44؛ SyncStorage.php:210-213"
+stream_url,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,لا (0),schema: audios=000022:43؛ videos=000023:52؛ code: 0 إشارة في app/ (Audio/schema.md:298؛ Video/schema.md:286)
+external_id,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,لا (0),schema: audios=000022:44؛ videos=000023:53؛ code: 0
+file_size_bytes,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,نعم (7),schema: audios=000022:45؛ videos=000023:50؛ code: app/Models/Version.php:50
+format,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,نعم (65),schema: audios=000022:46؛ videos=000023:44؛ code: app/Helpers/SlugHelper.php:59
+bitrate,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,نعم (13),schema: audios=000022:47؛ videos=000023:47؛ code: app/Http/Controllers/AdminDashboardController.php:219
+sample_rate,غائب,غائب,معلن,غائب,غائب,غائب,audios,مالك,نعم (8),schema: audios=000022:48؛ code: app/Http/Controllers/AdminDashboardController.php:220
+channels,غائب,غائب,معلن,غائب,غائب,غائب,audios,مالك,نعم (1),schema: audios=000022:49؛ code: database/factories/AudioFactory.php:36
+file_checksum,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,لا (0),schema: audios=000022:50؛ videos=000023:51؛ code: 0
+waveform_data,غائب,غائب,معلن,غائب,غائب,غائب,audios,مالك,لا (0),schema: audios=000022:51؛ code: 0
+transcription_status,غائب,غائب,معلن,معلن,معلن,غائب,"مشترك (3: audios, videos, content_nodes)",متنازع,نعم (8 — HasNodeMetadata/فاكتوري),"schema: audios=000022:52,88؛ videos=000023:60,97؛ content_nodes=000030:57,92؛ code: HasNodeMetadata.php:170؛ CHECK: audios/videos=4 قيم (not_started,in_progress,reviewed,final) مقابل content_nodes=5 قيم (draft,in_progress,transcribed,verified,published)"
+transcriber_id,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,لا (0),schema: audios=000022:53؛ videos=000023:61؛ code: 0
+transcription_completed_at,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,نعم (2),schema: audios=000022:56؛ videos=000023:64؛ code: database/factories/AudioFactory.php:57
+segments_count,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,جزئي (2 — فاكتوري فقط، بلا مُحدِّث),schema: audios=000022:57؛ videos=000023:59؛ code: AudioFactory.php:39؛ VideoFactory.php:42؛ لا كاتب/مُحدِّث في app/ (العدّاد ثابت 0)
+plays_count,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,لا (0),schema: audios=000022:70؛ videos=000023:78؛ code: 0
+downloads_count,غائب,غائب,معلن,معلن,غائب,غائب,"مشترك (2: audios, videos)",مكرر,لا (0),schema: audios=000022:71؛ videos=000023:79؛ code: 0
+season_number,غائب,غائب,غائب,معلن,غائب,غائب,videos,مالك,نعم (1),schema: videos=000023:31؛ code: database/factories/VideoFactory.php:27
+resolution,غائب,غائب,غائب,معلن,غائب,غائب,videos,مالك,نعم (1),schema: videos=000023:40؛ code: database/factories/VideoFactory.php:31
+width_pixels,غائب,غائب,غائب,معلن,غائب,غائب,videos,مالك,نعم (1),schema: videos=000023:41؛ code: database/factories/VideoFactory.php:32
+height_pixels,غائب,غائب,غائب,معلن,غائب,غائب,videos,مالك,نعم (1),schema: videos=000023:42؛ code: database/factories/VideoFactory.php:33
+frame_rate,غائب,غائب,غائب,معلن,غائب,غائب,videos,مالك,نعم (1),schema: videos=000023:43؛ code: database/factories/VideoFactory.php:34
+video_codec,غائب,غائب,غائب,معلن,غائب,غائب,videos,مالك,نعم (2),schema: videos=000023:45؛ code: app/Models/Video.php:30
+audio_codec,غائب,غائب,غائب,معلن,غائب,غائب,videos,مالك,نعم (2),schema: videos=000023:46؛ code: app/Models/Video.php:31
+thumbnail_path,غائب,غائب,غائب,معلن,غائب,غائب,videos,مالك,لا (0),schema: videos=000023:56 (وحيد)؛ code: 0 إشارة في app/ (Video/schema.md:250)
+scenes_count,غائب,غائب,غائب,معلن,غائب,غائب,videos,مالك,نعم (1),schema: videos=000023:57؛ code: database/factories/VideoFactory.php:41
+slides_count,غائب,غائب,غائب,معلن,غائب,غائب,videos,مالك,لا (0),schema: videos=000023:58؛ code: 0
+audio_id,غائب,غائب,غائب,معلن,غائب,غائب,videos,متنازع,جزئي (2 — ContentNode/Mongo فقط),"schema: videos=000023:65,87؛ code: ContentNode.php:66 (fillable بلا عمود)؛ MongoIndexSeeder.php:28 (إرث audio_segments)؛ 0/100 صف videos مملوء (Video/schema.md:195)"
+entity_type,غائب,غائب,غائب,غائب,معلن,معلن,"مشترك (2: content_nodes, content_chunks)",مكرر,نعم (137),schema: content_nodes=000030:28؛ code: app/Jobs/Ai/IndexEntityArchiveJob.php:38؛ content_chunks=2026_11_26_220215:19
+entity_id,غائب,غائب,غائب,غائب,معلن,معلن,"مشترك (2: content_nodes, content_chunks)",مكرر,نعم (111),schema: content_nodes=000030:29؛ code: app/Jobs/Ai/IndexEntityArchiveJob.php:39؛ content_chunks=2026_11_26_220215:19
+parent_id,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (103),schema: content_nodes=000030:30؛ code: app/Ai/Tools/GetEntityDetailsTool.php:77
+path,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (495),schema: content_nodes=000030:32؛ code: app/Http/Controllers/MediaStreamController.php:13
+depth,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (12),schema: content_nodes=000030:34؛ code: app/Services/EntityContentService.php:394
+is_leaf,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (1),schema: content_nodes=000030:35؛ code: database/factories/ContentNodeFactory.php:31
+type,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (1113),schema: content_nodes=000030:36؛ code: app/Observers/EntityCacheObserver.php:270
+order,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (92),schema: content_nodes=000030:39؛ code: app/Jobs/Ai/IndexEntityArchiveJob.php:40
+folio_number,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (19),schema: content_nodes=000030:40؛ code: app/Ai/Tools/GetEntityDetailsTool.php:88
+folio_side,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (5),schema: content_nodes=000030:41؛ code: database/factories/ContentNodeFactory.php:37
+page_number,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (26),schema: content_nodes=000030:42؛ code: app/Ai/Tools/ReadContentNodeTool.php:95
+start_ms,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (4),schema: content_nodes=000030:43؛ code: database/factories/ContentNodeFactory.php:39
+end_ms,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (4),schema: content_nodes=000030:44؛ code: database/factories/ContentNodeFactory.php:40
+word_count,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (5),schema: content_nodes=000030:45؛ code: app/Models/NodeRevision.php:38
+char_count,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (5),schema: content_nodes=000030:46؛ code: app/Models/NodeRevision.php:39
+reading_time_minutes,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (1),schema: content_nodes=000030:47؛ code: database/factories/ContentNodeFactory.php:43
+content_hash,غائب,غائب,غائب,غائب,معلن,معلن,"مشترك (2: content_nodes, content_chunks)",مكرر,نعم (11),schema: content_nodes=000030:50؛ code: app/Ai/Adapters/LegacyChunkStore.php:51؛ content_chunks=2026_11_26_220215:28
+content_html,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (61),schema: content_nodes=000030:51؛ code: app/Observers/ContentNodeObserver.php:18
+plain_text,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (57),schema: content_nodes=000030:52؛ code: app/Jobs/Ai/RunEntityCatalogingJob.php:93
+content_json,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (45),schema: content_nodes=000030:53؛ code: app/Observers/ContentNodeObserver.php:18
+is_manually_edited,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (14),schema: content_nodes=000030:58؛ code: app/Ai/Tools/ReadContentNodeTool.php:98
+last_editor_id,غائب,غائب,غائب,غائب,معلن,غائب,content_nodes,مالك,نعم (10),schema: content_nodes=000030:59؛ code: app/Ai/Tools/UpdateContentNodeTool.php:96
+duration,غائب,غائب,غائب,غائب,غائب,غائب,لا مالك (غير موجود كعمود),غائب,نعم (152 — accessor/متغيرات، وليس عموداً),"code: Audio.php:35,58-60؛ Video.php:28,42-44؛ ContentNode.php:68؛ ContentNodeController.php:45؛ لا عمود في أي من 000020..000030 (Audio/schema.md:256؛ Video/schema.md:246)"
+file_size,غائب,غائب,غائب,غائب,غائب,غائب,لا مالك (غير موجود كعمود),غائب,نعم (13 — Audio::$fillable فقط),code: Audio.php:41؛ schema: استُبدل بـfile_size_bytes=000022:45 (Audio/schema.md:25)
+segments,غائب,غائب,غائب,غائب,غائب,غائب,لا مالك (غير موجود كعمود),غائب,جزئي (69 — متغيرات/علاقات، وليس عموداً),code: Audio/relations.csv:15 (alias محذوف a70f1bf)؛ schema: 0 عمود؛ المقاطع صفوف content_nodes بـstart_ms/end_ms=000030:43-44 (Audio/schema.md:260)
+thumbnail,غائب,غائب,غائب,غائب,غائب,غائب,لا مالك (غير موجود كعمود),غائب,لا (0),schema: 0 عمود؛ البديل thumbnail_path=000023:56 (Video/schema.md:250)
+start_seconds,غائب,غائب,غائب,غائب,غائب,غائب,لا مالك (غير موجود كعمود),غائب,لا (0),schema: 0 عمود في 000022/000023/000030؛ البديل start_ms=000030:43 (Video/schema.md:251)
+end_seconds,غائب,غائب,غائب,غائب,غائب,غائب,لا مالك (غير موجود كعمود),غائب,لا (0),schema: 0 عمود في 000022/000023/000030؛ البديل end_ms=000030:44 (Video/schema.md:252)
+disk,غائب,غائب,غائب,غائب,غائب,غائب,لا مالك (غير موجود كعمود),غائب,جزئي (10 — Storage disk، وليس عموداً),schema: 0 عمود؛ المسار مضمّن في file_path (Audio/schema.md:295؛ Video/schema.md:289)
+mime,غائب,غائب,غائب,غائب,غائب,غائب,لا مالك (غير موجود كعمود),غائب,لا (0),schema: 0 عمود؛ النوع يُستنتج من format (Audio/schema.md:296؛ Video/schema.md:290)
+size,غائب,غائب,غائب,غائب,غائب,غائب,لا مالك (غير موجود كعمود),غائب,لا (0 كعمود),schema: 0 عمود باسم size؛ الاسم الفعلي file_size_bytes=000022:45 (Audio/schema.md:297)
+start_time,غائب,غائب,غائب,غائب,غائب,غائب,لا مالك (غير موجود كعمود),غائب,نعم (69 — metadata/appends، وليس عموداً),"code: ContentNode.php:56,77؛ HasNodeMetadata.php؛ schema: العمود start_ms=000030:43 (Video/schema.md:251)"
+end_time,غائب,غائب,غائب,غائب,غائب,غائب,لا مالك (غير موجود كعمود),غائب,نعم (26 — metadata/appends، وليس عموداً),"code: ContentNode.php:57,77؛ HasNodeMetadata.php؛ schema: العمود end_ms=000030:44 (Video/schema.md:252)"
+content_blocks,غائب,غائب,غائب,غائب,غائب,غائب,لا مالك (غير موجود كعمود),غائب,نعم (17 — fillable/إرث Mongo),code: ContentNode.php:50؛ schema: 0 عمود؛ البديل content_json=000030:53 (Video/schema.md:212)
+content_node_id,غائب,غائب,غائب,غائب,غائب,معلن,content_chunks,مالك,نعم (23 — ContentNodeObserver/LegacyChunkStore/ContentChunkFactory),schema: content_chunks=2026_11_26_220215:18؛ code: app/Observers/ContentNodeObserver.php:34؛ app/Ai/Adapters/LegacyChunkStore.php:41
+chunk_index,غائب,غائب,غائب,غائب,غائب,معلن,content_chunks,مالك,نعم (11 — LegacyChunkStore/ContentChunkFactory),schema: content_chunks=2026_11_26_220215:20؛ code: app/Ai/Adapters/LegacyChunkStore.php:44؛ database/factories/ContentChunkFactory.php:30
+hierarchy_path,غائب,غائب,غائب,غائب,غائب,معلن,content_chunks,مالك,نعم (8 — LegacyChunkStore/EntityContentProvider/HybridRagSearchService),schema: content_chunks=2026_11_26_220215:21؛ code: app/Ai/Adapters/LegacyChunkStore.php:45؛ app/Ai/Adapters/EntityContentProvider.php:69
+content,غائب,غائب,غائب,غائب,غائب,معلن,content_chunks,مالك,نعم (8 — ContentChunk/LegacyChunkStore/ArabicTextChunker/Seeder),schema: content_chunks=2026_11_26_220215:22؛ code: app/Models/ContentChunk.php:42؛ app/Ai/Adapters/LegacyChunkStore.php:46؛ database/seeders/ContentChunkSeeder.php:48
+normalized_content,غائب,غائب,غائب,غائب,غائب,معلن,content_chunks,مالك,نعم (12 — LegacyChunkStore/ArabicTextChunker/Seeder),schema: content_chunks=2026_11_26_220215:23؛ code: app/Ai/Adapters/LegacyChunkStore.php:47؛ app/Services/Ai/Text/ArabicTextChunker.php:18
+search_vector,غائب,غائب,غائب,غائب,غائب,معلن,content_chunks,مالك,نعم (6 — LegacyChunkStore/ContentChunkFactory/Seeder),schema: content_chunks=2026_11_26_220215:24؛ code: app/Ai/Adapters/LegacyChunkStore.php:64؛ database/seeders/ContentChunkSeeder.php:59
+embedding,غائب,غائب,غائب,غائب,غائب,معلن,content_chunks,مالك,نعم (29 — LegacyChunkStore/HybridRagSearchService/ContentChunkFactory),schema: content_chunks=2026_11_26_220215:25؛ code: app/Ai/Adapters/LegacyChunkStore.php:48؛ app/Ai/Adapters/LegacyChunkStore.php:102
+estimated_tokens,غائب,غائب,غائب,غائب,غائب,معلن,content_chunks,مالك,نعم (10 — LegacyChunkStore/ArabicTextChunker/ContentChunkFactory),schema: content_chunks=2026_11_26_220215:26؛ code: app/Ai/Adapters/LegacyChunkStore.php:49؛ app/Services/Ai/Text/ArabicTextChunker.php:189
+embedding_model,غائب,غائب,غائب,غائب,غائب,معلن,content_chunks,مالك,نعم (7 — LegacyChunkStore/ContentChunkFactory/Seeder),schema: content_chunks=2026_11_26_220215:27؛ code: app/Ai/Adapters/LegacyChunkStore.php:50؛ database/factories/ContentChunkFactory.php:37

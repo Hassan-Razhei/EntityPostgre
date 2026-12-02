@@ -1,0 +1,14 @@
+refs/heads/BookContents|5693b5ca2f794089d006ef4e18a9058b66e2274a|2026-01-24|feat: implement 'Fetch Full Transcript' aggregation and editor reactivity
+refs/heads/BookEditor|5693b5ca2f794089d006ef4e18a9058b66e2274a|2026-01-24|feat: implement 'Fetch Full Transcript' aggregation and editor reactivity
+refs/heads/EntityPostgre|0506ca55532f8bc6af55787897f932b9670df06f|2026-10-02|إعداد: استثناء مجلد excel_samples من التتبع في git
+refs/heads/IndexedDB|2a497df1e2007b4496d224f9e782b367a64a3e65|2026-02-11|feat: إضافة ملفات PWA المتجاهلة (Service Worker & Manifest)
+refs/heads/Reader|4ef1968d08144bcc4a08025e352313292f99ba7b|2026-02-02|Touch #25: Harmony Restoration (Master Styles, Smart Guard & Instant Switching)
+refs/heads/TechEnhance|609edf73ce5e1ab1a903124406c38d66d834163b|2026-04-05|feat(manuscripts): migrate to polymorphic authorables & stabilize browser testing
+refs/heads/editor|d5429c4a501b3a944ddfba8d981f81888d05ea9c|2026-01-08|feat(frontend/editor): enhance manuscript viewer and unify media toolbar
+refs/heads/master|609edf73ce5e1ab1a903124406c38d66d834163b|2026-04-05|feat(manuscripts): migrate to polymorphic authorables & stabilize browser testing
+refs/heads/technologies|13317d67612bebcac393c821f9d27b7d6d046e70|2026-01-25|feat: assimilate legacy Book editor into unified Studio layout
+refs/tags/Basics|686e7cae1cd9f6ed96cccc8a874d7be457b7e36b|2025-12-29|Update Ziggy configuration for www.asl.com domain
+refs/tags/v1.0.0|9c8e02ce3a1bafddb966ed8d113e8a793446b70e||Version 1.0.0: Complete Entity workflows, Premium Auth, and Unified Dashboard
+refs/tags/v1.0.1|73fd6461daa0c6b69e31e6d1fa2c7b8f65cca9f3|2025-12-26|Fix Ziggy route error and update production assets for v1.0.1
+refs/tags/v1.0.2|99f74244e73a8ae0222bbe56767a2cefafdeb24a|2025-12-27|Fix TypeError: Cannot read properties of undefined (reading 'user')
+refs/tags/v1.0.3|fa85dec71301a00c01f71adf395eccd39a166f1f|2025-12-27|Implement storage:sync command to synchronize files with database

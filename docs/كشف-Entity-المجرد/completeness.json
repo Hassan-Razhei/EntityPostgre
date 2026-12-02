@@ -1,0 +1,285 @@
+{
+ "path": "app/Models/Entity.php",
+ "unit": {
+  "raw_keys": 61,
+  "valid_keys": 55,
+  "excluded": [
+   {
+    "key": "method:boot",
+    "status": "مستبدل",
+    "replaced_by": "method:booted",
+    "reason": "استُبدل بـbooted() في V03؛ أسلوب Laravel الحالي."
+   },
+   {
+    "key": "behavior:saving-empty-only",
+    "status": "مستبدل",
+    "replaced_by": "behavior:saving-empty-or-dirty",
+    "reason": "V11 يعيد شرط isDirty('title')؛ الأحدث."
+   },
+   {
+    "key": "behavior:str-slug",
+    "status": "مستبدل",
+    "replaced_by": "behavior:slughelper",
+    "reason": "V08 يستبدل Str::slug بـSlugHelper::generate لدعم العربية/cross-db."
+   },
+   {
+    "key": "stat(active):views_count",
+    "status": "مستبدل",
+    "replaced_by": "stat(disabled):views_count",
+    "reason": "عُطّل في V05؛ views() حُذفت من السمة."
+   },
+   {
+    "key": "stat(active):favourites_count",
+    "status": "مستبدل",
+    "replaced_by": "stat(disabled):favourites_count",
+    "reason": "عُطّل في V05؛ favourites() حُذفت من السمة."
+   },
+   {
+    "key": "stat(active):average_rating",
+    "status": "مستبدل",
+    "replaced_by": "stat(disabled):average_rating",
+    "reason": "عُطّل في V05؛ يعتمد reviews() المفقودة."
+   }
+  ],
+  "weights": {
+   "relation": 3,
+   "function": 2,
+   "trait": 2,
+   "property": 1,
+   "doc": 1
+  },
+  "formula": {
+   "completeness_raw": "present_raw / 61 (كل المفاتيح المكتشفة)",
+   "completeness_valid": "present_valid / 55 (بعد استبعاد 6 أعضاء مستبدلة)",
+   "completeness_weighted": "sum(weight(type) للمembers الصالحة الحاضرة) / sum(weight(type) لكل الصالحة)"
+  },
+  "type_mapping": {
+   "relation": "relation",
+   "method": "function",
+   "hook": "function",
+   "behavior": "function",
+   "trait": "trait",
+   "import": "trait",
+   "property": "property",
+   "stat": "property",
+   "doc": "doc"
+  }
+ },
+ "base": {
+  "version": "V11",
+  "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+  "sha256": "450f0960f55f82513e6c2c07caa034e9179987e26e549e8ff80dc3cb128a9d77",
+  "criterion": "weighted desc, tie -> newest",
+  "raw": "55/61",
+  "raw_pct": 90.16,
+  "valid": "55/55",
+  "valid_pct": 100.0,
+  "weighted": "88/88",
+  "weighted_pct": 100.0
+ },
+ "ranking": [
+  {
+   "version": "V11",
+   "weighted_pct": 100.0,
+   "raw_pct": 90.16
+  },
+  {
+   "version": "V10",
+   "weighted_pct": 95.45,
+   "raw_pct": 88.52
+  },
+  {
+   "version": "V09",
+   "weighted_pct": 90.91,
+   "raw_pct": 85.25
+  },
+  {
+   "version": "V08",
+   "weighted_pct": 79.55,
+   "raw_pct": 78.69
+  },
+  {
+   "version": "V07",
+   "weighted_pct": 77.27,
+   "raw_pct": 78.69
+  },
+  {
+   "version": "V06",
+   "weighted_pct": 75.0,
+   "raw_pct": 75.41
+  },
+  {
+   "version": "V05",
+   "weighted_pct": 72.73,
+   "raw_pct": 72.13
+  },
+  {
+   "version": "V04",
+   "weighted_pct": 59.09,
+   "raw_pct": 57.38
+  },
+  {
+   "version": "V03",
+   "weighted_pct": 55.68,
+   "raw_pct": 54.1
+  },
+  {
+   "version": "V02",
+   "weighted_pct": 53.41,
+   "raw_pct": 52.46
+  },
+  {
+   "version": "V01",
+   "weighted_pct": 46.59,
+   "raw_pct": 45.9
+  }
+ ],
+ "versions": {
+  "V01": {
+   "raw_present": 28,
+   "raw_total": 61,
+   "raw_pct": 45.9,
+   "valid_present": 24,
+   "valid_total": 55,
+   "valid_pct": 43.64,
+   "weighted_present": 41,
+   "weighted_max": 88,
+   "weighted_pct": 46.59,
+   "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6",
+   "loc": 92
+  },
+  "V02": {
+   "raw_present": 32,
+   "raw_total": 61,
+   "raw_pct": 52.46,
+   "valid_present": 27,
+   "valid_total": 55,
+   "valid_pct": 49.09,
+   "weighted_present": 47,
+   "weighted_max": 88,
+   "weighted_pct": 53.41,
+   "blob": "a5678fe0ab911ed666dd041094e2181c537cc98f",
+   "loc": 94
+  },
+  "V03": {
+   "raw_present": 33,
+   "raw_total": 61,
+   "raw_pct": 54.1,
+   "valid_present": 28,
+   "valid_total": 55,
+   "valid_pct": 50.91,
+   "weighted_present": 49,
+   "weighted_max": 88,
+   "weighted_pct": 55.68,
+   "blob": "a669731ce7f825538bd18d0e78da290f806cf1f4",
+   "loc": 92
+  },
+  "V04": {
+   "raw_present": 35,
+   "raw_total": 61,
+   "raw_pct": 57.38,
+   "valid_present": 30,
+   "valid_total": 55,
+   "valid_pct": 54.55,
+   "weighted_present": 52,
+   "weighted_max": 88,
+   "weighted_pct": 59.09,
+   "blob": "e45a828b145b0589c009c590a8a05b3cec946f80",
+   "loc": 99
+  },
+  "V05": {
+   "raw_present": 44,
+   "raw_total": 61,
+   "raw_pct": 72.13,
+   "valid_present": 42,
+   "valid_total": 55,
+   "valid_pct": 76.36,
+   "weighted_present": 64,
+   "weighted_max": 88,
+   "weighted_pct": 72.73,
+   "blob": "622f0d369324acaab636afaac0717a739baddec6",
+   "loc": 110
+  },
+  "V06": {
+   "raw_present": 46,
+   "raw_total": 61,
+   "raw_pct": 75.41,
+   "valid_present": 44,
+   "valid_total": 55,
+   "valid_pct": 80.0,
+   "weighted_present": 66,
+   "weighted_max": 88,
+   "weighted_pct": 75.0,
+   "blob": "475ee36438ea3a795ea48d45fa5cf39188cc73cb",
+   "loc": 112
+  },
+  "V07": {
+   "raw_present": 48,
+   "raw_total": 61,
+   "raw_pct": 78.69,
+   "valid_present": 46,
+   "valid_total": 55,
+   "valid_pct": 83.64,
+   "weighted_present": 68,
+   "weighted_max": 88,
+   "weighted_pct": 77.27,
+   "blob": "730ca9bf268815027139e5b783606481d9a232ef",
+   "loc": 114
+  },
+  "V08": {
+   "raw_present": 48,
+   "raw_total": 61,
+   "raw_pct": 78.69,
+   "valid_present": 47,
+   "valid_total": 55,
+   "valid_pct": 85.45,
+   "weighted_present": 70,
+   "weighted_max": 88,
+   "weighted_pct": 79.55,
+   "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980",
+   "loc": 114
+  },
+  "V09": {
+   "raw_present": 52,
+   "raw_total": 61,
+   "raw_pct": 85.25,
+   "valid_present": 51,
+   "valid_total": 55,
+   "valid_pct": 92.73,
+   "weighted_present": 80,
+   "weighted_max": 88,
+   "weighted_pct": 90.91,
+   "blob": "1f191704e3359f39e8df319bea22c0a574d54296",
+   "loc": 138
+  },
+  "V10": {
+   "raw_present": 54,
+   "raw_total": 61,
+   "raw_pct": 88.52,
+   "valid_present": 53,
+   "valid_total": 55,
+   "valid_pct": 96.36,
+   "weighted_present": 84,
+   "weighted_max": 88,
+   "weighted_pct": 95.45,
+   "blob": "4c1d893d4911e6110c17a5d25dc8d58956d30c1a",
+   "loc": 166
+  },
+  "V11": {
+   "raw_present": 55,
+   "raw_total": 61,
+   "raw_pct": 90.16,
+   "valid_present": 55,
+   "valid_total": 55,
+   "valid_pct": 100.0,
+   "weighted_present": 88,
+   "weighted_max": 88,
+   "weighted_pct": 100.0,
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "loc": 179
+  }
+ },
+ "missing_valid_from_base": [],
+ "additions": [],
+ "excluded_count": 6
+}

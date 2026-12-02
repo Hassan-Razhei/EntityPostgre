@@ -1,0 +1,2301 @@
+commit 1d8e483c772abe9762e934b19bcba6f491ce1625
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    تحديث ملف تسليم الجلسة وإدراج قفل التبعيات
+    
+    - docs/SESSION_HANDOVER: حالة جديدة كاملة (48 مايجريشن، 51 جدولاً، 31 مصنعاً، 27 باذراً، 676 اختبار PHP و138 JS)، والحسابات الجاهزة، وقاعدة Dusk، و12 مصيدة مثبتة، والمتبقي (Dusk/content_json/شاشة المساعد)
+    - package-lock.json: تثبيت شجرة التبعيات التي بُني واختُبر عليها المشروع
+
+ docs/SESSION_HANDOVER_EntityAdapter.md | 236 +++++++++++++++++++++++++++++++++
+ package-lock.json                      |   2 +-
+ 2 files changed, 237 insertions(+), 1 deletion(-)
+
+commit 59de18f2d70c35449d73fd4787e0a1ebcf5a42a3
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    إزالة مخالفة الدستور: حذف الحذف الناعم من جدول الخزائن
+    
+    الوثيقة الحاكمة (3.3، سطر 580–591) تعرّف shelves بلا deleted_at، وقد أُضيف سابقاً لمجاراة SoftDeletes في النموذج.
+    - حُذف مايجريشن 000050 من الشجرة وسجل migrations
+    - أُزيل SoftDeletes من نموذج Shelf
+    - حُذف العمود وفهرسه من قاعدة التطوير
+    - التحقق: migrate:fresh --seed ناجح، shelves=3، لا عمود deleted_at، والاختبارات 676 بلا انحدار
+
+ app/Models/Shelf.php                               |  3 +--
+ ...01_000050_add_soft_deletes_to_shelves_table.php | 29 ----------------------
+ 2 files changed, 1 insertion(+), 31 deletions(-)
+
+commit 571944795b7143ae6e53cfd8cbdf8b93d0e5160c
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    إصلاح دور حساب الإدارة المبذور (كان guest فيُحجب بـ403)
+    
+    - DatabaseSeeder كان ينشئ admin@admin.com بلا دور فيأخذ الافتراضي guest، بينما SeedRealisticData يضبطه super_admin
+    - الآن يُضبط super_admin وis_active صراحةً بعد firstOrCreate
+    - التحقق: الدخول بـadmin@admin.com/password يصل /superadmin/dashboard بلا 403، والاختبارات 676 بلا انحدار
+
+ database/seeders/DatabaseSeeder.php | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+commit f8d8d5938e60cdee40be061b61d8ae872ee0de4a
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    ترحيل اختبارات المصانع المؤقتة إلى اختبار دائم
+    
+    - tests/Feature/Factories/FactorySmokeTest.php: 22 اختباراً تغطي كل المصانع والتوافقيات القديمة
+    - يغطي: slug التلقائي وتحديثه، توافقيات duration/pages/name/manuscript_century/location، أنواع عقَد المحتوى الثمانية، lifecycle النسخ عبر node_revisions، تفرد المقاطع وpgvector، تسلسل مراجعات المحفز، URN الروابط، محادثات/استهلاك
+    - كانت هذه التغطية سكربتات tinker مؤقتة في /tmp/opencode (تُمحى)
+    - التحقق: 22/22 ناجح، والمجموعة الكاملة 676 ناجح / 0 فاشل
+
+ tests/Feature/Factories/FactorySmokeTest.php | 396 +++++++++++++++++++++++++++
+ 1 file changed, 396 insertions(+)
+
+commit ceaa8b1298c17c9a3e59d5e8d43b40b95e69816f
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    بذر الأنواع الخاصة من العُقَد داخل الفصول
+    
+    - لكل كتاب: عقدة اقتباس قرآني (مرجع URN بلا نص مختلق)، اقتباس حديثي، اقتباس نصي، وعلامة كسر صفحة
+    - تُضاف مرة واحدة في أول فصل من كل كتاب (5 كتب => 20 عقدة جديدة)
+    - إصلاح: استيراد App\Models\ContentNode (كان يُحل خطأً إلى Database\Seeders\ContentNode)
+    - التحقق: 51 عقدة بسبعة أنواع، بذران متطابقان، والاختبارات 654 بلا انحدار
+
+ database/seeders/BookContentSeeder.php | 44 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 44 insertions(+)
+
+commit 735c7d35cebf884561c50d6e5ac59b25acf7c81c
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    توسيع مصنع عقد المحتوى بحالات كل أنواع العُقَد
+    
+    - حالات جديدة: subBook/part/bab/chapter/pageBreakAnchor/ayahQuote/hadithQuote/quote
+    - childOf() لربط عقدة بأب مع وراثة الأصل وزيادة العمق، وforEntity() لربط أصل قائم
+    - ayahQuote يربط بمعرّف آية دون اختلاق نص قرآني (قاعدة المشروع)
+    - التحقق: الأنواع الثمانية تُنشأ بنجاح، childOf يعطي depth=1 وparent صحيح، والاختبارات 654 بلا انحدار
+
+ database/factories/ContentNodeFactory.php | 85 +++++++++++++++++++++++++++++++
+ 1 file changed, 85 insertions(+)
+
+commit 075eb80af247277e444d89b1551100d52ad3aaf2
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    إثراء نصوص عقد المحتوى لتغذية فهرس RAG
+    
+    - فقرات تحليلية (3 لكل فصل) تُنمّي متن الفصل، ومقدمة قصيرة لكل كتاب فرعي وباب
+    - النتيجة: كل العقد الـ31 تحمل نصاً (كانت 14)، ومقاطع RAG صارت 45 (كانت 14)، والرموز 3267
+    - البحث المعجمي يعمل (11 نتيجة لـ«المسائل»)، وبذران متتاليان متطابقان
+    - الاختبارات: 654 ناجح بلا انحدار
+
+ database/seeders/BookContentSeeder.php | 54 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 54 insertions(+)
+
+commit db725c0272f6cccf7febb8196f66b40fa1acce66
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    إضافة نماذج ومصانع سجلات التشغيل: المراجعات والتحويلات وأنساب الذرات
+    
+    - NodeRevision: بلا updated_at، morphTo للعقدة، والمحفز trg_auto_version_node_revisions يرقّي version_number (v1=1, v2=2 بعد refresh)
+    - NodeRedirect: المفتاح الرباعي (scheme/entity/entity_id/old_identifier) وحالات scheme() وtemporary()
+    - BlockLineage: actions split/merge/move/delete مع حالات split/merge/deleted
+    - مصانع فقط بلا باذر (سجلات تشغيلية تُنشأ بالكود)
+    - التحقق: المصانع تنشئ بنجاح، والاختبارات 654 بلا انحدار
+
+ app/Models/BlockLineage.php                | 44 +++++++++++++++++++++++
+ app/Models/NodeRedirect.php                | 49 +++++++++++++++++++++++++
+ app/Models/NodeRevision.php                | 58 ++++++++++++++++++++++++++++++
+ database/factories/BlockLineageFactory.php | 47 ++++++++++++++++++++++++
+ database/factories/NodeRedirectFactory.php | 41 +++++++++++++++++++++
+ database/factories/NodeRevisionFactory.php | 47 ++++++++++++++++++++++++
+ 6 files changed, 286 insertions(+)
+
+commit 13b58c175e015be45ab3d2f203834d5108efb03d
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    بذر محادثات المساعد الذكي ورسائلها
+    
+    - AgentConversationSeeder: 30 محادثة و150 رسالة على 15 مستخدماً، مرتبطة بأصول (book) وسياق node_slug
+    - يستخدم نماذج الباكيج Conversation/ConversationMessage مع تمرير id صريح (المفتاح غير تلقائي) وusage غير فارغ وstatus=completed
+    - حتمي وبلا تراكم: firstOrCreate بمفتاح (participant/title) وتخطي المحادثات التي لها رسائل
+    - التحقق: بذران نظيفان متطابقان (30/150)، وإعادة البذر لا تغيّر شيئاً، والاختبارات 654 بلا انحدار
+
+ database/seeders/AgentConversationSeeder.php | 116 +++++++++++++++++++++++++++
+ database/seeders/DatabaseSeeder.php          |   1 +
+ 2 files changed, 117 insertions(+)
+
+commit 5c8467f83b8420122b2e74e57cbf8de5145fd1ef
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    بذر فهرس RAG (content_chunks) من نصوص عقد المحتوى
+    
+    - ContentChunkSeeder: تقسيم النصوص إلى مقاطع متداخلة (600/60)، ضبط normalized_content وcontent_hash وestimated_tokens، وضبط search_vector عبر to_tsvector لتفعيل البحث المعجمي
+    - لا يولّد embeddings (تتطلب مزوّداً حياً)؛ العمود يبقى null
+    - حتمي وبلا تراكم: updateOrCreate على (content_node_id, chunk_index)
+    - التحقق: 14 مقطعاً لـ14 عقدة، البحث المعجمي يعمل، بذران متطابقان، والاختبارات 654 بلا انحدار
+
+ database/seeders/ContentChunkSeeder.php | 94 +++++++++++++++++++++++++++++++++
+ database/seeders/DatabaseSeeder.php     |  1 +
+ 2 files changed, 95 insertions(+)
+
+commit 0507338447982965813607d699d13a67c5fbb830
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    إضافة شبكة المعرفة: نموذج ومصنع وباذر الروابط الدلالية
+    
+    - KnowledgeLink: نموذج بلا updated_at (الجدول created_at فقط)، morphTo للمصدر والهدف، دالة urnFor
+    - KnowledgeLinkFactory: between() لربط كيانين قائمين، withAnchors() للربط الميكروي
+    - KnowledgeLinkSeeder: 280 رابطاً حتمياً (explains/parallels/cites) مع updateOrCreate على القيد الفريد السباعي فلا تراكم
+    - AppServiceProvider: تسجيل matn_node وquran_ayah في morphMap (كان غيابهما يخرق chk_klinks_*_type)
+    - التحقق: بذران متطابقان (280)، والتكرار لا يغيّر شيئاً، والاختبارات 654 بلا انحدار
+
+ app/Models/KnowledgeLink.php                | 86 +++++++++++++++++++++++++++++
+ app/Providers/AppServiceProvider.php        |  3 +
+ database/factories/KnowledgeLinkFactory.php | 68 +++++++++++++++++++++++
+ database/seeders/DatabaseSeeder.php         |  1 +
+ database/seeders/KnowledgeLinkSeeder.php    | 84 ++++++++++++++++++++++++++++
+ 5 files changed, 242 insertions(+)
+
+commit e9bcf6b3b9c2c723d4b288d1593c46494eec1270
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    بذر مواضع القراءة مع مصنعها وحتمية الاختيار
+    
+    - ReadingPosition: توسيع fillable وcasts (node_id، anchor_id، page_number، progress_percentage، last_read_at)
+    - ReadingPositionFactory: حالات forEntity وforUser وalmostDone
+    - ReadingPositionSeeder: 20 مستخدماً × 3 مواضع، اختيار حتمي بالفهرس (لا مولّد عشوائي) وupdateOrCreate بمفتاح (user/entity) فلا تراكم
+    - التحقق: تكرار البذر ثابت 60/2919.95، وبذران نظيفان متتاليان متطابقان، والاختبارات 654 بلا انحدار
+
+ app/Models/ReadingPosition.php                | 13 ++++++
+ database/factories/ReadingPositionFactory.php | 55 ++++++++++++++++++++++++
+ database/seeders/DatabaseSeeder.php           |  1 +
+ database/seeders/ReadingPositionSeeder.php    | 62 +++++++++++++++++++++++++++
+ 4 files changed, 131 insertions(+)
+
+commit 0389a1b36f66c5ef23b1aab4cd29ff44437629ee
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    تثبيت البذرة العشوائية في باذري الاستهلاك والجسور لضمان تكرارية النتيجة
+    
+    - mt_srand ببذرة ثابتة (20261130) في كل باذر، واستبدال random_int/Collection::random بـ mt_rand وshuffle المرتبطين بمحرك Mt19937
+    - النتيجة: تشغيلان متتاليان لبذر نظيف يعطيان أرقاماً متطابقة: ai=199/1788277 رأساً، taggables=326، categorizables=246، collectables=56، seriables=34
+    - الاختبارات: 654 ناجح بلا انحدار
+
+ database/seeders/AiUsageLogSeeder.php      | 15 ++++++++++-----
+ database/seeders/EntityRelationsSeeder.php |  9 +++++++--
+ 2 files changed, 17 insertions(+), 7 deletions(-)
+
+commit 727b89b964261071305204855f232e4c183d66fb
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    بذر سجلات استهلاك المساعد الذكي مع مصنعها
+    
+    - AiUsageLog: إضافة HasFactory (كان بلا مصنع)
+    - AiUsageLogFactory: أسعار لكل موديل، وحالات embedding() وon()
+    - AiUsageLogSeeder: توزيع 30 يوماً على المستخدمين ذوي الأدوار، تجريبي وصريح، وبلا تراكم (يتخطى إن وُجدت سجلات)
+    - DatabaseSeeder: استدعاؤه بعد ربط الجسور
+    - التحقق: 223-232 سجلاً، والتكلفة والرموز مجمّعة لكل عملية، وإعادة البذر لا تضيف شيئاً، والاختبارات 654 بلا انحدار
+
+ app/Models/AiUsageLog.php                |  3 +-
+ database/factories/AiUsageLogFactory.php | 75 ++++++++++++++++++++++++++++++++
+ database/seeders/AiUsageLogSeeder.php    | 57 ++++++++++++++++++++++++
+ database/seeders/DatabaseSeeder.php      |  1 +
+ 4 files changed, 135 insertions(+), 1 deletion(-)
+
+commit c6aa3c1cd7678c4cf921f32ed1e4a53a132ce6de
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    ربط الجسور البوليمورفية بالأصول في البذر (وسوم وتصنيفات ومجموعات وسلاسل)
+    
+    - EntityRelationsSeeder جديد: يربط 80 كتاباً و30 لكل وسيط بالوسوم والتصنيفات، مع مجموعات وسلاسل بنسبة حتمية
+    - بذر متكرر بلا تراكم: عيّنة ثابتة (orderBy id) وحماية exists لكل نوع ارتباط
+    - DatabaseSeeder: استدعاؤه بعد باذر المتون
+    - التحقق: 80 كتاباً بوسوم وتصنيفات، وإعادة البذر لا تغيّر الأعداد، وPHP 654 / JS 138 بلا انحدار
+
+ database/seeders/DatabaseSeeder.php        |  1 +
+ database/seeders/EntityRelationsSeeder.php | 86 ++++++++++++++++++++++++++++++
+ 2 files changed, 87 insertions(+)
+
+commit 682ce80da5708219b4d630edd7f489d44a9b57d3
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    إضافة سجل المتون التأسيسية: نموذج ومصنع وباذر متن الآجرومية
+    
+    - MatnNode: نموذج كامل (morphTo للأصل، parent/children، author، commentaries JSONB وفق ADR-016)
+    - MatnNodeFactory: حالات forEntity وverse وwithCommentaries
+    - MatnNodeSeeder: متن كتاباً أولاً ثم جمله (وفق قاعدة «كل متن كتاب أو مخطوط») مع شروح مقارنة، ومثال منظوم
+    - DatabaseSeeder: استدعاء الباذر بعد محتوى الاستوديو
+    - التحقق: migrate:fresh --seed => 5 عقد متون، والاختبارات 654 بلا انحدار
+
+ app/Models/MatnNode.php                |  98 ++++++++++++++++++++++
+ database/factories/MatnNodeFactory.php |  89 ++++++++++++++++++++
+ database/seeders/DatabaseSeeder.php    |   1 +
+ database/seeders/MatnNodeSeeder.php    | 147 +++++++++++++++++++++++++++++++++
+ 4 files changed, 335 insertions(+)
+
+commit 19a206dfe4129568d46b20304a6acd240df63965
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    إضافة السجل المعياري للقرآن: نموذجان ومصنعان وباذر السور مع لغات المنصة
+    
+    - QuranSurah/QuranAyah: نموذجان وفق المخطط الفعلي (معرف السورة smallint، معرف الآية integer، uuid وcanonical_urn مولَّدان في القاعدة، بلا updated_at)
+    - QuranSurahFactory/QuranAyahFactory: بيانات اختبارية مع النص الاختباري الصريح (لا نص قرآني مختلق)
+    - QuranSeeder: 114 سورة ببياناتها الحقيقية مع تحقق أن مجموع الآيات 6236، واستيراد الآيات من ملف موثوق فقط (database/data/quran_ayahs.json) مع تحذير عند غيابه
+    - LanguageSeeder: 15 لغة مع الاتجاه، بذر متكرر آمن
+    - DatabaseSeeder: استدعاء باذري اللغات والقرآن
+    - التحقق: migrate:fresh --seed ناجح، 114 سورة/6236 آية، PHP 654 وJS 138 بلا انحدار
+
+ app/Models/QuranAyah.php                 |  79 +++++++++++
+ app/Models/QuranSurah.php                |  46 ++++++
+ database/factories/QuranAyahFactory.php  |  53 +++++++
+ database/factories/QuranSurahFactory.php |  43 ++++++
+ database/seeders/DatabaseSeeder.php      |   2 +
+ database/seeders/LanguageSeeder.php      |  54 +++++++
+ database/seeders/QuranSeeder.php         | 236 +++++++++++++++++++++++++++++++
+ 7 files changed, 513 insertions(+)
+
+commit 5c78a8d3a059b381c09b5923eab274b3ee5caed1
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    توسيع باذر محتوى الاستوديو لخمسة كتب واستدعاء باذر المستخدمين
+    
+    - BookContentSeeder: بنية معطيات لخمسة كتب (فتح الباري، المستصفى، مجموع الفتاوى، سير أعلام النبلاء، شرح الأربعين) بهيكل كتاب فرعي ← باب ← فصل ← كتل مع حواشٍ وشعر، وبذر متكرر آمن
+    - DatabaseSeeder: استدعاء UserSeeder أولاً (كان مهملاً فلا تُنشأ حسابات الأدوار الاثنا عشر بعد أي بذر نظيف)
+    - التحقق: migrate:fresh --seed => 31 عقدة على 5 كتب، 12 حساب دور، والدخول يعمل، والاستوديو يعرض الهيكل بلا أخطاء
+
+ database/seeders/BookContentSeeder.php | 401 +++++++++++++++++++++++++++------
+ database/seeders/DatabaseSeeder.php    |   1 +
+ 2 files changed, 334 insertions(+), 68 deletions(-)
+
+commit abfac2fee1862c1cbd4ffc4785418753cacb8750
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    إصلاح بذر قاعدة البيانات: استدعاء باذر المنظومة وسند الطبعات وتشفير كلمة المرور
+    
+    - DatabaseSeeder: استدعاء BookEcosystemSeeder (كان مهملاً فبقي المؤلفون والطبعات صفراً)
+    - BookEcosystemSeeder: كتابة الطبعات عبر versionable_type/id بدل العمود المحذوف book_id
+    - UserSeeder: تمرير كلمة المرور نصاً صريحاً بدل Hash::make المزدوج مع cast hashed (كان يمنع دخول كل الحسابات المبذورة)
+    - التحقق: migrate:fresh --seed ينجح بالكامل (421 كتاباً، 100 لكل وسيط، 10 مؤلفين، 33 طبعة) والدخول يعمل
+
+ database/seeders/BookEcosystemSeeder.php | 6 ++++--
+ database/seeders/DatabaseSeeder.php      | 1 +
+ database/seeders/UserSeeder.php          | 3 ++-
+ 3 files changed, 7 insertions(+), 3 deletions(-)
+
+commit 206f165d731b049a27afda58b25a74ca73b785a5
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    توليد Ziggy تلقائياً قبل build وdev وتحصين بيئات Dusk
+    
+    - package.json: ziggy:generate يسبق vite build وvite dev لمنع تجمّد خريطة الراوتات
+    - resources/js/ziggy.js: إعادة توليد الملف (كان ناقصاً superadmin.dashboard فسقط كل صفحة مُصادَقة بخطأ JS)
+    - .gitignore: تجاهل .env.dusk* لأنها تحمل مفاتيح حقيقية
+
+ .gitignore            | 3 +++
+ package.json          | 4 ++--
+ resources/js/ziggy.js | 2 +-
+ 3 files changed, 6 insertions(+), 3 deletions(-)
+
+commit 651b24e291274e0cf07ebb4aef2a527e25776812
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-30
+
+    مواءمة المصانع والنماذج مع المخطط الجديد وإصلاح البحث والنسخ
+    
+    - مصانع: ContentNode وContentChunk جديدتان، وإصلاح Book/Manuscript/Audio/Video/Author/Version/Tag/Language/Shelf/Deletion/Activity
+    - نماذج: توافقيات duration/pages/century/name/anchor مع الأعمدة المعتمدة، ونسخ العقد عبر node_revisions
+    - إصلاحات: Activity بلا updated_at، Language بلا timestamps، ReadingPosition بلا uuid، taggables بلا updated_at
+    - البحث: getSearchRelations على full_name/famous_name بدل name المحذوف
+    - slug: توليد وتحديث تلقائي مع ضمان التفرّد، وإزالة الـ slug المصطنع من المصانع
+    - media: مجلد الوسائط النسبي في .env.example
+    - النتيجة: 654 ناجح، 0 فاشل
+
+ .env.example                                       |   2 +-
+ app/Ai/Tools/GetEntityDetailsTool.php              |   2 +-
+ app/Ai/Tools/SearchArchiveTaxonomyTool.php         |   8 +-
+ app/Console/Commands/SeedRealisticData.php         |  36 ++---
+ app/Console/Commands/SyncManuscriptsData.php       |   5 +-
+ app/Console/Commands/SyncStorage.php               |   8 +-
+ app/Helpers/SlugHelper.php                         |   4 +-
+ app/Http/Controllers/AdminDashboardController.php  |   8 +-
+ app/Http/Controllers/AudioController.php           |   4 +-
+ app/Http/Controllers/AuthorController.php          |   2 +-
+ app/Http/Controllers/BookController.php            |   4 +-
+ app/Http/Controllers/EntityController.php          |  12 +-
+ app/Http/Controllers/GlobalSearchController.php    |   2 +-
+ app/Http/Controllers/ManuscriptController.php      |   4 +-
+ app/Http/Controllers/ShelfController.php           |   2 +-
+ app/Http/Controllers/VideoController.php           |   4 +-
+ app/Http/Requests/StoreLanguageRequest.php         |   2 +-
+ app/Http/Requests/StoreShelfRequest.php            |   4 +-
+ app/Http/Requests/UpdateLanguageRequest.php        |   2 +-
+ app/Http/Requests/UpdateShelfRequest.php           |   4 +-
+ app/Models/Activity.php                            |   8 ++
+ app/Models/Audio.php                               |  27 +++-
+ app/Models/Author.php                              |  68 +++++++++-
+ app/Models/ContentNode.php                         |  69 ++++++++--
+ app/Models/Deletion.php                            |  28 ++++
+ app/Models/Entity.php                              |  17 ++-
+ app/Models/Language.php                            |  29 +++-
+ app/Models/Manuscript.php                          | 147 +++++++++++++++++++--
+ app/Models/ReadingPosition.php                     |   4 +-
+ app/Models/Shelf.php                               |  56 +++++++-
+ app/Models/Tag.php                                 |   9 ++
+ app/Models/Version.php                             |  46 +++++++
+ app/Models/Video.php                               |  17 ++-
+ app/Traits/HasPolymorphicRelations.php             |   4 +-
+ database/factories/ActivityFactory.php             |   1 -
+ database/factories/AudioFactory.php                |  47 +++++--
+ database/factories/AuthorFactory.php               |  36 ++++-
+ database/factories/BookFactory.php                 |  39 +++++-
+ database/factories/ContentChunkFactory.php         | 102 ++++++++++++++
+ database/factories/ContentNodeFactory.php          | 137 +++++++++++++++++++
+ database/factories/DeletionFactory.php             |   4 +
+ database/factories/LanguageFactory.php             |  17 ++-
+ database/factories/ManuscriptFactory.php           |  88 ++++++++----
+ database/factories/ShelfFactory.php                |  17 ++-
+ database/factories/TagFactory.php                  |   2 +-
+ database/factories/VersionFactory.php              |  29 ++--
+ database/factories/VideoFactory.php                |  55 ++++++--
+ ...01_000050_add_soft_deletes_to_shelves_table.php |  29 ++++
+ phpunit.xml                                        |   6 +-
+ .../ContentNodes/ContentNodeArchitectureTest.php   |  14 +-
+ .../Entities/Common/CoreEntitiesCRUDTest.php       |   6 +-
+ .../Entities/Common/EntityControllerTest.php       |   4 +-
+ 52 files changed, 1089 insertions(+), 192 deletions(-)
+
+commit 67e69f1a53c1b6a2a7ee821f565a3fc97c5bad11
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-29
+
+    استيعاب التعليقات وعمود البيانات في جدول المستخدمين
+
+ .../0001_01_01_000000_create_users_table.php       | 30 ++++++++++++++--------
+ 1 file changed, 20 insertions(+), 10 deletions(-)
+
+commit 13a379ea0ab9ce1a3aa0228a15f7dd69622818ec
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-29
+
+    تطبيق البنود السبعة كمايجريشنات وتثبيت حسم تعارضات content_nodes
+
+ ...ntity_database_content_blueprint_corrections.md |   4 +-
+ ...026_01_01_000030_create_content_nodes_table.php |  22 +--
+ .../2026_01_01_000043_create_matn_nodes_table.php  |  88 +++++++++
+ ...2026_01_01_000044_create_studio_locks_table.php |  65 +++++++
+ ...26_01_01_000045_create_node_redirects_table.php |  48 +++++
+ ...6_01_01_000046_create_knowledge_links_table.php |  72 +++++++
+ ...026_01_01_000047_create_block_lineage_table.php | 139 +++++++++++++
+ ..._01_01_000048_create_node_utility_functions.php | 216 +++++++++++++++++++++
+ ...01_000049_create_pending_tree_outbox_worker.php |  89 +++++++++
+ 9 files changed, 725 insertions(+), 18 deletions(-)
+
+commit 14195f6d91bd6dc55c9f99a8d131f73e66dda785
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-29
+
+    تثبيت البنود السبعة مصححة في الوثيقة الحاكمة وإصلاح ترتيب مفاتيح المايجريشنات
+
+ ...ntity_database_content_blueprint_corrections.md |  137 +-
+ ...database_content_blueprint_corrections_draft.md | 2599 ++++++++++++++++++++
+ .../2026_01_01_000010_create_categories_table.php  |    7 +-
+ .../2026_01_01_000013_create_authorables_table.php |    2 +-
+ .../2026_01_01_000013_create_series_table.php      |    2 +-
+ .../2026_01_01_000014_create_bookables_table.php   |    2 +-
+ .../2026_01_01_000017_create_topics_table.php      |    7 +-
+ .../2026_01_01_000018_create_authors_table.php     |    8 +
+ .../2026_01_01_000019_create_bookers_table.php     |    5 +
+ .../2026_01_01_000021_create_manuscripts_table.php |   10 +-
+ .../2026_01_01_000034_create_comments_table.php    |    7 +-
+ 11 files changed, 2768 insertions(+), 18 deletions(-)
+
+commit 310b7decffe242fbcb00992559827a1e6dd1d487
+Author: Hassan-Razhei <Hassan-Razhei@users.noreply.github.com>
+Date:   2026-11-29
+
+    تحديث مايجريشنات قاعدة البيانات وفق استدراكات المخطط
+
+ .../2026_01_01_000010_create_categories_table.php  |  96 +++++++++++++--
+ .../2026_01_01_000011_create_tags_table.php        |  28 ++++-
+ .../2026_01_01_000012_create_collections_table.php |  38 ++++--
+ .../2026_01_01_000013_create_authorables_table.php |  39 ++++++
+ .../2026_01_01_000013_create_series_table.php      |  37 ++++--
+ .../2026_01_01_000014_create_bookables_table.php   |  44 +++++++
+ .../2026_01_01_000014_create_publishers_table.php  |  47 ++++++--
+ .../2026_01_01_000015_create_languages_table.php   |  31 ++++-
+ ...2026_01_01_000015_create_quran_surahs_table.php |  38 ++++++
+ .../2026_01_01_000016_create_quran_ayahs_table.php |  79 ++++++++++++
+ .../2026_01_01_000016_create_shelves_table.php     |  33 ++++-
+ .../2026_01_01_000017_create_topics_table.php      |  48 ++++++--
+ .../2026_01_01_000018_create_authors_table.php     |  70 ++++++++---
+ .../2026_01_01_000019_create_bookers_table.php     |  43 ++++++-
+ .../2026_01_01_000020_create_books_table.php       |  82 ++++++++++---
+ ...000020_create_pending_tree_operations_table.php |  58 +++++++++
+ .../2026_01_01_000021_create_manuscripts_table.php | 130 ++++++++++++++------
+ .../2026_01_01_000022_create_audios_table.php      | 104 +++++++++++++---
+ ...26_01_01_000022_create_node_revisions_table.php |  84 +++++++++++++
+ .../2026_01_01_000023_create_videos_table.php      | 108 +++++++++++++++--
+ .../2026_01_01_000024_create_versions_table.php    |  78 +++++++++---
+ ...26_01_01_000028_create_categorizables_table.php |  38 ++++++
+ .../2026_01_01_000029_create_taggables_table.php   |  38 ++++++
+ ...2026_01_01_000030_create_collectables_table.php |  39 ++++++
+ ...026_01_01_000030_create_content_nodes_table.php | 134 +++++++++++++++------
+ .../2026_01_01_000031_create_seriables_table.php   |  36 ++++++
+ .../2026_01_01_000032_create_book_topic_table.php  |  34 ++++++
+ .../2026_01_01_000034_create_comments_table.php    |  54 +++++++++
+ .../2026_01_01_000035_create_notes_table.php       |  53 ++++++++
+ .../2026_01_01_000036_create_activities_table.php  |  52 ++++++++
+ .../2026_01_01_000037_create_deletions_table.php   |  42 +++++++
+ ..._create_taxonomies_and_authors_pivots_table.php |  86 -------------
+ ...01_01_000041_create_reading_positions_table.php |  44 +++++--
+ ...01_01_000042_create_user_interactions_table.php |  72 -----------
+ 34 files changed, 1647 insertions(+), 390 deletions(-)
+
+commit 60a8a26a06719e7fecd24b29c6e96f57dec0b208
+Author: Hassan-Razhei <Hassan-Razhei@users.noreply.github.com>
+Date:   2026-11-29
+
+    docs(db): إضافة مرجع استدراكات قاعدة البيانات
+
+ ...ntity_database_content_blueprint_corrections.md | 2614 ++++++++++++++++++++
+ 1 file changed, 2614 insertions(+)
+
+commit e63b72da32a938e501699c3c254a7cd5df5601d0
+Author: Hassan-Razhei <Hassan-Razhei@users.noreply.github.com>
+Date:   2026-11-28
+
+    feat(ai): integrate entity-ai v1.0.0 via host adapters
+
+ app/Ai/Adapters/ActivityAuditRecorder.php      |  144 ++
+ app/Ai/Adapters/EntityAuthorizer.php           |  114 ++
+ app/Ai/Adapters/EntityContentProvider.php      |   83 ++
+ app/Ai/Adapters/EntityResolver.php             |   95 ++
+ app/Ai/Adapters/LegacyChunkStore.php           |  312 +++++
+ app/Ai/Adapters/LegacyConversationStore.php    |  140 ++
+ app/Ai/Adapters/LegacyUsageRecorder.php        |   75 ++
+ app/Ai/Agents/ArchiveResearchAgent.php         |    3 +-
+ app/Ai/Agents/EntityCatalogingAgent.php        |    3 +-
+ app/Ai/Agents/HeritageTextStructuringAgent.php |    3 +-
+ app/Ai/Agents/StudioEditorAgent.php            |    3 +-
+ app/Ai/Concerns/AcceptsAiContext.php           |   51 +
+ app/Services/Ai/Rag/ArchiveIndexingService.php |  142 +-
+ app/Services/Ai/Rag/HybridRagSearchService.php |  192 +--
+ composer.json                                  |    4 +-
+ composer.lock                                  | 1681 ++++++++++++++----------
+ config/entity-ai.php                           |  224 ++++
+ docs/entity-ai-package-link.md                 |  105 ++
+ phpunit.xml                                    |    2 +
+ routes/web.php                                 |    8 +-
+ tests/Feature/Ai/PackageLinkTest.php           |   50 +
+ 21 files changed, 2459 insertions(+), 975 deletions(-)
+
+commit 2f40a1df4e8cb2eb592329fd3d09112acad7af68
+Author: ZaiddCloud <hsnm774330213@gmail.com>
+Date:   2026-11-27
+
+    feat(ai): implement 15-stage Laravel AI SDK architecture with verified Apache SSE support
+
+ .env.example                                       |  23 +-
+ app/Ai/Agents/ArchiveResearchAgent.php             |  97 +++++++++
+ app/Ai/Agents/EntityCatalogingAgent.php            |  75 +++++++
+ app/Ai/Agents/HeritageTextStructuringAgent.php     |  79 +++++++
+ app/Ai/Agents/StudioEditorAgent.php                |  86 ++++++++
+ app/Ai/Middleware/EnforceAiAccessMiddleware.php    |  33 +++
+ app/Ai/Tools/GetEntityDetailsTool.php              | 157 +++++++++++++
+ app/Ai/Tools/ReadContentNodeTool.php               | 126 +++++++++++
+ app/Ai/Tools/SearchArchiveEntitiesTool.php         | 113 ++++++++++
+ app/Ai/Tools/SearchArchiveTaxonomyTool.php         | 153 +++++++++++++
+ app/Ai/Tools/SemanticArchiveSearchTool.php         |  85 ++++++++
+ app/Ai/Tools/UpdateContentNodeTool.php             | 132 +++++++++++
+ app/Ai/Tools/UpdateEntityStatusTool.php            | 118 ++++++++++
+ app/Console/Commands/AiDoctorCommand.php           | 114 ++++++++++
+ app/Console/Commands/AiEvalRagCommand.php          |  29 +++
+ app/Console/Commands/AiIndexArchiveCommand.php     |  75 +++++++
+ app/Http/Controllers/Api/AiChatController.php      | 242 +++++++++++++++++++++
+ app/Http/Controllers/Api/AiHealthController.php    |  43 ++++
+ app/Http/Controllers/Api/AiMetricsController.php   |  31 +++
+ app/Jobs/Ai/IndexContentNodeJob.php                |  66 ++++++
+ app/Jobs/Ai/IndexEntityArchiveJob.php              |  48 ++++
+ app/Jobs/Ai/RunEntityCatalogingJob.php             |  98 +++++++++
+ app/Listeners/LogAiFailoverListener.php            |  30 +++
+ app/Listeners/RecordAiUsageListener.php            |  75 +++++++
+ app/Models/AiUsageLog.php                          |  63 ++++++
+ app/Models/ContentChunk.php                        |  67 ++++++
+ app/Observers/ContentNodeObserver.php              |  41 ++++
+ app/Providers/AppServiceProvider.php               |   1 +
+ app/Services/Ai/AiAuditService.php                 |  54 +++++
+ app/Services/Ai/AiCostService.php                  | 196 +++++++++++++++++
+ app/Services/Ai/AiFailoverService.php              | 122 +++++++++++
+ app/Services/Ai/Evaluation/RagQualityEvaluator.php |  96 ++++++++
+ app/Services/Ai/Rag/ArchiveIndexingService.php     | 146 +++++++++++++
+ app/Services/Ai/Rag/HybridRagSearchService.php     | 182 ++++++++++++++++
+ app/Services/Ai/Text/ArabicTextChunker.php         | 192 ++++++++++++++++
+ app/Services/Ai/Text/ArabicTextNormalizer.php      |  62 ++++++
+ app/Services/Ai/Text/ContentNodeTextExtractor.php  | 155 +++++++++++++
+ app/Services/Ai/Text/DocumentImportExtractor.php   | 120 ++++++++++
+ app/Services/Ai/Text/TiptapDocumentBuilder.php     |  78 +++++++
+ app/Services/AiAccessService.php                   | 174 +++++++++++++++
+ app/Services/AiConversationService.php             |  82 +++++++
+ app/Services/DashboardStatsService.php             |   8 +
+ config/ai.php                                      | 206 ++++++++++++++++++
+ ..._26_220208_create_agent_conversations_table.php |  55 +++++
+ ..._26_220209_ensure_pgvector_extension_exists.php |  20 ++
+ ...entity_context_to_agent_conversations_table.php |  33 +++
+ ...26_11_26_220215_create_content_chunks_table.php |  45 ++++
+ ...026_11_26_220220_create_ai_usage_logs_table.php |  36 +++
+ deploy/nginx-ai-sse.conf                           |  15 ++
+ deploy/supervisor-ai-worker.conf                   |  12 +
+ qodana.yaml                                        |   2 +-
+ resources/js/Composables/useAiStream.js            | 186 ++++++++++++++++
+ resources/js/__tests__/useAiStream.test.js         |  81 +++++++
+ routes/web.php                                     |  10 +
+ stubs/agent-middleware.stub                        |  20 ++
+ stubs/agent.stub                                   |  45 ++++
+ stubs/structured-agent.stub                        |  57 +++++
+ stubs/tool.stub                                    |  37 ++++
+ tests/Feature/Ai/AiAccessControlTest.php           | 122 +++++++++++
+ tests/Feature/Ai/AiApprovalTest.php                | 202 +++++++++++++++++
+ tests/Feature/Ai/AiCostAndUsageTest.php            | 111 ++++++++++
+ tests/Feature/Ai/AiFailoverTest.php                | 120 ++++++++++
+ tests/Feature/Ai/AiProductionReadinessTest.php     |  28 +++
+ tests/Feature/Ai/AiQueueJobsTest.php               | 146 +++++++++++++
+ tests/Feature/Ai/AiStreamingTest.php               | 107 +++++++++
+ tests/Feature/Ai/ArabicQualityEvalTest.php         | 100 +++++++++
+ tests/Feature/Ai/ArchiveResearchAgentTest.php      |  21 ++
+ tests/Feature/Ai/ArchiveToolsTest.php              | 147 +++++++++++++
+ tests/Feature/Ai/ConversationMemoryTest.php        |  56 +++++
+ tests/Feature/Ai/HybridRagSearchTest.php           | 120 ++++++++++
+ tests/Feature/Ai/StructuredOutputTest.php          | 103 +++++++++
+ tests/Feature/Ai/TextProcessingPipelineTest.php    | 113 ++++++++++
+ tests/Fixtures/ai_arabic_golden_dataset.json       |  64 ++++++
+ 73 files changed, 6382 insertions(+), 5 deletions(-)
+
+commit 82d03e8cf79a53bc0e2c43225c90cc4598e68360
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-17
+
+    docs(database): ترقية الدستور المعماري للإصدار 3.4 وتأسيس ملف التصحيحات الهندسية
+    
+    - مطابقة وثيقة entity_database_content_blueprint.md مع دستور قاعدة البيانات السيادي 3.4 المحصن
+    
+    - إنشاء ملف entity_database_content_blueprint_corrections.md لتوثيق التصحيحات الطوبولوجية تشاركياً
+    
+    - تطهير المشروع من مجلد database/schema القديم
+
+ .../database/entity_database_content_blueprint.md  | 1561 ++++++++++++++++++++
+ ...ntity_database_content_blueprint_corrections.md |    0
+ 2 files changed, 1561 insertions(+)
+
+commit dd3f6a5bb19238061cdf1bc0deb04ad7588620f3
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-14
+
+    refactor(api): تطهير واجهات البرمجة وتصحيح رموز الاستجابة وعلاقات الكيانات (الدورة 10)
+
+ .agent/refactor/refactor_cycles_log.md            |  69 ++++++++
+ app/Http/Controllers/Api/AudioController.php      |   7 +-
+ app/Http/Controllers/Api/BookController.php       |   7 +-
+ app/Http/Controllers/Api/CategoryController.php   |   2 +-
+ app/Http/Controllers/Api/CollectionController.php |   4 +-
+ app/Http/Controllers/Api/CommentController.php    |  17 +-
+ app/Http/Controllers/Api/ManuscriptController.php |   5 +-
+ app/Http/Controllers/Api/NoteController.php       |  16 +-
+ app/Http/Controllers/Api/SeriesController.php     |   2 +-
+ app/Http/Controllers/Api/TagController.php        |   2 +-
+ app/Http/Controllers/Api/VideoController.php      |   7 +-
+ tests/Feature/Api/CoreApiEndpointsTest.php        | 190 ++++++++++++++++++++++
+ 12 files changed, 288 insertions(+), 40 deletions(-)
+
+commit b453760193011ed35be6d68827598d3ef2b985fd
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-14
+
+    refactor(media): توحيد وترشيق البث التدفقي وتأمين درع HTTP Range (الدورة 9)
+
+ .agent/refactor/refactor_cycles_log.md         |  55 +++++++++++
+ app/Http/Controllers/MediaStreamController.php | 117 +++++++---------------
+ tests/Feature/Storage/MediaStreamTest.php      | 130 +++++++++++++++++++++++++
+ 3 files changed, 220 insertions(+), 82 deletions(-)
+
+commit 6ad233fbeca70369ed38cff3afbed359528d7bf8
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-14
+
+    refactor(controllers): توحيد متحكمات المجموعات والتعليقات والملاحظات في EntityController (الدورة 8)
+
+ .agent/refactor/refactor_cycles_log.md        |  71 +++++++++++++++
+ app/Http/Controllers/CollectionController.php | 126 ++++++++------------------
+ app/Http/Controllers/CommentController.php    | 121 ++++++-------------------
+ app/Http/Controllers/NoteController.php       | 121 ++++++-------------------
+ app/Http/Requests/StoreCollectionRequest.php  |  22 +++++
+ app/Http/Requests/StoreCommentRequest.php     |  22 +++++
+ app/Http/Requests/StoreNoteRequest.php        |  22 +++++
+ app/Http/Requests/UpdateCollectionRequest.php |  22 +++++
+ app/Http/Requests/UpdateCommentRequest.php    |  20 ++++
+ app/Http/Requests/UpdateNoteRequest.php       |  20 ++++
+ app/Providers/AppServiceProvider.php          |   3 +
+ 11 files changed, 293 insertions(+), 277 deletions(-)
+
+commit 028bfe338928f36e5f1072f83b72f6ad69112626
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-14
+
+    refactor(controllers): توحيد متحكمات المساهمين واللغات والرفوف في EntityController (الدورة 7)
+    
+    - إخضاع BookerController و LanguageController و ShelfController لوراثة EntityController
+    - إنشاء فئات التحقق القياسية FormRequests للمساهمين واللغات والرفوف
+    - تسجيل سياسات الصلاحيات EntityPolicy في AppServiceProvider
+    - ترقية EntityController بحصر استعلام النسخ الشقيقة بالأصول وتوفير خطاف getUpdateRedirect
+    - توثيق الدورة السابعة في refactor_cycles_log.md بنجاح 100% لكامل درع المناعة
+
+ .agent/refactor/refactor_cycles_log.md      |  72 +++++++++++++++
+ app/Http/Controllers/BookerController.php   | 132 ++++++----------------------
+ app/Http/Controllers/EntityController.php   |  10 ++-
+ app/Http/Controllers/LanguageController.php | 125 +++++---------------------
+ app/Http/Controllers/ShelfController.php    | 124 +++++---------------------
+ app/Http/Requests/StoreBookerRequest.php    |  20 +++++
+ app/Http/Requests/StoreLanguageRequest.php  |  21 +++++
+ app/Http/Requests/StoreShelfRequest.php     |  21 +++++
+ app/Http/Requests/UpdateBookerRequest.php   |  20 +++++
+ app/Http/Requests/UpdateLanguageRequest.php |  25 ++++++
+ app/Http/Requests/UpdateShelfRequest.php    |  25 ++++++
+ app/Providers/AppServiceProvider.php        |   3 +
+ 12 files changed, 284 insertions(+), 314 deletions(-)
+
+commit 545327f5b55b2787f127f15c65879c03bf11c4a6
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-13
+
+    refactor(dashboard): تفكيك وترشيق AdminDashboardController واستخراج خدمة DashboardStatsService وسمة AppliesAssetFilters (Cycle 6)
+
+ .agent/refactor/refactor_cycles_log.md            |  59 +++++
+ app/Http/Controllers/AdminDashboardController.php | 266 ++--------------------
+ app/Services/DashboardStatsService.php            | 189 +++++++++++++++
+ app/Traits/AppliesAssetFilters.php                | 125 ++++++++++
+ tests/Unit/Services/DashboardStatsServiceTest.php | 107 +++++++++
+ 5 files changed, 493 insertions(+), 253 deletions(-)
+
+commit 2ef8d7c9ad77b8df6ad8a5964c33334451744678
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-13
+
+    docs(refactor): تحديث الدستور بإضافة بنود استكشاف نية صاحب المشروع ودرع الفرونت إند
+
+ .agent/refactor/refactor_rules.md | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+commit d8fd4aee5883e3f3af8a815e0c423501dd43df9a
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-13
+
+    refactor(models): استخراج وحماية الخصائص الذكية لشجرة المحتوى في HasNodeMetadata (Cycle 5)
+
+ .agent/refactor/refactor_cycles_log.md    |  62 +++++++++
+ app/Models/ContentNode.php                | 181 +------------------------
+ app/Traits/HasNodeMetadata.php            | 216 ++++++++++++++++++++++++++++++
+ tests/Unit/Traits/HasNodeMetadataTest.php | 119 ++++++++++++++++
+ 4 files changed, 399 insertions(+), 179 deletions(-)
+
+commit 85f84fe7515d69a0a0a45779d69510cf118c0b31
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-13
+
+    refactor(models): تطهير آخر نماذج التوافقية الصورية (BookChild, AudioSegment, VideoSegment) وتوحيد الشجرة في ContentNode (Cycle 4)
+
+ .agent/refactor/refactor_cycles_log.md         |  55 ++++++++++++
+ app/Models/AudioSegment.php                    |  39 ---------
+ app/Models/BookChild.php                       |  39 ---------
+ app/Models/ContentNode.php                     | 113 +++++++++++++++----------
+ app/Models/VideoSegment.php                    |  39 ---------
+ app/Providers/AppServiceProvider.php           |   2 -
+ database/seeders/BookContentSeeder.php         |   1 -
+ database/seeders/SeedRealisticData.php         |  38 ++++-----
+ tests/Feature/Entities/Books/BookChildTest.php |  18 ++--
+ 9 files changed, 143 insertions(+), 201 deletions(-)
+
+commit fbe81866e8ab3567b9889d3d9f0891ccda3d8d9d
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-13
+
+    refactor(models): تطهير محولات التوافقية المهجورة للمخطوطات والكيانات (Cycle 3)
+
+ .agent/refactor/refactor_cycles_log.md             | 45 +++++++++++++++++++++-
+ app/Models/EntityContent.php                       | 10 -----
+ app/Models/ManuscriptChild.php                     | 39 -------------------
+ app/Models/ManuscriptPage.php                      | 39 -------------------
+ .../Manuscripts/ManuscriptContentNodeTest.php      | 25 +-----------
+ 5 files changed, 45 insertions(+), 113 deletions(-)
+
+commit 8659439f0524389d7aa9c70f4366f14410501da0
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-13
+
+    refactor(dead-code): تطهير طبقة Repositories والكود الميت وإغلاق المحور الأول بنجاح (Cycle 2)
+
+ .agent/refactor/refactor_cycles_log.md             |  49 ++++-
+ app/Http/Controllers/AuthorController.php.backup   | 127 ------------
+ .../Controllers/SuperAdminDashboardController.php  |  10 -
+ app/Http/Requests/StoreEntityRequest.php           |  83 --------
+ app/Http/Requests/UpdateEntityRequest.php          |  57 ------
+ app/Repositories/EntityBaseRepository.php          | 205 -------------------
+ app/Traits/HasPolymorphicRelations.php             |  29 ---
+ .../Unit/Repositories/EntityBaseRepositoryTest.php | 222 ---------------------
+ 8 files changed, 48 insertions(+), 734 deletions(-)
+
+commit 712a60a1e9abc84a2d308c9d356e6d63dc997c3b
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-13
+
+    refactor(taxonomy): إنقاذ دوال الوسوم والتصنيفات في HasPolymorphicRelations وتطهير خدمة EntityRelationService المهجورة (Cycle 1)
+
+ .agent/refactor/refactor_cycles_log.md            |  54 +++-
+ app/Services/EntityRelationService.php            | 284 ----------------------
+ app/Traits/HasPolymorphicRelations.php            |  71 ++++++
+ tests/Unit/Services/EntityRelationServiceTest.php | 170 -------------
+ tests/Unit/Traits/HasPolymorphicRelationsTest.php |  70 ++++++
+ 5 files changed, 194 insertions(+), 455 deletions(-)
+
+commit 78d023344a02a8f4d80bd5a8872d01ab6eb65ddd
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-13
+
+    docs(refactor): اعتماد دستور وقواعد مرحلة التنظيف وتأسيس سجل دورات التنظيف المعماري
+
+ .agent/refactor/refactor_cycles_log.md | 13 ++++++
+ .agent/refactor/refactor_rules.md      | 73 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 86 insertions(+)
+
+commit 7e5639e31f760ff9bb2dacc32f6ebf2d5b3797ec
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-13
+
+    docs(refactor): توثيق تقرير التحليل المعماري الشامل والعميق لمجلد app وخارطة طريق التنظيف
+
+ .agent/refactor/app_directory_deep_analysis.md | 269 +++++++++++++++++++++++++
+ 1 file changed, 269 insertions(+)
+
+commit 91af14faaad6caa183c4d961498eac4874b0f13f
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-13
+
+    feat(dashboard): إضافة حالات دورة الحياة وترقيم الخادم وتحديث البذور
+    
+    - إضافة التعداد الركيزي ContentStatus لإدارة دورة حياة الأصول (كتب، مخطوطات، صوتيات، مرئيات)
+    - إضافة عمود status في الهجرات والموديلات مع الفهرسة والحماية
+    - إضافة خدمة AssetPagination ودعم الفلترة والبحث والترقيم من الخادم في AdminDashboardController
+    - تحديث أمر seed-realistic بتوزيع إحصائي واقعي للحالات
+    - تحديث واجهات لوحة التحكم ومحرك الجداول للربط مع بطاقات الحالات الحقيقية
+    - إزالة الملف المؤقت super_admin_dashboard_preview.html
+    - إضافة وتحديث الاختبارات الشاملة (PHPUnit و Vitest بنسبة نجاح 100%)
+
+ app/Console/Commands/SeedRealisticData.php         |   45 +
+ app/Enums/ContentStatus.php                        |  202 +
+ app/Http/Controllers/AdminDashboardController.php  |  629 +-
+ app/Models/Audio.php                               |    1 +
+ app/Models/Book.php                                |    1 +
+ app/Models/Manuscript.php                          |    1 +
+ app/Models/Video.php                               |    1 +
+ app/Services/AssetPagination.php                   |  123 +
+ .../2026_01_01_000020_create_books_table.php       |    1 +
+ .../2026_01_01_000021_create_manuscripts_table.php |    1 +
+ .../2026_01_01_000022_create_audios_table.php      |    1 +
+ .../2026_01_01_000023_create_videos_table.php      |    1 +
+ public/super_admin_dashboard_preview.html          | 6026 --------------------
+ .../js/Components/Table/AssetHeaderBanner.vue      |  188 +-
+ resources/js/Components/Table/AssetTableView.vue   |  473 +-
+ resources/js/Components/Table/TableToolbar.vue     |   46 +-
+ resources/js/Composables/useAdminCockpit.js        |   55 +-
+ resources/js/Pages/AdminDashboard/Index.vue        |   21 +-
+ .../AdminDashboard/Views/DashboardLibraryView.vue  |   93 +-
+ resources/js/__tests__/StatusCardsPipeline.test.js |  503 ++
+ .../js/__tests__/TableEngineComponents.test.js     |   24 +
+ tests/Feature/Dashboard/DashboardTruthTest.php     |  440 ++
+ .../Feature/Dashboard/InertiaVersionHeaderTest.php |  112 +
+ tests/Feature/Dashboard/PaginationResolveTest.php  |   54 +
+ .../Feature/Dashboard/ServerSidePaginationTest.php |  289 +
+ .../Feature/Dashboard/SuperAdminDashboardTest.php  |   38 +-
+ tests/Unit/Enums/ContentStatusIntegrationTest.php  |  427 ++
+ 27 files changed, 3379 insertions(+), 6417 deletions(-)
+
+commit 0fe47569027e114bbd24597a30e2a68fb53240f0
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-10
+
+    docs(audit): توثيق سجل الفحص المجهري للجولات الثلاث وإقرار القاعدة السادسة لتطهير الكاش
+    
+    - إتمام وتوثيق الجولات الثلاث للفحص المجهري الشامل لقمرة القيادة السيادية في inspection_log.md
+    - رصد وتصنيف 27 ثغرة تفاعلية وتخطيطية مع 28 دليلاً بصرياً حياً عبر الشاشات المختلفة
+    - إقرار وتثبيت القاعدة السادسة في ui_rules.md للإلزام بتشغيل php artisan optimize:clear دورياً
+    - إضافة مكتبة puppeteer-core لتشغيل الفحوصات البصرية المؤتمتة
+
+ .agent/frontend/inspection_log.md | 310 ++++++++++++++++++++++++++++++++++++++
+ .agent/frontend/ui_rules.md       |  14 ++
+ package-lock.json                 | 288 ++++++++++++++++++++++++++++++++++-
+ package.json                      |   1 +
+ 4 files changed, 610 insertions(+), 3 deletions(-)
+
+commit 9f9c5e1466b20ec8997cbf7a34361f386d1ce6ad
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-10
+
+    docs(frontend): إنشاء وثيقة الحصر الشامل لواجهة قمرة القيادة وتحديث المراجع الهندسية ودستور القواعد
+
+ .agent/frontend/cockpit_blueprint.md    | 117 +++++---
+ .agent/frontend/cockpit_ui_inventory.md | 494 +++++++++++++++++++++++++++++++
+ .agent/frontend/decomposition_map.md    | 504 +++++++++++++++-----------------
+ .agent/frontend/ui_rules.md             |  73 +++--
+ 4 files changed, 839 insertions(+), 349 deletions(-)
+
+commit d1186953b5cdeb624827b0830fc9b75ffdad6b95
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    feat(admin-dashboard): استخراج useAdminCockpit composable وتخفيف Index.vue بنسبة 50% (الدورة 30)
+
+ .agent/frontend/frontend_cycles_log.md             |  41 +++
+ resources/js/Composables/useAdminCockpit.js        | 366 +++++++++++++++++++++
+ resources/js/Pages/AdminDashboard/Index.vue        | 335 +------------------
+ .../js/Pages/AdminDashboard/useAdminCockpit.js     |   1 +
+ resources/js/__tests__/useAdminCockpit.test.js     | 115 +++++++
+ 5 files changed, 535 insertions(+), 323 deletions(-)
+
+commit b2bcf094b1cfa483515496a5e577183751b2aa27
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    refactor(admin-dashboard): استخراج قطاع النظام في DashboardSystemView وتنظيف دوال الأوامر المكررة (الدورة 29)
+
+ .agent/frontend/frontend_cycles_log.md             |  33 +++++
+ resources/js/Pages/AdminDashboard/Index.vue        | 141 ++-------------------
+ .../AdminDashboard/Views/DashboardSystemView.vue   | 120 ++++++++++++++++++
+ .../js/__tests__/ModularDashboardViews.test.js     |  82 ++++++++++++
+ 4 files changed, 246 insertions(+), 130 deletions(-)
+
+commit ff09bfc19914026ab4c4efc557953f194cfac32e
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    إنجاز الدورة 28: نقل ملف قمرة القيادة إلى AdminDashboard/Index.vue وتوحيد شجرة صفحات Inertia
+
+ .agent/frontend/frontend_cycles_log.md             | 24 ++++++++++++++++++++++
+ app/Http/Controllers/AdminDashboardController.php  |  2 +-
+ .../Index.vue}                                     | 18 ++++++++--------
+ resources/js/__tests__/AdminDashboard.test.js      |  2 +-
+ tests/Feature/Auth/InertiaAuthSharingTest.php      |  2 +-
+ .../Feature/Dashboard/SuperAdminDashboardTest.php  | 14 ++++++-------
+ 6 files changed, 43 insertions(+), 19 deletions(-)
+
+commit 25bac1ec8e9536b33b21a7449d98fbdc4a24b974
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    إنجاز الدورة 27: تطهير وحذف شيفرات CSS المكررة والزائدة وعزل الستايلات داخل مكوناتها المستخرجة
+
+ .agent/frontend/frontend_cycles_log.md             |   29 +
+ resources/js/Components/Table/AssetTableView.vue   |  430 ++++
+ .../Components/Timeline/ActivitiesTimelineView.vue |  174 ++
+ resources/js/Pages/AdminDashboard.vue              | 2619 +-------------------
+ .../Pages/AdminDashboard/AdminDashboardNavbar.vue  |  279 +++
+ .../Pages/AdminDashboard/AdminDashboardSidebar.vue |  326 +++
+ 6 files changed, 1349 insertions(+), 2508 deletions(-)
+
+commit 6227a02907658a86e1d79bfddb2fc4a194584428
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    تنظيف وتطهير الكود الميت والدوال الزائدة من مكون AdminDashboard
+
+ resources/js/Pages/AdminDashboard.vue | 288 +---------------------------------
+ 1 file changed, 5 insertions(+), 283 deletions(-)
+
+commit 841d474c782431b7fecc105afe99c92f79b17f4e
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    إنجاز الدورة 26: التفكيك المعماري الشامل لقمرة القيادة واستخراج السايدبار والنافبار وقطاعي المكتبة والأشخاص
+
+ .agent/frontend/frontend_cycles_log.md             |  37 ++
+ resources/js/Pages/AdminDashboard.vue              | 402 +++------------------
+ .../Pages/AdminDashboard/AdminDashboardNavbar.vue  | 147 ++++++++
+ .../Pages/AdminDashboard/AdminDashboardSidebar.vue | 262 ++++++++++++++
+ .../AdminDashboard/Views/DashboardLibraryView.vue  | 135 +++++++
+ .../AdminDashboard/Views/DashboardPeopleView.vue   | 108 ++++++
+ .../js/__tests__/ModularDashboardViews.test.js     | 271 ++++++++++++++
+ 7 files changed, 1017 insertions(+), 345 deletions(-)
+
+commit be628ff5f8db5a11dee75501b7bbebd2c5537343
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    docs(agent): تحديث ومزامنة الموسوعة الذرية ودستور العمل ومسارات الاستوديو مع البنية الحديثة للمشروع
+
+ .agent/frontend/cockpit_blueprint.md        |  69 ++++++
+ .agent/system.prompt                        | 261 ++++----------------
+ .agent/the_atomic_encyclopedia_of_master.md | 354 ++++++++++++----------------
+ .agent/workflows/studio_content_addition.md | 152 ++++++------
+ 4 files changed, 327 insertions(+), 509 deletions(-)
+
+commit d5d78698df2ce0d71f852d9714a8ab8aae06c0e4
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    feat(frontend): إتمام الدورة 25 - المستكشف المعرفي التفاعلي وتخصيص الهويات البصرية لفروع التنظيم الخمسة
+
+ .agent/frontend/frontend_cycles_log.md             |  49 ++
+ .../AdminDashboard/Views/DashboardTaxonomyView.vue | 800 +++++++++++++++++----
+ .../js/__tests__/ModularDashboardViews.test.js     |  75 +-
+ 3 files changed, 775 insertions(+), 149 deletions(-)
+
+commit 8a2ec041ab3a67a8119bc67c51dee2a68aa53312
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    feat(frontend): إتمام الدورة 24 - ترقية وتوحيد عروض الاستوديو بمحرك الجداول ونمط البطاقات الذكي
+    
+    - ترقية DashboardStudioView.vue إلى معايير محرك الجداول عالي الكثافة (Dense Table Engine).
+    - دعم العروض الخمسة (استوديو الكتب، استوديو المخطوطات، استوديو الصوتيات، استوديو المرئيات، والإصدارات والنسخ المقارنة).
+    - إضافة شريط أدوات الاستوديو الذكي (Smart Studio Toolbar) مع البحث اللحظي ومبدل نمط العرض (جدول مدمج / بطاقات الاستوديو).
+    - إضافة شبكة بطاقات الاستوديو الزجاجية (Studio Cards Grid) ذات الأنماط التفاعلية وأشرطة تقدم الإنجاز.
+    - تصميم ذاتي متناسق مع الوضعين الليلي والنهاري (Self-Contained Styles).
+    - اجتياز 88/88 اختباراً في Vitest عبر 12 ملفاً بنسبة 100%.
+    - اجتياز 551/551 اختباراً في PHPUnit بنسبة 100%.
+
+ .agent/frontend/frontend_cycles_log.md             |  51 ++
+ .../AdminDashboard/Views/DashboardStudioView.vue   | 598 ++++++++++++++++-----
+ .../js/__tests__/ModularDashboardViews.test.js     | 120 +++++
+ 3 files changed, 648 insertions(+), 121 deletions(-)
+
+commit 5900539be4ca6085a137c4c213cb58cf74ee6ddf
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    feat(frontend): إتمام الدورة 23 - تفكيك قمرة القيادة وفصل الواجهات الفرعية والأنماط المعمارية
+    
+    - تمكين مكونات محرك الجداول (AssetHeaderBanner & DenseDataTable) من امتلاك أنماطها ذاتية الاحتواء (Self-Contained Styles).
+    - استخراج وفصل الواجهات الفرعية الخمس كمكونات SFC نقية وتفاعلية 100%:
+      - DashboardStatsView.vue (مؤشرات الأداء وقمع النشر التحريري وكبسولات النبض الحية)
+      - DashboardCommandsView.vue (الطرفية التفاعلية وأزرار الأوامر السريعة المخصصة)
+      - DashboardOpsView.vue (أدوات الصيانة وقواعد البيانات والنسخ الاحتياطي)
+      - DashboardStudioView.vue (استوديو ومختبر المصنفات والمخطوطات والميديا والنسخ)
+      - DashboardTaxonomyView.vue (فهارس المجموعات والسلاسل والتصنيفات والأوسمة والموضوعات)
+    - حذف ما يزيد عن 1,000 سطر من سلاسل قوالب HTML الخام في AdminDashboard.vue والتخلص من v-html.
+    - انخفاض حجم حزمة AdminDashboard البرمجية إلى 104 kB مع تقسيم الشيفرة (Code Splitting).
+    - اجتياز كافة اختبارات Vitest بنسبة 100% (84/84 اختباراً عبر 12 ملفاً).
+    - اجتياز كافة اختبارات الباك إند بنسبة 100% (551/551 اختباراً).
+
+ .agent/frontend/frontend_cycles_log.md             |   56 +
+ .../js/Components/Table/AssetHeaderBanner.vue      |  204 ++++
+ resources/js/Components/Table/DenseDataTable.vue   |  194 ++++
+ resources/js/Pages/AdminDashboard.vue              | 1158 ++------------------
+ .../AdminDashboard/Views/DashboardCommandsView.vue |  285 +++++
+ .../AdminDashboard/Views/DashboardOpsView.vue      |  158 +++
+ .../AdminDashboard/Views/DashboardStatsView.vue    |  465 ++++++++
+ .../AdminDashboard/Views/DashboardStudioView.vue   |  286 +++++
+ .../AdminDashboard/Views/DashboardTaxonomyView.vue |  280 +++++
+ .../js/__tests__/ModularDashboardViews.test.js     |  161 +++
+ 10 files changed, 2170 insertions(+), 1077 deletions(-)
+
+commit 72c6cef8a61a19284c6984b8dbcbccabfd176564
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    feat(taxonomy): اكتمال منظومة التنظيم المعرفي الشامل (المجموعات والسلاسل والموضوعات) وترقية الفهارس والربط البوليمورفي وفق TDD (الدورة 22)
+
+ .agent/frontend/frontend_cycles_log.md             |  62 ++++++
+ app/Http/Controllers/AdminDashboardController.php  |  61 ++++++
+ app/Http/Controllers/CollectionController.php      |  27 +++
+ app/Http/Controllers/SeriesController.php          |  30 +++
+ resources/js/Components/Table/AssetTableView.vue   | 175 +++++++++++++++
+ resources/js/Components/Table/DenseDataTable.vue   |  26 ++-
+ resources/js/Pages/AdminDashboard.vue              | 234 ++++++++++++++++++++-
+ resources/js/Pages/Collections/Index.vue           |  17 +-
+ resources/js/Pages/Series/Index.vue                |   9 +-
+ resources/js/__tests__/AdminDashboard.test.js      |  82 ++++++++
+ .../js/__tests__/TableEngineComponents.test.js     |  50 +++++
+ routes/web.php                                     |   2 +
+ .../Feature/Dashboard/SuperAdminDashboardTest.php  |  37 ++++
+ .../Entities/Taxonomies/TaxonomyAttachmentTest.php |  78 +++++++
+ 14 files changed, 883 insertions(+), 7 deletions(-)
+
+commit 9b2b90639ebcc570055e29298944a4f53c0752db
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    feat(dashboard): التمثيل الحي الشامل لكافة قطاعات المنظومة من PostgreSQL وتطهير الكود الميت وفق TDD (الدورة 21)
+
+ .agent/frontend/frontend_cycles_log.md             |   53 +
+ app/Http/Controllers/AdminDashboardController.php  |   80 +
+ database/factories/VersionFactory.php              |    3 +-
+ resources/js/Pages/AdminDashboard.vue              | 3040 ++++----------------
+ resources/js/__tests__/AdminDashboard.test.js      |  137 +
+ .../Feature/Dashboard/SuperAdminDashboardTest.php  |   44 +
+ 6 files changed, 841 insertions(+), 2516 deletions(-)
+
+commit f0c6aaa49f580a60645f63f226812ddabf2a0ce8
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    feat(dashboard): التعميم المعماري الشامل لكافة الأصول وقطاع الأشخاص والنظام كمكونات Vue نقية تفاعلية دون v-html بدقة الدورة 9 وفق TDD (الدورة 20)
+
+ .agent/frontend/frontend_cycles_log.md             |  84 ++++-
+ app/Http/Controllers/AdminDashboardController.php  | 210 ++++++++++-
+ .../js/Components/Table/AssetHeaderBanner.vue      |  95 ++++-
+ resources/js/Components/Table/AssetTableView.vue   | 222 +++++++++--
+ resources/js/Components/Table/DenseDataTable.vue   | 353 ++++++++++++++++--
+ resources/js/Components/Table/TableToolbar.vue     |   6 +
+ .../Components/Timeline/ActivitiesTimelineView.vue | 137 +++++++
+ resources/js/Config/assetTableConfigs.js           |  82 ++++
+ resources/js/Pages/AdminDashboard.vue              | 414 +++++++++++++++------
+ resources/js/__tests__/AdminDashboard.test.js      | 232 +++++++++++-
+ .../Feature/Dashboard/SuperAdminDashboardTest.php  |  60 +++
+ 11 files changed, 1685 insertions(+), 210 deletions(-)
+
+commit 5850843ba3e8875969eadb58cfd57ac64907ec28
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-09
+
+    feat(dashboard): ربط بيانات الكتب الحية من PostgreSQL وإعادة هيكلة الجدول بمحرك الجداول الموديولار بدقة الدورة 9 (الدورة 19)
+    
+    - ربط متحكم قمرة القيادة AdminDashboardController بمصفوفة الكتب الحية من PostgreSQL مع كافة الروابط التنفيذية
+    - إعادة بناء جدول الكتب باستخدام المكون الموحد AssetTableView واللبنات المشتركة
+    - الحفاظ التام على هوية وتصميم وبكسلات وروابط الدورة 9 (Dark Glassmorphism)
+    - اجتياز كافة اختبارات TDD بنسبة 100% (60/60 Vitest و 6/6 PHPUnit)
+
+ .agent/frontend/frontend_cycles_log.md             |  52 +++++
+ app/Http/Controllers/AdminDashboardController.php  |  25 +++
+ .../js/Components/Table/AssetHeaderBanner.vue      | 233 ++++++---------------
+ resources/js/Components/Table/AssetTableView.vue   | 192 +++++++++--------
+ resources/js/Components/Table/BulkActionsStrip.vue |  77 ++-----
+ resources/js/Components/Table/ColumnsDropdown.vue  |  49 ++---
+ resources/js/Components/Table/DenseDataTable.vue   | 228 ++++++++++++--------
+ resources/js/Components/Table/TablePagination.vue  | 187 ++++++++++-------
+ resources/js/Components/Table/TableToolbar.vue     | 200 ++++++++----------
+ resources/js/Pages/AdminDashboard.vue              |  51 ++++-
+ resources/js/__tests__/AdminDashboard.test.js      |  41 ++++
+ .../Feature/Dashboard/SuperAdminDashboardTest.php  |  24 +++
+ 12 files changed, 725 insertions(+), 634 deletions(-)
+
+commit adc35f5aa7fde178a946a2f3454a7c24e54a6a1f
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-08
+
+    docs(frontend): توثيق الدورة رقم 18 في سجل دورات قمرة القيادة
+
+ .agent/frontend/frontend_cycles_log.md | 43 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 43 insertions(+)
+
+commit 329275fc3473492abc2979dd48347adfe36b2996
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-08
+
+    fix(dashboard): استعادة قمرة القيادة السيادية كما كانت في الدورة 9 حرفياً وحل جميع انكسارات الروابط والشارات والتصميم وفق TDD
+
+ resources/js/Pages/AdminDashboard.vue         | 2127 +++++++++++++++++++++++--
+ resources/js/__tests__/AdminDashboard.test.js |   51 +-
+ 2 files changed, 2016 insertions(+), 162 deletions(-)
+
+commit dfc540241402af6e779b82db44c89a3398feb8be
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-08
+
+    fix(publishers): ربط علاقات الكتب والصوتيات والمرئيات والمخطوطات عبر النسخ وحل خطأ 500 في صفحة الناشرين
+
+ app/Http/Controllers/PublisherController.php       |  1 +
+ app/Models/Publisher.php                           | 60 ++++++++++++++++++++++
+ .../Taxonomies/StandardControllersTest.php         |  9 ++++
+ 3 files changed, 70 insertions(+)
+
+commit 8816077f76d0f1a51c21b29bc4825469858fe5a6
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-08
+
+    feat(dashboard): توحيد قطاع الأشخاص والجهات (المؤلفون والناشرون) بمحرك الجداول عالي الكثافة ونمط قطاع المكتبة (الدورة 17)
+
+ .agent/frontend/frontend_cycles_log.md           |  34 +++++
+ resources/js/Components/Table/AssetTableView.vue |  59 +++++----
+ resources/js/Config/assetTableConfigs.js         | 135 ++++++++++++++++++++
+ resources/js/Pages/AdminDashboard.vue            | 151 ++++++-----------------
+ resources/js/__tests__/AdminDashboard.test.js    |  23 ++++
+ 5 files changed, 266 insertions(+), 136 deletions(-)
+
+commit 4ff99a78af25c8483949d8b408c336a71dab694f
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-08
+
+    refactor(dashboard): تفكيك جداول الأصول الأربعة في قمرة القيادة واستبدال 1,766 سطراً بمكونات محرك الجداول عالي الكثافة (الدورة 16)
+
+ .agent/frontend/frontend_cycles_log.md           |   36 +
+ resources/js/Components/Table/AssetTableView.vue |  230 +++
+ resources/js/Components/Table/DenseDataTable.vue |  217 +++
+ resources/js/Config/assetTableConfigs.js         |  183 ++
+ resources/js/Pages/AdminDashboard.vue            | 1970 ++--------------------
+ resources/js/__tests__/AdminDashboard.test.js    |   22 +
+ resources/js/__tests__/DenseDataTable.test.js    |  116 ++
+ 7 files changed, 906 insertions(+), 1868 deletions(-)
+
+commit d8bc35b0ac6b8b545577deec79a573f4a3f8fbfb
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-08
+
+    feat(table): بناء محرك الجداول عالي الكثافة بأسلوب Tailwind النظيف وتفكيك مكونات البانر والأدوات والإجراءات والترقيم (الدورة 15)
+
+ .agent/frontend/frontend_cycles_log.md             |  33 +++
+ .../js/Components/Table/AssetHeaderBanner.vue      | 324 +++++++++++++++++++++
+ resources/js/Components/Table/BulkActionsStrip.vue |  99 +++++++
+ resources/js/Components/Table/TablePagination.vue  | 146 ++++++++++
+ resources/js/Components/Table/TableToolbar.vue     | 187 ++++++++++++
+ .../js/__tests__/TableEngineComponents.test.js     | 224 ++++++++++++++
+ 6 files changed, 1013 insertions(+)
+
+commit 2e24968ae29d91d1b5d5372fc21cfcc6a6300845
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-08
+
+    docs(frontend): توثيق الدورة رقم 14 في سجل دورات قمرة القيادة
+
+ .agent/frontend/frontend_cycles_log.md | 41 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 41 insertions(+)
+
+commit 01346e21a7c9e1f234da2eaaf9759ca0a10356d3
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-08
+
+    refactor(tests): تنظيم مجلد tests/Feature حسب النطاقات وتوحيد سمات #[Test] (الدورة 14)
+
+ .../Feature/{ => Console}/ConsoleCommandsTest.php  |  2 +-
+ .../ContentNodeArchitectureTest.php                |  2 +-
+ .../PolymorphicRelationsIntegrationTest.php        |  7 ++--
+ .../{ => ContentNodes}/UnifiedContentTest.php      |  2 +-
+ .../{ => Dashboard}/SuperAdminDashboardTest.php    |  2 +-
+ .../Feature/{ => Entities/Books}/BookChildTest.php |  2 +-
+ .../{ => Entities/Books}/BookControllerTest.php    | 15 ++++----
+ .../Books}/BookEditorControllerTest.php            |  2 +-
+ .../{ => Entities/Books}/BookExportTest.php        |  2 +-
+ .../{ => Entities/Books}/BookWorkflowTest.php      |  2 +-
+ .../{ => Entities/Common}/BulkDeletionTest.php     |  2 +-
+ .../{ => Entities/Common}/CoreEntitiesCRUDTest.php |  2 +-
+ .../{ => Entities/Common}/EntityControllerTest.php | 32 ++++++++---------
+ .../Common}/EntitySlugRoutingTest.php              |  2 +-
+ .../{ => Entities/Common}/EntityVersioningTest.php |  2 +-
+ .../{ => Entities/Common}/EntityWorkflowTest.php   |  2 +-
+ .../Manuscripts}/ManuscriptContentNodeTest.php     |  2 +-
+ .../ManuscriptCreationIntegrationTest.php          |  2 +-
+ .../{ => Entities/Media}/MediaControllersTest.php  | 27 ++++++++-------
+ .../Taxonomies}/CategoryAndTagControllerTest.php   | 19 +++++-----
+ .../Taxonomies}/StandardControllersTest.php        | 29 ++++++++--------
+ tests/Feature/ExampleTest.php                      |  7 ----
+ .../PolymorphicRelationsIntegrationTest.php        |  7 ----
+ tests/Feature/{ => Storage}/SyncProtectionTest.php |  2 +-
+ .../Feature/{ => System}/ControllerAccessTest.php  |  2 +-
+ tests/Feature/{ => System}/GlobalSearchTest.php    |  2 +-
+ tests/Feature/{ => System}/InertiaResponseTest.php |  2 +-
+ .../Feature/{ => System}/PageAccessibilityTest.php |  2 +-
+ tests/Feature/{ => System}/RouteCheckTest.php      |  2 +-
+ .../{ => System}/SecurityValidationTest.php        |  2 +-
+ .../{ => System}/SystemCommandExecutionTest.php    |  2 +-
+ tests/Unit/ExampleTest.php                         |  5 ---
+ tests/Unit/Factories/FactoryGenerationTest.php     | 15 ++++----
+ tests/Unit/Models/ActivityTest.php                 | 20 ++++++-----
+ tests/Unit/Models/AudioTest.php                    |  6 ++--
+ tests/Unit/Models/BookRelationsTest.php            |  8 ++---
+ tests/Unit/Models/BookTest.php                     |  9 +++--
+ tests/Unit/Models/CategoryTest.php                 | 34 ++++++------------
+ tests/Unit/Models/ManuscriptTest.php               |  8 ++---
+ tests/Unit/Models/TagTest.php                      | 11 +++---
+ tests/Unit/Observers/EntityAuditObserverTest.php   | 21 ++++++------
+ tests/Unit/Observers/EntityCacheObserverTest.php   | 20 ++++-------
+ .../Unit/Observers/EntityLifecycleObserverTest.php | 40 +++++++++++-----------
+ .../Services}/MarkdownStructureParserTest.php      | 17 +++++----
+ 44 files changed, 179 insertions(+), 224 deletions(-)
+
+commit 86af3944ead7a0aec5425ced5d17e4603af0f949
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-08
+
+    feat(routes): توحيد مسار لوحة التحكم وإعادة هيكلة web.php وحماية عزل الاختبارات (الدورة 13)
+
+ .agent/frontend/frontend_cycles_log.md             |  34 ++++
+ app/Console/Commands/SeedRealisticData.php         |   3 +-
+ app/Http/Controllers/AdminDashboardController.php  |  92 +++++++++
+ app/Http/Controllers/Auth/LoginController.php      |   2 +-
+ app/Http/Controllers/DashboardController.php       |  16 --
+ .../Controllers/SuperAdminDashboardController.php  |  87 +--------
+ app/Http/Controllers/SystemController.php          |   1 +
+ app/Http/Controllers/UnifiedEditorController.php   |   2 +-
+ resources/js/Layouts/Partials/Navbar.vue           |   4 +-
+ resources/js/Layouts/Partials/Sidebar.vue          |   4 +-
+ resources/js/Pages/AdminDashboard.vue              |   2 +-
+ resources/js/Pages/Errors/403.vue                  |   4 +-
+ resources/js/Pages/Search/Index.vue                |   2 +-
+ resources/js/Pages/System/Commands.vue             |   2 +-
+ resources/js/Technologies/Studio/StudioLayout.vue  |   2 +-
+ resources/js/__tests__/Navbar.test.js              |   2 +-
+ resources/js/__tests__/Sidebar.test.js             |   2 +-
+ resources/views/welcome.blade.php                  |   4 +-
+ routes/web.php                                     | 211 +++++++++++++++------
+ tests/Feature/Auth/InertiaAuthSharingTest.php      |   4 +-
+ tests/Feature/Auth/InformativeDenialTest.php       |   2 +-
+ tests/Feature/Auth/RoutingZonesTest.php            |   2 +-
+ tests/Feature/EntityVersioningTest.php             |  10 +-
+ .../Feature/ManuscriptCreationIntegrationTest.php  |  10 +-
+ tests/Feature/RouteCheckTest.php                   |   2 +-
+ .../Feature/Storage/MediaStorageAndUploadTest.php  |   3 +
+ 26 files changed, 318 insertions(+), 191 deletions(-)
+
+commit 9461a742214f49833881e5019c4034c5e701b221
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-08
+
+    refactor(dashboard): توحيد لوحة التحكم واستبدال Dashboard.vue القديم بـ AdminDashboard.vue (الدورة 12)
+
+ .agent/frontend/frontend_cycles_log.md        |  33 ++
+ app/Http/Controllers/DashboardController.php  |  63 +---
+ resources/js/Pages/Dashboard.vue              | 478 --------------------------
+ tests/Feature/Auth/InertiaAuthSharingTest.php |   2 +-
+ 4 files changed, 38 insertions(+), 538 deletions(-)
+
+commit 21bba5e09beeee7c9fa9294e4b5982a22dd51602
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-08
+
+    fix(system): معالجة صلاحيات تشغيل seed-realistic لمدراء النظام وإصلاح فحص STDOUT للويب (الدورة 11)
+
+ .agent/frontend/frontend_cycles_log.md       | 33 ++++++++++++++++++++++++++++
+ app/Console/Commands/SeedRealisticData.php   |  4 ++--
+ app/Http/Controllers/SystemController.php    | 12 ++++++----
+ config/app.php                               |  3 +++
+ tests/Feature/SystemCommandExecutionTest.php | 19 ++++++++++++++++
+ 5 files changed, 65 insertions(+), 6 deletions(-)
+
+commit 2555f3480da67b41cfc0a006d95d37be246a370b
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-08
+
+    feat(seeder): ترقية أمر SeedRealisticData وفق TDD لدعم الصلاحيات السيادية وسلة المهملات والتحرير البشري (الدورة 10)
+
+ .agent/frontend/frontend_cycles_log.md             |  41 ++++++++
+ app/Console/Commands/SeedRealisticData.php         | 108 +++++++++++++++++--
+ .../Console/SeedRealisticEnhancementsTest.php      | 117 +++++++++++++++++++++
+ 3 files changed, 260 insertions(+), 6 deletions(-)
+
+commit 65af868f3933d53ffdc991668dae2116d38be172
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-08
+
+    feat(dashboard): إضافة أزرار وبطاقات أوامر المنظومة المخصصة في واجهة الأوامر (الدورة 9)
+    
+    - إضافة قسم وبطاقات تفاعلية للأوامر السبعة في app/Console/Commands/
+    - دعم التشغيل الفوري المسبق runPresetCmd وعرض المخرجات في الطرفية الحية
+    - تحديث القائمة البيضاء في SystemController لتصريح الأوامر المخصصة الجديدة
+    - توافق كامل مع تباين الوضع النهاري والليلي عبر var(--text-main)
+    - اختبارات TDD شاملة (40/40 Vitest ناجحة، 9/9 PHPUnit ناجحة)
+
+ .agent/frontend/frontend_cycles_log.md        |  55 ++++++++++++
+ app/Http/Controllers/SystemController.php     |   6 +-
+ resources/js/Pages/AdminDashboard.vue         | 122 ++++++++++++++++++++++++++
+ resources/js/__tests__/AdminDashboard.test.js |  33 +++++++
+ tests/Feature/SystemCommandExecutionTest.php  |  17 ++++
+ 5 files changed, 231 insertions(+), 2 deletions(-)
+
+commit 7008d8bb08377d4a804a4f0e91665660f3fda6eb
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-07
+
+    feat(dashboard): ربط الطرفية التفاعلية وأدوات الصيانة بالباك إند الفعلي (الدورة 8)
+    
+    - ربط قنصل أوامر النظام commands بمسار api/system/run-command الحقيقي
+    - تطبيع مدخلات الأوامر تلقائياً وإزالة بادئة php artisan
+    - توسيع القائمة البيضاء للأوامر الآمنة لتشمل أوامر الكاش والتوجيه والإعدادات والترحيلات
+    - ربط بطاقة تفريغ الكاش في ops بأمر optimize:clear الفعلي
+    - اختبارات TDD شاملة (39/39 Vitest ناجحة، 8/8 PHPUnit ناجحة)
+
+ .agent/frontend/frontend_cycles_log.md        | 52 ++++++++++++++++++++++
+ app/Http/Controllers/SystemController.php     | 48 ++++++++++----------
+ resources/js/Pages/AdminDashboard.vue         | 49 ++++++++++++++++++---
+ resources/js/__tests__/AdminDashboard.test.js | 54 +++++++++++++++++++++++
+ tests/Feature/SystemCommandExecutionTest.php  | 63 +++++++++++++++++++++++++++
+ 5 files changed, 233 insertions(+), 33 deletions(-)
+
+commit a58fb68ea32fa7e140e7ce5ea77db62b1919caf9
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-07
+
+    feat(dashboard): إتمام قمرة القيادة السيادية وربط البيانات الحية وتكامل جدول الكتب عالي الكثافة (الدورتان 6 و 7)
+    
+    - إضافة قائمة اختيار الأعمدة ColumnsDropdown لصفحة فهرس الكتب Books/Index.vue
+    - دعم الرؤية التفاعلية للأعمدة وإعادة الضبط وتثبيت الحقول الإلزامية
+    - ضبط الواجهة الافتراضية لقمرة القيادة على شاشة الإحصائيات المركزية stats مع توجيه الهاش
+    - ربط شارات السايدبار الـ 19 ببيانات PostgreSQL الحية وأعداد الكيانات
+    - حساب سلة المهملات deletions برمجياً عبر الحذف الرخو وعرض المستخدمين والنشاطات الحية
+    - اختبارات TDD شاملة (37/37 Vitest ناجحة، 10/10 PHPUnit ناجحة)
+
+ .agent/frontend/frontend_cycles_log.md             |  92 ++++++++
+ .../Controllers/SuperAdminDashboardController.php  |  24 +-
+ resources/js/Pages/AdminDashboard.vue              | 242 ++++++++++-----------
+ resources/js/Pages/Books/Index.vue                 | 164 ++++++++++++--
+ resources/js/__tests__/AdminDashboard.test.js      | 121 +++++++++++
+ resources/js/__tests__/BooksIndex.test.js          | 131 +++++++++++
+ tests/Feature/SuperAdminDashboardTest.php          |  23 ++
+ 7 files changed, 659 insertions(+), 138 deletions(-)
+
+commit 641af32d6f2731017340c7b58a008352796c0b87
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-07
+
+    feat(table): بناء مكون ColumnsDropdown لإدارة أعمدة الجداول الكثيفة (الدورة 5)
+
+ .agent/frontend/frontend_cycles_log.md            |  51 +++++++++-
+ resources/js/Components/Table/ColumnsDropdown.vue | 115 ++++++++++++++++++++++
+ resources/js/__tests__/ColumnsDropdown.test.js    |  97 ++++++++++++++++++
+ 3 files changed, 259 insertions(+), 4 deletions(-)
+
+commit 527dfebaa0ec5fb2ff355649a568a2fffb81eae2
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-07
+
+    feat(dashboard): تغذية قمرة القيادة بالبيانات الحية (الدورة 4 - TDD): بناء SuperAdminDashboardController وتمرير stats الحقيقية من PostgreSQL لبطاقات KPI
+
+ .agent/frontend/frontend_cycles_log.md             | 36 ++++++++++++
+ .../Controllers/SuperAdminDashboardController.php  | 67 ++++++++++++++++++++++
+ resources/js/Pages/AdminDashboard.vue              | 31 ++++++++--
+ routes/web.php                                     |  5 +-
+ tests/Feature/SuperAdminDashboardTest.php          | 33 +++++++++++
+ 5 files changed, 165 insertions(+), 7 deletions(-)
+
+commit 38fbaec7d3b0c134ff3c1e92683ee84772d574a5
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-07
+
+    style(dashboard): إضافة شارة كفاءة النظام بنبضة تفاعلية وضبط التوافق اللوني عالي التباين للوضعين الليلي والنهاري
+
+ public/super_admin_dashboard_preview.html | 73 +++++++++++++++++++++++++++++--
+ resources/js/Pages/AdminDashboard.vue     | 71 ++++++++++++++++++++++++++++--
+ 2 files changed, 137 insertions(+), 7 deletions(-)
+
+commit dcb4733de7e6c73b952a9ee50762647fb78daf6b
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-07
+
+    feat(navbar): ترقية النافبار الموحد (الدورة 3 - TDD): مسار التتبع ثلاثي المستويات وقائمة المستخدم الزجاجية وزر التنبيهات
+
+ .agent/frontend/frontend_cycles_log.md   |  42 +++++
+ resources/js/Layouts/Partials/Navbar.vue | 300 +++++++++++++++++++++----------
+ resources/js/__tests__/Navbar.test.js    | 117 ++++++++++++
+ 3 files changed, 360 insertions(+), 99 deletions(-)
+
+commit 2adc1dcd49378622fd9b1e99ac1f88ad1610084a
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-07
+
+    feat(sidebar): تحديث السايدبار الموحد (الدورة 2 - TDD): اعتماد المجموعات الخمس مع شريط تحكم الأكورديون وحراسة useAuth
+
+ .agent/frontend/frontend_cycles_log.md    |  43 +++++
+ resources/js/Layouts/Partials/Sidebar.vue | 263 +++++++++++++++++++++---------
+ resources/js/__tests__/Sidebar.test.js    | 139 ++++++++++++++++
+ 3 files changed, 369 insertions(+), 76 deletions(-)
+
+commit f17a9b0c308fb1cf028599b4040f499381ab48b3
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-07
+
+    feat(frontend): قمرة القيادة الحية (الدورة 1 - TDD): تأسيس مسار superadmin/dashboard ومكون AdminDashboard في Inertia مع اختبارات الصلاحيات
+
+ .agent/frontend/frontend_cycles_log.md    |   47 +
+ public/super_admin_dashboard_preview.html |   10 +-
+ resources/js/Pages/AdminDashboard.vue     | 6005 +++++++++++++++++++++++++++++
+ routes/web.php                            |   41 +-
+ tests/Feature/SuperAdminDashboardTest.php |   67 +
+ 5 files changed, 6129 insertions(+), 41 deletions(-)
+
+commit a4d095903107910cdc77cc6a7bcbb6a3d576f0a4
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-07
+
+    docs(frontend): تأسيس مجلد حوكمة الواجهة وخريطة التفكيك الهندسية الشاملة 1:1 لقمرة القيادة
+
+ .agent/frontend/cockpit_blueprint.md   |   0
+ .agent/frontend/decomposition_map.md   | 340 +++++++++++++++++++++++++++++++++
+ .agent/frontend/frontend_cycles_log.md |   0
+ .agent/frontend/ui_rules.md            |  48 +++++
+ 4 files changed, 388 insertions(+)
+
+commit 04f76228baea48e34b8165eec077e400df13f725
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-07
+
+    تحسين واجهة الجداول: مطابقة أعمدة الأصول الأربعة (كتب، مخطوطات، صوتيات، مرئيات) وقوائمها 1:1 مع جداول المايجريشن
+
+ public/super_admin_dashboard_preview.html | 261 +++++++++++++++++++++++++-----
+ 1 file changed, 225 insertions(+), 36 deletions(-)
+
+commit 9fb7b51bf0fe718fcb98ac2d6c5474b00b6d5444
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-07
+
+    تحسين واجهة الجداول: تبسيط خلايا العناوين والمؤلفين بحذف أيقونات الكعوب وتواريخ الوفيات الفرعية
+
+ public/super_admin_dashboard_preview.html | 167 ++++--------------------------
+ 1 file changed, 18 insertions(+), 149 deletions(-)
+
+commit dd4ae4c8acaf3d6c49617e05334214915da89494
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-07
+
+    تحسين واجهة قمرة القيادة: إضافة شريط تمرير أنيق وتحديد أقصى ارتفاع لقائمة الأعمدة بالوضعين الليلي والنهاري
+
+ public/super_admin_dashboard_preview.html | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+
+commit a4a6dabbaad5f07bd044a5f57ac02600be799e7d
+Author: Hassan-Razhei <a@sr1>
+Date:   2026-10-07
+
+    تحسين واجهة الجداول: مطابقة الأعمدة مع المايجريشن 1:1 وتحسين الصفوف وتوافق الوضعين الليلي والنهاري
+    
+    - مطابقة أعمدة الجداول وقوائم الأعمدة المنسدلة في الأصول الأربعة (كتب، مخطوطات، صوتيات، مرئيات) مع جداول المايجريشن بدقة
+    - تطبيق قاعدة الكلمة الواحدة وحذف التكرار والزوائد التقنية في تسميات الأعمدة
+    - تحسين كثافة الصفوف وإضافة حصر الوصف بسطرين (.cell-desc) مع tooltip تفاعلي
+    - تفعيل تمييز الصفوف النشطة (.row-selected) عند التحديد الفردي والجماعي
+    - معالجة أسهم وخيارات قوائم الفلترة (التصنيف والترتيب) لضمان وضوحها التام في الوضعين الليلي والنهاري
+
+ public/super_admin_dashboard_preview.html | 5350 +++++++++++++++++++++++++----
+ 1 file changed, 4624 insertions(+), 726 deletions(-)
+
+commit 84f20b7372dbfdb4ac8a0cb70afdd08492c4eefd
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-06
+
+    feat(dashboard): إضافة النموذج التفاعلي الشامل لقمرة قيادة السوبر أدمن مع السايدبار التراكمي والموديلات الأربعة للاستوديو
+
+ public/super_admin_dashboard_preview.html | 1977 +++++++++++++++++++++++++++++
+ 1 file changed, 1977 insertions(+)
+
+commit 99def2492c897d23eaeebf3959b05c6ef3f131e9
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-05
+
+    توثيق المنظومة: تحديث ملف README.md بالبنية المعمارية ومصفوفة الصلاحيات مع ضبط مخططات Mermaid
+
+ README.md | 208 ++++++++++++++++++++++++++++++++++++++++++++++++++------------
+ 1 file changed, 169 insertions(+), 39 deletions(-)
+
+commit ae0bf7b7def186acc66eaa970304cd743968dbf0
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-05
+
+    منظومة الهوية (الدورة 9 - TDD): فحص مصفوفة الاعتماد الشاملة للأدوار الـ 12 والعمليات الـ 14 وتأكيد درع المناعة
+
+ .agent/auth/tdd_cycles_log.md                  |  49 +++++
+ app/Enums/UserRole.php                         |  59 +++++-
+ app/Models/User.php                            |  64 ++++++
+ app/Providers/AppServiceProvider.php           |  75 +++++++
+ tests/Feature/Auth/AuthorizationMatrixTest.php | 274 +++++++++++++++++++++++++
+ tests/Feature/Auth/InertiaAuthSharingTest.php  |   6 +-
+ 6 files changed, 523 insertions(+), 4 deletions(-)
+
+commit 970e0e7e34e7dc5f7afc1d6d300c44838fde67b8
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-05
+
+    منظومة الهوية (الدورة 8 - TDD): الردع التفسيري وشاشة الحظر الزمردية 403 ومعالجة استثناءات Inertia
+
+ .agent/auth/tdd_cycles_log.md                |  62 ++++++++
+ app/Http/Middleware/EnsureUserHasRole.php    |   3 +-
+ app/Http/Middleware/EnsureUserIsActive.php   |   2 +-
+ bootstrap/app.php                            |  11 ++
+ resources/js/Pages/Errors/403.vue            | 217 +++++++++++++++++++++++++++
+ resources/js/__tests__/error403.test.js      |  57 +++++++
+ tests/Feature/Auth/InformativeDenialTest.php |  63 ++++++++
+ 7 files changed, 413 insertions(+), 2 deletions(-)
+
+commit 622de7e188d983a626a538c5c3f895ff2d3981d0
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-05
+
+    منظومة الهوية (الدورة 7 - TDD): التكيف البصري والملاحة المكانية في واجهات Vue 3 وحراسة أزرار الاستوديو والنظام
+
+ .agent/auth/tdd_cycles_log.md             |  76 ++++++++++++
+ resources/js/Layouts/Partials/Navbar.vue  |  42 +++++--
+ resources/js/Layouts/Partials/Sidebar.vue |  41 ++++---
+ resources/js/Pages/Audios/Show.vue        |  11 +-
+ resources/js/Pages/Books/Show.vue         |   6 +-
+ resources/js/Pages/Manuscripts/Show.vue   |  14 ++-
+ resources/js/Pages/Videos/Show.vue        |  11 +-
+ resources/js/__tests__/adaptiveUI.test.js | 185 ++++++++++++++++++++++++++++++
+ resources/js/tests-setup.js               |  13 ++-
+ 9 files changed, 364 insertions(+), 35 deletions(-)
+
+commit c27a5e4ee5b713d5c2aea10485b4aee30f7d9f53
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-05
+
+    منظومة الهوية (الدورة 6 - TDD): تكامل الواجهة وحقن مصفوفة الصلاحيات للأدوار الـ 12 وبناء useAuth في Vue 3
+
+ .agent/auth/tdd_cycles_log.md                 |  78 +++++++++
+ app/Enums/UserRole.php                        |  32 ++++
+ app/Http/Middleware/HandleInertiaRequests.php |  23 ++-
+ resources/js/Composables/useAuth.js           |  66 +++++++
+ resources/js/__tests__/useAuth.test.js        | 109 ++++++++++++
+ tests/Feature/Auth/InertiaAuthSharingTest.php | 240 ++++++++++++++++++++++++++
+ 6 files changed, 547 insertions(+), 1 deletion(-)
+
+commit 2091f285feb594c373f8ec2a84361d1e5ac12f27
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-05
+
+    منظومة الهوية (الدورة 5 - TDD): ترسيم وحراسة الأحياز الجغرافية للمسارات وعزل الاستوديو وأوامر النظام
+
+ .agent/auth/tdd_cycles_log.md           | 69 +++++++++++++++++++++++++++
+ routes/web.php                          | 53 +++++++++++----------
+ tests/Feature/Auth/RoutingZonesTest.php | 83 +++++++++++++++++++++++++++++++++
+ 3 files changed, 180 insertions(+), 25 deletions(-)
+
+commit c726d4808fa8a3da855f3d3d4cf66643dc8397fc
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-05
+
+    منظومة الهوية (الدورة 4 - TDD): سياسة الكيانات EntityPolicy وبوابة العبور للمدير العام واعتماد guest افتراضياً
+    
+    - تحديث EntityPolicy لضبط صلاحيات المصنفات والاستوديو والنشر والحذف المؤقت والنهائي للأدوار الـ 12.
+    - تفعيل Gate::before في AppServiceProvider للعبور المركزي للمدير العام مع استثناء حصانة سجلات التدقيق.
+    - اعتماد رتبة guest كخيار افتراضي جذري في قاعدة البيانات والموديل ومصنع الاختبارات UserFactory.
+    - تحديث أسطر إنشاء المستخدم في الاختبارات الوظيفية السابقة لتصريح رتبة superAdmin بالعمليات الإدارية.
+    - إنشاء اختبار الميزة EntityPolicyTest واجتياز كافة الحالات بنجاح 100%.
+    - توثيق تفاصيل الدورة الرابعة والقرارات المعمارية في .agent/auth/tdd_cycles_log.md.
+    - اجتياز كامل حزمة اختبارات المشروع (344 passed) وصفر انحدار (Zero Regression).
+
+ .agent/auth/tdd_cycles_log.md                      |  78 ++++++++++++++
+ app/Models/User.php                                |   2 +-
+ app/Policies/EntityPolicy.php                      |  55 +++++++---
+ app/Providers/AppServiceProvider.php               |   9 ++
+ database/factories/UserFactory.php                 |  58 ++++++++++-
+ .../0001_01_01_000000_create_users_table.php       |   2 +-
+ tests/Feature/Auth/EntityPolicyTest.php            | 114 +++++++++++++++++++++
+ tests/Feature/BookControllerTest.php               |   2 +-
+ tests/Feature/BookEditorControllerTest.php         |   2 +-
+ tests/Feature/BookExportTest.php                   |   2 +-
+ tests/Feature/BookWorkflowTest.php                 |   4 +-
+ tests/Feature/BulkDeletionTest.php                 |   2 +-
+ tests/Feature/CategoryAndTagControllerTest.php     |   2 +-
+ tests/Feature/CoreEntitiesCRUDTest.php             |   2 +-
+ tests/Feature/Editor/EditorRoutingTest.php         |   4 +-
+ tests/Feature/Editor/PolymorphicSaveTest.php       |   6 +-
+ tests/Feature/EntityControllerTest.php             |   2 +-
+ tests/Feature/EntitySlugRoutingTest.php            |   2 +-
+ tests/Feature/EntityVersioningTest.php             |   2 +-
+ tests/Feature/EntityWorkflowTest.php               |   8 +-
+ tests/Feature/GlobalSearchTest.php                 |   2 +-
+ tests/Feature/InertiaResponseTest.php              |   2 +-
+ .../Feature/ManuscriptCreationIntegrationTest.php  |   6 +-
+ tests/Feature/MediaControllersTest.php             |   2 +-
+ tests/Feature/PageAccessibilityTest.php            |   8 +-
+ .../PolymorphicRelationsIntegrationTest.php        |   2 +-
+ tests/Feature/RouteCheckTest.php                   |   2 +-
+ tests/Feature/SecurityValidationTest.php           |  10 +-
+ tests/Feature/StandardControllersTest.php          |   2 +-
+ .../Feature/Storage/MediaStorageAndUploadTest.php  |  14 +--
+ .../ComprehensiveStudioSaveAndReloadTest.php       |   2 +-
+ tests/Feature/Studio/SegmentEditingAndSaveTest.php |   6 +-
+ tests/Feature/Studio/SmartSplitterTest.php         |   6 +-
+ 33 files changed, 351 insertions(+), 71 deletions(-)
+
+commit 71ceaf90508d983884078565c7b48fb283fab593
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-05
+
+    منظومة الهوية (الدورة 3 - TDD): حراس المداخل وميدلوير فحص الرتب والنشاط
+    
+    - إنشاء ميدلوير EnsureUserIsActive لطرد الحسابات المجمدة وإبطال جلساتها فورياً.
+    - إنشاء ميدلوير EnsureUserHasRole للتحقق من الرتب المفردة والمتعددة مع دعم الفواصل.
+    - تسجيل الاسمين المستعارين active و role رسمياً في bootstrap/app.php.
+    - إنشاء اختبار الميزة RoleAndActiveMiddlewareTest واجتياز كافة الحالات بنجاح 100%.
+    - توثيق تفاصيل الدورة الثالثة في سجل الدورات .agent/auth/tdd_cycles_log.md.
+    - اجتياز كامل حزمة اختبارات المشروع (338 passed) وتحقيق الحصانة التامة من الانحدار.
+
+ .agent/auth/tdd_cycles_log.md                      |  81 ++++++++++++++++
+ app/Http/Middleware/EnsureUserHasRole.php          |  55 +++++++++++
+ app/Http/Middleware/EnsureUserIsActive.php         |  38 ++++++++
+ bootstrap/app.php                                  |   5 +
+ tests/Feature/Auth/RoleAndActiveMiddlewareTest.php | 108 +++++++++++++++++++++
+ 5 files changed, 287 insertions(+)
+
+commit 6960e7c7c424e773b468699f66b876d5337c75c2
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-05
+
+    منظومة الهوية (الدورة 2 - TDD): استنبات حسابات الأدوار الـ 12 وأمر الطرفية user:create-admin
+    
+    - إنشاء UserSeeder لاستنبات حساب نموذجي نشط لكل دور من الأدوار الـ 12 ببريد مخصص.
+    - بناء أمر الطرفية التفاعلي الآمن CreateAdminCommand (user:create-admin) لإنشاء المدير العام الأول.
+    - إنشاء اختبار الميزة UserProvisioningTest وتغطيته بنسبة نجاح 100% (4 passed).
+    - توثيق تفاصيل الدورة الثانية في سجل الدورات .agent/auth/tdd_cycles_log.md.
+    - اجتياز كامل حزمة اختبارات المشروع (332 passed) بنسبة 100% وتحقيق الحصانة من الانحدار (Zero Regression).
+    - استكمال كامل بنود الخطوة 1 (طبقة البيانات والموديلات) بنجاح.
+
+ .agent/auth/tdd_cycles_log.md               | 71 +++++++++++++++++++++++
+ app/Console/Commands/CreateAdminCommand.php | 77 +++++++++++++++++++++++++
+ database/seeders/UserSeeder.php             | 32 +++++++++++
+ tests/Feature/Auth/UserProvisioningTest.php | 87 +++++++++++++++++++++++++++++
+ 4 files changed, 267 insertions(+)
+
+commit 4b115034ac6fb3f24ef09958825cffa93b1f3090
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-05
+
+    منظومة الهوية (الدورة 1 - TDD): تأسيس التعداد الهرمي للأدوار الـ 12 وموديل المستخدم والحصانات
+    
+    - إنشاء الـ Enum الهرمي للأدوار الـ 12 (App\Enums\UserRole) بأوزانه وقطاعاته وتوابع التحقق.
+    - تحديث موديل User بالكاستينغ التلقائي لـ UserRole والحالة is_active وتوابع الفحص الهرمي واستبعاد التعيين الكتلي.
+    - تحديث ملف الترحيل التأسيسي الأصلي create_users_table بإضافة حقلي role و is_active مفهرسين دون اللجوء لترحيلات الترقيع.
+    - تحديث UserFactory لدعم الرتب وتوليد الحالات المخصصة (withRole, superAdmin, inactive).
+    - إنشاء اختبار الوحدة UserRoleAndModelTest وتحويله من RED إلى GREEN بنسبة نجاح 100%.
+    - توثيق القواعد الحاكمة والدورة الأولى وسجل الـ TDD داخل مجلد .agent/auth/.
+    - اجتياز كامل حزمة اختبارات المشروع (328 passed) وضمان انعدام الانحدار (Zero Regression).
+
+ .agent/auth/master_auth_rbac_blueprint.md          | 702 +++++++++++++++++++++
+ .agent/auth/rules.md                               |  35 +
+ .agent/auth/tdd_cycles_log.md                      |  98 +++
+ app/Enums/UserRole.php                             | 138 ++++
+ app/Models/User.php                                |  76 +++
+ database/factories/UserFactory.php                 |  30 +
+ .../0001_01_01_000000_create_users_table.php       |   2 +
+ tests/Unit/Auth/UserRoleAndModelTest.php           | 160 +++++
+ 8 files changed, 1241 insertions(+)
+
+commit c237598cf0336193afce29e205a8dc5a9b537674
+Merge: 233e2ad f15fd88
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-05
+
+    دمج برانش entity-storage في main: استكمال تكامل منظومة الوسائط والاختبارات
+
+commit f15fd8885157c6df7afda1614d20d5afeee247eb
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-04
+
+    تكامل منظومة الوسائط: مواءمة واجهات العرض والروابط التلقائية وحزمة الاختبارات الشاملة
+    
+    - توجيه رفع الوسائط في EntityController إلى قرص media مع دعم تخصيص getStorageDisk.
+    - إضافة الخصائص التلقائية (cover_url و file_url) لموديلات Entity و Version.
+    - مواءمة واجهات Vue ومشغل الوسائط مع الروابط الجديدة وتحديث معالجة الـ CORS في app.js.
+    - إنشاء حزمة اختبارات مؤتمتة MediaStorageAndUploadTest وتحديث اختبارات سير العمل لضمان عدم وجود أي انكسار.
+
+ app/Http/Controllers/EntityController.php          |  11 +-
+ app/Http/Controllers/PublisherController.php       |   1 +
+ app/Models/Entity.php                              |  30 ++-
+ app/Models/Version.php                             |  27 +-
+ resources/js/Pages/Books/Show.vue                  |  12 +-
+ .../Technologies/Manuscripter/UI/DetailViewer.vue  |   2 +-
+ resources/js/Technologies/Player/PlayerClient.vue  |   2 +-
+ resources/js/Technologies/Store/ManuscriptStore.js |   2 +-
+ resources/js/app.js                                |   4 +
+ tests/Feature/BookControllerTest.php               |   8 +-
+ tests/Feature/BookWorkflowTest.php                 |   8 +-
+ tests/Feature/EntityWorkflowTest.php               |  18 +-
+ tests/Feature/MediaControllersTest.php             |   8 +-
+ .../Feature/Storage/MediaStorageAndUploadTest.php  | 289 +++++++++++++++++++++
+ 14 files changed, 388 insertions(+), 34 deletions(-)
+
+commit 233e2ad05eb81aca5ea2c9fdfb2368b1c38b1e1b
+Merge: 5563536 30d8412
+Author: Hassan-Razhei <hasaanmohammed019@gmail.com>
+Date:   2026-10-04
+
+    Merge pull request #1 from Hassan-Razhei/entity-storage
+    
+    إرساء معمارية التخزين (Storage Architecture) وتهيئة قرص الوسائط المستقل
+
+commit 30d8412ba2a8cc7c1fa3fd58decfa275c3240fff
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-04
+
+    إرساء معمارية التخزين (Storage Architecture) وتهيئة قرص الوسائط المستقل
+    
+    - إضافة قرص التخزين المستقل 'media' في config/filesystems.php للتعامل مع الوسائط الخارجية
+    - توفير متغيرات البيئة MEDIA_DISK_PATH و MEDIA_URL في ملف .env.example
+    - تجاهل الرابط الرمزي لمجلد الوسائط /public/media في .gitignore لحماية المستودع
+    - تحديث شجرة الاعتماديات ومحاذاة البيئة للعمل المباشر على خادم Apache وخادم التطوير
+
+ .env.example           | 2 ++
+ .gitignore             | 1 +
+ config/filesystems.php | 9 +++++++++
+ package-lock.json      | 2 +-
+ 4 files changed, 13 insertions(+), 1 deletion(-)
+
+commit 5563536aef9c83bf8725cd298f7867776f52e5c1
+Author: Hassan-Razhei <hsnm774330213@gmail.com>
+Date:   2026-10-04
+
+    نسخة عند آخر تعديل في entity-postgres ك أساس جديد
+
+ .agent/system.prompt                               |   231 +
+ .agent/the_atomic_encyclopedia_of_master.md        |   231 +
+ .agent/workflows/studio_content_addition.md        |   108 +
+ .editorconfig                                      |    18 +
+ .env.example                                       |    71 +
+ .gitattributes                                     |    11 +
+ .gitignore                                         |    29 +
+ README.md                                          |   473 +
+ app/Console/Commands/AnalyzeArchitecture.php       |   413 +
+ app/Console/Commands/ImportTranscripts.php         |   399 +
+ app/Console/Commands/RegenerateContentSlugs.php    |    43 +
+ app/Console/Commands/SeedRealisticData.php         |   762 ++
+ app/Console/Commands/SyncManuscriptPages.php       |   359 +
+ app/Console/Commands/SyncManuscriptsData.php       |   478 +
+ app/Console/Commands/SyncStorage.php               |   336 +
+ app/Enums/ContentNodeType.php                      |   155 +
+ app/Enums/EntityType.php                           |    73 +
+ app/Helpers/SlugHelper.php                         |   142 +
+ app/Http/Controllers/ActivityController.php        |    51 +
+ app/Http/Controllers/Api/ActivityController.php    |    30 +
+ app/Http/Controllers/Api/AudioController.php       |    83 +
+ .../Controllers/Api/BookContentOrderController.php |    37 +
+ app/Http/Controllers/Api/BookController.php        |    83 +
+ app/Http/Controllers/Api/BookExportController.php  |   190 +
+ app/Http/Controllers/Api/CategoryController.php    |    89 +
+ app/Http/Controllers/Api/CollectionController.php  |    88 +
+ app/Http/Controllers/Api/CommentController.php     |    83 +
+ app/Http/Controllers/Api/DeletionController.php    |    30 +
+ app/Http/Controllers/Api/ManuscriptController.php  |    83 +
+ app/Http/Controllers/Api/NoteController.php        |    83 +
+ app/Http/Controllers/Api/SegmentController.php     |   184 +
+ app/Http/Controllers/Api/SeriesController.php      |    80 +
+ app/Http/Controllers/Api/TagController.php         |    83 +
+ app/Http/Controllers/Api/VideoController.php       |    83 +
+ app/Http/Controllers/AudioController.php           |    65 +
+ app/Http/Controllers/Auth/LoginController.php      |    45 +
+ app/Http/Controllers/Auth/RegisterController.php   |    43 +
+ app/Http/Controllers/AuthorController.php          |    29 +
+ app/Http/Controllers/AuthorController.php.backup   |   127 +
+ app/Http/Controllers/BookContentController.php     |   107 +
+ app/Http/Controllers/BookController.php            |    72 +
+ app/Http/Controllers/BookerController.php          |   125 +
+ app/Http/Controllers/CategoryController.php        |    43 +
+ app/Http/Controllers/CollectionController.php      |   114 +
+ app/Http/Controllers/CommentController.php         |   108 +
+ app/Http/Controllers/ContentNodeController.php     |    72 +
+ app/Http/Controllers/Controller.php                |     8 +
+ app/Http/Controllers/DashboardController.php       |    71 +
+ app/Http/Controllers/DeletionController.php        |    46 +
+ app/Http/Controllers/EditorTestController.php      |    60 +
+ app/Http/Controllers/EntityController.php          |   668 +
+ app/Http/Controllers/GlobalSearchController.php    |    42 +
+ app/Http/Controllers/LanguageController.php        |   120 +
+ app/Http/Controllers/ManuscriptController.php      |    85 +
+ app/Http/Controllers/MediaStreamController.php     |   142 +
+ app/Http/Controllers/NoteController.php            |   108 +
+ app/Http/Controllers/PublisherController.php       |    28 +
+ app/Http/Controllers/ReaderController.php          |   230 +
+ app/Http/Controllers/SeriesController.php          |    27 +
+ app/Http/Controllers/ShelfController.php           |   119 +
+ app/Http/Controllers/SystemController.php          |   144 +
+ app/Http/Controllers/TagController.php             |    27 +
+ app/Http/Controllers/TopicController.php           |    42 +
+ app/Http/Controllers/Traits/HasEditor.php          |    41 +
+ app/Http/Controllers/UnifiedEditorController.php   |   428 +
+ app/Http/Controllers/VideoController.php           |    65 +
+ app/Http/Middleware/HandleInertiaRequests.php      |    48 +
+ app/Http/Requests/StoreAudioRequest.php            |    32 +
+ app/Http/Requests/StoreAuthorRequest.php           |    26 +
+ app/Http/Requests/StoreBookRequest.php             |    34 +
+ app/Http/Requests/StoreCategoryRequest.php         |    22 +
+ app/Http/Requests/StoreEntityRequest.php           |    83 +
+ app/Http/Requests/StoreManuscriptRequest.php       |    52 +
+ app/Http/Requests/StorePublisherRequest.php        |    22 +
+ app/Http/Requests/StoreSeriesRequest.php           |    22 +
+ app/Http/Requests/StoreTagRequest.php              |    21 +
+ app/Http/Requests/StoreTopicRequest.php            |    21 +
+ app/Http/Requests/StoreVideoRequest.php            |    32 +
+ app/Http/Requests/UpdateAudioRequest.php           |    32 +
+ app/Http/Requests/UpdateAuthorRequest.php          |    26 +
+ app/Http/Requests/UpdateBookRequest.php            |    34 +
+ app/Http/Requests/UpdateCategoryRequest.php        |    22 +
+ app/Http/Requests/UpdateEntityRequest.php          |    57 +
+ app/Http/Requests/UpdateManuscriptRequest.php      |    52 +
+ app/Http/Requests/UpdatePublisherRequest.php       |    22 +
+ app/Http/Requests/UpdateSeriesRequest.php          |    22 +
+ app/Http/Requests/UpdateTagRequest.php             |    21 +
+ app/Http/Requests/UpdateTopicRequest.php           |    21 +
+ app/Http/Requests/UpdateVideoRequest.php           |    32 +
+ app/Models/Activity.php                            |    46 +
+ app/Models/Audio.php                               |    79 +
+ app/Models/AudioSegment.php                        |    39 +
+ app/Models/Author.php                              |    83 +
+ app/Models/Book.php                                |    52 +
+ app/Models/BookChild.php                           |    39 +
+ app/Models/Booker.php                              |    58 +
+ app/Models/Category.php                            |   113 +
+ app/Models/Collection.php                          |    62 +
+ app/Models/Comment.php                             |    42 +
+ app/Models/ContentNode.php                         |   460 +
+ app/Models/Deletion.php                            |    49 +
+ app/Models/Entity.php                              |   138 +
+ app/Models/EntityContent.php                       |    10 +
+ app/Models/Language.php                            |    73 +
+ app/Models/Manuscript.php                          |   106 +
+ app/Models/ManuscriptChild.php                     |    39 +
+ app/Models/ManuscriptPage.php                      |    39 +
+ app/Models/Note.php                                |    43 +
+ app/Models/Publisher.php                           |    48 +
+ app/Models/ReadingPosition.php                     |    30 +
+ app/Models/Series.php                              |    56 +
+ app/Models/Shelf.php                               |    26 +
+ app/Models/Tag.php                                 |   149 +
+ app/Models/Topic.php                               |    54 +
+ app/Models/User.php                                |    64 +
+ app/Models/Version.php                             |    84 +
+ app/Models/Video.php                               |    35 +
+ app/Models/VideoSegment.php                        |    39 +
+ app/Observers/EntityAuditObserver.php              |    88 +
+ app/Observers/EntityCacheObserver.php              |   280 +
+ app/Observers/EntityContentObserver.php            |    21 +
+ app/Observers/EntityLifecycleObserver.php          |    77 +
+ app/Policies/EntityPolicy.php                      |    66 +
+ app/Providers/AppServiceProvider.php               |   176 +
+ app/Repositories/EntityBaseRepository.php          |   205 +
+ app/Services/Book/MarkdownStructureParser.php      |    88 +
+ app/Services/BookContentService.php                |    87 +
+ app/Services/EntityContentService.php              |   469 +
+ app/Services/EntityManagerService.php              |   155 +
+ app/Services/EntityQueryService.php                |   160 +
+ app/Services/EntityRelationService.php             |   284 +
+ app/Services/MediaManagerService.php               |   169 +
+ app/Services/ReadingPositionService.php            |    40 +
+ app/Traits/HasCommonScopes.php                     |    22 +
+ app/Traits/HasPolymorphicRelations.php             |   288 +
+ app/Traits/TaxonomyRelationships.php               |    37 +
+ artisan                                            |    18 +
+ bootstrap/app.php                                  |    31 +
+ bootstrap/cache/.gitignore                         |     2 +
+ bootstrap/providers.php                            |     6 +
+ composer.json                                      |    99 +
+ composer.lock                                      | 13212 +++++++++++++++++++
+ config/app.php                                     |   126 +
+ config/auth.php                                    |   115 +
+ config/cache.php                                   |   117 +
+ config/database.php                                |   200 +
+ config/filesystems.php                             |    80 +
+ config/logging.php                                 |   132 +
+ config/mail.php                                    |   118 +
+ config/queue.php                                   |   129 +
+ config/sanctum.php                                 |    84 +
+ config/services.php                                |    38 +
+ config/session.php                                 |   217 +
+ database/.gitignore                                |     1 +
+ database/factories/ActivityFactory.php             |    29 +
+ database/factories/AudioFactory.php                |    31 +
+ database/factories/AuthorFactory.php               |    22 +
+ database/factories/BookFactory.php                 |    24 +
+ database/factories/BookerFactory.php               |    19 +
+ database/factories/CategoryFactory.php             |    41 +
+ database/factories/CollectionFactory.php           |    28 +
+ database/factories/CommentFactory.php              |    28 +
+ database/factories/DeletionFactory.php             |    27 +
+ database/factories/LanguageFactory.php             |    24 +
+ database/factories/ManuscriptFactory.php           |    44 +
+ database/factories/NoteFactory.php                 |    28 +
+ database/factories/PublisherFactory.php            |    20 +
+ database/factories/SeriesFactory.php               |    27 +
+ database/factories/ShelfFactory.php                |    19 +
+ database/factories/TagFactory.php                  |    29 +
+ database/factories/TopicFactory.php                |    19 +
+ database/factories/UserFactory.php                 |    44 +
+ database/factories/VersionFactory.php              |    28 +
+ database/factories/VideoFactory.php                |    28 +
+ .../0001_01_01_000000_create_users_table.php       |    52 +
+ .../0001_01_01_000001_create_cache_table.php       |    35 +
+ .../0001_01_01_000002_create_jobs_table.php        |    57 +
+ ..._000003_create_personal_access_tokens_table.php |    33 +
+ .../2026_01_01_000010_create_categories_table.php  |    30 +
+ .../2026_01_01_000011_create_tags_table.php        |    24 +
+ .../2026_01_01_000012_create_collections_table.php |    27 +
+ .../2026_01_01_000013_create_series_table.php      |    26 +
+ .../2026_01_01_000014_create_publishers_table.php  |    26 +
+ .../2026_01_01_000015_create_languages_table.php   |    23 +
+ .../2026_01_01_000016_create_shelves_table.php     |    24 +
+ .../2026_01_01_000017_create_topics_table.php      |    29 +
+ .../2026_01_01_000018_create_authors_table.php     |    34 +
+ .../2026_01_01_000019_create_bookers_table.php     |    24 +
+ .../2026_01_01_000020_create_books_table.php       |    31 +
+ .../2026_01_01_000021_create_manuscripts_table.php |    56 +
+ .../2026_01_01_000022_create_audios_table.php      |    35 +
+ .../2026_01_01_000023_create_videos_table.php      |    30 +
+ .../2026_01_01_000024_create_versions_table.php    |    38 +
+ ...026_01_01_000030_create_content_nodes_table.php |    60 +
+ ..._create_taxonomies_and_authors_pivots_table.php |    86 +
+ ...01_01_000041_create_reading_positions_table.php |    28 +
+ ...01_01_000042_create_user_interactions_table.php |    72 +
+ database/seeders/ActivitySeeder.php                |    19 +
+ database/seeders/AudioSeeder.php                   |    19 +
+ database/seeders/BookContentSeeder.php             |    93 +
+ database/seeders/BookEcosystemSeeder.php           |    65 +
+ database/seeders/BookSeeder.php                    |    19 +
+ database/seeders/CategorySeeder.php                |    19 +
+ database/seeders/CollectionSeeder.php              |    19 +
+ database/seeders/CommentSeeder.php                 |    19 +
+ database/seeders/DatabaseSeeder.php                |    53 +
+ database/seeders/DeletionSeeder.php                |    19 +
+ database/seeders/ManuscriptSeeder.php              |    19 +
+ database/seeders/MongoIndexSeeder.php              |    40 +
+ database/seeders/NoteSeeder.php                    |    19 +
+ database/seeders/SeedRealisticData.php             |   156 +
+ database/seeders/SeriesSeeder.php                  |    19 +
+ database/seeders/TagSeeder.php                     |    19 +
+ database/seeders/VideoSeeder.php                   |    19 +
+ docs/architecture.puml                             |   383 +
+ docs/book_ecosystem.puml                           |   170 +
+ docs/book_editor_discussion.md                     |    53 +
+ docs/book_editor_discussion.puml                   |    20 +
+ docs/book_testing_plan.md                          |    79 +
+ docs/book_testing_plan.puml                        |    92 +
+ docs/changes_checklist.md                          |   482 +
+ docs/final_implementation_plan.md                  |   657 +
+ docs/hybrid_architecture.puml                      |   105 +
+ docs/initial_implementation_plan.md                |   800 ++
+ docs/media_ecosystem.puml                          |   105 +
+ docs/refactoring/enums/implementation_plan.md      |    37 +
+ docs/refactoring/enums/task.md                     |    37 +
+ docs/refactoring/enums/walkthrough.md              |    38 +
+ docs/testing_architecture.puml                     |   214 +
+ env.testing                                        |    14 +
+ eslint.config.js                                   |    25 +
+ package-lock.json                                  |  7884 +++++++++++
+ package.json                                       |    61 +
+ phpstan.neon                                       |    11 +
+ phpunit.dusk.xml                                   |    15 +
+ phpunit.xml                                        |    39 +
+ public/.htaccess                                   |    25 +
+ public/favicon.ico                                 |     0
+ public/index.php                                   |    20 +
+ public/robots.txt                                  |     2 +
+ qodana.yaml                                        |    32 +
+ resources/css/app.css                              |    13 +
+ resources/js/Components/ApplicationLogo.vue        |    12 +
+ resources/js/Components/Badge.vue                  |    22 +
+ resources/js/Components/Card.vue                   |     5 +
+ resources/js/Components/IconButton.vue             |    32 +
+ resources/js/Components/InputLabel.vue             |    22 +
+ resources/js/Components/Pagination.vue             |    31 +
+ resources/js/Components/PrimaryButton.vue          |     7 +
+ resources/js/Components/SelectInput.vue            |    61 +
+ resources/js/Components/Table/Table.vue            |    17 +
+ resources/js/Components/Table/TableBody.vue        |     5 +
+ resources/js/Components/Table/TableCell.vue        |    19 +
+ resources/js/Components/Table/TableHead.vue        |     5 +
+ resources/js/Components/Table/TableHeaderCell.vue  |    21 +
+ resources/js/Components/Table/TableRow.vue         |     5 +
+ resources/js/Components/TextInput.vue              |    28 +
+ resources/js/Layouts/AuthenticatedLayout.vue       |   126 +
+ resources/js/Layouts/Partials/Navbar.vue           |   171 +
+ resources/js/Layouts/Partials/Sidebar.vue          |   147 +
+ resources/js/Layouts/RootLayout.vue                |     6 +
+ resources/js/Pages/Activities/Index.vue            |   217 +
+ resources/js/Pages/Activities/Show.vue             |   218 +
+ resources/js/Pages/Audios/Create.vue               |   338 +
+ resources/js/Pages/Audios/Edit.vue                 |   376 +
+ resources/js/Pages/Audios/Index.vue                |   239 +
+ resources/js/Pages/Audios/Show.vue                 |   536 +
+ resources/js/Pages/Auth/Login.vue                  |   159 +
+ resources/js/Pages/Auth/Register.vue               |   195 +
+ resources/js/Pages/Authors/Create.vue              |   207 +
+ resources/js/Pages/Authors/Edit.vue                |   211 +
+ resources/js/Pages/Authors/Index.vue               |   278 +
+ resources/js/Pages/Authors/Show.vue                |   215 +
+ resources/js/Pages/Bookers/Create.vue              |    94 +
+ resources/js/Pages/Bookers/Edit.vue                |    98 +
+ resources/js/Pages/Bookers/Index.vue               |   264 +
+ resources/js/Pages/Bookers/Show.vue                |    77 +
+ resources/js/Pages/Books/Create.vue                |   292 +
+ resources/js/Pages/Books/Edit.vue                  |   295 +
+ .../js/Pages/Books/Editor/EditorContainer.vue      |    25 +
+ .../Books/Editor/Extensions/ScholarlyFootnote.js   |     5 +
+ resources/js/Pages/Books/Index.vue                 |   274 +
+ resources/js/Pages/Books/Reader/Index.vue          |   543 +
+ resources/js/Pages/Books/Reader/TreeItem.vue       |   217 +
+ resources/js/Pages/Books/Show.vue                  |   465 +
+ resources/js/Pages/Categories/Create.vue           |   142 +
+ resources/js/Pages/Categories/Edit.vue             |   144 +
+ resources/js/Pages/Categories/Index.vue            |   265 +
+ resources/js/Pages/Categories/Show.vue             |   251 +
+ resources/js/Pages/Collections/Create.vue          |   160 +
+ resources/js/Pages/Collections/Edit.vue            |   164 +
+ resources/js/Pages/Collections/Index.vue           |   210 +
+ resources/js/Pages/Collections/Show.vue            |   292 +
+ resources/js/Pages/Comments/Create.vue             |    94 +
+ resources/js/Pages/Comments/Edit.vue               |    93 +
+ resources/js/Pages/Comments/Index.vue              |   212 +
+ resources/js/Pages/Comments/Show.vue               |   182 +
+ resources/js/Pages/Dashboard.vue                   |   478 +
+ resources/js/Pages/Deletions/Index.vue             |   183 +
+ resources/js/Pages/Deletions/Show.vue              |   200 +
+ resources/js/Pages/EditorTest.vue                  |    22 +
+ resources/js/Pages/Languages/Create.vue            |   116 +
+ resources/js/Pages/Languages/Edit.vue              |   121 +
+ resources/js/Pages/Languages/Index.vue             |   259 +
+ resources/js/Pages/Languages/Show.vue              |   137 +
+ resources/js/Pages/Manuscripts/Create.vue          |   466 +
+ resources/js/Pages/Manuscripts/Edit.vue            |   470 +
+ resources/js/Pages/Manuscripts/Index.vue           |   263 +
+ resources/js/Pages/Manuscripts/Show.vue            |   532 +
+ resources/js/Pages/Notes/Create.vue                |    91 +
+ resources/js/Pages/Notes/Edit.vue                  |    93 +
+ resources/js/Pages/Notes/Index.vue                 |   212 +
+ resources/js/Pages/Notes/Show.vue                  |   194 +
+ resources/js/Pages/Publishers/Create.vue           |   198 +
+ resources/js/Pages/Publishers/Edit.vue             |   214 +
+ resources/js/Pages/Publishers/Index.vue            |   273 +
+ resources/js/Pages/Publishers/Show.vue             |   174 +
+ resources/js/Pages/Reader/Show.vue                 |    23 +
+ resources/js/Pages/Search/Index.vue                |   203 +
+ resources/js/Pages/Series/Create.vue               |   161 +
+ resources/js/Pages/Series/Edit.vue                 |   165 +
+ resources/js/Pages/Series/Index.vue                |   207 +
+ resources/js/Pages/Series/Show.vue                 |   292 +
+ resources/js/Pages/Shelves/Create.vue              |   116 +
+ resources/js/Pages/Shelves/Edit.vue                |   121 +
+ resources/js/Pages/Shelves/Index.vue               |   254 +
+ resources/js/Pages/Shelves/Show.vue                |   283 +
+ resources/js/Pages/System/Commands.vue             |   477 +
+ resources/js/Pages/Tags/Create.vue                 |   115 +
+ resources/js/Pages/Tags/Edit.vue                   |   120 +
+ resources/js/Pages/Tags/Index.vue                  |   258 +
+ resources/js/Pages/Tags/Show.vue                   |   171 +
+ resources/js/Pages/Topics/Create.vue               |   120 +
+ resources/js/Pages/Topics/Edit.vue                 |   122 +
+ resources/js/Pages/Topics/Index.vue                |   257 +
+ resources/js/Pages/Topics/Show.vue                 |   184 +
+ resources/js/Pages/Videos/Create.vue               |   346 +
+ resources/js/Pages/Videos/Edit.vue                 |   376 +
+ resources/js/Pages/Videos/Index.vue                |   239 +
+ resources/js/Pages/Videos/Show.vue                 |   574 +
+ .../js/Technologies/Common/HierarchySidebar.vue    |   139 +
+ .../js/Technologies/Common/HierarchyTreeItem.vue   |   105 +
+ resources/js/Technologies/Common/README.md         |    36 +
+ .../js/Technologies/Common/ResourceNavigator.vue   |   188 +
+ .../Editor/Composables/useEditorNavigation.js      |    27 +
+ .../Editor/Composables/useEditorSave.js            |    37 +
+ .../Editor/Core/AudioSegmentEditor.vue             |    83 +
+ .../Editor/Core/Constants/exportFormats.js         |     9 +
+ .../Editor/Core/Constants/footnoteTypes.js         |    11 +
+ .../Editor/Core/Constants/toolbarItems.js          |    16 +
+ .../js/Technologies/Editor/Core/TiptapEditor.vue   |   500 +
+ .../js/Technologies/Editor/Core/TiptapStore.js     |    92 +
+ .../Technologies/Editor/Core/VideoSceneEditor.vue  |    80 +
+ resources/js/Technologies/Editor/EditorClient.vue  |   108 +
+ .../Editor/Extensions/Commands/CommandExtension.js |    35 +
+ .../Editor/Extensions/Commands/CommandList.vue     |   127 +
+ .../Editor/Extensions/Commands/SuggestionUtils.js  |   153 +
+ .../Extensions/DragAndDrop/DragAndDropExtension.js |    78 +
+ .../Extensions/DragHandle/DragHandleExtension.js   |    32 +
+ .../Extensions/DragHandle/DragHandleMenu.vue       |    39 +
+ .../Editor/Extensions/Footnotes/FootnoteEditor.vue |    87 +
+ .../Extensions/Footnotes/FootnoteExtension.js      |   167 +
+ .../Editor/Extensions/Footnotes/FootnoteStore.js   |    85 +
+ .../Editor/Extensions/Poetry/PoetryExtension.js    |    57 +
+ .../Editor/Extensions/Poetry/PoetryNodeView.vue    |    93 +
+ .../Editor/Extensions/Quran/QuranExtension.js      |    54 +
+ .../Editor/Extensions/Quran/QuranicVerseView.vue   |    74 +
+ .../Technologies/Editor/Extensions/SegmentLink.js  |    58 +
+ .../Editor/Nodes/File/FileComponent.vue            |    40 +
+ .../js/Technologies/Editor/Nodes/File/FileNode.js  |    38 +
+ resources/js/Technologies/Editor/README.md         |    56 +
+ resources/js/Technologies/Editor/REFERENCE_SPEC.md |   126 +
+ resources/js/Technologies/Editor/Sandbox.vue       |    70 +
+ .../js/Technologies/Editor/UI/EditorBubbleMenu.vue |    55 +
+ .../Technologies/Editor/UI/EditorFloatingMenu.vue  |    44 +
+ .../Technologies/Editor/UI/Modals/ExportModal.vue  |   234 +
+ .../Editor/UI/Modals/FootnoteModal.vue             |   200 +
+ .../Technologies/Editor/UI/Modals/PoetryModal.vue  |   224 +
+ .../Editor/UI/Modals/QuranicVerseModal.vue         |   209 +
+ .../js/Technologies/Editor/UI/TableBubbleMenu.vue  |    89 +
+ .../Editor/UI/Toolbar/Components/ToolbarButton.vue |    58 +
+ .../UI/Toolbar/Components/ToolbarDivider.vue       |     3 +
+ .../Editor/UI/Toolbar/EditorToolbar.vue            |   261 +
+ .../Editor/UI/Toolbar/Groups/BlockGroup.vue        |    28 +
+ .../Editor/UI/Toolbar/Groups/FormattingGroup.vue   |    80 +
+ .../Editor/UI/Toolbar/Groups/HeritageGroup.vue     |    37 +
+ .../Editor/UI/Toolbar/Groups/HistoryGroup.vue      |    23 +
+ .../Editor/UI/Toolbar/Groups/InsertGroup.vue       |    84 +
+ .../Editor/UI/Toolbar/Groups/ListGroup.vue         |    23 +
+ .../Editor/UI/Toolbar/Groups/ScientificGroup.vue   |    24 +
+ .../Editor/UI/Toolbar/Groups/StructureGroup.vue    |    95 +
+ .../Editor/UI/Toolbar/Groups/TextAlignGroup.vue    |    29 +
+ resources/js/Technologies/Editor/test_doc.docx     |     0
+ .../Manuscripter/Composables/useManuscript.js      |    57 +
+ .../Technologies/Manuscripter/ManuscriptClient.vue |    95 +
+ resources/js/Technologies/Manuscripter/README.md   |    80 +
+ .../js/Technologies/Manuscripter/REFERENCE_SPEC.md |   153 +
+ resources/js/Technologies/Manuscripter/Sandbox.vue |    24 +
+ .../Technologies/Manuscripter/UI/CompareView.vue   |   108 +
+ .../Technologies/Manuscripter/UI/DefaultView.vue   |    55 +
+ .../Technologies/Manuscripter/UI/DetailViewer.vue  |   131 +
+ .../js/Technologies/Manuscripter/UI/GridView.vue   |    41 +
+ .../Manuscripter/UI/ManuscriptFooter.vue           |    55 +
+ .../Manuscripter/UI/ManuscriptHeader.vue           |   126 +
+ .../js/Technologies/Manuscripter/UI/SingleView.vue |    49 +
+ .../js/Technologies/Player/Composables/useMedia.js |   234 +
+ resources/js/Technologies/Player/MediaPlayer.vue   |   380 +
+ resources/js/Technologies/Player/PlayerClient.vue  |   239 +
+ resources/js/Technologies/Player/README.md         |    88 +
+ resources/js/Technologies/Player/Sandbox.vue       |    23 +
+ .../js/Technologies/Player/SegmentsEditor.vue      |   251 +
+ .../js/Technologies/Player/UI/PlayerControls.vue   |   286 +
+ .../js/Technologies/Player/UI/PlayerHeader.vue     |   123 +
+ resources/js/Technologies/Player/UI/PlayerMenu.vue |    93 +
+ .../js/Technologies/Player/UI/PlayerPlaylist.vue   |   469 +
+ .../js/Technologies/Player/UI/ResizeHandles.vue    |    26 +
+ .../js/Technologies/Player/UI/VideoScreen.vue      |    97 +
+ .../js/Technologies/Reader/Core/ReaderStore.js     |   141 +
+ resources/js/Technologies/Reader/Core/useTheme.js  |    50 +
+ resources/js/Technologies/Reader/README.md         |    32 +
+ resources/js/Technologies/Reader/REFERENCE_SPEC.md |   280 +
+ resources/js/Technologies/Reader/ReaderClient.vue  |   371 +
+ .../js/Technologies/Reader/UI/ContentView.vue      |    62 +
+ resources/js/Technologies/Reader/UI/MediaSync.vue  |   143 +
+ .../js/Technologies/Reader/UI/ProgressBar.vue      |    39 +
+ .../js/Technologies/Reader/UI/ReadingControls.vue  |   116 +
+ .../js/Technologies/Reader/UI/SearchPanel.vue      |   187 +
+ .../js/Technologies/Reader/UI/TableOfContents.vue  |   282 +
+ resources/js/Technologies/Store/EditorStore.js     |   273 +
+ resources/js/Technologies/Store/ManuscriptStore.js |   157 +
+ resources/js/Technologies/Store/MediaStore.js      |   342 +
+ .../Studio/Components/StudioAddButton.vue          |   204 +
+ .../Studio/Composables/useStudioContentProcess.js  |    86 +
+ .../js/Technologies/Studio/Layouts/SplitPane.vue   |   122 +
+ .../js/Technologies/Studio/Panes/EditorPane.vue    |    24 +
+ .../js/Technologies/Studio/Panes/ReferencePane.vue |    68 +
+ resources/js/Technologies/Studio/StudioLayout.vue  |   567 +
+ resources/js/__tests__/basic.test.js               |    13 +
+ resources/js/app.js                                |    59 +
+ resources/js/bootstrap.js                          |     6 +
+ resources/js/tests-setup.js                        |    58 +
+ resources/js/ziggy.js                              |     5 +
+ resources/views/app.blade.php                      |    25 +
+ resources/views/exports/book_pdf.blade.php         |    91 +
+ resources/views/welcome.blade.php                  |   202 +
+ routes/api.php                                     |    46 +
+ routes/console.php                                 |     8 +
+ routes/web.php                                     |   173 +
+ storage/app/.gitignore                             |     4 +
+ storage/app/private/.gitignore                     |     2 +
+ storage/app/public/.gitignore                      |     2 +
+ storage/framework/.gitignore                       |     9 +
+ storage/framework/cache/.gitignore                 |     3 +
+ storage/framework/cache/data/.gitignore            |     2 +
+ storage/framework/sessions/.gitignore              |     2 +
+ storage/framework/testing/.gitignore               |     2 +
+ storage/framework/views/.gitignore                 |     2 +
+ storage/logs/.gitignore                            |     2 +
+ tests/Browser/ActivityTest.php                     |   102 +
+ tests/Browser/AuthorCRUDTest.php                   |    81 +
+ tests/Browser/BooksPageTest.php                    |    99 +
+ tests/Browser/ChromeRealisticVerificationTest.php  |     2 +
+ tests/Browser/DashboardTest.php                    |    54 +
+ tests/Browser/DebugStudioTest.php                  |    36 +
+ tests/Browser/GlobalSearchTest.php                 |    64 +
+ tests/Browser/ManuscriptCRUDTest.php               |    55 +
+ tests/Browser/ManuscriptCompareTest.php            |     2 +
+ tests/Browser/ManuscriptInspectionTest.php         |     2 +
+ tests/Browser/ManuscriptVerificationTest.php       |     2 +
+ tests/Browser/NavigationTest.php                   |    99 +
+ tests/Browser/Pages/HomePage.php                   |    36 +
+ tests/Browser/Pages/Page.php                       |    20 +
+ tests/Browser/ReaderNavigationTest.php             |    65 +
+ .../Studio/StudioConstitutionalStandardTest.php    |   137 +
+ tests/Browser/Studio/StudioContentProcessTest.php  |   388 +
+ .../Browser/Studio/StudioContentStructureTest.php  |   153 +
+ tests/Browser/Studio/StudioDuplicationTest.php     |    84 +
+ tests/Browser/Studio/StudioHierarchyTest.php       |   272 +
+ tests/Browser/Studio/StudioInteractionTest.php     |   186 +
+ tests/Browser/Studio/StudioNavigationTest.php      |    76 +
+ tests/Browser/Studio/StudioPlayerEditTest.php      |   105 +
+ tests/Browser/Studio/StudioPlayerTest.php          |    59 +
+ tests/Browser/Studio/StudioReloadTest.php          |   106 +
+ tests/Browser/Studio/StudioSegmentEditTest.php     |   373 +
+ tests/Browser/Studio/StudioSmartSplitterTest.php   |    68 +
+ .../StudioSegmentEditAndSaveVerificationTest.php   |    95 +
+ tests/Browser/StudioVerifyTest.php                 |    53 +
+ tests/Browser/console/.gitignore                   |     2 +
+ tests/Browser/screenshots/.gitignore               |     2 +
+ tests/Browser/source/.gitignore                    |     2 +
+ tests/DuskTestCase.php                             |    93 +
+ tests/Feature/BookChildTest.php                    |   220 +
+ tests/Feature/BookControllerTest.php               |   117 +
+ tests/Feature/BookEditorControllerTest.php         |    69 +
+ tests/Feature/BookExportTest.php                   |    73 +
+ tests/Feature/BookWorkflowTest.php                 |   100 +
+ tests/Feature/BulkDeletionTest.php                 |    84 +
+ tests/Feature/CategoryAndTagControllerTest.php     |   135 +
+ .../Console/SeedRealisticProtectionTest.php        |   191 +
+ tests/Feature/Console/StorageSyncTest.php          |    58 +
+ tests/Feature/ConsoleCommandsTest.php              |   148 +
+ tests/Feature/ContentNodeArchitectureTest.php      |   249 +
+ tests/Feature/ControllerAccessTest.php             |    52 +
+ tests/Feature/CoreEntitiesCRUDTest.php             |   667 +
+ tests/Feature/Editor/EditorRoutingTest.php         |    58 +
+ tests/Feature/Editor/PolymorphicSaveTest.php       |    90 +
+ tests/Feature/EntityControllerTest.php             |   139 +
+ tests/Feature/EntitySlugRoutingTest.php            |   107 +
+ tests/Feature/EntityVersioningTest.php             |   103 +
+ tests/Feature/EntityWorkflowTest.php               |   117 +
+ tests/Feature/ExampleTest.php                      |     7 +
+ .../PolymorphicRelationsIntegrationTest.php        |     7 +
+ tests/Feature/GlobalSearchTest.php                 |    86 +
+ tests/Feature/InertiaResponseTest.php              |    88 +
+ tests/Feature/ManuscriptContentNodeTest.php        |   115 +
+ .../Feature/ManuscriptCreationIntegrationTest.php  |   146 +
+ tests/Feature/MarkdownStructureParserTest.php      |    75 +
+ tests/Feature/MediaControllersTest.php             |   159 +
+ tests/Feature/PageAccessibilityTest.php            |    56 +
+ .../PolymorphicRelationsIntegrationTest.php        |   101 +
+ tests/Feature/RouteCheckTest.php                   |    36 +
+ tests/Feature/SecurityValidationTest.php           |    99 +
+ tests/Feature/StandardControllersTest.php          |   167 +
+ .../ComprehensiveStudioSaveAndReloadTest.php       |   588 +
+ tests/Feature/Studio/SegmentEditingAndSaveTest.php |   154 +
+ tests/Feature/Studio/SmartSplitterTest.php         |   199 +
+ tests/Feature/SyncProtectionTest.php               |    47 +
+ tests/Feature/UnifiedContentTest.php               |   206 +
+ tests/Pest.php                                     |    51 +
+ tests/TestCase.php                                 |    10 +
+ tests/Unit/ArabicSlugTest.php                      |    76 +
+ tests/Unit/ExampleTest.php                         |     5 +
+ tests/Unit/Factories/FactoryGenerationTest.php     |    72 +
+ tests/Unit/Models/ActivityTest.php                 |   228 +
+ tests/Unit/Models/AudioTest.php                    |    51 +
+ tests/Unit/Models/BookRelationsTest.php            |    52 +
+ tests/Unit/Models/BookTest.php                     |   117 +
+ tests/Unit/Models/CategoryTest.php                 |   238 +
+ tests/Unit/Models/ManuscriptTest.php               |    52 +
+ tests/Unit/Models/TagTest.php                      |    79 +
+ tests/Unit/Observers/EntityAuditObserverTest.php   |   191 +
+ tests/Unit/Observers/EntityCacheObserverTest.php   |   136 +
+ .../Unit/Observers/EntityLifecycleObserverTest.php |   375 +
+ .../Unit/Repositories/EntityBaseRepositoryTest.php |   222 +
+ tests/Unit/Services/EntityManagerServiceTest.php   |   178 +
+ tests/Unit/Services/EntityQueryServiceTest.php     |   119 +
+ tests/Unit/Services/EntityRelationServiceTest.php  |   170 +
+ tests/Unit/Services/MediaManagerServiceTest.php    |    97 +
+ .../Unit/Traits/CompletePolymorphicSystemTest.php  |   295 +
+ tests/Unit/Traits/HasCommonScopesTest.php          |    24 +
+ tests/Unit/Traits/HasPolymorphicRelationsTest.php  |   123 +
+ vite.config.js                                     |    33 +
+ 552 files changed, 84972 insertions(+)

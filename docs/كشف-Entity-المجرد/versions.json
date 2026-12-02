@@ -1,0 +1,682 @@
+{
+ "path": "app/Models/Entity.php",
+ "generated_at": "2026-12-01T00:40:32+03:00",
+ "sources": [
+  {
+   "repo": "ZaiddCloud/Entity",
+   "bare": "zaidd.git"
+  },
+  {
+   "repo": "Hassan-Razhei/Entity",
+   "bare": "hassan.git"
+  },
+  {
+   "repo": "Hassan-Razhei/EntityPostgre",
+   "bare": "postgre.git"
+  }
+ ],
+ "refs_total": 34,
+ "unique_blobs": 11,
+ "note": "blob فريد = نسخة. الترتيب زمني بأول ظهور عالمي. refs_at_tip = مراجع طرفها هذه النسخة؛ refs_history = مراجع تحتوي النسخة في تاريخها.",
+ "versions": [
+  {
+   "id": "V01",
+   "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6",
+   "loc": 92,
+   "bytes": 2796,
+   "sha256": "525c663cc444afac6a8e61a9e7fe96ad75d193cbf2fb72c72f2071a5a19cebb3",
+   "first_seen": {
+    "datetime": "2025-12-26 18:01:47 +0300",
+    "commit": "4434edff5abdf9225e409dcb59f201699fb7f884",
+    "repo": "zaidd",
+    "subject": "Initial commit",
+    "date": "2025-12-26"
+   },
+   "repos_present": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_containing": [
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:editor",
+    "zaidd:master",
+    "zaidd:technologies",
+    "zaidd:tag:Basics",
+    "zaidd:tag:v1.0.0",
+    "zaidd:tag:v1.0.1",
+    "zaidd:tag:v1.0.2",
+    "zaidd:tag:v1.0.3",
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:editor",
+    "hassan:master",
+    "hassan:technologies",
+    "hassan:tag:Basics",
+    "hassan:tag:v1.0.0",
+    "hassan:tag:v1.0.1",
+    "hassan:tag:v1.0.2",
+    "hassan:tag:v1.0.3"
+   ],
+   "change_type": "إنشاء",
+   "change_summary": "النسخة الأولى: title/slug، SoftDeletes، HasUuids، HasPolymorphicRelations، HasCommonScopes، كاش، getTypeAttribute. hooks الـslug معلّقة.",
+   "lines_added": null,
+   "lines_removed": null,
+   "refs_at_tip": [
+    "hassan:tag:v1.0.0",
+    "hassan:tag:v1.0.1",
+    "hassan:tag:v1.0.2",
+    "hassan:tag:v1.0.3",
+    "zaidd:tag:v1.0.0",
+    "zaidd:tag:v1.0.1",
+    "zaidd:tag:v1.0.2",
+    "zaidd:tag:v1.0.3"
+   ],
+   "refs_history": [
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:editor",
+    "hassan:master",
+    "hassan:tag:Basics",
+    "hassan:tag:v1.0.0",
+    "hassan:tag:v1.0.1",
+    "hassan:tag:v1.0.2",
+    "hassan:tag:v1.0.3",
+    "hassan:technologies",
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:editor",
+    "zaidd:master",
+    "zaidd:tag:Basics",
+    "zaidd:tag:v1.0.0",
+    "zaidd:tag:v1.0.1",
+    "zaidd:tag:v1.0.2",
+    "zaidd:tag:v1.0.3",
+    "zaidd:technologies"
+   ],
+   "content_file": "النسخ/597eb2993a31cb02c2634ae731a11576d81b3fc6.php",
+   "diff_from_previous": null
+  },
+  {
+   "id": "V02",
+   "blob": "a5678fe0ab911ed666dd041094e2181c537cc98f",
+   "loc": 94,
+   "bytes": 2765,
+   "sha256": "b67ff2aee28e0bb45f83244e82c63133011292877c21ce1e40c2bd192fdfa171",
+   "first_seen": {
+    "datetime": "2025-12-27 17:30:13 +0300",
+    "commit": "fa2dd04db5037f21d5dfa293209cd062843e10c2",
+    "repo": "zaidd",
+    "subject": "Implement slug-based routing for all entities and standardize factories for automatic slug generation",
+    "date": "2025-12-27"
+   },
+   "repos_present": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_containing": [
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:editor",
+    "zaidd:master",
+    "zaidd:technologies",
+    "zaidd:tag:Basics",
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:editor",
+    "hassan:master",
+    "hassan:technologies",
+    "hassan:tag:Basics"
+   ],
+   "change_type": "hooks + routing",
+   "change_summary": "تفعيل saving لتوليد slug عند الفراغ أو تغيّر title، وإضافة getRouteKeyName=slug.",
+   "lines_added": 9,
+   "lines_removed": 7,
+   "refs_at_tip": [],
+   "refs_history": [
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:editor",
+    "hassan:master",
+    "hassan:tag:Basics",
+    "hassan:technologies",
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:editor",
+    "zaidd:master",
+    "zaidd:tag:Basics",
+    "zaidd:technologies"
+   ],
+   "content_file": "النسخ/a5678fe0ab911ed666dd041094e2181c537cc98f.php",
+   "diff_from_previous": "diff -u 597eb2993a31cb02c2634ae731a11576d81b3fc6 a5678fe0ab911ed666dd041094e2181c537cc98f"
+  },
+  {
+   "id": "V03",
+   "blob": "a669731ce7f825538bd18d0e78da290f806cf1f4",
+   "loc": 92,
+   "bytes": 2740,
+   "sha256": "8f311c2d9b30121c92829929d75848e173d54977a2452f7ad91ee9e85608a965",
+   "first_seen": {
+    "datetime": "2025-12-27 18:15:22 +0300",
+    "commit": "3f5feb2b63c11e8e89b9f5b1879aa7a9079f2639",
+    "repo": "zaidd",
+    "subject": "Consolidate migrations, update admin credentials, and fix seeder/test issues",
+    "date": "2025-12-27"
+   },
+   "repos_present": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_containing": [
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:editor",
+    "zaidd:master",
+    "zaidd:technologies",
+    "zaidd:tag:Basics",
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:editor",
+    "hassan:master",
+    "hassan:technologies",
+    "hassan:tag:Basics"
+   ],
+   "change_type": "hooks",
+   "change_summary": "boot()→booted()، إزالة isDirty(title)، وإضافة fallback Str::uuid() عند تعذّر slug.",
+   "lines_added": 3,
+   "lines_removed": 5,
+   "refs_at_tip": [],
+   "refs_history": [
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:editor",
+    "hassan:master",
+    "hassan:tag:Basics",
+    "hassan:technologies",
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:editor",
+    "zaidd:master",
+    "zaidd:tag:Basics",
+    "zaidd:technologies"
+   ],
+   "content_file": "النسخ/a669731ce7f825538bd18d0e78da290f806cf1f4.php",
+   "diff_from_previous": "diff -u a5678fe0ab911ed666dd041094e2181c537cc98f a669731ce7f825538bd18d0e78da290f806cf1f4"
+  },
+  {
+   "id": "V04",
+   "blob": "e45a828b145b0589c009c590a8a05b3cec946f80",
+   "loc": 99,
+   "bytes": 2954,
+   "sha256": "573e16cede1edaef0cbdf6436a04bc9bf40012e9059c9b8a3568aacecd306045",
+   "first_seen": {
+    "datetime": "2025-12-28 21:12:16 +0300",
+    "commit": "912a69283f9da9ac60fe082b2f6a7d41ff6800c4",
+    "repo": "zaidd",
+    "subject": "Implement auto-incrementing serial numbers for all entities",
+    "date": "2025-12-28"
+   },
+   "repos_present": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_containing": [
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:editor",
+    "zaidd:master",
+    "zaidd:technologies",
+    "zaidd:tag:Basics",
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:editor",
+    "hassan:master",
+    "hassan:technologies",
+    "hassan:tag:Basics"
+   ],
+   "change_type": "accessors + appends",
+   "change_summary": "إضافة $appends=['type','formatted_serial_number'] و accessor للرقم التسلسلي #00001.",
+   "lines_added": 7,
+   "lines_removed": 0,
+   "refs_at_tip": [
+    "hassan:editor",
+    "hassan:tag:Basics",
+    "zaidd:editor",
+    "zaidd:tag:Basics"
+   ],
+   "refs_history": [
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:editor",
+    "hassan:master",
+    "hassan:tag:Basics",
+    "hassan:technologies",
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:editor",
+    "zaidd:master",
+    "zaidd:tag:Basics",
+    "zaidd:technologies"
+   ],
+   "content_file": "النسخ/e45a828b145b0589c009c590a8a05b3cec946f80.php",
+   "diff_from_previous": "diff -u a669731ce7f825538bd18d0e78da290f806cf1f4 e45a828b145b0589c009c590a8a05b3cec946f80"
+  },
+  {
+   "id": "V05",
+   "blob": "622f0d369324acaab636afaac0717a739baddec6",
+   "loc": 110,
+   "bytes": 3332,
+   "sha256": "1c8595bc14cebe6b605f8ed74b520b2714a18c605daa8e1bfac0f6918d1327a0",
+   "first_seen": {
+    "datetime": "2026-01-12 17:02:26 +0300",
+    "commit": "6d387f5d61c3990ed984fb55a223b64808c173d9",
+    "repo": "zaidd",
+    "subject": "Refactor: Core Services Standardization and Model Cleanup",
+    "date": "2026-01-12"
+   },
+   "repos_present": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_containing": [
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:master",
+    "zaidd:technologies",
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:master",
+    "hassan:technologies"
+   ],
+   "change_type": "توثيق + إحصاءات",
+   "change_summary": "إضافة PHPDoc، وتعطيل views_count/favourites_count/average_rating داخل getCachedStats().",
+   "lines_added": 14,
+   "lines_removed": 3,
+   "refs_at_tip": [],
+   "refs_history": [
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:master",
+    "hassan:technologies",
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:master",
+    "zaidd:technologies"
+   ],
+   "content_file": "النسخ/622f0d369324acaab636afaac0717a739baddec6.php",
+   "diff_from_previous": "diff -u e45a828b145b0589c009c590a8a05b3cec946f80 622f0d369324acaab636afaac0717a739baddec6"
+  },
+  {
+   "id": "V06",
+   "blob": "475ee36438ea3a795ea48d45fa5cf39188cc73cb",
+   "loc": 112,
+   "bytes": 3425,
+   "sha256": "516abed14ef20106cbac5bd2a8f19c06bec3c736e8613e4b36cc9c7b08712d38",
+   "first_seen": {
+    "datetime": "2026-01-12 17:22:54 +0300",
+    "commit": "c2ed907a6e95e1c8b64f26d3e448a04dd37d8e5b",
+    "repo": "zaidd",
+    "subject": "refactor: PHPStan improvements - reduce errors from 233 to 167",
+    "date": "2026-01-12"
+   },
+   "repos_present": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_containing": [
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:master",
+    "zaidd:technologies",
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:master",
+    "hassan:technologies"
+   ],
+   "change_type": "توثيق",
+   "change_summary": "إضافة @mixin Builder و Query Builder.",
+   "lines_added": 2,
+   "lines_removed": 0,
+   "refs_at_tip": [],
+   "refs_history": [
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:master",
+    "hassan:technologies",
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:master",
+    "zaidd:technologies"
+   ],
+   "content_file": "النسخ/475ee36438ea3a795ea48d45fa5cf39188cc73cb.php",
+   "diff_from_previous": "diff -u 622f0d369324acaab636afaac0717a739baddec6 475ee36438ea3a795ea48d45fa5cf39188cc73cb"
+  },
+  {
+   "id": "V07",
+   "blob": "730ca9bf268815027139e5b783606481d9a232ef",
+   "loc": 114,
+   "bytes": 3493,
+   "sha256": "05bd838da8218aaf0b0d69752334d91ecff0bc5a74a48992be5ef409ba263451",
+   "first_seen": {
+    "datetime": "2026-01-12 18:18:57 +0300",
+    "commit": "1603267be857efe012709ec9cf519a007514cb5f",
+    "repo": "zaidd",
+    "subject": "refactor: Standardize controller types and reduce PHPStan errors to 101",
+    "date": "2026-01-12"
+   },
+   "repos_present": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_containing": [
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:master",
+    "zaidd:technologies",
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:master",
+    "hassan:technologies"
+   ],
+   "change_type": "توثيق",
+   "change_summary": "إضافة file_path و duration إلى PHPDoc.",
+   "lines_added": 2,
+   "lines_removed": 0,
+   "refs_at_tip": [
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:technologies",
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:technologies"
+   ],
+   "refs_history": [
+    "hassan:BookContents",
+    "hassan:BookEditor",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:master",
+    "hassan:technologies",
+    "zaidd:BookContents",
+    "zaidd:BookEditor",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:master",
+    "zaidd:technologies"
+   ],
+   "content_file": "النسخ/730ca9bf268815027139e5b783606481d9a232ef.php",
+   "diff_from_previous": "diff -u 475ee36438ea3a795ea48d45fa5cf39188cc73cb 730ca9bf268815027139e5b783606481d9a232ef"
+  },
+  {
+   "id": "V08",
+   "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980",
+   "loc": 114,
+   "bytes": 3517,
+   "sha256": "fb63d5641a23957bf59c23cd8c53d0e730c3580863e7177c1a0d6f7c0cb77895",
+   "first_seen": {
+    "datetime": "2026-01-26 23:39:27 +0300",
+    "commit": "1a0aefa0b8d1ed94c0b3538e97733cf09ad62c33",
+    "repo": "zaidd",
+    "subject": "refactor: replace magic strings with EntityType and ContentNodeType enums, fix SyncStorage bugs and update tests",
+    "date": "2026-01-26"
+   },
+   "repos_present": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_containing": [
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:master",
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:master"
+   ],
+   "change_type": "slug",
+   "change_summary": "استبدال Str::slug بـ SlugHelper::generate (دعم العربية/cross-db).",
+   "lines_added": 1,
+   "lines_removed": 1,
+   "refs_at_tip": [
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:master",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:master"
+   ],
+   "refs_history": [
+    "hassan:EntityPostgre",
+    "hassan:IndexedDB",
+    "hassan:Reader",
+    "hassan:TechEnhance",
+    "hassan:master",
+    "zaidd:IndexedDB",
+    "zaidd:Reader",
+    "zaidd:TechEnhance",
+    "zaidd:master"
+   ],
+   "content_file": "النسخ/f39cd9d9d0426cc6f18970507dfbe0f898823980.php",
+   "diff_from_previous": "diff -u 730ca9bf268815027139e5b783606481d9a232ef f39cd9d9d0426cc6f18970507dfbe0f898823980"
+  },
+  {
+   "id": "V09",
+   "blob": "1f191704e3359f39e8df319bea22c0a574d54296",
+   "loc": 138,
+   "bytes": 4222,
+   "sha256": "65bb16d16f2c3b85ba83918b424239903d8910e6257918bc25d145be9014beed",
+   "first_seen": {
+    "datetime": "2026-09-30 01:33:02 +0300",
+    "commit": "ddf0011267482f68a8d81c7326939c00fa554008",
+    "repo": "hassan",
+    "subject": "feat(models): link core entities to ContentNode and make SlugHelper cross-db compatible",
+    "date": "2026-09-30"
+   },
+   "repos_present": [
+    "hassan",
+    "postgre"
+   ],
+   "refs_containing": [
+    "hassan:EntityPostgre"
+   ],
+   "change_type": "علاقات + hooks",
+   "change_summary": "إضافة nodes() morphMany(ContentNode)->orderBy('order')، children() alias، وhook deleting يحذف العقد (forceDelete عند الحذف النهائي).",
+   "lines_added": 24,
+   "lines_removed": 0,
+   "refs_at_tip": [
+    "hassan:EntityPostgre"
+   ],
+   "refs_history": [
+    "hassan:EntityPostgre",
+    "postgre:EntityAISDK",
+    "postgre:EntityAdapter",
+    "postgre:EntityAuth",
+    "postgre:EntityFront",
+    "postgre:EntityRefactor",
+    "postgre:entity-storage",
+    "postgre:main"
+   ],
+   "content_file": "النسخ/1f191704e3359f39e8df319bea22c0a574d54296.php",
+   "diff_from_previous": "diff -u f39cd9d9d0426cc6f18970507dfbe0f898823980 1f191704e3359f39e8df319bea22c0a574d54296"
+  },
+  {
+   "id": "V10",
+   "blob": "4c1d893d4911e6110c17a5d25dc8d58956d30c1a",
+   "loc": 166,
+   "bytes": 4979,
+   "sha256": "bd55fd959014078c7bf02c46962daaf035b165ba598d0843882f8464777e3a02",
+   "first_seen": {
+    "datetime": "2026-10-04 19:46:16 +0300",
+    "commit": "f15fd8885157c6df7afda1614d20d5afeee247eb",
+    "repo": "postgre",
+    "subject": "تكامل منظومة الوسائط: مواءمة واجهات العرض والروابط التلقائية وحزمة الاختبارات الشاملة",
+    "date": "2026-10-04"
+   },
+   "repos_present": [
+    "postgre"
+   ],
+   "refs_containing": [
+    "postgre:EntityAISDK",
+    "postgre:EntityAdapter",
+    "postgre:EntityAuth",
+    "postgre:EntityFront",
+    "postgre:EntityRefactor",
+    "postgre:entity-storage",
+    "postgre:main"
+   ],
+   "change_type": "accessors",
+   "change_summary": "إضافة cover_url و file_url إلى $appends مع accessors تقرأ قرص media وتسمح بروابط http/https.",
+   "lines_added": 29,
+   "lines_removed": 1,
+   "refs_at_tip": [
+    "postgre:EntityAISDK",
+    "postgre:EntityAuth",
+    "postgre:EntityFront",
+    "postgre:EntityRefactor",
+    "postgre:entity-storage",
+    "postgre:main"
+   ],
+   "refs_history": [
+    "postgre:EntityAISDK",
+    "postgre:EntityAdapter",
+    "postgre:EntityAuth",
+    "postgre:EntityFront",
+    "postgre:EntityRefactor",
+    "postgre:entity-storage",
+    "postgre:main"
+   ],
+   "content_file": "النسخ/4c1d893d4911e6110c17a5d25dc8d58956d30c1a.php",
+   "diff_from_previous": "diff -u 1f191704e3359f39e8df319bea22c0a574d54296 4c1d893d4911e6110c17a5d25dc8d58956d30c1a"
+  },
+  {
+   "id": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "loc": 179,
+   "bytes": 5545,
+   "sha256": "450f0960f55f82513e6c2c07caa034e9179987e26e549e8ff80dc3cb128a9d77",
+   "first_seen": {
+    "datetime": "2026-11-30 00:28:39 +0300",
+    "commit": "651b24e291274e0cf07ebb4aef2a527e25776812",
+    "repo": "postgre",
+    "subject": "مواءمة المصانع والنماذج مع المخطط الجديد وإصلاح البحث والنسخ",
+    "date": "2026-11-30"
+   },
+   "repos_present": [
+    "postgre"
+   ],
+   "refs_containing": [
+    "postgre:EntityAdapter"
+   ],
+   "change_type": "slug",
+   "change_summary": "إعادة توليد slug عند تغيّر العنوان + ضمان التفرّد بلاحقة -2/-3 مع استثناء السجل الحالي.",
+   "lines_added": 15,
+   "lines_removed": 2,
+   "refs_at_tip": [
+    "postgre:EntityAdapter"
+   ],
+   "refs_history": [
+    "postgre:EntityAdapter"
+   ],
+   "content_file": "النسخ/0ad16f6200d89b4ccbc8568e76e48fc9e90103de.php",
+   "diff_from_previous": "diff -u 4c1d893d4911e6110c17a5d25dc8d58956d30c1a 0ad16f6200d89b4ccbc8568e76e48fc9e90103de"
+  }
+ ]
+}

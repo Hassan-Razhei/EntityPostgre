@@ -1,0 +1,837 @@
+{
+  "meta": {
+    "agent": "R2",
+    "task": "استكشاف app/Models/Entity.php المجرد في مستودع Hassan-Razhei/Entity",
+    "repo_url": "https://github.com/Hassan-Razhei/Entity.git",
+    "bare_repo": "/home/z/Documents/0-project/.git-refs/entity/hassan.git",
+    "path": "app/Models/Entity.php",
+    "network_used": false,
+    "repos_modified": false,
+    "inheritors_opened": false,
+    "generated_at": "2026-12-01T00:42:28+03:00",
+    "method": [
+      "git for-each-ref (كل المراجع: heads + tags)",
+      "git rev-parse <ref>^{commit} لفك الوسوم و<ref>:<path> لتحديد الـblob",
+      "git rev-list --all --objects -- app/Models/Entity.php (46 كائناً: commits+trees+blob واحد لكل تغيير)",
+      "git log --all -- path لاستخراج commits التي لمست الملف (9 commits)",
+      "git cat-file blob + sha256sum + wc -l + git diff --no-index لعزل الـblobs ومقارنتها",
+      "git for-each-ref --contains للتحقق من المراجع الحاوية لكل commit"
+    ]
+  },
+  "refs_summary": {
+    "total": 14,
+    "branches": 9,
+    "tags": 5,
+    "with_file": 14,
+    "without_file": 0,
+    "annotated_tags": [
+      "refs/tags/v1.0.0"
+    ]
+  },
+  "refs": [
+    {
+      "name": "refs/heads/BookContents",
+      "kind": "branch",
+      "object_type": "commit",
+      "object": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+      "peeled_commit": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+      "peeled_object": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+      "date": "2026-01-24T20:06:54+03:00",
+      "commit_date": "2026-01-24T20:06:54+03:00",
+      "subject": "feat: implement 'Fetch Full Transcript' aggregation and editor reactivity",
+      "has_file": true,
+      "blob": "730ca9bf268815027139e5b783606481d9a232ef",
+      "annotated": false
+    },
+    {
+      "name": "refs/heads/BookEditor",
+      "kind": "branch",
+      "object_type": "commit",
+      "object": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+      "peeled_commit": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+      "peeled_object": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+      "date": "2026-01-24T20:06:54+03:00",
+      "commit_date": "2026-01-24T20:06:54+03:00",
+      "subject": "feat: implement 'Fetch Full Transcript' aggregation and editor reactivity",
+      "has_file": true,
+      "blob": "730ca9bf268815027139e5b783606481d9a232ef",
+      "annotated": false
+    },
+    {
+      "name": "refs/heads/EntityPostgre",
+      "kind": "branch",
+      "object_type": "commit",
+      "object": "0506ca55532f8bc6af55787897f932b9670df06f",
+      "peeled_commit": "0506ca55532f8bc6af55787897f932b9670df06f",
+      "peeled_object": "0506ca55532f8bc6af55787897f932b9670df06f",
+      "date": "2026-10-02T21:56:57+03:00",
+      "commit_date": "2026-10-02T21:56:57+03:00",
+      "subject": "إعداد: استثناء مجلد excel_samples من التتبع في git",
+      "has_file": true,
+      "blob": "1f191704e3359f39e8df319bea22c0a574d54296",
+      "annotated": false
+    },
+    {
+      "name": "refs/heads/IndexedDB",
+      "kind": "branch",
+      "object_type": "commit",
+      "object": "2a497df1e2007b4496d224f9e782b367a64a3e65",
+      "peeled_commit": "2a497df1e2007b4496d224f9e782b367a64a3e65",
+      "peeled_object": "2a497df1e2007b4496d224f9e782b367a64a3e65",
+      "date": "2026-02-11T20:25:47+03:00",
+      "commit_date": "2026-02-11T20:25:47+03:00",
+      "subject": "feat: إضافة ملفات PWA المتجاهلة (Service Worker & Manifest)",
+      "has_file": true,
+      "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980",
+      "annotated": false
+    },
+    {
+      "name": "refs/heads/Reader",
+      "kind": "branch",
+      "object_type": "commit",
+      "object": "4ef1968d08144bcc4a08025e352313292f99ba7b",
+      "peeled_commit": "4ef1968d08144bcc4a08025e352313292f99ba7b",
+      "peeled_object": "4ef1968d08144bcc4a08025e352313292f99ba7b",
+      "date": "2026-02-02T22:53:52+03:00",
+      "commit_date": "2026-02-02T22:53:52+03:00",
+      "subject": "Touch #25: Harmony Restoration (Master Styles, Smart Guard & Instant Switching)",
+      "has_file": true,
+      "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980",
+      "annotated": false
+    },
+    {
+      "name": "refs/heads/TechEnhance",
+      "kind": "branch",
+      "object_type": "commit",
+      "object": "609edf73ce5e1ab1a903124406c38d66d834163b",
+      "peeled_commit": "609edf73ce5e1ab1a903124406c38d66d834163b",
+      "peeled_object": "609edf73ce5e1ab1a903124406c38d66d834163b",
+      "date": "2026-04-05T00:52:28+03:00",
+      "commit_date": "2026-04-05T00:52:28+03:00",
+      "subject": "feat(manuscripts): migrate to polymorphic authorables & stabilize browser testing",
+      "has_file": true,
+      "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980",
+      "annotated": false
+    },
+    {
+      "name": "refs/heads/editor",
+      "kind": "branch",
+      "object_type": "commit",
+      "object": "d5429c4a501b3a944ddfba8d981f81888d05ea9c",
+      "peeled_commit": "d5429c4a501b3a944ddfba8d981f81888d05ea9c",
+      "peeled_object": "d5429c4a501b3a944ddfba8d981f81888d05ea9c",
+      "date": "2026-01-08T16:28:03+03:00",
+      "commit_date": "2026-01-08T16:28:03+03:00",
+      "subject": "feat(frontend/editor): enhance manuscript viewer and unify media toolbar",
+      "has_file": true,
+      "blob": "e45a828b145b0589c009c590a8a05b3cec946f80",
+      "annotated": false
+    },
+    {
+      "name": "refs/heads/master",
+      "kind": "branch",
+      "object_type": "commit",
+      "object": "609edf73ce5e1ab1a903124406c38d66d834163b",
+      "peeled_commit": "609edf73ce5e1ab1a903124406c38d66d834163b",
+      "peeled_object": "609edf73ce5e1ab1a903124406c38d66d834163b",
+      "date": "2026-04-05T00:52:28+03:00",
+      "commit_date": "2026-04-05T00:52:28+03:00",
+      "subject": "feat(manuscripts): migrate to polymorphic authorables & stabilize browser testing",
+      "has_file": true,
+      "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980",
+      "annotated": false
+    },
+    {
+      "name": "refs/heads/technologies",
+      "kind": "branch",
+      "object_type": "commit",
+      "object": "13317d67612bebcac393c821f9d27b7d6d046e70",
+      "peeled_commit": "13317d67612bebcac393c821f9d27b7d6d046e70",
+      "peeled_object": "13317d67612bebcac393c821f9d27b7d6d046e70",
+      "date": "2026-01-25T02:00:37+03:00",
+      "commit_date": "2026-01-25T02:00:37+03:00",
+      "subject": "feat: assimilate legacy Book editor into unified Studio layout",
+      "has_file": true,
+      "blob": "730ca9bf268815027139e5b783606481d9a232ef",
+      "annotated": false
+    },
+    {
+      "name": "refs/tags/Basics",
+      "kind": "tag",
+      "object_type": "commit",
+      "object": "686e7cae1cd9f6ed96cccc8a874d7be457b7e36b",
+      "peeled_commit": "686e7cae1cd9f6ed96cccc8a874d7be457b7e36b",
+      "peeled_object": "686e7cae1cd9f6ed96cccc8a874d7be457b7e36b",
+      "date": "2025-12-29T21:52:34+03:00",
+      "commit_date": "2025-12-29T21:52:34+03:00",
+      "subject": "Update Ziggy configuration for www.asl.com domain",
+      "has_file": true,
+      "blob": "e45a828b145b0589c009c590a8a05b3cec946f80",
+      "annotated": false
+    },
+    {
+      "name": "refs/tags/v1.0.0",
+      "kind": "tag",
+      "object_type": "tag",
+      "object": "9c8e02ce3a1bafddb966ed8d113e8a793446b70e",
+      "peeled_commit": "99296e9aee747fc152586a6e4a4bbfd6d04b022e",
+      "peeled_object": "99296e9aee747fc152586a6e4a4bbfd6d04b022e",
+      "date": "2025-12-26T22:34:33+03:00",
+      "commit_date": "2025-12-26T22:30:25+03:00",
+      "subject": "Version 1.0.0: Complete Entity workflows, Premium Auth, and Unified Dashboard",
+      "has_file": true,
+      "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6",
+      "annotated": true,
+      "tag_object": "9c8e02ce3a1bafddb966ed8d113e8a793446b70e",
+      "tagger_date": "2025-12-26T22:34:33+03:00"
+    },
+    {
+      "name": "refs/tags/v1.0.1",
+      "kind": "tag",
+      "object_type": "commit",
+      "object": "73fd6461daa0c6b69e31e6d1fa2c7b8f65cca9f3",
+      "peeled_commit": "73fd6461daa0c6b69e31e6d1fa2c7b8f65cca9f3",
+      "peeled_object": "73fd6461daa0c6b69e31e6d1fa2c7b8f65cca9f3",
+      "date": "2025-12-26T23:18:35+03:00",
+      "commit_date": "2025-12-26T23:18:35+03:00",
+      "subject": "Fix Ziggy route error and update production assets for v1.0.1",
+      "has_file": true,
+      "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6",
+      "annotated": false
+    },
+    {
+      "name": "refs/tags/v1.0.2",
+      "kind": "tag",
+      "object_type": "commit",
+      "object": "99f74244e73a8ae0222bbe56767a2cefafdeb24a",
+      "peeled_commit": "99f74244e73a8ae0222bbe56767a2cefafdeb24a",
+      "peeled_object": "99f74244e73a8ae0222bbe56767a2cefafdeb24a",
+      "date": "2025-12-27T00:17:37+03:00",
+      "commit_date": "2025-12-27T00:17:37+03:00",
+      "subject": "Fix TypeError: Cannot read properties of undefined (reading 'user')",
+      "has_file": true,
+      "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6",
+      "annotated": false
+    },
+    {
+      "name": "refs/tags/v1.0.3",
+      "kind": "tag",
+      "object_type": "commit",
+      "object": "fa85dec71301a00c01f71adf395eccd39a166f1f",
+      "peeled_commit": "fa85dec71301a00c01f71adf395eccd39a166f1f",
+      "peeled_object": "fa85dec71301a00c01f71adf395eccd39a166f1f",
+      "date": "2025-12-27T00:49:46+03:00",
+      "commit_date": "2025-12-27T00:49:46+03:00",
+      "subject": "Implement storage:sync command to synchronize files with database",
+      "has_file": true,
+      "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6",
+      "annotated": false
+    }
+  ],
+  "blobs_summary": {
+    "unique_blobs": 9,
+    "path_touching_commits": 9,
+    "duplicate_blobs": {},
+    "oldest_version": "V1",
+    "oldest_blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6",
+    "oldest_commit": "4434edff5abdf9225e409dcb59f201699fb7f884",
+    "oldest_date": "2025-12-26T18:01:47+03:00",
+    "newest_version": "V9",
+    "newest_blob": "1f191704e3359f39e8df319bea22c0a574d54296",
+    "newest_commit": "ddf0011267482f68a8d81c7326939c00fa554008",
+    "newest_date": "2026-09-30T01:33:02+03:00"
+  },
+  "versions": [
+    {
+      "version": "V1",
+      "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6",
+      "blob_short": "597eb2993a31",
+      "sha256": "525c663cc444afac6a8e61a9e7fe96ad75d193cbf2fb72c72f2071a5a19cebb3",
+      "bytes": 2796,
+      "loc": 92,
+      "encoding": "utf-8",
+      "line_endings": "LF",
+      "first_seen": {
+        "commit": "4434edff5abdf9225e409dcb59f201699fb7f884",
+        "commit_short": "4434edff5abd",
+        "author_date": "2025-12-26T18:01:47+03:00",
+        "commit_date": "2025-12-26T18:01:47+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "Initial commit"
+      },
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/editor",
+        "refs/heads/master",
+        "refs/heads/technologies",
+        "refs/tags/Basics",
+        "refs/tags/v1.0.0",
+        "refs/tags/v1.0.1",
+        "refs/tags/v1.0.2",
+        "refs/tags/v1.0.3"
+      ],
+      "refs_containing_count": 14,
+      "refs_at_tip_with_blob": [
+        "refs/tags/v1.0.0",
+        "refs/tags/v1.0.1",
+        "refs/tags/v1.0.2",
+        "refs/tags/v1.0.3"
+      ],
+      "non_ascii_chars": 84,
+      "parent_blob": null,
+      "diff_vs_prev": null,
+      "diff_summary_ar": "الإصدار الأول: إنشاء الملف في الـcommit الابتدائي."
+    },
+    {
+      "version": "V2",
+      "blob": "a5678fe0ab911ed666dd041094e2181c537cc98f",
+      "blob_short": "a5678fe0ab91",
+      "sha256": "b67ff2aee28e0bb45f83244e82c63133011292877c21ce1e40c2bd192fdfa171",
+      "bytes": 2765,
+      "loc": 94,
+      "encoding": "utf-8",
+      "line_endings": "LF",
+      "first_seen": {
+        "commit": "fa2dd04db5037f21d5dfa293209cd062843e10c2",
+        "commit_short": "fa2dd04db503",
+        "author_date": "2025-12-27T17:30:13+03:00",
+        "commit_date": "2025-12-27T17:30:13+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "Implement slug-based routing for all entities and standardize factories for automatic slug generation"
+      },
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/editor",
+        "refs/heads/master",
+        "refs/heads/technologies",
+        "refs/tags/Basics"
+      ],
+      "refs_containing_count": 10,
+      "refs_at_tip_with_blob": [],
+      "non_ascii_chars": 84,
+      "parent_blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6",
+      "diff_vs_prev": {
+        "lines_added": 9,
+        "lines_removed": 7,
+        "hunks": 1,
+        "patch": "diff --git a/597eb2993a31 b/a5678fe0ab91\n--- a/597eb2993a31\n+++ b/a5678fe0ab91\n@@ -27,17 +27,19 @@ abstract class Entity extends Model\n     {\n         parent::boot();\n \n-        /*static::creating(function ($entity) {\n-            if (empty($entity->slug)) {\n+        static::saving(function ($entity) {\n+            if (empty($entity->slug) || $entity->isDirty('title')) {\n                 $entity->slug = Str::slug($entity->title);\n             }\n         });\n+    }\n \n-        static::updating(function ($entity) {\n-            if ($entity->isDirty('title')) {\n-                $entity->slug = \\Illuminate\\Support\\Str::slug($entity->title);\n-            }\n-        });*/\n+    /**\n+     * Use slug instead of UUID for routing.\n+     */\n+    public function getRouteKeyName(): string\n+    {\n+        return 'slug';\n     }\n \n     /**\n"
+      },
+      "diff_summary_ar": "تفعيل توليد الـslug عند الحفظ (saving) بدل الكود المُعلَّق، وإضافة getRouteKeyName() لإرجاع slug للتوجيه."
+    },
+    {
+      "version": "V3",
+      "blob": "a669731ce7f825538bd18d0e78da290f806cf1f4",
+      "blob_short": "a669731ce7f8",
+      "sha256": "8f311c2d9b30121c92829929d75848e173d54977a2452f7ad91ee9e85608a965",
+      "bytes": 2740,
+      "loc": 92,
+      "encoding": "utf-8",
+      "line_endings": "LF",
+      "first_seen": {
+        "commit": "3f5feb2b63c11e8e89b9f5b1879aa7a9079f2639",
+        "commit_short": "3f5feb2b63c1",
+        "author_date": "2025-12-27T18:15:22+03:00",
+        "commit_date": "2025-12-27T18:15:22+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "Consolidate migrations, update admin credentials, and fix seeder/test issues"
+      },
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/editor",
+        "refs/heads/master",
+        "refs/heads/technologies",
+        "refs/tags/Basics"
+      ],
+      "refs_containing_count": 10,
+      "refs_at_tip_with_blob": [],
+      "non_ascii_chars": 84,
+      "parent_blob": "a5678fe0ab911ed666dd041094e2181c537cc98f",
+      "diff_vs_prev": {
+        "lines_added": 3,
+        "lines_removed": 5,
+        "hunks": 1,
+        "patch": "diff --git a/a5678fe0ab91 b/a669731ce7f8\n--- a/a5678fe0ab91\n+++ b/a669731ce7f8\n@@ -23,13 +23,11 @@ abstract class Entity extends Model\n \n     protected $dates = ['deleted_at'];\n \n-    protected static function boot()\n+    protected static function booted()\n     {\n-        parent::boot();\n-\n         static::saving(function ($entity) {\n-            if (empty($entity->slug) || $entity->isDirty('title')) {\n-                $entity->slug = Str::slug($entity->title);\n+            if (empty($entity->slug)) {\n+                $entity->slug = Str::slug($entity->title) ?: Str::uuid()->toString();\n             }\n         });\n     }\n"
+      },
+      "diff_summary_ar": "تحويل boot() إلى booted()، وتوليد الـslug فقط عند فراغه مع fallback إلى UUID."
+    },
+    {
+      "version": "V4",
+      "blob": "e45a828b145b0589c009c590a8a05b3cec946f80",
+      "blob_short": "e45a828b145b",
+      "sha256": "573e16cede1edaef0cbdf6436a04bc9bf40012e9059c9b8a3568aacecd306045",
+      "bytes": 2954,
+      "loc": 99,
+      "encoding": "utf-8",
+      "line_endings": "LF",
+      "first_seen": {
+        "commit": "912a69283f9da9ac60fe082b2f6a7d41ff6800c4",
+        "commit_short": "912a69283f9d",
+        "author_date": "2025-12-28T21:12:16+03:00",
+        "commit_date": "2025-12-28T21:12:16+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "Implement auto-incrementing serial numbers for all entities"
+      },
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/editor",
+        "refs/heads/master",
+        "refs/heads/technologies",
+        "refs/tags/Basics"
+      ],
+      "refs_containing_count": 10,
+      "refs_at_tip_with_blob": [
+        "refs/heads/editor",
+        "refs/tags/Basics"
+      ],
+      "non_ascii_chars": 84,
+      "parent_blob": "a669731ce7f825538bd18d0e78da290f806cf1f4",
+      "diff_vs_prev": {
+        "lines_added": 7,
+        "lines_removed": 0,
+        "hunks": 1,
+        "patch": "diff --git a/a669731ce7f8 b/e45a828b145b\n--- a/a669731ce7f8\n+++ b/e45a828b145b\n@@ -43,11 +43,18 @@ abstract class Entity extends Model\n     /**\n      * الخصائص المشتركة\n      */\n+    protected $appends = ['type', 'formatted_serial_number'];\n+\n     public function getTypeAttribute(): string\n     {\n         return class_basename($this);\n     }\n \n+    public function getFormattedSerialNumberAttribute(): string\n+    {\n+        return '#' . str_pad($this->serial_number, 5, '0', STR_PAD_LEFT);\n+    }\n+\n     public static function getCached($id)\n     {\n         $cacheKey = \"entity.\" . static::class . \".{$id}\";\n"
+      },
+      "diff_summary_ar": "إضافة $appends = ['type','formatted_serial_number'] والـaccessor getFormattedSerialNumberAttribute() بخمس خانات."
+    },
+    {
+      "version": "V5",
+      "blob": "622f0d369324acaab636afaac0717a739baddec6",
+      "blob_short": "622f0d369324",
+      "sha256": "1c8595bc14cebe6b605f8ed74b520b2714a18c605daa8e1bfac0f6918d1327a0",
+      "bytes": 3332,
+      "loc": 110,
+      "encoding": "utf-8",
+      "line_endings": "LF",
+      "first_seen": {
+        "commit": "6d387f5d61c3990ed984fb55a223b64808c173d9",
+        "commit_short": "6d387f5d61c3",
+        "author_date": "2026-01-12T17:02:26+03:00",
+        "commit_date": "2026-01-12T17:02:26+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "Refactor: Core Services Standardization and Model Cleanup"
+      },
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master",
+        "refs/heads/technologies"
+      ],
+      "refs_containing_count": 8,
+      "refs_at_tip_with_blob": [],
+      "non_ascii_chars": 84,
+      "parent_blob": "e45a828b145b0589c009c590a8a05b3cec946f80",
+      "diff_vs_prev": {
+        "lines_added": 14,
+        "lines_removed": 3,
+        "hunks": 2,
+        "patch": "diff --git a/e45a828b145b b/622f0d369324\n--- a/e45a828b145b\n+++ b/622f0d369324\n@@ -11,6 +11,17 @@ use Illuminate\\Support\\Facades\\Cache;\n use Illuminate\\Support\\Str;\n use App\\Traits\\HasPolymorphicRelations;\n \n+/**\n+ * @property string $id\n+ * @property string $title\n+ * @property string $slug\n+ * @property int $serial_number\n+ * @property \\Illuminate\\Support\\Carbon|null $created_at\n+ * @property \\Illuminate\\Support\\Carbon|null $updated_at\n+ * @property \\Illuminate\\Support\\Carbon|null $deleted_at\n+ * @property-read string $type\n+ * @property-read string $formatted_serial_number\n+ */\n abstract class Entity extends Model\n {\n     use HasFactory, SoftDeletes, HasPolymorphicRelations, HasCommonScopes, HasUuids;\n@@ -85,11 +96,11 @@ abstract class Entity extends Model\n \n         return Cache::remember($cacheKey, now()->addMinutes(30), function () {\n             return [\n-                'views_count' => $this->views()->count(),\n-                'favourites_count' => $this->favourites()->count(),\n+                // 'views_count' => $this->views()->count(),\n+                // 'favourites_count' => $this->favourites()->count(),\n                 'comments_count' => $this->comments()->count(),\n                 'reviews_count' => $this->reviews()->count(),\n-                'average_rating' => $this->reviews()->avg('rating') ?? 0,\n+                // 'average_rating' => $this->reviews()->avg('rating') ?? 0,\n                 'tags_count' => $this->tags()->count(),\n                 'categories_count' => $this->categories()->count(),\n                 'last_activity' => $this->activities()->latest()->first()?->created_at,\n"
+      },
+      "diff_summary_ar": "إضافة كتلة PHPDoc للخصائص، وتعطيل (تعليق) عدّ views/favourites ومتوسط التقييم داخل getCachedStats()."
+    },
+    {
+      "version": "V6",
+      "blob": "475ee36438ea3a795ea48d45fa5cf39188cc73cb",
+      "blob_short": "475ee36438ea",
+      "sha256": "516abed14ef20106cbac5bd2a8f19c06bec3c736e8613e4b36cc9c7b08712d38",
+      "bytes": 3425,
+      "loc": 112,
+      "encoding": "utf-8",
+      "line_endings": "LF",
+      "first_seen": {
+        "commit": "c2ed907a6e95e1c8b64f26d3e448a04dd37d8e5b",
+        "commit_short": "c2ed907a6e95",
+        "author_date": "2026-01-12T17:22:54+03:00",
+        "commit_date": "2026-01-12T17:22:54+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "refactor: PHPStan improvements - reduce errors from 233 to 167"
+      },
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master",
+        "refs/heads/technologies"
+      ],
+      "refs_containing_count": 8,
+      "refs_at_tip_with_blob": [],
+      "non_ascii_chars": 84,
+      "parent_blob": "622f0d369324acaab636afaac0717a739baddec6",
+      "diff_vs_prev": {
+        "lines_added": 2,
+        "lines_removed": 0,
+        "hunks": 1,
+        "patch": "diff --git a/622f0d369324 b/475ee36438ea\n--- a/622f0d369324\n+++ b/475ee36438ea\n@@ -21,6 +21,8 @@ use App\\Traits\\HasPolymorphicRelations;\n  * @property \\Illuminate\\Support\\Carbon|null $deleted_at\n  * @property-read string $type\n  * @property-read string $formatted_serial_number\n+ * @mixin \\Illuminate\\Database\\Eloquent\\Builder\n+ * @mixin \\Illuminate\\Database\\Query\\Builder\n  */\n abstract class Entity extends Model\n {\n"
+      },
+      "diff_summary_ar": "إضافة @mixin Builder وQuery\\Builder إلى PHPDoc فقط (لا تغيير في السلوك)."
+    },
+    {
+      "version": "V7",
+      "blob": "730ca9bf268815027139e5b783606481d9a232ef",
+      "blob_short": "730ca9bf2688",
+      "sha256": "05bd838da8218aaf0b0d69752334d91ecff0bc5a74a48992be5ef409ba263451",
+      "bytes": 3493,
+      "loc": 114,
+      "encoding": "utf-8",
+      "line_endings": "LF",
+      "first_seen": {
+        "commit": "1603267be857efe012709ec9cf519a007514cb5f",
+        "commit_short": "1603267be857",
+        "author_date": "2026-01-12T18:18:57+03:00",
+        "commit_date": "2026-01-12T18:18:57+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "refactor: Standardize controller types and reduce PHPStan errors to 101"
+      },
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master",
+        "refs/heads/technologies"
+      ],
+      "refs_containing_count": 8,
+      "refs_at_tip_with_blob": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/technologies"
+      ],
+      "non_ascii_chars": 84,
+      "parent_blob": "475ee36438ea3a795ea48d45fa5cf39188cc73cb",
+      "diff_vs_prev": {
+        "lines_added": 2,
+        "lines_removed": 0,
+        "hunks": 1,
+        "patch": "diff --git a/475ee36438ea b/730ca9bf2688\n--- a/475ee36438ea\n+++ b/730ca9bf2688\n@@ -19,6 +19,8 @@ use App\\Traits\\HasPolymorphicRelations;\n  * @property \\Illuminate\\Support\\Carbon|null $created_at\n  * @property \\Illuminate\\Support\\Carbon|null $updated_at\n  * @property \\Illuminate\\Support\\Carbon|null $deleted_at\n+ * @property string|null $file_path\n+ * @property int|null $duration\n  * @property-read string $type\n  * @property-read string $formatted_serial_number\n  * @mixin \\Illuminate\\Database\\Eloquent\\Builder\n"
+      },
+      "diff_summary_ar": "إضافة @property string|null $file_path و@property int|null $duration إلى PHPDoc فقط."
+    },
+    {
+      "version": "V8",
+      "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980",
+      "blob_short": "f39cd9d9d042",
+      "sha256": "fb63d5641a23957bf59c23cd8c53d0e730c3580863e7177c1a0d6f7c0cb77895",
+      "bytes": 3517,
+      "loc": 114,
+      "encoding": "utf-8",
+      "line_endings": "LF",
+      "first_seen": {
+        "commit": "1a0aefa0b8d1ed94c0b3538e97733cf09ad62c33",
+        "commit_short": "1a0aefa0b8d1",
+        "author_date": "2026-01-26T23:39:27+03:00",
+        "commit_date": "2026-01-26T23:39:27+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "refactor: replace magic strings with EntityType and ContentNodeType enums, fix SyncStorage bugs and update tests"
+      },
+      "refs_containing_commit": [
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master"
+      ],
+      "refs_containing_count": 5,
+      "refs_at_tip_with_blob": [
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master"
+      ],
+      "non_ascii_chars": 84,
+      "parent_blob": "730ca9bf268815027139e5b783606481d9a232ef",
+      "diff_vs_prev": {
+        "lines_added": 1,
+        "lines_removed": 1,
+        "hunks": 1,
+        "patch": "diff --git a/730ca9bf2688 b/f39cd9d9d042\n--- a/730ca9bf2688\n+++ b/f39cd9d9d042\n@@ -42,7 +42,7 @@ abstract class Entity extends Model\n     {\n         static::saving(function ($entity) {\n             if (empty($entity->slug)) {\n-                $entity->slug = Str::slug($entity->title) ?: Str::uuid()->toString();\n+                $entity->slug = \\App\\Helpers\\SlugHelper::generate($entity->title) ?: Str::uuid()->toString();\n             }\n         });\n     }\n"
+      },
+      "diff_summary_ar": "استبدال Str::slug() بـ\\App\\Helpers\\SlugHelper::generate() داخل saving."
+    },
+    {
+      "version": "V9",
+      "blob": "1f191704e3359f39e8df319bea22c0a574d54296",
+      "blob_short": "1f191704e335",
+      "sha256": "65bb16d16f2c3b85ba83918b424239903d8910e6257918bc25d145be9014beed",
+      "bytes": 4222,
+      "loc": 138,
+      "encoding": "utf-8",
+      "line_endings": "LF",
+      "first_seen": {
+        "commit": "ddf0011267482f68a8d81c7326939c00fa554008",
+        "commit_short": "ddf001126748",
+        "author_date": "2026-09-30T01:33:02+03:00",
+        "commit_date": "2026-09-30T01:33:02+03:00",
+        "author": "Hassan-Razhei",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "feat(models): link core entities to ContentNode and make SlugHelper cross-db compatible"
+      },
+      "refs_containing_commit": [
+        "refs/heads/EntityPostgre"
+      ],
+      "refs_containing_count": 1,
+      "refs_at_tip_with_blob": [
+        "refs/heads/EntityPostgre"
+      ],
+      "non_ascii_chars": 163,
+      "parent_blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980",
+      "diff_vs_prev": {
+        "lines_added": 24,
+        "lines_removed": 0,
+        "hunks": 1,
+        "patch": "diff --git a/f39cd9d9d042 b/1f191704e335\n--- a/f39cd9d9d042\n+++ b/1f191704e335\n@@ -45,6 +45,30 @@ abstract class Entity extends Model\n                 $entity->slug = \\App\\Helpers\\SlugHelper::generate($entity->title) ?: Str::uuid()->toString();\n             }\n         });\n+\n+        static::deleting(function ($entity) {\n+            if (method_exists($entity, 'isForceDeleting') && $entity->isForceDeleting()) {\n+                $entity->nodes()->forceDelete();\n+            } else {\n+                $entity->nodes()->delete();\n+            }\n+        });\n+    }\n+\n+    /**\n+     * العلاقة الموحدة مع عقد المحتوى في PostgreSQL\n+     */\n+    public function nodes()\n+    {\n+        return $this->morphMany(ContentNode::class, 'entity')->orderBy('order');\n+    }\n+\n+    /**\n+     * الاسم المستعار للعلاقة لضمان التوافق الكامل مع الكود السابق\n+     */\n+    public function children()\n+    {\n+        return $this->nodes();\n     }\n \n     /**\n"
+      },
+      "diff_summary_ar": "إضافة hook deleting لحذف nodes (forceDelete عند الحذف النهائي)، وعلاقة nodes() morphMany إلى ContentNode مرتبة بـorder، وchildren() كاسم بديل. هذه النسخة على فرع EntityPostgre فقط."
+    }
+  ],
+  "commits_touching_path": [
+    {
+      "commit": "4434edff5abdf9225e409dcb59f201699fb7f884",
+      "author_date": "2025-12-26T18:01:47+03:00",
+      "commit_date": "2025-12-26T18:01:47+03:00",
+      "author": "ZaiddCloud",
+      "email": "hsnm774330213@gmail.com",
+      "subject": "Initial commit",
+      "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6",
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/editor",
+        "refs/heads/master",
+        "refs/heads/technologies",
+        "refs/tags/Basics",
+        "refs/tags/v1.0.0",
+        "refs/tags/v1.0.1",
+        "refs/tags/v1.0.2",
+        "refs/tags/v1.0.3"
+      ],
+      "refs_at_tip_with_blob": [
+        "refs/tags/v1.0.0",
+        "refs/tags/v1.0.1",
+        "refs/tags/v1.0.2",
+        "refs/tags/v1.0.3"
+      ]
+    },
+    {
+      "commit": "fa2dd04db5037f21d5dfa293209cd062843e10c2",
+      "author_date": "2025-12-27T17:30:13+03:00",
+      "commit_date": "2025-12-27T17:30:13+03:00",
+      "author": "ZaiddCloud",
+      "email": "hsnm774330213@gmail.com",
+      "subject": "Implement slug-based routing for all entities and standardize factories for automatic slug generation",
+      "blob": "a5678fe0ab911ed666dd041094e2181c537cc98f",
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/editor",
+        "refs/heads/master",
+        "refs/heads/technologies",
+        "refs/tags/Basics"
+      ],
+      "refs_at_tip_with_blob": []
+    },
+    {
+      "commit": "3f5feb2b63c11e8e89b9f5b1879aa7a9079f2639",
+      "author_date": "2025-12-27T18:15:22+03:00",
+      "commit_date": "2025-12-27T18:15:22+03:00",
+      "author": "ZaiddCloud",
+      "email": "hsnm774330213@gmail.com",
+      "subject": "Consolidate migrations, update admin credentials, and fix seeder/test issues",
+      "blob": "a669731ce7f825538bd18d0e78da290f806cf1f4",
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/editor",
+        "refs/heads/master",
+        "refs/heads/technologies",
+        "refs/tags/Basics"
+      ],
+      "refs_at_tip_with_blob": []
+    },
+    {
+      "commit": "912a69283f9da9ac60fe082b2f6a7d41ff6800c4",
+      "author_date": "2025-12-28T21:12:16+03:00",
+      "commit_date": "2025-12-28T21:12:16+03:00",
+      "author": "ZaiddCloud",
+      "email": "hsnm774330213@gmail.com",
+      "subject": "Implement auto-incrementing serial numbers for all entities",
+      "blob": "e45a828b145b0589c009c590a8a05b3cec946f80",
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/editor",
+        "refs/heads/master",
+        "refs/heads/technologies",
+        "refs/tags/Basics"
+      ],
+      "refs_at_tip_with_blob": [
+        "refs/heads/editor",
+        "refs/tags/Basics"
+      ]
+    },
+    {
+      "commit": "6d387f5d61c3990ed984fb55a223b64808c173d9",
+      "author_date": "2026-01-12T17:02:26+03:00",
+      "commit_date": "2026-01-12T17:02:26+03:00",
+      "author": "ZaiddCloud",
+      "email": "hsnm774330213@gmail.com",
+      "subject": "Refactor: Core Services Standardization and Model Cleanup",
+      "blob": "622f0d369324acaab636afaac0717a739baddec6",
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master",
+        "refs/heads/technologies"
+      ],
+      "refs_at_tip_with_blob": []
+    },
+    {
+      "commit": "c2ed907a6e95e1c8b64f26d3e448a04dd37d8e5b",
+      "author_date": "2026-01-12T17:22:54+03:00",
+      "commit_date": "2026-01-12T17:22:54+03:00",
+      "author": "ZaiddCloud",
+      "email": "hsnm774330213@gmail.com",
+      "subject": "refactor: PHPStan improvements - reduce errors from 233 to 167",
+      "blob": "475ee36438ea3a795ea48d45fa5cf39188cc73cb",
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master",
+        "refs/heads/technologies"
+      ],
+      "refs_at_tip_with_blob": []
+    },
+    {
+      "commit": "1603267be857efe012709ec9cf519a007514cb5f",
+      "author_date": "2026-01-12T18:18:57+03:00",
+      "commit_date": "2026-01-12T18:18:57+03:00",
+      "author": "ZaiddCloud",
+      "email": "hsnm774330213@gmail.com",
+      "subject": "refactor: Standardize controller types and reduce PHPStan errors to 101",
+      "blob": "730ca9bf268815027139e5b783606481d9a232ef",
+      "refs_containing_commit": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master",
+        "refs/heads/technologies"
+      ],
+      "refs_at_tip_with_blob": [
+        "refs/heads/BookContents",
+        "refs/heads/BookEditor",
+        "refs/heads/technologies"
+      ]
+    },
+    {
+      "commit": "1a0aefa0b8d1ed94c0b3538e97733cf09ad62c33",
+      "author_date": "2026-01-26T23:39:27+03:00",
+      "commit_date": "2026-01-26T23:39:27+03:00",
+      "author": "ZaiddCloud",
+      "email": "hsnm774330213@gmail.com",
+      "subject": "refactor: replace magic strings with EntityType and ContentNodeType enums, fix SyncStorage bugs and update tests",
+      "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980",
+      "refs_containing_commit": [
+        "refs/heads/EntityPostgre",
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master"
+      ],
+      "refs_at_tip_with_blob": [
+        "refs/heads/IndexedDB",
+        "refs/heads/Reader",
+        "refs/heads/TechEnhance",
+        "refs/heads/master"
+      ]
+    },
+    {
+      "commit": "ddf0011267482f68a8d81c7326939c00fa554008",
+      "author_date": "2026-09-30T01:33:02+03:00",
+      "commit_date": "2026-09-30T01:33:02+03:00",
+      "author": "Hassan-Razhei",
+      "email": "hsnm774330213@gmail.com",
+      "subject": "feat(models): link core entities to ContentNode and make SlugHelper cross-db compatible",
+      "blob": "1f191704e3359f39e8df319bea22c0a574d54296",
+      "refs_containing_commit": [
+        "refs/heads/EntityPostgre"
+      ],
+      "refs_at_tip_with_blob": [
+        "refs/heads/EntityPostgre"
+      ]
+    }
+  ],
+  "verification": {
+    "all_refs_have_file": true,
+    "every_blob_reachable": true,
+    "sha256_independently_recomputed": true,
+    "checks": [
+      "9 commits لمست المسار مقابل 9 blobs فريدة (تقابل 1:1، لا تكرار).",
+      "14/14 مرجعاً يحتوي app/Models/Entity.php عند طرفه.",
+      "rev-list --all --objects -- <path> أعطى 46 كائناً (commits + trees + blob لكل commit)، وليس 46 نسخة.",
+      "git log --all --follow --diff-filter=AR أظهر إضافة واحدة فقط في 4434edf بلا rename أو delete.",
+      "سلسلة الـ9 commits متصلة بالوراثة (merge-base --is-ancestor نجح لكل زوج متتالٍ)."
+    ]
+  }
+}

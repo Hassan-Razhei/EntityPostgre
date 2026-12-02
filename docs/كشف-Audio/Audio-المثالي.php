@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Models;
+
+/**
+ * @property string $id
+ * @property string $title
+ * @property string $slug
+ * @property int|null $duration_ms
+ * @property string $format
+ * @property int|null $bitrate
+ * @property int|null $sample_rate
+ * @property string|null $description
+ * @property string|null $cover_path
+ * @property string|null $file_path
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read float $duration_in_minutes
+ * @property-read string $duration_formatted
+ * @property-read string $bitrate_formatted
+ * @property-read string $sample_rate_formatted
+ */
+class Audio extends Entity
+{
+    protected $table = 'audios';
+
+    protected $fillable = [
+        'title',
+        'code',
+        'slug',
+        'status',
+        'duration_ms',
+        'bitrate',
+        'sample_rate',
+        'format',
+        'description',
+        'cover_path',
+        'file_path',
+        'created_at',
+        'updated_at'
+    ];
+
+    public function getDurationAttribute(): ?int
+    {
+        return $this->duration_ms !== null ? (int) round($this->duration_ms / 1000) : null;
+    }
+
+    public function setDurationAttribute($value): void
+    {
+        $this->attributes['duration_ms'] = $value !== null ? (int) round($value * 1000) : null;
+    }
+
+    public function getDurationInMinutesAttribute(): float
+    {
+        return (int) $this->duration_ms / 60000;
+    }
+
+    public function getDurationFormattedAttribute(): string
+    {
+        $totalSeconds = (int) floor(((int) $this->duration_ms) / 1000);
+        $hours = intdiv($totalSeconds, 3600);
+        $minutes = intdiv($totalSeconds % 3600, 60);
+        $seconds = $totalSeconds % 60;
+
+        if ($hours > 0) {
+            return sprintf('%d:%02d:%02d', $hours, $minutes, $seconds);
+        }
+
+        return sprintf('%d:%02d', $minutes, $seconds);
+    }
+
+    public function getBitrateFormattedAttribute(): string
+    {
+        return $this->bitrate . ' kbps';
+    }
+
+    public function getSampleRateFormattedAttribute(): string
+    {
+        return $this->sample_rate . ' Hz';
+    }
+}

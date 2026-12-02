@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كشف ContentNode</title><style>
+:root{--bg:#f7f7f5;--fg:#1f2933;--line:#d9e2ec;--accent:#1f6feb;--code:#f0f3f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.9}main{max-width:1100px;margin:0 auto;padding:32px 20px 80px}h1,h2,h3,h4{line-height:1.4;color:#102a43;margin:1.6em 0 .6em}h1{font-size:2rem;border-bottom:3px solid var(--accent);padding-bottom:.3em}h2{font-size:1.5rem;border-bottom:1px solid var(--line);padding-bottom:.2em}a{color:var(--accent)}code{background:var(--code);padding:.1em .35em;border-radius:4px;font-family:monospace;direction:ltr;unicode-bidi:embed}pre{background:#0f172a;color:#e2e8f0;padding:16px;border-radius:10px;overflow:auto;direction:ltr;text-align:left}table{width:100%;border-collapse:collapse;margin:16px 0;background:#fff;font-size:.92rem;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}th{background:#e8eef7}blockquote{margin:16px 0;padding:10px 16px;border-right:4px solid var(--accent);background:#eef4ff}</style></head><body><main><h1>الكشف الشامل لنموذج العقدة <code>ContentNode</code></h1>
+<blockquote><p><strong>الهدف:</strong> <code>app/Models/ContentNode.php</code> — لا يوجد <code>app/Models/Node.php</code> في أي مرجع. <strong>الدليل:</strong> <code>git ls-tree -r --name-only main -- app/Models | grep -i node</code> أعاد <code>ContentNode.php</code> فقط. <strong>النطاق:</strong> النموذج والجدول والشجرة والعقد والسمة والبوليمورفي. لا كشف مستقل لأصل أو <code>MatnNode</code>/<code>QuranAyah</code>.</p></blockquote>
+<p>---</p>
+<h2>1. الهوية التاريخية</h2>
+<table><thead><tr><th>البند</th><th>القيمة</th><th>الدليل</th></tr></thead><tbody>
+<tr><td>الهدف</td><td><code>ContentNode</code></td><td><code>refs.md</code></td></tr>
+<tr><td>الأب</td><td><strong><code>Illuminate\Database\Eloquent\Model</code></strong> لا <code>Entity</code></td><td>8/8 نسخ</td></tr>
+<tr><td>الجدول</td><td><code>content_nodes</code></td><td>8/8</td></tr>
+<tr><td>أول ظهور</td><td><strong>2026-09-30 00:47:54</strong> — <code>84569b36</code> — <code>071fc196</code></td><td>hassan</td></tr>
+<tr><td>آخر ظهور</td><td><strong>2026-11-30 00:28:39</strong> — <code>46f2c275</code> — <code>651b24e2</code></td><td>postgre/EntityAdapter</td></tr>
+<tr><td>النسخ الفريدة</td><td><strong>8 blobs</strong></td><td><code>rev-list --all --objects</code></td></tr>
+<tr><td>المراجع</td><td>34؛ 8 فقط تحتوي الملف عند طرفها</td><td>zaidd 0، hassan 1 (EntityPostgre)، postgre 7</td></tr>
+<tr><td><code>implements INodeContract</code></td><td><strong>لا، 0/8</strong></td><td>N1/N6</td></tr>
+</tbody></table>
+<blockquote><p><code>ContentNode</code> ليس وارثاً لـ<code>Entity</code>؛ يستخدم <code>HasFactory</code>, <code>HasUuids</code>, <code>SoftDeletes</code>, <code>HasNodeMetadata</code> فقط.</p></blockquote>
+<p>---</p>
+<h2>2. جدول النسخ</h2>
+<table><thead><tr><th>#</th><th>blob</th><th>التاريخ</th><th>LOC</th><th>bytes</th><th>التغيير</th></tr></thead><tbody>
+<tr><td>V1</td><td><code>84569b36</code></td><td>2026-09-30</td><td>152</td><td>4124</td><td>إنشاء</td></tr>
+<tr><td>V2</td><td><code>3efc8249</code></td><td>2026-09-30</td><td>411</td><td>11063</td><td>توسّع fillable/accessors</td></tr>
+<tr><td>V3</td><td><code>6ae17e0d</code></td><td>2026-10-02</td><td>450</td><td>12055</td><td><code>_id</code>/<code>getAttribute</code>/duration</td></tr>
+<tr><td>V4</td><td><code>e043b46d</code></td><td>2026-10-02</td><td>450</td><td>12084</td><td>تثبيت</td></tr>
+<tr><td>V5</td><td><code>90c4d209</code></td><td>2026-10-02</td><td>460</td><td>12338</td><td>توسيع</td></tr>
+<tr><td>V6</td><td><code>461139fb</code></td><td>2026-10-13</td><td>479</td><td>12639</td><td>علاقات book/audio/video/manuscript</td></tr>
+<tr><td>V7</td><td><code>356bb039</code></td><td>2026-10-13</td><td>302</td><td>8052</td><td>نقل accessors إلى HasNodeMetadata</td></tr>
+<tr><td>V8</td><td><code>46f2c275</code></td><td>2026-11-30</td><td>345</td><td>10135</td><td><code>versions</code> إلى <code>node_revisions</code>، تطبيع <code>entity_type</code></td></tr>
+</tbody></table>
+<p>---</p>
+<h2>3. العقد الحالي</h2>
+<table><thead><tr><th>العضو</th><th>القيمة</th></tr></thead><tbody>
+<tr><td><code>extends</code></td><td><code>Model</code></td></tr>
+<tr><td>السمات</td><td><code>HasFactory</code>, <code>HasUuids</code>, <code>SoftDeletes</code>, <code>HasNodeMetadata</code></td></tr>
+<tr><td><code>$table</code></td><td><code>content_nodes</code></td></tr>
+<tr><td><code>$fillable</code></td><td><strong>31 مدخلاً</strong>: 16 لها أعمدة، 15 بلا أعمدة</td></tr>
+<tr><td><code>$casts</code></td><td><code>order:integer</code>, <code>content_json:array</code>, <code>metadata:array</code></td></tr>
+<tr><td><code>$appends</code></td><td><code>_id</code>, <code>start_time</code>, <code>end_time</code>, <code>image_url</code>, <code>folio_number</code>, <code>content</code>, <code>html_content</code></td></tr>
+<tr><td>العلاقات</td><td><code>entity</code>, <code>book</code>, <code>audio</code>, <code>video</code>, <code>manuscript</code>, <code>parent</code>, <code>children</code>, <code>recursiveChildren</code></td></tr>
+<tr><td>الدوال</td><td><code>createVersion</code>, <code>getVersionsAttribute</code>, aliases <code>content</code>/<code>content_blocks</code>/<code>json_content</code>, ID accessors</td></tr>
+</tbody></table>
+<p>---</p>
+<h2>4. المخطط</h2>
+<table><thead><tr><th>البند</th><th>القيمة</th><th>الدليل</th></tr></thead><tbody>
+<tr><td>أعمدة <code>content_nodes</code></td><td><strong>31</strong></td><td><code>schema.md §1</code></td></tr>
+<tr><td><code>parent_id</code></td><td>FK ذاتي <strong><code>DEFERRABLE INITIALLY DEFERRED</code></strong></td><td><code>000030:80-84</code></td></tr>
+<tr><td><code>path</code></td><td><strong><code>LTREE</code></strong> + GiST</td><td><code>000030:77,93</code></td></tr>
+<tr><td><code>entity_type</code></td><td>4 قيم CHECK: <code>book,manuscript,audio,video</code></td><td><code>000030:28,89</code></td></tr>
+<tr><td><code>content_chunks</code></td><td>16 عموداً، FK <code>CASCADE</code>، 45 صفاً</td><td><code>schema.md §6</code></td></tr>
+<tr><td>فهارس</td><td>13، منها GIN لـ<code>content_json</code> وGiST لـ<code>path</code></td><td><code>schema.md §3</code></td></tr>
+<tr><td><code>canonical_urn</code></td><td>عمود بلا توليد في النموذج</td><td>N3</td></tr>
+</tbody></table>
+<p>---</p>
+<h2>5. الشجرة</h2>
+<table><thead><tr><th>البند</th><th>الحالة</th></tr></thead><tbody>
+<tr><td><code>parent_id</code></td><td>الشجرة الفعلية؛ 44/51 عقدة لها أب</td></tr>
+<tr><td><code>path</code></td><td><strong>0/51 صفاً</strong> مملوء؛ لا كاتب PHP</td></tr>
+<tr><td><code>depth</code></td><td>0 في كل الصفوف</td></tr>
+<tr><td><code>is_leaf</code></td><td>false في كل الصفوف</td></tr>
+<tr><td><code>move_content_node()</code></td><td>معرّفة في SQL، <strong>0 مستدعٍ من PHP</strong></td></tr>
+<tr><td>البديل الفعلي</td><td><code>BookContentService::updateOrder</code> يكتب <code>parent_id</code> مباشرة، متجاوزاً الدالة</td></tr>
+<tr><td><code>pending_tree_operations</code></td><td>بلا منتج/مستهلك PHP؛ 0 صف</td></tr>
+<tr><td><code>studio_locks</code></td><td>بلا نموذج/كاتب؛ 0 صف</td></tr>
+</tbody></table>
+<blockquote><p><strong>النتيجة:</strong> الشجرة مُدارة بـ<code>parent_id</code> فقط؛ <code>path</code>/<code>depth</code>/<code>is_leaf</code> معطّلة، ودالة النقل يتيمة.</p></blockquote>
+<p>---</p>
+<h2>6. البوليمورفي</h2>
+<ul>
+<li><code>entity()</code> = <code>morphTo()</code> على <code>entity_type</code> + <code>entity_id</code>.</li>
+<li><code>book</code>/<code>audio</code>/<code>video</code>/<code>manuscript</code> = <code>belongsTo</code> على <code>entity_id</code> <strong>بلا قيد <code>entity_type</code></strong>؛ أي عقدة كتاب يمكن أن تُربط بصوت إذا حُمل النموذج الخطأ.</li>
+<li><code>entity_type</code> المقبول في PostgreSQL: <strong>4 قيم</strong>؛ <code>morphMap</code>: <strong>21 alias</strong>. 17 alias مرفوضة بقيد الجدول.</li>
+<li>لا FK على <code>entity_id</code>؛ الحذف التتابعي عبر <code>Entity::deleting → nodes()-&gt;delete/forceDelete</code>.</li>
+</ul>
+<p>---</p>
+<h2>7. المحتوى و<code>content_json</code></h2>
+<ul>
+<li><code>content_json</code> = مصفوفة كتل TipTap في القاعدة عملياً.</li>
+<li>العقد/الاختبار يتوقعان وثيقة <code>{"type":"doc",…}</code> — <strong>شكلان</strong> بلا mutator تطبيعي.</li>
+<li><code>content</code>/<code>content_blocks</code>/<code>json_content</code>/<code>html_content</code> aliases إلى <code>content_html</code>/<code>content_json</code> وليست أعمدة.</li>
+<li><code>content_chunks</code> تُولَّد عبر <code>ContentNodeObserver → IndexContentNodeJob → ArchiveIndexingService → LegacyChunkStore</code>؛ 45 صفاً، 0 embedding.</li>
+<li><code>node_revisions</code> تُكتب عبر <code>createVersion</code>؛ 0 صف حيّ.</li>
+</ul>
+<p>---</p>
+<h2>8. التظليل (Accessors تحجب أعمدة)</h2>
+<table><thead><tr><th>Accessor</th><th>العمود الحقيقي</th><th>ما يُقرأ فعلاً</th><th>الأثر</th></tr></thead><tbody>
+<tr><td><code>folio_number</code></td><td><code>content_nodes.folio_number</code></td><td><code>metadata['folio_number']</code></td><td>العمود/Fهرس ميت</td></tr>
+<tr><td><code>page_number</code></td><td><code>content_nodes.page_number</code></td><td><code>metadata['page_number']</code></td><td>العمود/Fهرس ميت</td></tr>
+<tr><td><code>transcription_status</code></td><td><code>content_nodes.transcription_status</code></td><td><code>metadata</code></td><td>CHECK/الفهرس ميت</td></tr>
+<tr><td><code>is_manually_edited</code></td><td><code>content_nodes.is_manually_edited</code></td><td><code>metadata</code></td><td>القيمة الافتراضية</td></tr>
+<tr><td><code>last_editor_id</code></td><td><code>content_nodes.last_editor_id</code></td><td><code>metadata</code></td><td>FK ميت</td></tr>
+<tr><td><code>start_time</code>/<code>end_time</code></td><td><code>start_ms</code>/<code>end_ms</code></td><td><code>metadata</code></td><td>تعارض دلالي</td></tr>
+<tr><td><code>content</code>/<code>content_blocks</code>/<code>json_content</code>/<code>html_content</code></td><td>لا أعمدة</td><td>aliases</td><td>توافق فقط</td></tr>
+<tr><td><code>versions</code></td><td>لا عمود</td><td><code>node_revisions</code></td><td>accessor لا علاقة</td></tr>
+</tbody></table>
+<p><strong>العدد:</strong> 5 تظليل مباشر + 2 دلالي. القياس الحيّ: <code>page_number</code> العمود <code>NULL</code> والنموذج يعيد <code>12</code> من metadata.</p>
+<p>---</p>
+<h2>9. فجوة العقد</h2>
+<table><thead><tr><th>البند</th><th>الحالة</th><th>الدليل</th></tr></thead><tbody>
+<tr><td><code>INodeContract</code> كواجهة PHP</td><td><strong>غائب</strong></td><td>لا ملف/0 <code>implements</code></td></tr>
+<tr><td><code>UnifiedNodeContract</code></td><td><strong>غائب</strong></td><td>لا ملف</td></tr>
+<tr><td><code>implements</code> في ContentNode</td><td><strong>0/8</strong></td><td>N1/N6</td></tr>
+<tr><td>توليد <code>urn</code>/<code>canonical_urn</code></td><td><strong>غائب</strong></td><td>عمود بلا كاتب</td></tr>
+<tr><td>توليد <code>path</code>/<code>treePath</code></td><td><strong>غائب</strong></td><td>0/51</td></tr>
+<tr><td><code>move_content_node()</code> من PHP</td><td><strong>غائب</strong></td><td>0 استدعاء</td></tr>
+<tr><td><code>content_json</code> موحّد</td><td><strong>جزئي/متعارض</strong></td><td>شكلان</td></tr>
+<tr><td>مطابقة أعضاء العقد بالأعمدة</td><td><strong>جزئي</strong></td><td><code>type</code> vs <code>node_type</code>, <code>order</code> vs <code>order_index</code></td></tr>
+</tbody></table>
+<blockquote><p>المواصفة نفسها متعارضة: ADR-015 (camelCase) مقابل §3.5 (snake_case). لم يُخترع <code>implements</code>.</p></blockquote>
+<p>---</p>
+<h2>10. المستهلكون والاختبارات</h2>
+<ul>
+<li><strong>117 صف استهلاك</strong> في <code>consumers.csv</code>: 28 خدمة، 18 متحكم، 14 نموذج، 14 واجهة، 7 AI، 6 أوامر، 5 مراقبين.</li>
+<li>أكبر كاتب: <code>UnifiedEditorController</code>؛ أكبر شجرة: <code>EntityContentService</code> + <code>BookContentService</code>؛ التقطيع: observer→job→LegacyChunkStore.</li>
+<li><code>move_content_node</code> = 0 مستهلك.</li>
+<li><strong>82 صف اختبار</strong> في 29 ملفاً؛ 142 اختباراً تلمس ContentNode؛ 45 شُغّلت فعلياً (211 تأكيداً) ونجحت.</li>
+<li>لا اختبار لـ<code>urn</code>/<code>path</code>/<code>move_content_node</code>/العقد.</li>
+</ul>
+<p>---</p>
+<h2>11. النسخة المثالية</h2>
+<table><thead><tr><th>البند</th><th>القيمة</th></tr></thead><tbody>
+<tr><td>الأساس</td><td><code>46f2c275</code> — V8 — 2026-11-30</td></tr>
+<tr><td><code>completeness_raw</code></td><td><strong>59/59 = 100%</strong></td></tr>
+<tr><td><code>completeness_weighted</code></td><td><strong>119/119 = 100%</strong></td></tr>
+<tr><td>المضاف</td><td><strong>0</strong></td></tr>
+<tr><td>المستبعد</td><td><strong>40</strong> (24 منقولة إلى HasNodeMetadata + 15 fillable بلا عمود + 1 cast)</td></tr>
+<tr><td><code>$fillable</code></td><td><strong>16/16</strong> لها أعمدة</td></tr>
+<tr><td><code>$casts</code></td><td>3/3</td></tr>
+<tr><td>العلاقات</td><td>8</td></tr>
+<tr><td>الملف</td><td><code>Node-المثالي.php</code> — <strong>329 سطراً</strong>، <code>sha256 bf19d731…</code>، <code>php -l</code> ناجح</td></tr>
+</tbody></table>
+<p><strong>قرارات:</strong> <code>extends Model</code> بقي؛ لا <code>implements</code>؛ حُذفت 15 مفتاح fillable بلا أعمدة؛ أُبقيت السمة <code>HasNodeMetadata</code> مع توثيق التظليل؛ لا <code>chunks()</code>/<code>revisions()</code>/<code>redirects()</code> مخترعة.</p>
+<p>---</p>
+<h2>12. الفجوات والأدلة</h2>
+<ol>
+<li><strong><code>INodeContract</code> غائب</strong> — 0 ملف/0 <code>implements</code>؛ لا يُضاف.</li>
+<li><strong>5 تظليلات مباشرة</strong> — أعمدة <code>folio/page/transcription/is_manually_edited/last_editor_id</code> معزولة.</li>
+<li><strong><code>path</code>/<code>depth</code>/<code>is_leaf</code> معطّلة</strong> — 0/51، و<code>move_content_node</code> غير مستدعاة.</li>
+<li><strong><code>content_json</code> بشكلين</strong> — مصفوفة كتل مقابل وثيقة <code>doc</code>.</li>
+<li><strong><code>entity_type</code> 4 قيم مقابل 21 morphMap</strong> — 17 alias مرفوضة.</li>
+<li><strong>جداول بلا كاتب</strong> — <code>studio_locks</code>, <code>pending_tree_operations</code>, <code>node_redirects</code>, <code>node_revisions</code> (0 صف).</li>
+<li><strong>علاقات أصل غير محكمة</strong> — <code>book/audio/video/manuscript</code> على <code>entity_id</code> بلا قيد <code>entity_type</code>.</li>
+<li><strong><code>content_chunks</code></strong> — 45 صفاً، 0 embedding؛ التوليد خارج النموذج.</li>
+</ol>
+<h3>تحذير تشغيلي</h3>
+<blockquote><p><strong>N6 شغّل <code>php artisan test</code> مع <code>RefreshDatabase</code> على قاعدة <code>entity_adapter</code>، فتم تفريغ بيانات التطوير:</strong> <code>content_nodes</code> من <strong>51 صفاً إلى 0</strong>، ولم يُعَد البذر. كل القياسات الحيّة (51/45/5) موثّقة قبل التشغيل. هذا يخالف روح القراءة فقط؛ يلزم قرار المشرف بإعادة البذر.</p></blockquote>
+<h3>الأدلة</h3>
+<p><code>refs.md</code> · <code>versions.json</code> · <code>schema.md</code> · <code>tree.md</code> · <code>relations.csv</code> · <code>consumers.csv</code> · <code>shadowing.md</code> · <code>contract-gap.md</code> · <code>tests.csv</code> · <code>ui.md</code> · <code>traits.md</code> · <code>inherited.md</code> · <code>members-matrix.csv</code> · <code>completeness.json</code> · <code>استبعادات.md</code>.</p></main></body></html>

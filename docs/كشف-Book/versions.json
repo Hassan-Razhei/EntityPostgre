@@ -1,0 +1,793 @@
+{
+  "summary": {
+    "target": "app/Models/Book.php",
+    "repos": [
+      "zaidd",
+      "hassan",
+      "postgre"
+    ],
+    "total_refs": 36,
+    "refs_with_file": 36,
+    "refs_without_file": 0,
+    "unique_blobs": 9,
+    "oldest": {
+      "blob": "ddbae16e4c275c3f2168cad53ee0a6a0cb1a4672",
+      "date": "2025-12-26T18:01:47+03:00"
+    },
+    "newest": {
+      "blob": "00f386cdbd6fca9f47e2e2326d411854073c7f22",
+      "date": "2026-10-13T01:42:40+03:00"
+    },
+    "tip_distribution": {
+      "ddbae16e4c275c3f2168cad53ee0a6a0cb1a4672": 0,
+      "b71d9a3e94dc42b97d1a895ef1bb81067892e3a3": 8,
+      "76d3f7eb71c947e6e05b868bd4214724d76416d7": 0,
+      "dc590a8b84c758ebf3d03cf19ad4dc6dfdfba0c0": 0,
+      "8c2643c200cc1d3cbaa6dd78362a0e6591480187": 2,
+      "4bd3fb2256b0427e54921524c8301c64fbc8f23a": 2,
+      "e2b43a6b2b90f907133ae191efe74a01c6b96266": 14,
+      "854a3109d3f81dbaffc2bdc636a1b14751a09ab3": 5,
+      "00f386cdbd6fca9f47e2e2326d411854073c7f22": 5
+    }
+  },
+  "versions": [
+    {
+      "order": 1,
+      "blob": "ddbae16e4c275c3f2168cad53ee0a6a0cb1a4672",
+      "sha256": "0554da539b546d82743d197a574f79076a98def827ca086d31504c5b76fd210b",
+      "bytes": 466,
+      "loc": 24,
+      "content_file": "docs/كشف-Book/النسخ/ddbae16e4c275c3f2168cad53ee0a6a0cb1a4672.php",
+      "first_seen": {
+        "commit": "4434edff5abdf9225e409dcb59f201699fb7f884",
+        "date": "2025-12-26T18:01:47+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "message": "Initial commit",
+        "repo": "zaidd"
+      },
+      "repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_at_tip": [],
+      "refs_at_tip_count": 0,
+      "refs_history": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/editor",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "zaidd:refs/pull/1/head",
+        "zaidd:refs/tags/Basics",
+        "zaidd:refs/tags/v1.0.0",
+        "zaidd:refs/tags/v1.0.1",
+        "zaidd:refs/tags/v1.0.2",
+        "zaidd:refs/tags/v1.0.3",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/editor",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies",
+        "hassan:refs/tags/Basics",
+        "hassan:refs/tags/v1.0.0",
+        "hassan:refs/tags/v1.0.1",
+        "hassan:refs/tags/v1.0.2",
+        "hassan:refs/tags/v1.0.3"
+      ],
+      "refs_history_count": 28,
+      "parent": null,
+      "change_type": [
+        "other"
+      ],
+      "change_summary": "النسخة الأولى: class Book extends Entity، use HasFactory، جدول books، fillable أساسي (title/slug/author/isbn/timestamps)، accessor getDisplayNameAttribute. لا topics ولا علاقات.",
+      "diff_from_parent": null,
+      "facts": {
+        "extends": "Entity",
+        "traits": [
+          "HasFactory"
+        ],
+        "table": "books",
+        "fillable": [
+          "title",
+          "slug",
+          "author",
+          "isbn",
+          "created_at",
+          "updated_at"
+        ],
+        "relations": {},
+        "accessors": [
+          "getDisplayNameAttribute"
+        ],
+        "docblock": false
+      }
+    },
+    {
+      "order": 2,
+      "blob": "b71d9a3e94dc42b97d1a895ef1bb81067892e3a3",
+      "sha256": "6823caeb7d377c23fe384f39fcd6ca1fe8ec37acd33b863c35c3d50db75871ad",
+      "bytes": 516,
+      "loc": 25,
+      "content_file": "docs/كشف-Book/النسخ/b71d9a3e94dc42b97d1a895ef1bb81067892e3a3.php",
+      "first_seen": {
+        "commit": "d3117441884183d7bc233e1df8822cf977554fca",
+        "date": "2025-12-26T21:03:27+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "message": "Implement full file workflow for all Entities (Book, Video, Audio, Manuscript) using native storage, and add comprehensive tests.",
+        "repo": "zaidd"
+      },
+      "repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_at_tip": [
+        "zaidd:refs/tags/v1.0.0",
+        "zaidd:refs/tags/v1.0.1",
+        "zaidd:refs/tags/v1.0.2",
+        "zaidd:refs/tags/v1.0.3",
+        "hassan:refs/tags/v1.0.0",
+        "hassan:refs/tags/v1.0.1",
+        "hassan:refs/tags/v1.0.2",
+        "hassan:refs/tags/v1.0.3"
+      ],
+      "refs_at_tip_count": 8,
+      "refs_history": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/editor",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "zaidd:refs/pull/1/head",
+        "zaidd:refs/tags/Basics",
+        "zaidd:refs/tags/v1.0.0",
+        "zaidd:refs/tags/v1.0.1",
+        "zaidd:refs/tags/v1.0.2",
+        "zaidd:refs/tags/v1.0.3",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/editor",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies",
+        "hassan:refs/tags/Basics",
+        "hassan:refs/tags/v1.0.0",
+        "hassan:refs/tags/v1.0.1",
+        "hassan:refs/tags/v1.0.2",
+        "hassan:refs/tags/v1.0.3"
+      ],
+      "refs_history_count": 28,
+      "parent": "ddbae16e4c275c3f2168cad53ee0a6a0cb1a4672",
+      "change_type": [
+        "fillable"
+      ],
+      "change_summary": "إضافة description وcover_path وfile_path إلى $fillable (9 حقول)؛ لا تغيير في العلاقات.",
+      "diff_from_parent": {
+        "from": "ddbae16e4c275c3f2168cad53ee0a6a0cb1a4672",
+        "added_lines": 1,
+        "removed_lines": 0,
+        "unified": "diff --git a/ddbae16e4c275c3f2168cad53ee0a6a0cb1a4672 b/b71d9a3e94dc42b97d1a895ef1bb81067892e3a3\nindex ddbae16..b71d9a3 100644\n--- a/ddbae16e4c275c3f2168cad53ee0a6a0cb1a4672\n+++ b/b71d9a3e94dc42b97d1a895ef1bb81067892e3a3\n@@ -11,6 +11,7 @@ class Book extends Entity\n \n     protected $fillable = [\n         'title', 'slug', 'author', 'isbn',\n+        'description', 'cover_path', 'file_path',\n         'created_at', 'updated_at'\n     ];"
+      },
+      "facts": {
+        "extends": "Entity",
+        "traits": [
+          "HasFactory"
+        ],
+        "table": "books",
+        "fillable": [
+          "title",
+          "slug",
+          "author",
+          "isbn",
+          "description",
+          "cover_path",
+          "file_path",
+          "created_at",
+          "updated_at"
+        ],
+        "relations": {},
+        "accessors": [
+          "getDisplayNameAttribute"
+        ],
+        "docblock": false
+      }
+    },
+    {
+      "order": 3,
+      "blob": "76d3f7eb71c947e6e05b868bd4214724d76416d7",
+      "sha256": "cb23d5eab0261102072ac2d86659dfac100098fc4b5866a1325e97eff9f91111",
+      "bytes": 1267,
+      "loc": 63,
+      "content_file": "docs/كشف-Book/النسخ/76d3f7eb71c947e6e05b868bd4214724d76416d7.php",
+      "first_seen": {
+        "commit": "1aa7fa5cc542518fe6211a1d0b565c06da390114",
+        "date": "2025-12-28T18:45:26+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "message": "Implement Book Ecosystem: Authors, Publishers, Versions, and UI Updates",
+        "repo": "zaidd"
+      },
+      "repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_at_tip": [],
+      "refs_at_tip_count": 0,
+      "refs_history": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/editor",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "zaidd:refs/pull/1/head",
+        "zaidd:refs/tags/Basics",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/editor",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies",
+        "hassan:refs/tags/Basics"
+      ],
+      "refs_history_count": 20,
+      "parent": "b71d9a3e94dc42b97d1a895ef1bb81067892e3a3",
+      "change_type": [
+        "relations",
+        "other"
+      ],
+      "change_summary": "إضافة versions (hasMany Version)، authors (belongsToMany Author عبر author_book)، bookers (morphToMany Booker عبر bookable)، topics (belongsToMany Topic عبر book_topic)؛ وإعادة تنسيق $fillable سطراً لكل حقل.",
+      "diff_from_parent": {
+        "from": "b71d9a3e94dc42b97d1a895ef1bb81067892e3a3",
+        "added_lines": 41,
+        "removed_lines": 3,
+        "unified": "diff --git a/b71d9a3e94dc42b97d1a895ef1bb81067892e3a3 b/76d3f7eb71c947e6e05b868bd4214724d76416d7\nindex b71d9a3..76d3f7e 100644\n--- a/b71d9a3e94dc42b97d1a895ef1bb81067892e3a3\n+++ b/76d3f7eb71c947e6e05b868bd4214724d76416d7\n@@ -10,9 +10,15 @@ class Book extends Entity\n     protected $table = 'books';\n \n     protected $fillable = [\n-        'title', 'slug', 'author', 'isbn',\n-        'description', 'cover_path', 'file_path',\n-        'created_at', 'updated_at'\n+        'title',\n+        'slug',\n+        'author',\n+        'isbn',\n+        'description',\n+        'cover_path',\n+        'file_path',\n+        'created_at',\n+        'updated_at'\n     ];\n \n     /**\n@@ -22,4 +28,36 @@ class Book extends Entity\n     {\n         return \"{$this->title} - {$this->author}\";\n     }\n+\n+    /**\n+     * العلاقة مع النسخ (Versions)\n+     */\n+    public function versions()\n+    {\n+        return $this->hasMany(Version::class);\n+    }\n+\n+    /**\n+     * العلاقة مع المؤلفين (Authors)\n+     */\n+    public function authors()\n+    {\n+        return $this->belongsToMany(Author::class, 'author_book');\n+    }\n+\n+    /**\n+     * العلاقة مع المساهمين (Bookers - Polymorphic)\n+     */\n+    public function bookers()\n+    {\n+        return $this->morphToMany(Booker::class, 'bookable');\n+    }\n+\n+    /**\n+     * العلاقة مع المواضيع (Topics)\n+     */\n+    public function topics()\n+    {\n+        return $this->belongsToMany(Topic::class, 'book_topic');\n+    }\n }"
+      },
+      "facts": {
+        "extends": "Entity",
+        "traits": [
+          "HasFactory"
+        ],
+        "table": "books",
+        "fillable": [
+          "title",
+          "slug",
+          "author",
+          "isbn",
+          "description",
+          "cover_path",
+          "file_path",
+          "created_at",
+          "updated_at"
+        ],
+        "relations": {
+          "versions": "hasMany(Version)",
+          "authors": "belongsToMany(Author, author_book)",
+          "bookers": "morphToMany(Booker, bookable)",
+          "topics": "belongsToMany(Topic, book_topic)"
+        },
+        "accessors": [
+          "getDisplayNameAttribute"
+        ],
+        "docblock": false
+      }
+    },
+    {
+      "order": 4,
+      "blob": "dc590a8b84c758ebf3d03cf19ad4dc6dfdfba0c0",
+      "sha256": "3386d440e15e792ac0799aedb58fda1de4c38a7fe34abeaa8529eaf1789f4771",
+      "bytes": 1309,
+      "loc": 63,
+      "content_file": "docs/كشف-Book/النسخ/dc590a8b84c758ebf3d03cf19ad4dc6dfdfba0c0.php",
+      "first_seen": {
+        "commit": "33a791e93d0bdd7f78e0f186eca7ba9ba2b10d1d",
+        "date": "2025-12-28T19:50:36+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "message": "Generalize Media Ecosystem: Polymorphic Authors, Publishers, Versions",
+        "repo": "zaidd"
+      },
+      "repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_at_tip": [],
+      "refs_at_tip_count": 0,
+      "refs_history": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/editor",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "zaidd:refs/pull/1/head",
+        "zaidd:refs/tags/Basics",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/editor",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies",
+        "hassan:refs/tags/Basics"
+      ],
+      "refs_history_count": 20,
+      "parent": "76d3f7eb71c947e6e05b868bd4214724d76416d7",
+      "change_type": [
+        "relations"
+      ],
+      "change_summary": "تحويل versions من hasMany إلى morphMany(Version, versionable) وتحويل authors من belongsToMany إلى morphToMany(Author, authorable)؛ bookers وtopics بلا تغيير.",
+      "diff_from_parent": {
+        "from": "76d3f7eb71c947e6e05b868bd4214724d76416d7",
+        "added_lines": 4,
+        "removed_lines": 4,
+        "unified": "diff --git a/76d3f7eb71c947e6e05b868bd4214724d76416d7 b/dc590a8b84c758ebf3d03cf19ad4dc6dfdfba0c0\nindex 76d3f7e..dc590a8 100644\n--- a/76d3f7eb71c947e6e05b868bd4214724d76416d7\n+++ b/dc590a8b84c758ebf3d03cf19ad4dc6dfdfba0c0\n@@ -30,19 +30,19 @@ class Book extends Entity\n     }\n \n     /**\n-     * العلاقة مع النسخ (Versions)\n+     * العلاقة مع النسخ (Versions - Polymorphic)\n      */\n     public function versions()\n     {\n-        return $this->hasMany(Version::class);\n+        return $this->morphMany(Version::class, 'versionable');\n     }\n \n     /**\n-     * العلاقة مع المؤلفين (Authors)\n+     * العلاقة مع المؤلفين (Authors - Polymorphic)\n      */\n     public function authors()\n     {\n-        return $this->belongsToMany(Author::class, 'author_book');\n+        return $this->morphToMany(Author::class, 'authorable');\n     }\n \n     /**"
+      },
+      "facts": {
+        "extends": "Entity",
+        "traits": [
+          "HasFactory"
+        ],
+        "table": "books",
+        "fillable": [
+          "title",
+          "slug",
+          "author",
+          "isbn",
+          "description",
+          "cover_path",
+          "file_path",
+          "created_at",
+          "updated_at"
+        ],
+        "relations": {
+          "versions": "morphMany(Version, versionable)",
+          "authors": "morphToMany(Author, authorable)",
+          "bookers": "morphToMany(Booker, bookable)",
+          "topics": "belongsToMany(Topic, book_topic)"
+        },
+        "accessors": [
+          "getDisplayNameAttribute"
+        ],
+        "docblock": false
+      }
+    },
+    {
+      "order": 5,
+      "blob": "8c2643c200cc1d3cbaa6dd78362a0e6591480187",
+      "sha256": "f26289531f0489b19e3b74601641e18f8ff0ce2c48100d78d45873331b65edf7",
+      "bytes": 742,
+      "loc": 41,
+      "content_file": "docs/كشف-Book/النسخ/8c2643c200cc1d3cbaa6dd78362a0e6591480187.php",
+      "first_seen": {
+        "commit": "4b9a88733c371ed06f3a51aa0ba105a9b8870a0a",
+        "date": "2025-12-28T20:18:46+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "message": "Refactor: Move common polymorphic relations (authors, versions, bookers) to HasPolymorphicRelations trait",
+        "repo": "zaidd"
+      },
+      "repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_at_tip": [
+        "zaidd:refs/tags/Basics",
+        "hassan:refs/tags/Basics"
+      ],
+      "refs_at_tip_count": 2,
+      "refs_history": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/editor",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "zaidd:refs/pull/1/head",
+        "zaidd:refs/tags/Basics",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/editor",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies",
+        "hassan:refs/tags/Basics"
+      ],
+      "refs_history_count": 20,
+      "parent": "dc590a8b84c758ebf3d03cf19ad4dc6dfdfba0c0",
+      "change_type": [
+        "relations"
+      ],
+      "change_summary": "حذف versions وauthors وbookers من Book (نُقلت إلى HasPolymorphicRelations حسب رسالة الـcommit)؛ بقيت topics فقط.",
+      "diff_from_parent": {
+        "from": "dc590a8b84c758ebf3d03cf19ad4dc6dfdfba0c0",
+        "added_lines": 0,
+        "removed_lines": 22,
+        "unified": "diff --git a/dc590a8b84c758ebf3d03cf19ad4dc6dfdfba0c0 b/8c2643c200cc1d3cbaa6dd78362a0e6591480187\nindex dc590a8..8c2643c 100644\n--- a/dc590a8b84c758ebf3d03cf19ad4dc6dfdfba0c0\n+++ b/8c2643c200cc1d3cbaa6dd78362a0e6591480187\n@@ -29,29 +29,7 @@ class Book extends Entity\n         return \"{$this->title} - {$this->author}\";\n     }\n \n-    /**\n-     * العلاقة مع النسخ (Versions - Polymorphic)\n-     */\n-    public function versions()\n-    {\n-        return $this->morphMany(Version::class, 'versionable');\n-    }\n \n-    /**\n-     * العلاقة مع المؤلفين (Authors - Polymorphic)\n-     */\n-    public function authors()\n-    {\n-        return $this->morphToMany(Author::class, 'authorable');\n-    }\n-\n-    /**\n-     * العلاقة مع المساهمين (Bookers - Polymorphic)\n-     */\n-    public function bookers()\n-    {\n-        return $this->morphToMany(Booker::class, 'bookable');\n-    }\n \n     /**\n      * العلاقة مع المواضيع (Topics)"
+      },
+      "facts": {
+        "extends": "Entity",
+        "traits": [
+          "HasFactory"
+        ],
+        "table": "books",
+        "fillable": [
+          "title",
+          "slug",
+          "author",
+          "isbn",
+          "description",
+          "cover_path",
+          "file_path",
+          "created_at",
+          "updated_at"
+        ],
+        "relations": {
+          "topics": "belongsToMany(Topic, book_topic)"
+        },
+        "accessors": [
+          "getDisplayNameAttribute"
+        ],
+        "docblock": false
+      }
+    },
+    {
+      "order": 6,
+      "blob": "4bd3fb2256b0427e54921524c8301c64fbc8f23a",
+      "sha256": "e69daa2d96106a4db120a82773992405ff6730f98b57263f81a232c809082629",
+      "bytes": 1019,
+      "loc": 50,
+      "content_file": "docs/كشف-Book/النسخ/4bd3fb2256b0427e54921524c8301c64fbc8f23a.php",
+      "first_seen": {
+        "commit": "1df7060ba1a7df75d215c6312effbf5d157f2fe6",
+        "date": "2025-12-29T23:02:35+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "message": "feat: implement BookContentService, cross-DB relationships, and cascade deletion",
+        "repo": "zaidd"
+      },
+      "repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_at_tip": [
+        "zaidd:refs/heads/editor",
+        "hassan:refs/heads/editor"
+      ],
+      "refs_at_tip_count": 2,
+      "refs_history": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/editor",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "zaidd:refs/pull/1/head",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/editor",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies"
+      ],
+      "refs_history_count": 18,
+      "parent": "8c2643c200cc1d3cbaa6dd78362a0e6591480187",
+      "change_type": [
+        "use",
+        "relations"
+      ],
+      "change_summary": "إضافة use MongoDB\\Laravel\\Eloquent\\HybridRelations إلى traits، وإضافة children (hasMany BookChild عبر book_id/id)؛ topics باقٍ.",
+      "diff_from_parent": {
+        "from": "8c2643c200cc1d3cbaa6dd78362a0e6591480187",
+        "added_lines": 10,
+        "removed_lines": 1,
+        "unified": "diff --git a/8c2643c200cc1d3cbaa6dd78362a0e6591480187 b/4bd3fb2256b0427e54921524c8301c64fbc8f23a\nindex 8c2643c..4bd3fb2 100644\n--- a/8c2643c200cc1d3cbaa6dd78362a0e6591480187\n+++ b/4bd3fb2256b0427e54921524c8301c64fbc8f23a\n@@ -3,10 +3,11 @@\n namespace App\\Models;\n \n use Illuminate\\Database\\Eloquent\\Factories\\HasFactory;\n+use MongoDB\\Laravel\\Eloquent\\HybridRelations;\n \n class Book extends Entity\n {\n-    use HasFactory;\n+    use HasFactory, HybridRelations;\n     protected $table = 'books';\n \n     protected $fillable = [\n@@ -31,6 +32,14 @@ class Book extends Entity\n \n \n \n+    /**\n+     * العلاقة مع المحتوى في MongoDB (فصول، أجزاء، إلخ)\n+     */\n+    public function children()\n+    {\n+        return $this->hasMany(BookChild::class, 'book_id', 'id');\n+    }\n+\n     /**\n      * العلاقة مع المواضيع (Topics)\n      */"
+      },
+      "facts": {
+        "extends": "Entity",
+        "traits": [
+          "HasFactory",
+          "HybridRelations"
+        ],
+        "table": "books",
+        "fillable": [
+          "title",
+          "slug",
+          "author",
+          "isbn",
+          "description",
+          "cover_path",
+          "file_path",
+          "created_at",
+          "updated_at"
+        ],
+        "relations": {
+          "children": "hasMany(BookChild, book_id, id)",
+          "topics": "belongsToMany(Topic, book_topic)"
+        },
+        "accessors": [
+          "getDisplayNameAttribute"
+        ],
+        "docblock": false
+      }
+    },
+    {
+      "order": 7,
+      "blob": "e2b43a6b2b90f907133ae191efe74a01c6b96266",
+      "sha256": "a5557bc811d9ee353caa16e095fa113576bd558a90333e59a708123b4244c26b",
+      "bytes": 1427,
+      "loc": 63,
+      "content_file": "docs/كشف-Book/النسخ/e2b43a6b2b90f907133ae191efe74a01c6b96266.php",
+      "first_seen": {
+        "commit": "6d387f5d61c3990ed984fb55a223b64808c173d9",
+        "date": "2026-01-12T17:02:26+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "message": "Refactor: Core Services Standardization and Model Cleanup",
+        "repo": "zaidd"
+      },
+      "repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_at_tip": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies"
+      ],
+      "refs_at_tip_count": 14,
+      "refs_history": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "zaidd:refs/pull/1/head",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies"
+      ],
+      "refs_history_count": 16,
+      "parent": "4bd3fb2256b0427e54921524c8301c64fbc8f23a",
+      "change_type": [
+        "docblock"
+      ],
+      "change_summary": "إضافة docblock كامل فوق الصنف (11 @property + @property-read display_name)؛ لا تغيير وظيفي.",
+      "diff_from_parent": {
+        "from": "4bd3fb2256b0427e54921524c8301c64fbc8f23a",
+        "added_lines": 13,
+        "removed_lines": 0,
+        "unified": "diff --git a/4bd3fb2256b0427e54921524c8301c64fbc8f23a b/e2b43a6b2b90f907133ae191efe74a01c6b96266\nindex 4bd3fb2..e2b43a6 100644\n--- a/4bd3fb2256b0427e54921524c8301c64fbc8f23a\n+++ b/e2b43a6b2b90f907133ae191efe74a01c6b96266\n@@ -5,6 +5,19 @@ namespace App\\Models;\n use Illuminate\\Database\\Eloquent\\Factories\\HasFactory;\n use MongoDB\\Laravel\\Eloquent\\HybridRelations;\n \n+/**\n+ * @property string $id\n+ * @property string $title\n+ * @property string $slug\n+ * @property string $author\n+ * @property string|null $isbn\n+ * @property string|null $description\n+ * @property string|null $cover_path\n+ * @property string|null $file_path\n+ * @property \\Illuminate\\Support\\Carbon|null $created_at\n+ * @property \\Illuminate\\Support\\Carbon|null $updated_at\n+ * @property-read string $display_name\n+ */\n class Book extends Entity\n {\n     use HasFactory, HybridRelations;"
+      },
+      "facts": {
+        "extends": "Entity",
+        "traits": [
+          "HasFactory",
+          "HybridRelations"
+        ],
+        "table": "books",
+        "fillable": [
+          "title",
+          "slug",
+          "author",
+          "isbn",
+          "description",
+          "cover_path",
+          "file_path",
+          "created_at",
+          "updated_at"
+        ],
+        "relations": {
+          "children": "hasMany(BookChild, book_id, id)",
+          "topics": "belongsToMany(Topic, book_topic)"
+        },
+        "accessors": [
+          "getDisplayNameAttribute"
+        ],
+        "docblock": true
+      }
+    },
+    {
+      "order": 8,
+      "blob": "854a3109d3f81dbaffc2bdc636a1b14751a09ab3",
+      "sha256": "acb069419a5d5b1548cd96f86e3e1275dcfeb5dd828c4ba63f135cd331ef2f40",
+      "bytes": 1148,
+      "loc": 52,
+      "content_file": "docs/كشف-Book/النسخ/854a3109d3f81dbaffc2bdc636a1b14751a09ab3.php",
+      "first_seen": {
+        "commit": "ddf0011267482f68a8d81c7326939c00fa554008",
+        "date": "2026-09-30T01:33:02+03:00",
+        "author": "Hassan-Razhei",
+        "email": "hsnm774330213@gmail.com",
+        "message": "feat(models): link core entities to ContentNode and make SlugHelper cross-db compatible",
+        "repo": "zaidd"
+      },
+      "repos": [
+        "zaidd",
+        "hassan",
+        "postgre"
+      ],
+      "refs_at_tip": [
+        "zaidd:refs/pull/1/head",
+        "hassan:refs/heads/EntityPostgre",
+        "postgre:refs/heads/EntityAuth",
+        "postgre:refs/heads/entity-storage",
+        "postgre:refs/pull/1/head"
+      ],
+      "refs_at_tip_count": 5,
+      "refs_history": [
+        "zaidd:refs/pull/1/head",
+        "hassan:refs/heads/EntityPostgre",
+        "postgre:refs/heads/EntityAISDK",
+        "postgre:refs/heads/EntityAdapter",
+        "postgre:refs/heads/EntityAuth",
+        "postgre:refs/heads/EntityFront",
+        "postgre:refs/heads/EntityRefactor",
+        "postgre:refs/heads/entity-storage",
+        "postgre:refs/heads/main",
+        "postgre:refs/pull/1/head"
+      ],
+      "refs_history_count": 10,
+      "parent": "e2b43a6b2b90f907133ae191efe74a01c6b96266",
+      "change_type": [
+        "use",
+        "relations"
+      ],
+      "change_summary": "حذف use HybridRelations من traits وحذف children()؛ بقيت HasFactory وtopics والـdocblock.",
+      "diff_from_parent": {
+        "from": "e2b43a6b2b90f907133ae191efe74a01c6b96266",
+        "added_lines": 1,
+        "removed_lines": 12,
+        "unified": "diff --git a/e2b43a6b2b90f907133ae191efe74a01c6b96266 b/854a3109d3f81dbaffc2bdc636a1b14751a09ab3\nindex e2b43a6..854a310 100644\n--- a/e2b43a6b2b90f907133ae191efe74a01c6b96266\n+++ b/854a3109d3f81dbaffc2bdc636a1b14751a09ab3\n@@ -3,7 +3,6 @@\n namespace App\\Models;\n \n use Illuminate\\Database\\Eloquent\\Factories\\HasFactory;\n-use MongoDB\\Laravel\\Eloquent\\HybridRelations;\n \n /**\n  * @property string $id\n@@ -20,7 +19,7 @@ use MongoDB\\Laravel\\Eloquent\\HybridRelations;\n  */\n class Book extends Entity\n {\n-    use HasFactory, HybridRelations;\n+    use HasFactory;\n     protected $table = 'books';\n \n     protected $fillable = [\n@@ -43,16 +42,6 @@ class Book extends Entity\n         return \"{$this->title} - {$this->author}\";\n     }\n \n-\n-\n-    /**\n-     * العلاقة مع المحتوى في MongoDB (فصول، أجزاء، إلخ)\n-     */\n-    public function children()\n-    {\n-        return $this->hasMany(BookChild::class, 'book_id', 'id');\n-    }\n-\n     /**\n      * العلاقة مع المواضيع (Topics)\n      */"
+      },
+      "facts": {
+        "extends": "Entity",
+        "traits": [
+          "HasFactory"
+        ],
+        "table": "books",
+        "fillable": [
+          "title",
+          "slug",
+          "author",
+          "isbn",
+          "description",
+          "cover_path",
+          "file_path",
+          "created_at",
+          "updated_at"
+        ],
+        "relations": {
+          "topics": "belongsToMany(Topic, book_topic)"
+        },
+        "accessors": [
+          "getDisplayNameAttribute"
+        ],
+        "docblock": true
+      }
+    },
+    {
+      "order": 9,
+      "blob": "00f386cdbd6fca9f47e2e2326d411854073c7f22",
+      "sha256": "be791edb78c73b94bf7e3012c7aa4df417b40bdf13826c59ee155e08a9ac18a9",
+      "bytes": 1166,
+      "loc": 53,
+      "content_file": "docs/كشف-Book/النسخ/00f386cdbd6fca9f47e2e2326d411854073c7f22.php",
+      "first_seen": {
+        "commit": "91af14faaad6caa183c4d961498eac4874b0f13f",
+        "date": "2026-10-13T01:42:40+03:00",
+        "author": "Hassan-Razhei",
+        "email": "a@sr1",
+        "message": "feat(dashboard): إضافة حالات دورة الحياة وترقيم الخادم وتحديث البذور",
+        "repo": "postgre"
+      },
+      "repos": [
+        "postgre"
+      ],
+      "refs_at_tip": [
+        "postgre:refs/heads/EntityAISDK",
+        "postgre:refs/heads/EntityAdapter",
+        "postgre:refs/heads/EntityFront",
+        "postgre:refs/heads/EntityRefactor",
+        "postgre:refs/heads/main"
+      ],
+      "refs_at_tip_count": 5,
+      "refs_history": [
+        "postgre:refs/heads/EntityAISDK",
+        "postgre:refs/heads/EntityAdapter",
+        "postgre:refs/heads/EntityFront",
+        "postgre:refs/heads/EntityRefactor",
+        "postgre:refs/heads/main"
+      ],
+      "refs_history_count": 5,
+      "parent": "854a3109d3f81dbaffc2bdc636a1b14751a09ab3",
+      "change_type": [
+        "fillable"
+      ],
+      "change_summary": "إضافة status إلى $fillable بعد isbn (10 حقول)؛ الـdocblock لم يُحدَّث ولم يذكر status.",
+      "diff_from_parent": {
+        "from": "854a3109d3f81dbaffc2bdc636a1b14751a09ab3",
+        "added_lines": 1,
+        "removed_lines": 0,
+        "unified": "diff --git a/854a3109d3f81dbaffc2bdc636a1b14751a09ab3 b/00f386cdbd6fca9f47e2e2326d411854073c7f22\nindex 854a310..00f386c 100644\n--- a/854a3109d3f81dbaffc2bdc636a1b14751a09ab3\n+++ b/00f386cdbd6fca9f47e2e2326d411854073c7f22\n@@ -27,6 +27,7 @@ class Book extends Entity\n         'slug',\n         'author',\n         'isbn',\n+        'status',\n         'description',\n         'cover_path',\n         'file_path',"
+      },
+      "facts": {
+        "extends": "Entity",
+        "traits": [
+          "HasFactory"
+        ],
+        "table": "books",
+        "fillable": [
+          "title",
+          "slug",
+          "author",
+          "isbn",
+          "status",
+          "description",
+          "cover_path",
+          "file_path",
+          "created_at",
+          "updated_at"
+        ],
+        "relations": {
+          "topics": "belongsToMany(Topic, book_topic)"
+        },
+        "accessors": [
+          "getDisplayNameAttribute"
+        ],
+        "docblock": true
+      }
+    }
+  ]
+}

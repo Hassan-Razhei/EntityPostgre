@@ -1,0 +1,1456 @@
+{
+ "path": "app/Models/Entity.php",
+ "method": "مصفوفة مستقلة مبنية من النسخ الحرفية الإحدى عشرة؛ الصفوف 61 عضواً ذرياً، منها 55 صالحاً و6 محذوف/مستبدل. الحضور الصالح = الصيغة المعتمدة فقط.",
+ "base_version": "V11",
+ "base": {
+  "version": "V11",
+  "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+  "loc": 179,
+  "valid_present": 55,
+  "total_valid": 55,
+  "pct_valid": 100.0,
+  "raw_present": 55,
+  "total_raw": 61,
+  "pct_raw": 90.2,
+  "selection_rule": "الأعلى اكتمالاً بالصيغة الصالحة، لا الأحدث."
+ },
+ "completeness": {
+  "V01": {
+   "valid_present": 24,
+   "total_valid": 55,
+   "pct_valid": 43.6,
+   "raw_present": 28,
+   "total_raw": 61,
+   "pct_raw": 45.9,
+   "blob": "597eb2993a31cb02c2634ae731a11576d81b3fc6",
+   "loc": 92
+  },
+  "V02": {
+   "valid_present": 27,
+   "total_valid": 55,
+   "pct_valid": 49.1,
+   "raw_present": 32,
+   "total_raw": 61,
+   "pct_raw": 52.5,
+   "blob": "a5678fe0ab911ed666dd041094e2181c537cc98f",
+   "loc": 94
+  },
+  "V03": {
+   "valid_present": 28,
+   "total_valid": 55,
+   "pct_valid": 50.9,
+   "raw_present": 33,
+   "total_raw": 61,
+   "pct_raw": 54.1,
+   "blob": "a669731ce7f825538bd18d0e78da290f806cf1f4",
+   "loc": 92
+  },
+  "V04": {
+   "valid_present": 30,
+   "total_valid": 55,
+   "pct_valid": 54.5,
+   "raw_present": 35,
+   "total_raw": 61,
+   "pct_raw": 57.4,
+   "blob": "e45a828b145b0589c009c590a8a05b3cec946f80",
+   "loc": 99
+  },
+  "V05": {
+   "valid_present": 42,
+   "total_valid": 55,
+   "pct_valid": 76.4,
+   "raw_present": 44,
+   "total_raw": 61,
+   "pct_raw": 72.1,
+   "blob": "622f0d369324acaab636afaac0717a739baddec6",
+   "loc": 110
+  },
+  "V06": {
+   "valid_present": 44,
+   "total_valid": 55,
+   "pct_valid": 80.0,
+   "raw_present": 46,
+   "total_raw": 61,
+   "pct_raw": 75.4,
+   "blob": "475ee36438ea3a795ea48d45fa5cf39188cc73cb",
+   "loc": 112
+  },
+  "V07": {
+   "valid_present": 46,
+   "total_valid": 55,
+   "pct_valid": 83.6,
+   "raw_present": 48,
+   "total_raw": 61,
+   "pct_raw": 78.7,
+   "blob": "730ca9bf268815027139e5b783606481d9a232ef",
+   "loc": 114
+  },
+  "V08": {
+   "valid_present": 47,
+   "total_valid": 55,
+   "pct_valid": 85.5,
+   "raw_present": 48,
+   "total_raw": 61,
+   "pct_raw": 78.7,
+   "blob": "f39cd9d9d0426cc6f18970507dfbe0f898823980",
+   "loc": 114
+  },
+  "V09": {
+   "valid_present": 51,
+   "total_valid": 55,
+   "pct_valid": 92.7,
+   "raw_present": 52,
+   "total_raw": 61,
+   "pct_raw": 85.2,
+   "blob": "1f191704e3359f39e8df319bea22c0a574d54296",
+   "loc": 138
+  },
+  "V10": {
+   "valid_present": 53,
+   "total_valid": 55,
+   "pct_valid": 96.4,
+   "raw_present": 54,
+   "total_raw": 61,
+   "pct_raw": 88.5,
+   "blob": "4c1d893d4911e6110c17a5d25dc8d58956d30c1a",
+   "loc": 166
+  },
+  "V11": {
+   "valid_present": 55,
+   "total_valid": 55,
+   "pct_valid": 100.0,
+   "raw_present": 55,
+   "total_raw": 61,
+   "pct_raw": 90.2,
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "loc": 179
+  }
+ },
+ "totals": {
+  "raw": 61,
+  "valid": 55,
+  "invalid": 6
+ },
+ "additions": [],
+ "additions_count": 0,
+ "additions_note": "0 مضاف: V11 يحوي كل الأعضاء الصالحة الـ55؛ لم يوجد عضو صالح مفقود.",
+ "conflicts": [
+  {
+   "id": "C1",
+   "topic": "hook التسجيل: boot()+parent::boot() مقابل booted()",
+   "forms": [
+    {
+     "form": "protected static function boot() + parent::boot()",
+     "versions": [
+      "V01",
+      "V02"
+     ],
+     "lines": {
+      "V01": "26-41",
+      "V02": "26-35"
+     }
+    },
+    {
+     "form": "protected static function booted() بلا parent",
+     "versions": [
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10",
+      "V11"
+     ],
+     "lines": {
+      "V03": "26",
+      "V11": "41"
+     }
+    }
+   ],
+   "chosen": "booted()",
+   "basis": [
+    "ج: الأحدث V11",
+    "ب: 9 مقابل 2",
+    "أ: الوثيقة صامتة عن نمط الـhook؛ لا تعارض"
+   ],
+   "justification": "booted() هو النمط المعتمد في Laravel 12 (المثبّت v12.74.0) ويؤدي الغرض نفسه دون استدعاء parent::boot() اليدوي؛ وهو الأعلى تكراراً والأحدث، ولا تنص الوثيقة على خلافه."
+  },
+  {
+   "id": "C2",
+   "topic": "شرط saving: الفراغ فقط مقابل الفراغ أو تغيّر العنوان",
+   "forms": [
+    {
+     "form": "if (empty($entity->slug))",
+     "versions": [
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+     ],
+     "lines": {
+      "V03": "29",
+      "V10": "44"
+     }
+    },
+    {
+     "form": "if (empty($entity->slug) || $entity->isDirty('title'))",
+     "versions": [
+      "V02",
+      "V11"
+     ],
+     "lines": {
+      "V02": "31",
+      "V11": "45"
+     }
+    }
+   ],
+   "chosen": "empty($entity->slug) || $entity->isDirty('title')",
+   "basis": [
+    "أ: الوثيقة تفرض slug فريداً غير فارغ لكل أصل (سطر 299 و342 و420 و481) وتتوقع تغيّر المعرّف مع حفظ القديم في جدول المعرفات (سطر 1218)",
+    "ج: الأحدث V11",
+    "ب: التكرار الظاهر 8 مقابل 2 لكنه تكرار سلالة واحدة"
+   ],
+   "justification": "V03 أدخل شرط الفراغ فقط، ثم ورثته V04–V10 دون مراجعة (سلالة واحدة)، بينما V02 وV11 قراران مستقلان بالصيغة الأوسع؛ فالوزن الفعلي 2 مقابل 1 لا 8 مقابل 2. وV11 يعيد الصيغة عمداً مع ضمان التفرّد. الوثيقة تشترط slug فريداً وتسمح بتغيّره مع تسجيل القديم (old_identifier)، فلا تمنع إعادة التوليد."
+  },
+  {
+   "id": "C3",
+   "topic": "مصدر الـslug: Str::slug مقابل SlugHelper::generate",
+   "forms": [
+    {
+     "form": "Str::slug($entity->title)",
+     "versions": [
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07"
+     ],
+     "lines": {
+      "V02": "32",
+      "V07": "45"
+     }
+    },
+    {
+     "form": "\\App\\Helpers\\SlugHelper::generate($entity->title)",
+     "versions": [
+      "V08",
+      "V09",
+      "V10",
+      "V11"
+     ],
+     "lines": {
+      "V08": "45",
+      "V11": "46"
+     }
+    }
+   ],
+   "chosen": "SlugHelper::generate()",
+   "basis": [
+    "أ: الوثيقة تفترض تطبيع النص العربي (ADR-008، سطر 2543) وعناوين عربية",
+    "ج: الأحدث V11",
+    "ب: 4 مقابل 6 لكن الست كلها قبل التحول"
+   ],
+   "justification": "Str::slug يفقد الحروف العربية أو ينتج slug فارغاً، وSlugHelper أُضيف في V08 تحديداً لدعم العربية والتوافق عبر قواعد البيانات (رسالة الالتزام). كل نسخ Str::slug سابقة للتحول ولم تُراجَع بعده، فالتكرار 6 ليس معارضة لاحقة. الوثيقة تشترط تطبيعاً عربياً، فيرجّح SlugHelper."
+  },
+  {
+   "id": "C4",
+   "topic": "مفاتيح الإحصاءات: views_count/favourites_count/average_rating نشطة مقابل معطّلة",
+   "forms": [
+    {
+     "form": "مفاتيح نشطة داخل المصفوفة",
+     "versions": [
+      "V01",
+      "V02",
+      "V03",
+      "V04"
+     ],
+     "lines": {
+      "V01": "81-85",
+      "V04": "88-92"
+     }
+    },
+    {
+     "form": "مفاتيح معلّقة بـ// داخل المصفوفة",
+     "versions": [
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10",
+      "V11"
+     ],
+     "lines": {
+      "V05": "99-103",
+      "V11": "168-172"
+     }
+    }
+   ],
+   "chosen": "معطّلة (معلّقة) وليست نشطة",
+   "basis": [
+    "ب: 7 مقابل 4",
+    "ج: الأحدث V11",
+    "أ: أعمدة views_count قائمة في مخطط الأصول (سطر 321 و397 و458 و527) لكن الوثيقة لا تفرض استدعاءها من النموذج"
+   ],
+   "justification": "العلاقات views() وfavourites() أُزيلت نهائياً من HasPolymorphicRelations في الالتزام 80741be8 (R4 §2.4)، فإبقاء المفاتيح نشطة يرمي BadMethodCallException. تعطيلها يحفظ شكل الإخراج دون كسر، وهو الأكثر تكراراً والأحدث. وجود العمود في قاعدة البيانات لا يعني وجود العلاقة في النموذج."
+  },
+  {
+   "id": "C5",
+   "topic": "$appends: عضوان مقابل أربعة",
+   "forms": [
+    {
+     "form": "['type', 'formatted_serial_number']",
+     "versions": [
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09"
+     ],
+     "lines": {
+      "V04": "46",
+      "V09": "85"
+     }
+    },
+    {
+     "form": "['type', 'formatted_serial_number', 'cover_url', 'file_url']",
+     "versions": [
+      "V10",
+      "V11"
+     ],
+     "lines": {
+      "V10": "85",
+      "V11": "98"
+     }
+    }
+   ],
+   "chosen": "الأربعة",
+   "basis": [
+    "ج: الأحدث V11",
+    "أ: مخطط الأصول يضم cover_path وfile_path (سطر 312-313)",
+    "ب: 6 مقابل 2 لكن الإضافة متأخرة وقصدية"
+   ],
+   "justification": "V10 أضاف الـaccessors وضمّهما إلى $appends عمداً لتكامل الوسائط، والوثيقة تعرّف cover_path وfile_path لكي تُشتق منهما الروابط. الصيغة الرباعية تشمل الصيغة الثنائية ولا تحذف منها شيئاً، فهي توسعة لا تعارض."
+  },
+  {
+   "id": "C6",
+   "topic": "nodes()/children()/deleting وcover_url/file_url (V09+ وV10+)",
+   "forms": [
+    {
+     "form": "غائبة",
+     "versions": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08"
+     ],
+     "lines": {}
+    },
+    {
+     "form": "حاضرة",
+     "versions": [
+      "V09",
+      "V10",
+      "V11"
+     ],
+     "lines": {
+      "V09": "61-72",
+      "V10": "61-72",
+      "V11": "71-85"
+     }
+    }
+   ],
+   "chosen": "حاضرة",
+   "basis": [
+    "أ: ADR-007 (سطر 2526-2527) يفرض مراقب دورة حياة وحذفاً تسلسلياً لعقد المحتوى، وADR-011 (سطر 2589-2594) يحكم الحذف الناعم الشجري",
+    "ج: الأحدث V11"
+   ],
+   "justification": "الوثيقة تربط content_nodes بالأصل عبر uuidMorphs (سطر 872-873) وتفرض حذفاً تسلسلياً للعقد عند حذف الأصل؛ nodes() وdeleting هما التطبيق المباشر. children() اسم مستعار للتوافق الخلفي، وcover_url/file_url مدعومان بعمودي cover_path/file_path. لا سبب لاستبعادها."
+  }
+ ],
+ "removed": [
+  {
+   "member": "method:boot",
+   "versions": [
+    "V01",
+    "V02"
+   ],
+   "evidence": {
+    "V01": 26,
+    "V02": 26
+   },
+   "replacement": "method:booted (V11:41)",
+   "reason": "نمط Laravel 12؛ استُبدل في V03"
+  },
+  {
+   "member": "behavior:saving-empty-only",
+   "versions": [
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07",
+    "V08",
+    "V09",
+    "V10"
+   ],
+   "evidence": {
+    "V03": 29,
+    "V10": 44
+   },
+   "replacement": "behavior:saving-empty-or-dirty (V11:45)",
+   "reason": "V11 يعيد التوليد عند تغيّر العنوان"
+  },
+  {
+   "member": "behavior:str-slug",
+   "versions": [
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07"
+   ],
+   "evidence": {
+    "V02": 32,
+    "V07": 45
+   },
+   "replacement": "behavior:slughelper (V11:46)",
+   "reason": "دعم العربية/cross-db؛ استُبدل في V08"
+  },
+  {
+   "member": "stat(active):views_count",
+   "versions": [
+    "V01",
+    "V02",
+    "V03",
+    "V04"
+   ],
+   "evidence": {
+    "V01": 81,
+    "V04": 88
+   },
+   "replacement": "stat(disabled):views_count (V11:168)",
+   "reason": "views() أُزيلت من السمة"
+  },
+  {
+   "member": "stat(active):favourites_count",
+   "versions": [
+    "V01",
+    "V02",
+    "V03",
+    "V04"
+   ],
+   "evidence": {
+    "V01": 82,
+    "V04": 89
+   },
+   "replacement": "stat(disabled):favourites_count (V11:169)",
+   "reason": "favourites() أُزيلت من السمة"
+  },
+  {
+   "member": "stat(active):average_rating",
+   "versions": [
+    "V01",
+    "V02",
+    "V03",
+    "V04"
+   ],
+   "evidence": {
+    "V01": 85,
+    "V04": 92
+   },
+   "replacement": "stat(disabled):average_rating (V11:172)",
+   "reason": "يعتمد reviews() المفقودة"
+  }
+ ],
+ "replaced": [
+  {
+   "member": "method:boot",
+   "versions": [
+    "V01",
+    "V02"
+   ],
+   "evidence": {
+    "V01": 26,
+    "V02": 26
+   },
+   "replacement": "method:booted (V11:41)",
+   "reason": "نمط Laravel 12؛ استُبدل في V03"
+  },
+  {
+   "member": "behavior:saving-empty-only",
+   "versions": [
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07",
+    "V08",
+    "V09",
+    "V10"
+   ],
+   "evidence": {
+    "V03": 29,
+    "V10": 44
+   },
+   "replacement": "behavior:saving-empty-or-dirty (V11:45)",
+   "reason": "V11 يعيد التوليد عند تغيّر العنوان"
+  },
+  {
+   "member": "behavior:str-slug",
+   "versions": [
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07"
+   ],
+   "evidence": {
+    "V02": 32,
+    "V07": 45
+   },
+   "replacement": "behavior:slughelper (V11:46)",
+   "reason": "دعم العربية/cross-db؛ استُبدل في V08"
+  },
+  {
+   "member": "stat(active):views_count",
+   "versions": [
+    "V01",
+    "V02",
+    "V03",
+    "V04"
+   ],
+   "evidence": {
+    "V01": 81,
+    "V04": 88
+   },
+   "replacement": "stat(disabled):views_count (V11:168)",
+   "reason": "views() أُزيلت من السمة"
+  },
+  {
+   "member": "stat(active):favourites_count",
+   "versions": [
+    "V01",
+    "V02",
+    "V03",
+    "V04"
+   ],
+   "evidence": {
+    "V01": 82,
+    "V04": 89
+   },
+   "replacement": "stat(disabled):favourites_count (V11:169)",
+   "reason": "favourites() أُزيلت من السمة"
+  },
+  {
+   "member": "stat(active):average_rating",
+   "versions": [
+    "V01",
+    "V02",
+    "V03",
+    "V04"
+   ],
+   "evidence": {
+    "V01": 85,
+    "V04": 92
+   },
+   "replacement": "stat(disabled):average_rating (V11:172)",
+   "reason": "يعتمد reviews() المفقودة"
+  }
+ ],
+ "removed_or_replaced": [
+  {
+   "member": "method:boot",
+   "versions": [
+    "V01",
+    "V02"
+   ],
+   "evidence": {
+    "V01": 26,
+    "V02": 26
+   },
+   "replacement": "method:booted (V11:41)",
+   "reason": "نمط Laravel 12؛ استُبدل في V03"
+  },
+  {
+   "member": "behavior:saving-empty-only",
+   "versions": [
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07",
+    "V08",
+    "V09",
+    "V10"
+   ],
+   "evidence": {
+    "V03": 29,
+    "V10": 44
+   },
+   "replacement": "behavior:saving-empty-or-dirty (V11:45)",
+   "reason": "V11 يعيد التوليد عند تغيّر العنوان"
+  },
+  {
+   "member": "behavior:str-slug",
+   "versions": [
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06",
+    "V07"
+   ],
+   "evidence": {
+    "V02": 32,
+    "V07": 45
+   },
+   "replacement": "behavior:slughelper (V11:46)",
+   "reason": "دعم العربية/cross-db؛ استُبدل في V08"
+  },
+  {
+   "member": "stat(active):views_count",
+   "versions": [
+    "V01",
+    "V02",
+    "V03",
+    "V04"
+   ],
+   "evidence": {
+    "V01": 81,
+    "V04": 88
+   },
+   "replacement": "stat(disabled):views_count (V11:168)",
+   "reason": "views() أُزيلت من السمة"
+  },
+  {
+   "member": "stat(active):favourites_count",
+   "versions": [
+    "V01",
+    "V02",
+    "V03",
+    "V04"
+   ],
+   "evidence": {
+    "V01": 82,
+    "V04": 89
+   },
+   "replacement": "stat(disabled):favourites_count (V11:169)",
+   "reason": "favourites() أُزيلت من السمة"
+  },
+  {
+   "member": "stat(active):average_rating",
+   "versions": [
+    "V01",
+    "V02",
+    "V03",
+    "V04"
+   ],
+   "evidence": {
+    "V01": 85,
+    "V04": 92
+   },
+   "replacement": "stat(disabled):average_rating (V11:172)",
+   "reason": "يعتمد reviews() المفقودة"
+  }
+ ],
+ "removed_count": 6,
+ "replaced_count": 6,
+ "removed_without_replacement_count": 0,
+ "members": [
+  {
+   "member": "import:App\\Traits\\HasCommonScopes",
+   "ideal_lines": [
+    5,
+    5
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    5,
+    5
+   ]
+  },
+  {
+   "member": "import:App\\Traits\\HasPolymorphicRelations",
+   "ideal_lines": [
+    12,
+    12
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    12,
+    12
+   ]
+  },
+  {
+   "member": "import:Illuminate\\Database\\Eloquent\\Concerns\\HasUuids",
+   "ideal_lines": [
+    6,
+    6
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    6,
+    6
+   ]
+  },
+  {
+   "member": "import:Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
+   "ideal_lines": [
+    7,
+    7
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    7,
+    7
+   ]
+  },
+  {
+   "member": "import:Illuminate\\Database\\Eloquent\\Model",
+   "ideal_lines": [
+    8,
+    8
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    8,
+    8
+   ]
+  },
+  {
+   "member": "import:Illuminate\\Database\\Eloquent\\SoftDeletes",
+   "ideal_lines": [
+    9,
+    9
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    9,
+    9
+   ]
+  },
+  {
+   "member": "import:Illuminate\\Support\\Facades\\Cache",
+   "ideal_lines": [
+    10,
+    10
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    10,
+    10
+   ]
+  },
+  {
+   "member": "import:Illuminate\\Support\\Str",
+   "ideal_lines": [
+    11,
+    11
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    11,
+    11
+   ]
+  },
+  {
+   "member": "trait:HasFactory",
+   "ideal_lines": [
+    31,
+    31
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    31,
+    31
+   ]
+  },
+  {
+   "member": "trait:SoftDeletes",
+   "ideal_lines": [
+    31,
+    31
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    31,
+    31
+   ]
+  },
+  {
+   "member": "trait:HasPolymorphicRelations",
+   "ideal_lines": [
+    31,
+    31
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    31,
+    31
+   ]
+  },
+  {
+   "member": "trait:HasCommonScopes",
+   "ideal_lines": [
+    31,
+    31
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    31,
+    31
+   ]
+  },
+  {
+   "member": "trait:HasUuids",
+   "ideal_lines": [
+    31,
+    31
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    31,
+    31
+   ]
+  },
+  {
+   "member": "prop:$fillable",
+   "ideal_lines": [
+    37,
+    37
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    37,
+    37
+   ]
+  },
+  {
+   "member": "prop:$dates",
+   "ideal_lines": [
+    39,
+    39
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    39,
+    39
+   ]
+  },
+  {
+   "member": "prop:$appends",
+   "ideal_lines": [
+    98,
+    98
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    98,
+    98
+   ]
+  },
+  {
+   "member": "method:booted",
+   "ideal_lines": [
+    41,
+    69
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    41,
+    69
+   ]
+  },
+  {
+   "member": "method:nodes",
+   "ideal_lines": [
+    71,
+    77
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    71,
+    77
+   ]
+  },
+  {
+   "member": "method:children",
+   "ideal_lines": [
+    79,
+    85
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    79,
+    85
+   ]
+  },
+  {
+   "member": "method:getRouteKeyName",
+   "ideal_lines": [
+    87,
+    93
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    87,
+    93
+   ]
+  },
+  {
+   "member": "method:getTypeAttribute",
+   "ideal_lines": [
+    100,
+    103
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    100,
+    103
+   ]
+  },
+  {
+   "member": "method:getFormattedSerialNumberAttribute",
+   "ideal_lines": [
+    105,
+    108
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    105,
+    108
+   ]
+  },
+  {
+   "member": "method:getCoverUrlAttribute",
+   "ideal_lines": [
+    110,
+    122
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    110,
+    122
+   ]
+  },
+  {
+   "member": "method:getFileUrlAttribute",
+   "ideal_lines": [
+    124,
+    136
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    124,
+    136
+   ]
+  },
+  {
+   "member": "method:getCached",
+   "ideal_lines": [
+    138,
+    145
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    138,
+    145
+   ]
+  },
+  {
+   "member": "method:getCachedWithRelations",
+   "ideal_lines": [
+    147,
+    157
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    147,
+    157
+   ]
+  },
+  {
+   "member": "method:getCachedStats",
+   "ideal_lines": [
+    159,
+    178
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    159,
+    178
+   ]
+  },
+  {
+   "member": "hook:saving",
+   "ideal_lines": [
+    43,
+    60
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    43,
+    60
+   ]
+  },
+  {
+   "member": "hook:deleting",
+   "ideal_lines": [
+    62,
+    68
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    62,
+    68
+   ]
+  },
+  {
+   "member": "behavior:saving-empty-or-dirty",
+   "ideal_lines": [
+    45,
+    45
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    45,
+    45
+   ]
+  },
+  {
+   "member": "behavior:slughelper",
+   "ideal_lines": [
+    46,
+    46
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    46,
+    46
+   ]
+  },
+  {
+   "member": "behavior:uuid-fallback",
+   "ideal_lines": [
+    46,
+    46
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    46,
+    46
+   ]
+  },
+  {
+   "member": "behavior:uniqueness-loop",
+   "ideal_lines": [
+    48,
+    56
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    48,
+    56
+   ]
+  },
+  {
+   "member": "behavior:cascade-nodes",
+   "ideal_lines": [
+    64,
+    66
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    64,
+    66
+   ]
+  },
+  {
+   "member": "stat(active):comments_count",
+   "ideal_lines": [
+    170,
+    170
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    170,
+    170
+   ]
+  },
+  {
+   "member": "stat(active):reviews_count",
+   "ideal_lines": [
+    171,
+    171
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    171,
+    171
+   ]
+  },
+  {
+   "member": "stat(active):tags_count",
+   "ideal_lines": [
+    173,
+    173
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    173,
+    173
+   ]
+  },
+  {
+   "member": "stat(active):categories_count",
+   "ideal_lines": [
+    174,
+    174
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    174,
+    174
+   ]
+  },
+  {
+   "member": "stat(active):last_activity",
+   "ideal_lines": [
+    175,
+    175
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    175,
+    175
+   ]
+  },
+  {
+   "member": "stat(disabled):views_count",
+   "ideal_lines": [
+    168,
+    168
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    168,
+    168
+   ]
+  },
+  {
+   "member": "stat(disabled):favourites_count",
+   "ideal_lines": [
+    169,
+    169
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    169,
+    169
+   ]
+  },
+  {
+   "member": "stat(disabled):average_rating",
+   "ideal_lines": [
+    172,
+    172
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    172,
+    172
+   ]
+  },
+  {
+   "member": "doc:$id",
+   "ideal_lines": [
+    15,
+    15
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    15,
+    15
+   ]
+  },
+  {
+   "member": "doc:$title",
+   "ideal_lines": [
+    16,
+    16
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    16,
+    16
+   ]
+  },
+  {
+   "member": "doc:$slug",
+   "ideal_lines": [
+    17,
+    17
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    17,
+    17
+   ]
+  },
+  {
+   "member": "doc:$serial_number",
+   "ideal_lines": [
+    18,
+    18
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    18,
+    18
+   ]
+  },
+  {
+   "member": "doc:$created_at",
+   "ideal_lines": [
+    19,
+    19
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    19,
+    19
+   ]
+  },
+  {
+   "member": "doc:$updated_at",
+   "ideal_lines": [
+    20,
+    20
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    20,
+    20
+   ]
+  },
+  {
+   "member": "doc:$deleted_at",
+   "ideal_lines": [
+    21,
+    21
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    21,
+    21
+   ]
+  },
+  {
+   "member": "doc:$file_path",
+   "ideal_lines": [
+    22,
+    22
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    22,
+    22
+   ]
+  },
+  {
+   "member": "doc:$duration",
+   "ideal_lines": [
+    23,
+    23
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    23,
+    23
+   ]
+  },
+  {
+   "member": "doc:$type",
+   "ideal_lines": [
+    24,
+    24
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    24,
+    24
+   ]
+  },
+  {
+   "member": "doc:$formatted_serial_number",
+   "ideal_lines": [
+    25,
+    25
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    25,
+    25
+   ]
+  },
+  {
+   "member": "doc:@mixin Eloquent Builder",
+   "ideal_lines": [
+    26,
+    26
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    26,
+    26
+   ]
+  },
+  {
+   "member": "doc:@mixin Query Builder",
+   "ideal_lines": [
+    27,
+    27
+   ],
+   "status": "أساسي",
+   "version": "V11",
+   "blob": "0ad16f6200d89b4ccbc8568e76e48fc9e90103de",
+   "evidence_lines_in_source": [
+    27,
+    27
+   ]
+  }
+ ],
+ "verification": {
+  "php_l": "No syntax errors detected",
+  "sha256": "450f0960f55f82513e6c2c07caa034e9179987e26e549e8ff80dc3cb128a9d77",
+  "lines": 179,
+  "all_lines_literally_sourced": true,
+  "unsourced_lines": 0,
+  "source_table_rows": 55,
+  "members_in_file": 55,
+  "rows_equal_members": true
+ }
+}
