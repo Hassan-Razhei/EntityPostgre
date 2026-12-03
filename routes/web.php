@@ -2,11 +2,14 @@
 
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\Api\AiHealthController;
+use App\Http\Controllers\Api\AiMetricsController;
 use App\Http\Controllers\Api\SegmentController;
+use App\Http\Controllers\Api\StudioLockController;
 use App\Http\Controllers\AudioController;
-use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\BookContentController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\BookerController;
@@ -30,6 +33,9 @@ use App\Http\Controllers\TagController;
 use App\Http\Controllers\TopicController;
 use App\Http\Controllers\UnifiedEditorController;
 use App\Http\Controllers\VideoController;
+use App\Models\Audio;
+use App\Models\Video;
+use EntityAi\Http\Controllers\AiChatController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -101,6 +107,10 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('segments', [SegmentController::class, 'store'])->name('segments.store');
             Route::put('segments/{id}', [SegmentController::class, 'update'])->name('segments.update');
             Route::delete('segments/{id}', [SegmentController::class, 'destroy'])->name('segments.destroy');
+
+            Route::post('studio/locks', [StudioLockController::class, 'acquire'])->name('studio.locks.acquire');
+            Route::post('studio/locks/{nodeId}/heartbeat', [StudioLockController::class, 'heartbeat'])->name('studio.locks.heartbeat');
+            Route::delete('studio/locks/{nodeId}', [StudioLockController::class, 'release'])->name('studio.locks.release');
         });
 
         Route::get('/editor-test', [EditorTestController::class, 'index'])->name('editor.test');
@@ -108,12 +118,12 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // AI Assistant Streaming & Conversations
     Route::prefix('api/ai')->name('api.ai.')->group(function () {
-        Route::post('stream', [\EntityAi\Http\Controllers\AiChatController::class, 'stream'])->name('stream');
-        Route::post('approvals/resume', [\EntityAi\Http\Controllers\AiChatController::class, 'resumeApprovals'])->name('approvals.resume');
-        Route::get('admin/metrics', \App\Http\Controllers\Api\AiMetricsController::class)->name('admin.metrics');
-        Route::get('health', \App\Http\Controllers\Api\AiHealthController::class)->name('health');
-        Route::get('conversations', [\EntityAi\Http\Controllers\AiChatController::class, 'conversations'])->name('conversations.index');
-        Route::get('conversations/{conversationId}/messages', [\EntityAi\Http\Controllers\AiChatController::class, 'messages'])->name('conversations.messages');
+        Route::post('stream', [AiChatController::class, 'stream'])->name('stream');
+        Route::post('approvals/resume', [AiChatController::class, 'resumeApprovals'])->name('approvals.resume');
+        Route::get('admin/metrics', AiMetricsController::class)->name('admin.metrics');
+        Route::get('health', AiHealthController::class)->name('health');
+        Route::get('conversations', [AiChatController::class, 'conversations'])->name('conversations.index');
+        Route::get('conversations/{conversationId}/messages', [AiChatController::class, 'messages'])->name('conversations.messages');
     });
 
     /*
@@ -226,21 +236,21 @@ Route::get('/reader/{type}/{slug}/{childId?}', [ReaderController::class, 'show']
     ->name('reader.show');
 
 Route::get('/dev/editor', function () {
-    return \Inertia\Inertia::render('Technologies/Editor/Sandbox');
+    return Inertia\Inertia::render('Technologies/Editor/Sandbox');
 })->name('dev.editor');
 
 Route::get('/dev/player/{type}/{slug}', function ($type, $slug) {
     $modelClass = match ($type) {
-        'audio' => \App\Models\Audio::class,
-        'video' => \App\Models\Video::class,
+        'audio' => Audio::class,
+        'video' => Video::class,
         default => abort(404, 'Media type not found'),
     };
 
     $media = $modelClass::where('slug', $slug)->with(['authors', 'versions.publisher'])->firstOrFail();
 
-    return \Inertia\Inertia::render('Technologies/Player/Sandbox', [
+    return Inertia\Inertia::render('Technologies/Player/Sandbox', [
         'media' => $media,
-        'type' => $type
+        'type' => $type,
     ]);
 })->name('dev.player');
 
