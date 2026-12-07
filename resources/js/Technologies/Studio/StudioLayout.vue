@@ -9,6 +9,7 @@ import VersionHistoryPanel from './Components/VersionHistoryPanel.vue'
 import { useStudioContentProcess } from './Composables/useStudioContentProcess'
 import { useStudioLock, resolveStudioLockNodeId } from './Composables/useStudioLock'
 import { useVersionSummaries } from './Composables/useVersionSummaries'
+import { useEditorSave } from '../Editor/Composables/useEditorSave'
 import { useEditorStore } from '../Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
 import { History, Play } from 'lucide-vue-next'
@@ -31,6 +32,9 @@ const props = defineProps({
 
 const store = useEditorStore()
 const mediaStore = useMediaStore()
+
+// الحفظ التلقائي يبدأ من صفحة الاستوديو فقط، لا من محرر Sandbox أو صفحات الاختبار.
+useEditorSave({ autoStart: true })
 
 const {
     acquire: acquireStudioLock,

@@ -5,6 +5,9 @@ import { useEditorSave } from '../useEditorSave'
 const { storeMock } = vi.hoisted(() => ({
     storeMock: {
         hasUnsavedChanges: false,
+        isSaving: false,
+        currentContentNode: { id: '11111111-1111-4111-8111-111111111111' },
+        currentEntity: { slug: 'book-one' },
         save: vi.fn(),
     },
 }))
@@ -16,20 +19,27 @@ vi.mock('@/Technologies/Store/EditorStore', () => ({
 let wrapper
 let editorSave
 
-beforeEach(() => {
-    vi.useFakeTimers()
-
-    storeMock.hasUnsavedChanges = false
-    storeMock.save.mockReset()
-    storeMock.save.mockResolvedValue(true)
-
+const mountEditorSave = (options = {}) => {
     wrapper = mount({
         setup() {
-            editorSave = useEditorSave()
+            editorSave = useEditorSave(options)
 
             return () => null
         },
     })
+}
+
+beforeEach(() => {
+    vi.useFakeTimers()
+
+    storeMock.hasUnsavedChanges = false
+    storeMock.isSaving = false
+    storeMock.currentContentNode = { id: '11111111-1111-4111-8111-111111111111' }
+    storeMock.currentEntity = { slug: 'book-one' }
+    storeMock.save.mockReset()
+    storeMock.save.mockResolvedValue(true)
+
+    mountEditorSave()
 })
 
 afterEach(() => {
@@ -54,5 +64,52 @@ describe('useEditorSave save modes', () => {
 
         expect(storeMock.save).toHaveBeenCalledTimes(1)
         expect(storeMock.save).toHaveBeenCalledWith({ mode: 'autosave', silent: true })
+    })
+
+    it('starts auto-save on mount when autoStart is enabled', () => {
+        wrapper.unmount()
+
+        mountEditorSave({ autoStart: true })
+        storeMock.hasUnsavedChanges = true
+        vi.advanceTimersByTime(30000)
+
+        expect(storeMock.save).toHaveBeenCalledTimes(1)
+        expect(storeMock.save).toHaveBeenCalledWith({ mode: 'autosave', silent: true })
+    })
+
+    it('does not auto-save while a save is already in progress', () => {
+        storeMock.hasUnsavedChanges = true
+        storeMock.isSaving = true
+
+        editorSave.startAutoSave()
+        vi.advanceTimersByTime(30000)
+
+        expect(storeMock.save).not.toHaveBeenCalled()
+    })
+
+    it('does not auto-save before a document is loaded', () => {
+        storeMock.hasUnsavedChanges = true
+        storeMock.currentContentNode = null
+
+        editorSave.startAutoSave()
+        vi.advanceTimersByTime(30000)
+
+        expect(storeMock.save).not.toHaveBeenCalled()
+
+        storeMock.currentContentNode = { id: '11111111-1111-4111-8111-111111111111' }
+        storeMock.currentEntity = null
+        vi.advanceTimersByTime(30000)
+
+        expect(storeMock.save).not.toHaveBeenCalled()
+    })
+
+    it('stops the auto-save interval', () => {
+        storeMock.hasUnsavedChanges = true
+
+        editorSave.startAutoSave()
+        editorSave.stopAutoSave()
+        vi.advanceTimersByTime(30000)
+
+        expect(storeMock.save).not.toHaveBeenCalled()
     })
 })
