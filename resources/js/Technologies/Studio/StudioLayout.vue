@@ -4,7 +4,9 @@ import SplitPane from './Layouts/SplitPane.vue'
 import ReferencePane from './Panes/ReferencePane.vue'
 import EditorPane from './Panes/EditorPane.vue'
 import StudioAddButton from './Components/StudioAddButton.vue'
+import StudioLockStatus from './Components/StudioLockStatus.vue'
 import { useStudioContentProcess } from './Composables/useStudioContentProcess'
+import { useStudioLock, resolveStudioLockNodeId } from './Composables/useStudioLock'
 import { useEditorStore } from '../Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
 import { Play } from 'lucide-vue-next'
@@ -25,6 +27,80 @@ const props = defineProps({
 
 const store = useEditorStore()
 const mediaStore = useMediaStore()
+
+const {
+    acquire: acquireStudioLock,
+    release: releaseStudioLock,
+    stopHeartbeat: stopStudioLockHeartbeat,
+    nodeId: lockedNodeId,
+} = useStudioLock()
+
+const localFullView = ref(props.isFullView)
+
+watch(() => props.isFullView, (value) => {
+    localFullView.value = value
+})
+
+// Follows the loaded document, so local navigation switches the lock too.
+const lockNodeId = computed(() => resolveStudioLockNodeId({
+    isFullView: localFullView.value,
+    currentContentNodeId: store.currentContentNode?.id,
+    contentNodeId: props.contentNode?.id,
+    legacyContentNodeId: props._legacy?.contentNode?.id,
+    activeChildId: props.activeChildId,
+}))
+
+let lockSyncQueue = Promise.resolve()
+let requestedLockNodeId
+let isStudioUnmounted = false
+
+/**
+ * Serializes lock transitions so the previous lock is always released before
+ * the next node is acquired, and stale transitions are skipped.
+ */
+const syncStudioLock = (targetNodeId) => {
+    if (isStudioUnmounted || targetNodeId === requestedLockNodeId) {
+        return
+    }
+
+    requestedLockNodeId = targetNodeId
+
+    lockSyncQueue = lockSyncQueue
+        .then(async () => {
+            if (isStudioUnmounted || lockNodeId.value !== targetNodeId) {
+                return
+            }
+
+            if (!targetNodeId) {
+                await releaseStudioLock()
+
+                return
+            }
+
+            if (lockedNodeId.value === targetNodeId) {
+                return
+            }
+
+            await releaseStudioLock()
+
+            if (isStudioUnmounted || lockNodeId.value !== targetNodeId) {
+                return
+            }
+
+            await acquireStudioLock(targetNodeId)
+        })
+        .catch(() => {
+            // Lock failures are surfaced through StudioLockStatus; keep the queue usable.
+        })
+}
+
+watch(lockNodeId, (newNodeId, oldNodeId) => {
+    if (newNodeId === oldNodeId) {
+        return
+    }
+
+    syncStudioLock(newNodeId)
+})
 
 const isPlayerDocked = ref(true)
 
@@ -67,6 +143,10 @@ onMounted(() => {
             mediaStore.requestSeek(props._legacy.contentNode.start_time);
         }
     }
+
+    // Step 3: Lock the active node once its document is loaded
+    syncStudioLock(lockNodeId.value)
+
     // TEST HELPER: Global visibility for Dusk (Expose always for now to avoid timing issues)
     window.MediaStore = mediaStore;
     window.EditorStore = store;
@@ -79,6 +159,9 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+    isStudioUnmounted = true;
+    releaseStudioLock();
+    stopStudioLockHeartbeat();
     window.removeEventListener('keydown', handleGlobalKeydown);
 })
 
@@ -137,6 +220,8 @@ const navigateToFull = () => {
     // OPTIMIZATION: Client-Side Switch to Full View
     // We now use props.fullContent which is always the full aggregation source!
     console.log('[StudioLayout] Client-side switch to Full View');
+
+    localFullView.value = true
 
     // 1. Load Full Document from the stable source
     store.loadDocument(props.entity, { id: 'full', title: 'كامل المحتوى', content: props.fullContent }, [], {});
@@ -250,6 +335,9 @@ const navigateToNode = (node) => {
     // If the node has content available, we switch locally!
     if (node.content !== undefined || node.html_content !== undefined) {
         console.log('[StudioLayout] Client-side switch to node:', node.title);
+
+        // Leaving full view locally lets the selected node own the lock.
+        localFullView.value = false
         
         // 1. Load into Store
         const content = node.content !== undefined ? node.content : (node.html_content || '');
@@ -359,6 +447,8 @@ const handleInsertNode = ({ type, title, time }) => {
                     {{ props.entity.code }}
                 </span>
             </div>
+
+            <StudioLockStatus />
 
             <!-- Step 3: Studio Add Button (Always Visible in Studio) -->
             <StudioAddButton 
