@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { allowedVisualMap, isAllowedContentNodeType } from '@/Technologies/Studio/Composables/visualMapGuard'
 
 export const useEditorStore = defineStore('editor', () => {
     // State
@@ -238,12 +239,24 @@ export const useEditorStore = defineStore('editor', () => {
     }
 
     const insertNode = (type, title, metadata = {}) => {
-        if (!editor.value) return
+        if (!editor.value) return false
 
-        const visualMap = resourceData.value?.visual_map || {}
-        const config = visualMap[type] || { tag: 'h4', behavior: 'container' }
-        const tag = config.tag || 'h4'
-        const level = parseInt(tag.replace('h', '')) || 4
+        if (!isAllowedContentNodeType(type)) {
+            return false
+        }
+
+        const visualMap = allowedVisualMap(resourceData.value?.visual_map)
+        const config = visualMap[type]
+
+        if (!config || typeof config.tag !== 'string') {
+            return false
+        }
+
+        const level = parseInt(config.tag.replace('h', ''), 10)
+
+        if (!Number.isInteger(level)) {
+            return false
+        }
 
         if (config.behavior === 'container') {
             // 1. Container Behavior (Standard Heading)
@@ -255,6 +268,8 @@ export const useEditorStore = defineStore('editor', () => {
                 level
             })
         }
+
+        return true
     }
 
     return {
