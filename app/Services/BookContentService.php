@@ -52,7 +52,7 @@ class BookContentService
     {
         return $book->nodes()
             ->orderBy('order')
-            ->get(['id', 'parent_id', 'type', 'title', 'order']);
+            ->get(['id', 'parent_id', 'type', 'title', 'order', 'depth', 'is_leaf', 'path']);
     }
 
     /**

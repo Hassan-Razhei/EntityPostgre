@@ -6,12 +6,12 @@
         selectedId === item.id ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-900 dark:text-amber-400 border border-amber-200/50 dark:border-amber-700/50 shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-700/50 text-slate-600 dark:text-slate-400',
         isOpen ? 'mb-1' : ''
       ]"
-      :style="{ paddingRight: (level * 16 + 12) + 'px' }"
+      :style="{ paddingRight: (displayDepth * 16 + 12) + 'px' }"
       @click="handleClick"
     >
       <!-- Indentation Line for children -->
       <div
-        v-if="level > 0"
+        v-if="displayDepth > 0"
         class="absolute right-4 top-0 bottom-0 w-px bg-slate-200/50 dark:bg-slate-700/50"
       />
 
@@ -114,6 +114,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import Draggable from 'vuedraggable';
 import axios from 'axios';
 import { contentNodeLabel } from '@/types/nodeTypeLabels';
+import { nodeDepth, nodeIsLeaf } from '@/types/treeDisplay';
 
 const props = defineProps({
     item: Object,
@@ -134,11 +135,14 @@ const { toggleExpand, isExpanded } = inject('sidebarContext');
 // Helper to get open state
 const isOpen = computed(() => isExpanded(props.item.id));
 
+// Display depth comes from the backend; level is only a fallback.
+const displayDepth = computed(() => nodeDepth(props.item, props.level));
+
 // Children Logic for Sorting
 const localChildren = ref([]);
 
 const headingClasses = computed(() => {
-    switch (props.level) {
+    switch (displayDepth.value) {
         case 0: return 'font-extrabold text-slate-900 dark:text-slate-100 text-base';
         case 1: return 'font-bold text-slate-800 dark:text-slate-200 text-sm';
         case 2: return 'font-semibold text-slate-700 dark:text-slate-300 text-sm';
@@ -160,7 +164,7 @@ watch(() => props.allItems, () => {
     localChildren.value = computeChildren();
 }, { immediate: true });
 
-const hasChildren = computed(() => localChildren.value.length > 0);
+const hasChildren = computed(() => !nodeIsLeaf(props.item, localChildren.value.length));
 
 const handleClick = (e) => {
     if (hasChildren.value) {

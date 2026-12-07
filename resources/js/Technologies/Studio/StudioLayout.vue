@@ -268,7 +268,10 @@ const availableNodes = computed(() => {
             title: c.title || `مقطع #${c.order || '?'}`,
             start: c.start_time !== undefined ? c.start_time : (c.start !== undefined ? c.start : (c.metadata?.start_time !== undefined ? c.metadata.start_time : undefined)),
             content: c.content ?? c.content_html ?? c.plain_text ?? '',
-            html_content: c.html_content ?? c.content_html ?? c.content ?? ''
+            html_content: c.html_content ?? c.content_html ?? c.content ?? '',
+            depth: c.depth,
+            is_leaf: c.is_leaf,
+            path: c.path
         }))
     } else if (props._legacy && props._legacy.hierarchy) {
         propNodes = props._legacy.hierarchy.map(c => ({
@@ -277,7 +280,10 @@ const availableNodes = computed(() => {
             title: c.title || 'بدون عنوان',
             start: c.start_time !== undefined ? c.start_time : (c.start !== undefined ? c.start : (c.metadata?.start_time !== undefined ? c.metadata.start_time : undefined)),
             content: c.content ?? c.content_html ?? c.plain_text ?? '',
-            html_content: c.html_content ?? c.content_html ?? c.content ?? ''
+            html_content: c.html_content ?? c.content_html ?? c.content ?? '',
+            depth: c.depth,
+            is_leaf: c.is_leaf,
+            path: c.path
         }))
     }
 

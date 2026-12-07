@@ -368,7 +368,7 @@ const rootItems = computed(() => {
         );
     }
     return hierarchy.value
-        .filter(item => !item.parent_id)
+        .filter(item => Number.isInteger(item.depth) ? item.depth === 0 : !item.parent_id)
         .sort((a, b) => (a.order || 0) - (b.order || 0));
 });
 

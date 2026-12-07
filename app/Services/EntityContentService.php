@@ -168,7 +168,7 @@ class EntityContentService
     public function getHierarchy(Entity $entity, ?int $limit = null): Collection
     {
         $query = $entity->nodes()
-            ->select(['id', 'title', 'slug', 'type', 'order', 'parent_id', 'metadata', 'content_html']);
+            ->select(['id', 'title', 'slug', 'type', 'order', 'parent_id', 'metadata', 'content_html', 'depth', 'is_leaf', 'path']);
 
         if (in_array(class_basename($entity), ['Audio', 'Video'])) {
             $query->reorder()->orderByRaw("(metadata->>'start_time')::float NULLS LAST")->orderBy('order', 'asc');
