@@ -10,6 +10,7 @@ use App\Services\Studio\StudioLockService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -348,7 +349,9 @@ class StudioSaveIntegrationTest extends TestCase
     #[Test]
     public function it_restores_a_version_through_node_save_service_and_updates_stats_and_hash(): void
     {
-        $user = User::factory()->editor()->create();
+        $user = User::factory()->editor()->create([
+            'email' => 'restore-version-'.Str::uuid().'@example.test',
+        ]);
         $book = Book::factory()->create();
         $node = ContentNode::factory()->create([
             'entity_type' => 'book',
@@ -402,13 +405,16 @@ class StudioSaveIntegrationTest extends TestCase
         $previousUpdatedAt = now()->subDay()->startOfSecond();
         DB::table('content_nodes')->where('id', $node->id)->update(['updated_at' => $previousUpdatedAt]);
 
+        $lock = (new StudioLockService)->acquire($node->id, $user->id);
+
         $response = $this->actingAs($user)->postJson(
             route('studio.restore', [
                 'type' => 'book',
                 'slug' => $book->slug,
                 'childId' => $node->id,
                 'versionIndex' => 0,
-            ])
+            ]),
+            ['lock_token' => $lock['lock_token']]
         );
 
         $response->assertOk()->assertJson(['message' => 'تم استرجاع النسخة بنجاح']);
@@ -427,7 +433,9 @@ class StudioSaveIntegrationTest extends TestCase
     #[Test]
     public function it_restores_a_book_child_version_through_node_save_service_and_updates_stats(): void
     {
-        $user = User::factory()->editor()->create();
+        $user = User::factory()->editor()->create([
+            'email' => 'restore-book-child-'.Str::uuid().'@example.test',
+        ]);
         $book = Book::factory()->create();
         $node = ContentNode::factory()->create([
             'entity_type' => 'book',
@@ -463,8 +471,11 @@ class StudioSaveIntegrationTest extends TestCase
         $previousUpdatedAt = now()->subDay()->startOfSecond();
         DB::table('content_nodes')->where('id', $node->id)->update(['updated_at' => $previousUpdatedAt]);
 
+        $lock = (new StudioLockService)->acquire($node->id, $user->id);
+
         $response = $this->actingAs($user)->postJson(
-            route('api.book-children.restore', [$node->id, 0])
+            route('api.book-children.restore', [$node->id, 0]),
+            ['lock_token' => $lock['lock_token']]
         );
 
         $response->assertOk()->assertJson(['message' => 'Restored']);

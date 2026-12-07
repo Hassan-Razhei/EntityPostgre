@@ -150,6 +150,10 @@ class BookContentController extends Controller
 
     public function restoreVersion(Request $request, $id, $version = null): JsonResponse
     {
+        $validated = $request->validate([
+            'lock_token' => 'nullable|string|max:100',
+        ]);
+
         $child = ContentNode::find($id);
         if (! $child) {
             return response()->json(['message' => 'Not Found'], 404);
@@ -161,13 +165,18 @@ class BookContentController extends Controller
         if (isset($versions[$versionIndex])) {
             $targetVersion = $versions[$versionIndex];
 
-            $this->nodeSaveService->save(
-                $child,
-                ['content_json' => $targetVersion['content_json'] ?? null],
-                null,
-                NodeSaveService::SAVE_MODE_AUTOSAVE,
-                $request->user()?->id,
-            );
+            try {
+                $this->nodeSaveService->save(
+                    $child,
+                    ['content_json' => $targetVersion['content_json'] ?? null],
+                    $validated['lock_token'] ?? null,
+                    NodeSaveService::SAVE_MODE_AUTOSAVE,
+                    $request->user()?->id,
+                    true,
+                );
+            } catch (StudioLockConflictException $exception) {
+                return $this->lockConflictResponse($exception);
+            }
 
             return response()->json(['message' => 'Restored']);
         }

@@ -331,6 +331,7 @@ export interface FullViewSaveResponse {
 | --- | --- | --- |
 | قفل محجوز لمستخدم آخر، أو رمز غير مطابق، أو قفل منتهٍ عند النبضة أو الحفظ | `423` | `StudioLockConflict` مع `code = lock_conflict` |
 | حفظ عقدة واحدة دون `lock_token` في المرحلة E | `423` | `StudioLockConflict` مع `code = lock_conflict` |
+| استرجاع نسخة دون `lock_token` نشط مطابق للعقدة | `423` | `StudioLockConflict` مع `code = lock_conflict` |
 | `lock_token` في العرض الكامل دون `lock_node_id` | `422` | `LockNodeError` مع `code = lock_node_required` |
 | تمرير `lock_token` مع `lock_node_id` لا ينتمي إلى الأصل | `422` | `LockNodeError` مع `code = lock_node_mismatch` |
 | حمولة غير صالحة (حقل ناقص أو نوع خاطئ أو تجاوز الحد) | `422` | `{ "message": string, "errors": Record<string, string[]> }` |
@@ -367,6 +368,12 @@ export interface LockNodeError {
 - في المرحلة E يصبح `lock_token` **إلزامياً لحفظ العقدة الواحدة**: `/studio/{type}/{slug}/{childId}/save` و`/api/book-children/{id}/save`. أي حفظ مفرد بلا رمز يُرفض بـ `423`.
 - **استثناء موثق:** حفظ العرض الكامل `/studio/{type}/{slug}/full/save` يبقى مسموحاً بلا `lock_token` في E، لأنه لا يوجد بعد قفل على مستوى المستند كاملاً. إذا مُرر `lock_token` في العرض الكامل، يبقى شرط `lock_node_id` قائماً.
 - هذا العقد يجمّد الشكل الحالي في B4، ويوثّق إلزام E للحفظ المفرد.
+
+### 8.1 الاسترجاع
+
+- استرجاع النسخة (`/studio/{type}/{slug}/{childId}/restore/{versionIndex}` و`/api/book-children/{id}/restore/{version?}`) كتابة على عقدة واحدة، فيتطلب `lock_token` نشطاً مطابقاً للعقدة المستهدفة، ويُتحقق منه ذرياً داخل معاملة الحفظ نفسها.
+- أي استرجاع بلا `lock_token`، أو برمز لا يطابق قفلاً نشطاً على العقدة، يعيد `423` بالشكل الموحد `StudioLockConflict` مع `code = lock_conflict`.
+- لا ينطبق استثناء العرض الكامل هنا: الاسترجاع يستهدف عقدة واحدة دائماً ولا يوجد مسار استرجاع لعرض كامل.
 
 ---
 

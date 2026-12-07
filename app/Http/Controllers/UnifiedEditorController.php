@@ -495,6 +495,10 @@ class UnifiedEditorController extends Controller
      */
     public function restoreVersion(Request $request, string $type, string $slug, string $childId, int $versionIndex)
     {
+        $request->validate([
+            'lock_token' => 'nullable|string|max:100',
+        ]);
+
         $entityType = EntityType::tryFrom($type);
         if (! $entityType) {
             abort(404, 'Invalid entity type');
@@ -527,13 +531,18 @@ class UnifiedEditorController extends Controller
             $payload['plain_text'] = $targetVersion['plain_text'];
         }
 
-        $result = $this->nodeSaveService->save(
-            $node,
-            $payload,
-            null,
-            NodeSaveService::SAVE_MODE_AUTOSAVE,
-            $request->user()?->id,
-        );
+        try {
+            $result = $this->nodeSaveService->save(
+                $node,
+                $payload,
+                $request->input('lock_token'),
+                NodeSaveService::SAVE_MODE_AUTOSAVE,
+                $request->user()?->id,
+                true,
+            );
+        } catch (StudioLockConflictException $exception) {
+            return $this->lockConflictResponse($exception);
+        }
 
         return response()->json([
             'message' => 'تم استرجاع النسخة بنجاح',

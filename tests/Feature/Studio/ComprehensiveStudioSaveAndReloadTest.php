@@ -587,7 +587,11 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
         $this->assertEquals($editedHtml, $node->content_html);
 
         // 3. Restore version index 0
-        $restoreRes = $this->postJson("/studio/book/{$book->slug}/{$node->id}/restore/0");
+        $restoreLock = (new StudioLockService)->acquire($node->id, $this->user->id);
+        $restoreRes = $this->postJson(
+            "/studio/book/{$book->slug}/{$node->id}/restore/0",
+            ['lock_token' => $restoreLock['lock_token']]
+        );
         $restoreRes->assertStatus(200)
             ->assertJson(['message' => 'تم استرجاع النسخة بنجاح']);
 
