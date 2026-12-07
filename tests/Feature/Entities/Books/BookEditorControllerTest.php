@@ -63,8 +63,12 @@ class BookEditorControllerTest extends TestCase
             'content_blocks' => [['type' => 'paragraph', 'content' => 'Damaged content']],
         ]);
 
+        $lock = (new StudioLockService)->acquire($this->child->id, $this->user->id);
+
         $response = $this->actingAs($this->user)
-            ->postJson(route('api.book-children.restore', [$this->child->id, 0]));
+            ->postJson(route('api.book-children.restore', [$this->child->id, 0]), [
+                'lock_token' => $lock['lock_token'],
+            ]);
 
         $response->assertStatus(200);
 
