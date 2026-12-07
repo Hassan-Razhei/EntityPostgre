@@ -2,22 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\StudioLockConflictException;
 use App\Models\Book;
 use App\Models\ContentNode;
 use App\Services\BookContentService;
+use App\Services\Studio\NodeSaveService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Http\JsonResponse;
 
 class BookContentController extends Controller
 {
-    protected $contentService;
-
-    public function __construct(BookContentService $contentService)
-    {
-        $this->contentService = $contentService;
-    }
+    public function __construct(
+        private BookContentService $contentService,
+        private NodeSaveService $nodeSaveService,
+    ) {}
 
     /**
      * عارض الكتاب الرئيسي
@@ -33,22 +34,22 @@ class BookContentController extends Controller
                     'title' => $child->title,
                     'type' => $child->type,
                     'content_blocks' => $child->content_blocks ?? [],
-                    'metadata' => $child->metadata ?? []
+                    'metadata' => $child->metadata ?? [],
                 ];
             }
         }
 
         return Inertia::render('Books/Reader/Index', [
             'book' => $book->only(['id', 'title', 'slug', 'author']),
-            'initialHierarchy' => $this->contentService->getHierarchy($book)->map(fn($item) => [
+            'initialHierarchy' => $this->contentService->getHierarchy($book)->map(fn ($item) => [
                 'id' => (string) $item->id,
                 'parent_id' => $item->parent_id ? (string) $item->parent_id : null,
                 'type' => $item->type,
                 'title' => $item->title,
-                'order' => $item->order
+                'order' => $item->order,
             ]),
             'initialContent' => $initialContent,
-            'childId' => $childId
+            'childId' => $childId,
         ]);
     }
 
@@ -61,35 +62,92 @@ class BookContentController extends Controller
             'content_blocks' => $child->content_blocks ?? [],
             'title' => $child->title,
             'type' => $child->type,
-            'metadata' => $child->metadata ?? []
+            'metadata' => $child->metadata ?? [],
         ]);
     }
 
     public function updateValidation(Request $request, $id): JsonResponse
     {
         $child = ContentNode::find($id);
-        if (!$child) {
+        if (! $child) {
             return response()->json(['message' => 'Not Found'], 404);
         }
 
         $validated = $request->validate([
-            'content_blocks' => 'array',
+            'content_blocks' => 'nullable|array',
+            'content_html' => 'nullable|string',
+            'plain_text' => 'nullable|string',
+            'title' => 'nullable|string|max:255',
+            'summary' => 'nullable|string|max:1000',
+            'change_summary' => 'nullable|string|max:1000',
+            'lock_token' => 'nullable|string|max:100',
+            'save_mode' => 'nullable|in:autosave,milestone',
         ]);
 
-        // Create version of current state before updating
-        $child->createVersion('Manual update from editor');
+        $payload = [];
 
-        $child->content_blocks = $validated['content_blocks'];
-        $child->is_manually_edited = true;
-        $child->save();
+        if (array_key_exists('content_blocks', $validated) && $validated['content_blocks'] !== null) {
+            $payload['content_json'] = $validated['content_blocks'];
+        }
 
-        return response()->json(['message' => 'Saved']);
+        if (array_key_exists('content_html', $validated) && $validated['content_html'] !== null) {
+            $payload['content_html'] = $validated['content_html'];
+        }
+
+        if (array_key_exists('plain_text', $validated) && $validated['plain_text'] !== null) {
+            $payload['plain_text'] = $validated['plain_text'];
+        }
+
+        $summary = $validated['summary'] ?? $validated['change_summary'] ?? null;
+        if ($summary !== null) {
+            $payload['summary'] = $summary;
+        }
+
+        $saveMode = $validated['save_mode'] ?? NodeSaveService::SAVE_MODE_AUTOSAVE;
+        $lockToken = $validated['lock_token'] ?? null;
+        $title = $validated['title'] ?? null;
+
+        try {
+            $result = DB::transaction(function () use ($child, $payload, $lockToken, $saveMode, $request, $title): array {
+                if ($title !== null) {
+                    $child->update(['title' => $title]);
+                }
+
+                return $this->nodeSaveService->save(
+                    $child,
+                    $payload,
+                    $lockToken,
+                    $saveMode,
+                    $request->user()?->id,
+                );
+            });
+        } catch (StudioLockConflictException $exception) {
+            return $this->lockConflictResponse($exception);
+        }
+
+        $response = ['message' => 'Saved'];
+
+        if ($result['revision'] !== null) {
+            $response['revision'] = $result['revision'];
+        }
+
+        return response()->json($response);
+    }
+
+    private function lockConflictResponse(StudioLockConflictException $exception): JsonResponse
+    {
+        return response()->json([
+            'message' => $exception->getMessage(),
+            'code' => 'lock_conflict',
+            'locked_by' => $exception->lockedBy,
+            'expires_at' => $exception->expiresAt,
+        ], 423);
     }
 
     public function restoreVersion(Request $request, $id, $version = null): JsonResponse
     {
         $child = ContentNode::find($id);
-        if (!$child) {
+        if (! $child) {
             return response()->json(['message' => 'Not Found'], 404);
         }
 
@@ -97,8 +155,16 @@ class BookContentController extends Controller
         $versions = $child->versions ?? [];
 
         if (isset($versions[$versionIndex])) {
-            $child->content_blocks = $versions[$versionIndex]['content_blocks'] ?? [];
-            $child->save();
+            $targetVersion = $versions[$versionIndex];
+
+            $this->nodeSaveService->save(
+                $child,
+                ['content_json' => $targetVersion['content_json'] ?? null],
+                null,
+                NodeSaveService::SAVE_MODE_AUTOSAVE,
+                $request->user()?->id,
+            );
+
             return response()->json(['message' => 'Restored']);
         }
 

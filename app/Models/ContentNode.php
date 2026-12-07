@@ -2,10 +2,17 @@
 
 namespace App\Models;
 
+use App\Helpers\SlugHelper;
+use App\Services\Studio\NodeRevisionService;
+use App\Traits\HasNodeMetadata;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -17,21 +24,25 @@ use Illuminate\Support\Str;
  * @property string $title
  * @property string $slug
  * @property int $order
+ * @property int $word_count
+ * @property int $char_count
+ * @property float $reading_time_minutes
+ * @property string|null $content_hash
  * @property string|null $content_html
  * @property string|null $plain_text
  * @property array|null $content_json
  * @property array|null $metadata
  * @property array|null $versions
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property-read Model|\Eloquent $entity
  * @property-read ContentNode|null $parent
- * @property-read \Illuminate\Database\Eloquent\Collection|ContentNode[] $children
+ * @property-read Collection|ContentNode[] $children
  */
 class ContentNode extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes, \App\Traits\HasNodeMetadata;
+    use HasFactory, HasNodeMetadata, HasUuids, SoftDeletes;
 
     protected $table = 'content_nodes';
 
@@ -44,6 +55,10 @@ class ContentNode extends Model
         'slug',
         'order',
         'content',
+        'word_count',
+        'char_count',
+        'reading_time_minutes',
+        'content_hash',
         'content_html',
         'plain_text',
         'content_json',
@@ -70,8 +85,12 @@ class ContentNode extends Model
 
     protected $casts = [
         'order' => 'integer',
+        'word_count' => 'integer',
+        'char_count' => 'integer',
+        'reading_time_minutes' => 'float',
         'content_json' => 'array',
         'metadata' => 'array',
+        'is_manually_edited' => 'boolean',
     ];
 
     protected $appends = ['_id', 'start_time', 'end_time', 'image_url', 'folio_number', 'content', 'html_content'];
@@ -82,7 +101,7 @@ class ContentNode extends Model
      */
     public function setEntityTypeAttribute($value): void
     {
-        $aliases = array_flip(\Illuminate\Database\Eloquent\Relations\Relation::morphMap());
+        $aliases = array_flip(Relation::morphMap());
 
         $this->attributes['entity_type'] = $aliases[$value] ?? $value;
     }
@@ -100,7 +119,7 @@ class ContentNode extends Model
             }
 
             if (empty($node->slug)) {
-                $node->slug = \App\Helpers\SlugHelper::generate($node->title) ?: Str::uuid()->toString();
+                $node->slug = SlugHelper::generate($node->title) ?: Str::uuid()->toString();
             }
         });
     }
@@ -177,7 +196,6 @@ class ContentNode extends Model
         $this->attributes['entity_type'] = 'manuscript';
     }
 
-
     /**
      * العقدة الأب
      */
@@ -203,29 +221,17 @@ class ContentNode extends Model
     }
 
     /**
-     * إنشاء نسخة تاريخية في جدول node_revisions (وفق الوثيقة الحاكمة 3.8).
+     * إنشاء نسخة تاريخية عبر خدمة المراجعات الموحدة (ADR-005 و3.8).
      * يحل محل حقل versions القديم الذي كان في MongoDB.
      */
     public function createVersion(string $description = 'Manual Edit'): void
     {
-        $plain = (string) ($this->plain_text ?? strip_tags((string) $this->content_html));
+        // المراجعة تُبنى من الحالة المحفوظة والمقفلة داخل الخدمة، فنثبّت أي تعديلات معلّقة أولاً.
+        if ($this->exists && $this->isDirty()) {
+            $this->save();
+        }
 
-        \Illuminate\Support\Facades\DB::table('node_revisions')->insert([
-            'id' => (string) \Illuminate\Support\Str::uuid(),
-            'node_type' => 'content_node',
-            'node_id' => $this->getKey(),
-            'version_number' => 0, // يضبطه المحفز trg_auto_version_node_revisions
-            'content_hash' => hash('sha256', $plain),
-            'title' => (string) $this->title,
-            'content_html' => $this->content_html,
-            'content_json' => $this->content_json !== null ? json_encode($this->content_json, JSON_UNESCAPED_UNICODE) : null,
-            'plain_text' => $this->plain_text,
-            'word_count' => (int) ($this->word_count ?? 0),
-            'char_count' => (int) ($this->char_count ?? 0),
-            'change_summary' => $description,
-            'created_by' => auth()->id(),
-            'created_at' => now(),
-        ]);
+        app(NodeRevisionService::class)->createMilestone($this, $description, auth()->id());
     }
 
     /**
@@ -233,7 +239,7 @@ class ContentNode extends Model
      */
     public function getVersionsAttribute(): ?array
     {
-        $rows = \Illuminate\Support\Facades\DB::table('node_revisions')
+        $rows = DB::table('node_revisions')
             ->where('node_id', $this->getKey())
             ->where('node_type', 'content_node')
             ->orderBy('version_number')
@@ -244,14 +250,14 @@ class ContentNode extends Model
         }
 
         return $rows->map(fn ($r) => [
-                'content_html' => $r->content_html,
-                'content_json' => $r->content_json !== null ? json_decode($r->content_json, true) : null,
-                'content_blocks' => $r->content_json !== null ? json_decode($r->content_json, true) : [],
-                'metadata' => null,
-                'created_at' => $r->created_at,
-                'description' => $r->change_summary,
-                'version_number' => $r->version_number,
-            ])
+            'content_html' => $r->content_html,
+            'content_json' => $r->content_json !== null ? json_decode($r->content_json, true) : null,
+            'content_blocks' => $r->content_json !== null ? json_decode($r->content_json, true) : [],
+            'metadata' => null,
+            'created_at' => $r->created_at,
+            'description' => $r->change_summary,
+            'version_number' => $r->version_number,
+        ])
             ->all();
     }
 
@@ -280,6 +286,7 @@ class ContentNode extends Model
         if ($key === '_id') {
             $key = 'id';
         }
+
         return parent::setAttribute($key, $value);
     }
 
@@ -288,6 +295,7 @@ class ContentNode extends Model
         if ($key === '_id') {
             return (string) parent::getAttribute('id');
         }
+
         return parent::getAttribute($key);
     }
 
@@ -341,5 +349,3 @@ class ContentNode extends Model
         $this->content_json = $value;
     }
 }
-
-

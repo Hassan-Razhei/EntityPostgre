@@ -3,7 +3,6 @@
 namespace Tests\Feature\Entities\Books;
 
 use App\Models\Book;
-use App\Models\ContentNode;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -14,7 +13,9 @@ class BookEditorControllerTest extends TestCase
     use RefreshDatabase;
 
     protected $user;
+
     protected $book;
+
     protected $child;
 
     protected function setUp(): void
@@ -25,7 +26,7 @@ class BookEditorControllerTest extends TestCase
         $this->child = $this->book->nodes()->create([
             'title' => 'Initial Chapter',
             'type' => 'chapter',
-            'content_json' => [['type' => 'paragraph', 'content' => 'Old content']]
+            'content_json' => [['type' => 'paragraph', 'content' => 'Old content']],
         ]);
     }
 
@@ -36,7 +37,8 @@ class BookEditorControllerTest extends TestCase
 
         $response = $this->actingAs($this->user)
             ->postJson(route('api.book-children.save', $this->child->id), [
-                'content_blocks' => $newContent
+                'content_blocks' => $newContent,
+                'save_mode' => 'milestone',
             ]);
 
         $response->assertStatus(200);
@@ -55,7 +57,7 @@ class BookEditorControllerTest extends TestCase
         $oldContent = $this->child->content_blocks;
 
         $this->child->update([
-            'content_blocks' => [['type' => 'paragraph', 'content' => 'Damaged content']]
+            'content_blocks' => [['type' => 'paragraph', 'content' => 'Damaged content']],
         ]);
 
         $response = $this->actingAs($this->user)

@@ -2,29 +2,28 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\EntityType;
 use App\Enums\ContentNodeType;
+use App\Enums\EntityType;
+use App\Exceptions\StudioLockConflictException;
 use App\Models\Book;
-use App\Models\Audio;
-use App\Models\Video;
-use App\Models\Manuscript;
-use App\Models\Entity;
 use App\Models\ContentNode;
+use App\Models\Entity;
+use App\Models\Manuscript;
 use App\Services\EntityContentService;
+use App\Services\Studio\NodeSaveService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class UnifiedEditorController extends Controller
 {
-    protected $contentService;
-
-    public function __construct(EntityContentService $contentService)
-    {
-        $this->contentService = $contentService;
-    }
+    public function __construct(
+        private EntityContentService $contentService,
+        private NodeSaveService $nodeSaveService,
+    ) {}
 
     /**
      * المسار الموحد للمحرر: /studio/{type}/{slug}/{childId?}
@@ -33,14 +32,14 @@ class UnifiedEditorController extends Controller
     public function show(string $type, string $slug, ?string $childId = null)
     {
         $entityType = EntityType::tryFrom($type);
-        if (!$entityType) {
+        if (! $entityType) {
             abort(404, 'Invalid entity type');
         }
 
         // 1. Resolve Parent Entity
         $parentEntity = $this->resolveParentEntity($entityType, $slug);
 
-        if (!$parentEntity) {
+        if (! $parentEntity) {
             abort(404, 'Parent resource not found');
         }
 
@@ -54,11 +53,11 @@ class UnifiedEditorController extends Controller
             if (Str::isUuid($childId)) {
                 $node = $parentEntity->nodes()->where('id', $childId)->first();
             }
-            if (!$node) {
+            if (! $node) {
                 $node = $parentEntity->nodes()->where('slug', $childId)->first();
             }
 
-            if (!$node) {
+            if (! $node) {
                 abort(404, 'Specific content node not found');
             }
 
@@ -82,7 +81,7 @@ class UnifiedEditorController extends Controller
 
         // Load children directly from PostgreSQL relation (chronologically sorted for media)
         if (in_array($entityType, [EntityType::AUDIO, EntityType::VIDEO])) {
-            $entity->load(['children' => fn($q) => $q->reorder()->orderByRaw("(metadata->>'start_time')::float NULLS LAST")->orderBy('order', 'asc')]);
+            $entity->load(['children' => fn ($q) => $q->reorder()->orderByRaw("(metadata->>'start_time')::float NULLS LAST")->orderBy('order', 'asc')]);
         } else {
             $entity->load('children');
         }
@@ -96,12 +95,12 @@ class UnifiedEditorController extends Controller
                         $parts = explode('-', $entity->code);
                         array_pop($parts);
                         $workPrefix = implode('-', $parts);
-                        if (!empty($workPrefix)) {
-                            $q->orWhere('code', 'LIKE', $workPrefix . '-%');
+                        if (! empty($workPrefix)) {
+                            $q->orWhere('code', 'LIKE', $workPrefix.'-%');
                         }
                     }
                 })
-                ->with(['children' => fn($q) => $q->orderBy('order')]);
+                ->with(['children' => fn ($q) => $q->orderBy('order')]);
 
             $entity->setRelation('siblings', $siblingsQuery->get());
         }
@@ -111,13 +110,13 @@ class UnifiedEditorController extends Controller
             auth()->user()->update([
                 'last_studio_type' => $type,
                 'last_studio_slug' => $slug,
-                'last_studio_child_id' => $childId ? $node?->id : null
+                'last_studio_child_id' => $childId ? $node?->id : null,
             ]);
         }
 
         $data = $this->contentService->prepareEditorData($entity, $node?->slug);
 
-        if ($node && !$isFullView) {
+        if ($node && ! $isFullView) {
             $data['contentNode'] = $node;
         }
 
@@ -128,11 +127,11 @@ class UnifiedEditorController extends Controller
             'editorContent' => $currentEditorContent,
             'fullContent' => $fullContent,
             'isFullView' => $isFullView,
-            'contentNode' => (!$isFullView && $node) ? $node : null,
+            'contentNode' => (! $isFullView && $node) ? $node : null,
             'activeChildId' => $isFullView ? null : $node?->id,
-            'title' => $entity->title . ' | Entity Studio',
+            'title' => $entity->title.' | Entity Studio',
             'visual_map' => ContentNodeType::getVisualMap($entityType),
-            '_legacy' => $data
+            '_legacy' => $data,
         ];
 
         return Inertia::render('Technologies/Studio/StudioLayout', $studioProps);
@@ -150,17 +149,22 @@ class UnifiedEditorController extends Controller
             'plain_text' => 'nullable|string',
             'child_id' => 'nullable|string',
             'title' => 'nullable|string|max:255',
+            'lock_token' => 'nullable|string|max:100',
+            'save_mode' => 'nullable|in:autosave,milestone',
+            'summary' => 'nullable|string|max:1000',
+            'change_summary' => 'nullable|string|max:1000',
+            'lock_node_id' => 'nullable|string|max:100',
         ]);
 
         $childToSave = $childId ?: $request->input('child_id');
 
         $entityType = EntityType::tryFrom($type);
-        if (!$entityType) {
+        if (! $entityType) {
             abort(404, 'Invalid entity type');
         }
 
         $parent = $this->resolveParentEntity($entityType, $slug);
-        if (!$parent) {
+        if (! $parent) {
             abort(404, 'Parent entity not found');
         }
         Gate::authorize('update', $parent);
@@ -170,7 +174,7 @@ class UnifiedEditorController extends Controller
             return $this->handleFullViewSave($request, $entityType, $parent);
         }
 
-        if (!$childToSave) {
+        if (! $childToSave) {
             return response()->json(['error' => 'Child ID is required for saving'], 422);
         }
 
@@ -179,42 +183,80 @@ class UnifiedEditorController extends Controller
         if (Str::isUuid($childToSave)) {
             $node = $parent->nodes()->where('id', $childToSave)->first();
         }
-        if (!$node) {
+        if (! $node) {
             $node = $parent->nodes()->where('slug', $childToSave)->first();
         }
 
-        if (!$node) {
+        if (! $node) {
             return response()->json(['error' => 'Specific content node not found'], 404);
         }
 
-        $updateData = [
-            'last_editor_id' => $request->user()?->id
-        ];
+        $contentInput = $request->input('content');
+        $payload = [];
 
-        if ($request->has('title')) {
-            $updateData['title'] = $request->input('title');
-        }
+        if (is_array($contentInput)) {
+            if (array_key_exists('html', $contentInput)) {
+                $payload['content_html'] = $contentInput['html'];
+            }
 
-        if (is_array($request->input('content'))) {
-            $payload = $request->input('content');
-            $updateData['content_html'] = $payload['html'] ?? '';
-            $updateData['content_json'] = $payload['json'] ?? [];
-            $updateData['plain_text'] = $payload['text'] ?? strip_tags($updateData['content_html']);
+            if (array_key_exists('json', $contentInput)) {
+                $payload['content_json'] = $contentInput['json'];
+            }
+
+            if (array_key_exists('text', $contentInput)) {
+                $payload['plain_text'] = $contentInput['text'];
+            }
         } else {
-            $html = $request->input('html_content') ?? $request->input('content') ?? '';
-            $updateData['content_html'] = $html;
-            $updateData['plain_text'] = $request->input('plain_text') ?? strip_tags($html ?? '');
+            if ($request->has('html_content') || $request->has('content')) {
+                $payload['content_html'] = $request->input('html_content') ?? $contentInput ?? '';
+            }
+
             if ($request->has('json_content')) {
-                $updateData['content_json'] = $request->input('json_content');
+                $payload['content_json'] = $request->input('json_content');
+            }
+
+            if ($request->has('plain_text')) {
+                $payload['plain_text'] = $request->input('plain_text');
             }
         }
 
-        $node->update($updateData);
+        $summary = $request->input('summary') ?? $request->input('change_summary');
+        if ($summary !== null) {
+            $payload['summary'] = $summary;
+        }
 
-        return response()->json([
+        $saveMode = $request->input('save_mode') ?? NodeSaveService::SAVE_MODE_AUTOSAVE;
+        $lockToken = $request->input('lock_token');
+        $title = $request->input('title');
+
+        try {
+            $result = DB::transaction(function () use ($node, $payload, $lockToken, $saveMode, $request, $title): array {
+                if ($title !== null) {
+                    $node->update(['title' => $title]);
+                }
+
+                return $this->nodeSaveService->save(
+                    $node,
+                    $payload,
+                    $lockToken,
+                    $saveMode,
+                    $request->user()?->id,
+                );
+            });
+        } catch (StudioLockConflictException $exception) {
+            return $this->lockConflictResponse($exception);
+        }
+
+        $response = [
             'message' => 'تم الحفظ بنجاح',
-            'last_saved' => now()->toIso8601String()
-        ]);
+            'last_saved' => now()->toIso8601String(),
+        ];
+
+        if ($result['revision'] !== null) {
+            $response['revision'] = $result['revision'];
+        }
+
+        return response()->json($response);
     }
 
     /**
@@ -234,6 +276,19 @@ class UnifiedEditorController extends Controller
             return response()->json(['error' => 'Content is required'], 422);
         }
 
+        $lockToken = $request->input('lock_token');
+        $lockNodeId = $request->input('lock_node_id');
+
+        // B4: a single lock_token cannot cover multiple nodes. It is applied only to
+        // the node identified by lock_node_id (the node focused in the full view);
+        // every other node is saved with a null token until B5 introduces per-node locks.
+        if ($lockToken !== null && $lockNodeId === null) {
+            return response()->json([
+                'message' => 'lock_node_id مطلوب عند تمرير lock_token في حفظ العرض الكامل',
+                'code' => 'lock_node_required',
+            ], 422);
+        }
+
         $query = $parent->nodes();
         if (in_array($type, [EntityType::AUDIO, EntityType::VIDEO])) {
             $query->reorder()->orderByRaw("(metadata->>'start_time')::float NULLS LAST")->orderBy('order', 'asc');
@@ -241,6 +296,15 @@ class UnifiedEditorController extends Controller
             $query->orderBy('order', 'asc');
         }
         $children = $query->get();
+
+        if ($lockToken !== null && ! $children->contains(
+            fn (ContentNode $child): bool => (string) $child->id === (string) $lockNodeId
+        )) {
+            return response()->json([
+                'message' => 'lock_node_id لا يطابق أي عقدة تابعة لهذا الأصل',
+                'code' => 'lock_node_mismatch',
+            ], 422);
+        }
 
         if ($children->isEmpty()) {
             return response()->json(['message' => 'No segments found to update'], 200);
@@ -258,29 +322,29 @@ class UnifiedEditorController extends Controller
 
         $markerRegex = '/<h[1-6][^>]*class="[^"]*structure-marker[^"]*"[^>]*>.*?<\/h[1-6]>/siu';
         preg_match_all($markerRegex, $html, $matches, PREG_OFFSET_CAPTURE);
-        
+
         $htmlDataMap = [];
         $fullHtmlDataMap = [];
         $headerCount = count($matches[0]);
-        
+
         for ($i = 0; $i < $headerCount; $i++) {
             $headerHtml = $matches[0][$i][0];
             $headerStart = $matches[0][$i][1];
             $headerEnd = $headerStart + strlen($headerHtml);
-            
+
             preg_match('/data-id="(?P<id>[^"]+)"/i', $headerHtml, $idMatch);
             preg_match('/<h[1-6][^>]*>(?P<title>.*?)<\/h[1-6]>/siu', $headerHtml, $titleMatch);
-            
+
             $id = $idMatch['id'] ?? null;
             $title = $titleMatch['title'] ?? null;
-            
-            if (!$id) {
+
+            if (! $id) {
                 continue;
             }
 
             $nextHeaderStart = ($i + 1 < $headerCount) ? $matches[0][$i + 1][1] : strlen($html);
             $content = substr($html, $headerEnd, $nextHeaderStart - $headerEnd);
-            
+
             $content = trim($content);
             $content = preg_replace('/^<p><br\/><\/p>/', '', $content);
             $content = preg_replace('/<p><br\/><\/p>$/', '', $content);
@@ -288,7 +352,7 @@ class UnifiedEditorController extends Controller
             $htmlDataMap[(string) $id] = [
                 'title' => trim($title, " :\t\n\r\0\x0B"),
                 'header_found' => true,
-                'content_length' => strlen($content)
+                'content_length' => strlen($content),
             ];
 
             $fullHtmlDataMap[(string) $id] = $content;
@@ -298,44 +362,104 @@ class UnifiedEditorController extends Controller
             $child = $children[0];
             $childId = (string) $child->id;
             $fullHtmlDataMap[$childId] = $html;
-            
+
             $fullDocJson = $request->input('json_content') ?? null;
             if (is_array($fullDocJson) && isset($fullDocJson['content'])) {
                 $frontendDataMap[$childId]['json'] = $fullDocJson['content'];
             }
         }
 
-        foreach ($children as $child) {
-            $childId = (string) $child->id;
-            
-            $updateData = [
-                'last_editor_id' => $request->user()?->id
-            ];
+        $saveMode = $request->input('save_mode') ?? NodeSaveService::SAVE_MODE_AUTOSAVE;
+        $userId = $request->user()?->id;
+        $revisions = [];
+        $updatedCount = 0;
 
-            if (isset($frontendDataMap[$childId]['title'])) {
-                $updateData['title'] = $frontendDataMap[$childId]['title'];
-            } elseif (isset($htmlDataMap[$childId]['title'])) {
-                $updateData['title'] = $htmlDataMap[$childId]['title'];
-            }
+        try {
+            DB::transaction(function () use (
+                $children,
+                $frontendDataMap,
+                $htmlDataMap,
+                $fullHtmlDataMap,
+                $saveMode,
+                $lockToken,
+                $lockNodeId,
+                $userId,
+                &$revisions,
+                &$updatedCount,
+            ): void {
+                foreach ($children as $child) {
+                    $childId = (string) $child->id;
 
-            if (isset($fullHtmlDataMap[$childId])) {
-                $contentToSave = $fullHtmlDataMap[$childId];
-                $updateData['content_html'] = $contentToSave;
-                $updateData['plain_text'] = strip_tags($contentToSave);
-            }
+                    $title = null;
+                    if (isset($frontendDataMap[$childId]['title'])) {
+                        $title = $frontendDataMap[$childId]['title'];
+                    } elseif (isset($htmlDataMap[$childId]['title'])) {
+                        $title = $htmlDataMap[$childId]['title'];
+                    }
 
-            if (isset($frontendDataMap[$childId]['json'])) {
-                $updateData['content_json'] = $frontendDataMap[$childId]['json'];
-            }
+                    $contentToSave = $fullHtmlDataMap[$childId] ?? null;
+                    $contentJson = $frontendDataMap[$childId]['json'] ?? null;
 
-            $child->update($updateData);
+                    $payload = [];
+
+                    if ($contentToSave !== null) {
+                        $payload['content_html'] = $contentToSave;
+                    }
+
+                    if ($contentJson !== null) {
+                        $payload['content_json'] = $contentJson;
+                    }
+
+                    if ($title !== null) {
+                        $child->update(['title' => $title]);
+                    }
+
+                    $nodeLockToken = $lockToken !== null
+                        && $lockNodeId !== null
+                        && $childId === (string) $lockNodeId
+                            ? $lockToken
+                            : null;
+
+                    $result = $this->nodeSaveService->save(
+                        $child,
+                        $payload,
+                        $nodeLockToken,
+                        $saveMode,
+                        $userId,
+                    );
+
+                    if ($result['revision'] !== null) {
+                        $revisions[] = $result['revision'];
+                    }
+
+                    $updatedCount++;
+                }
+            });
+        } catch (StudioLockConflictException $exception) {
+            return $this->lockConflictResponse($exception);
         }
 
-        return response()->json([
+        $response = [
             'message' => 'تم الحفظ بنجاح',
-            'updated_count' => count($fullHtmlDataMap),
-            'last_saved' => now()->toIso8601String()
-        ]);
+            'updated_count' => $updatedCount,
+            'last_saved' => now()->toIso8601String(),
+        ];
+
+        if ($revisions !== []) {
+            $response['revisions'] = $revisions;
+        }
+
+        return response()->json($response);
+    }
+
+    private function lockConflictResponse(StudioLockConflictException $exception): JsonResponse
+    {
+        return response()->json([
+            'message' => $exception->getMessage(),
+            'code' => 'lock_conflict',
+            'locked_by' => $exception->lockedBy,
+            'expires_at' => $exception->expiresAt,
+        ], 423);
     }
 
     /**
@@ -349,7 +473,7 @@ class UnifiedEditorController extends Controller
             return redirect()->route('studio.show', [
                 'type' => $user->last_studio_type,
                 'slug' => $user->last_studio_slug,
-                'childId' => $user->last_studio_child_id
+                'childId' => $user->last_studio_child_id,
             ]);
         }
 
@@ -369,12 +493,12 @@ class UnifiedEditorController extends Controller
     public function restoreVersion(Request $request, string $type, string $slug, string $childId, int $versionIndex)
     {
         $entityType = EntityType::tryFrom($type);
-        if (!$entityType) {
+        if (! $entityType) {
             abort(404, 'Invalid entity type');
         }
 
         $parent = $this->resolveParentEntity($entityType, $slug);
-        if (!$parent) {
+        if (! $parent) {
             abort(404);
         }
         Gate::authorize('update', $parent);
@@ -382,22 +506,35 @@ class UnifiedEditorController extends Controller
         $node = $parent->nodes()->where('id', $childId)->firstOrFail();
         $versions = $node->versions ?? [];
 
-        if (!isset($versions[$versionIndex])) {
+        if (! isset($versions[$versionIndex])) {
             return response()->json(['error' => 'Version not found'], 404);
         }
 
         $targetVersion = $versions[$versionIndex];
-        
-        $node->update([
-            'content_html' => $targetVersion['content_html'] ?? $node->content_html,
-            'plain_text' => $targetVersion['plain_text'] ?? strip_tags($targetVersion['content_html'] ?? ''),
-            'content_json' => $targetVersion['content_json'] ?? $targetVersion['content_blocks'] ?? $node->content_json,
-            'last_editor_id' => $request->user()?->id
-        ]);
+
+        $payload = [];
+
+        if (array_key_exists('content_html', $targetVersion) && $targetVersion['content_html'] !== null) {
+            $payload['content_html'] = $targetVersion['content_html'];
+        }
+
+        $payload['content_json'] = $targetVersion['content_json'] ?? null;
+
+        if (array_key_exists('plain_text', $targetVersion) && $targetVersion['plain_text'] !== null) {
+            $payload['plain_text'] = $targetVersion['plain_text'];
+        }
+
+        $result = $this->nodeSaveService->save(
+            $node,
+            $payload,
+            null,
+            NodeSaveService::SAVE_MODE_AUTOSAVE,
+            $request->user()?->id,
+        );
 
         return response()->json([
             'message' => 'تم استرجاع النسخة بنجاح',
-            'restored_content' => $node->content_html
+            'restored_content' => $result['node']->content_html,
         ]);
     }
 
@@ -417,12 +554,14 @@ class UnifiedEditorController extends Controller
         $node = ContentNode::where('slug', $slug)->firstOrFail();
         $entity = $entityModel::findOrFail($node->entity_id);
         $entity->load('children');
+
         return $entity;
     }
 
     protected function resolveParentEntity(EntityType $type, string $slug)
     {
         $modelClass = $type->modelClass();
+
         return $modelClass::where('slug', $slug)->first();
     }
 }

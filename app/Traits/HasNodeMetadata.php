@@ -176,32 +176,6 @@ trait HasNodeMetadata
     }
 
     /**
-     * هل تم التعديل يدوياً من المحرر في الاستوديو
-     */
-    public function getIsManuallyEditedAttribute(): bool
-    {
-        return (bool) $this->getMetadata('is_manually_edited', false);
-    }
-
-    public function setIsManuallyEditedAttribute($value): void
-    {
-        $this->setMetadata('is_manually_edited', (bool) $value);
-    }
-
-    /**
-     * معرّف آخر محرر قام بالتعديل
-     */
-    public function getLastEditorIdAttribute(): ?string
-    {
-        return $this->getMetadata('last_editor_id');
-    }
-
-    public function setLastEditorIdAttribute($value): void
-    {
-        $this->setMetadata('last_editor_id', $value !== null ? (string) $value : null);
-    }
-
-    /**
      * وقت آخر تعديل (متوافق مع طوابع Eloquent الزمنية)
      */
     public function getLastUpdatedAttribute(): ?Carbon
