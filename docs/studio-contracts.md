@@ -323,6 +323,96 @@ export interface FullViewSaveResponse {
 }
 ```
 
+### 5.1 ملخص النسخ في صفحة الاستوديو
+
+عند عرض عقدة مفردة (`childId` ليس `full`) تضيف استجابة صفحة `StudioLayout` الخاصيتين التاليتين، دون أي حقل محتوى كامل:
+
+| prop | النوع | الوصف |
+| --- | --- | --- |
+| `contentVersions` | مصفوفة | آخر 50 مراجعة كحد أقصى، مرتبة تنازلياً بـ `version_number`. |
+| `contentVersionsCount` | عدد صحيح | العدد الكلي لمراجعات العقدة. |
+
+في وضع العرض الكامل (`full`) تكون `contentVersions` مصفوفة فارغة و`contentVersionsCount` صفراً.
+
+كل عنصر في `contentVersions` يحوي الحقول السبعة التالية حصراً، ولا يحوي `content_html` أو `content_json` أو `plain_text`:
+
+```json
+{
+    "contentVersions": [
+        {
+            "version_number": 2,
+            "created_at": "2026-12-07T12:00:00+00:00",
+            "change_summary": "تصحيح سقط",
+            "title": "فصل",
+            "word_count": 2,
+            "char_count": 8,
+            "content_hash": "64-hex-characters"
+        }
+    ],
+    "contentVersionsCount": 12
+}
+```
+
+### 5.2 معاينة نسخة عند الطلب
+
+| الطريقة | المسار | الاستجابة |
+| --- | --- | --- |
+| `GET` | `/studio/{type}/{slug}/{childId}/versions/{versionNumber}` | `VersionPreviewResponse` |
+
+- `versionNumber` رقم إصدار مستقر وفريد لكل عقدة، وليس مؤشراً في مصفوفة.
+- يتطلب مستخدماً مصادقاً وأحد أدوار الاستوديو، ويمر عبر `Gate::authorize('update', $parent)`.
+- لا يتطلب قفلاً لأنه قراءة فقط.
+- رقم إصدار غير موجود يعيد `404`.
+
+شكل الاستجابة:
+
+```json
+{
+    "version_number": 1,
+    "created_at": "2026-12-07T12:00:00+00:00",
+    "change_summary": "تصحيح سقط",
+    "title": "فصل",
+    "content_html": "<p>نص الفصل</p>",
+    "content_json": { "type": "doc", "content": [] },
+    "plain_text": "نص الفصل",
+    "word_count": 2,
+    "char_count": 8,
+    "content_hash": "64-hex-characters"
+}
+```
+
+### 5.3 استرجاع نسخة برقمها المستقر
+
+| الطريقة | المسار | الطلب | النجاح |
+| --- | --- | --- | --- |
+| `POST` | `/studio/{type}/{slug}/{childId}/versions/{versionNumber}/restore` | `VersionRestoreRequest` | `200` + `VersionRestoreResponse` |
+
+```ts
+export interface VersionRestoreRequest {
+    lock_token?: string;
+}
+
+export interface VersionRestoreResponse {
+    message: string;
+    restored_content: string | null;
+    version_number: number;
+}
+```
+
+- `lock_token` اختياري في التحقق الشكلي (`nullable|string|max:100`) لكنه **إلزامي عملياً**: أي استرجاع بلا رمز، أو برمز لا يطابق قفلاً نشطاً على العقدة المستهدفة، يعيد `423` بالشكل الموحد `StudioLockConflict` مع `code = lock_conflict`، ولا يتغير المحتوى.
+- رقم إصدار غير موجود يعيد `404`.
+- الاسترجاع كتابة على عقدة واحدة، ويستعمل `version_number` لا مؤشر المصفوفة.
+
+مثال استجابة ناجحة:
+
+```json
+{
+    "message": "تم استرجاع النسخة بنجاح",
+    "restored_content": "<p>نص الفصل</p>",
+    "version_number": 1
+}
+```
+
 ---
 
 ## 6. أكواد `423` و`422`
@@ -371,7 +461,9 @@ export interface LockNodeError {
 
 ### 8.1 الاسترجاع
 
-- استرجاع النسخة (`/studio/{type}/{slug}/{childId}/restore/{versionIndex}` و`/api/book-children/{id}/restore/{version?}`) كتابة على عقدة واحدة، فيتطلب `lock_token` نشطاً مطابقاً للعقدة المستهدفة، ويُتحقق منه ذرياً داخل معاملة الحفظ نفسها.
+- المسار المعتمد هو `POST /studio/{type}/{slug}/{childId}/versions/{versionNumber}/restore`، ويستعمل `version_number` المستقر للعقدة.
+- المسار القديم `POST /studio/{type}/{slug}/{childId}/restore/{versionIndex}` **Deprecated** لكنه يبقى عاملاً للتوافق: يقرأ المصفوفة الزمنية `versions`، يستخرج `version_number` من العنصر المطلوب، ثم يفوض إلى منطق الاسترجاع المستقر نفسه دون تغيير شكل استجابته (`message` و`restored_content` فقط).
+- استرجاع النسخة (`/studio/{type}/{slug}/{childId}/versions/{versionNumber}/restore` و`/studio/{type}/{slug}/{childId}/restore/{versionIndex}` و`/api/book-children/{id}/restore/{version?}`) كتابة على عقدة واحدة، فيتطلب `lock_token` نشطاً مطابقاً للعقدة المستهدفة، ويُتحقق منه ذرياً داخل معاملة الحفظ نفسها.
 - أي استرجاع بلا `lock_token`، أو برمز لا يطابق قفلاً نشطاً على العقدة، يعيد `423` بالشكل الموحد `StudioLockConflict` مع `code = lock_conflict`.
 - لا ينطبق استثناء العرض الكامل هنا: الاسترجاع يستهدف عقدة واحدة دائماً ولا يوجد مسار استرجاع لعرض كامل.
 

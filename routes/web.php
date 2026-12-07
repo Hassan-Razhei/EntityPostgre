@@ -95,6 +95,12 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('resume', [UnifiedEditorController::class, 'resume'])->name('resume');
             Route::get('{type}/{slug}/{childId?}', [UnifiedEditorController::class, 'show'])->name('show');
             Route::post('{type}/{slug}/{childId?}/save', [UnifiedEditorController::class, 'save'])->name('save');
+            Route::get('{type}/{slug}/{childId}/versions/{versionNumber}', [UnifiedEditorController::class, 'showVersion'])
+                ->name('versions.show')
+                ->whereNumber('versionNumber');
+            Route::post('{type}/{slug}/{childId}/versions/{versionNumber}/restore', [UnifiedEditorController::class, 'restoreVersionByNumber'])
+                ->name('versions.restore')
+                ->whereNumber('versionNumber');
             Route::post('{type}/{slug}/{childId}/restore/{versionIndex}', [UnifiedEditorController::class, 'restoreVersion'])->name('restore');
             Route::post('{type}/{slug}/nodes', [ContentNodeController::class, 'store'])->name('nodes.store');
         });

@@ -11,6 +11,7 @@ use App\Models\Entity;
 use App\Models\Manuscript;
 use App\Services\EntityContentService;
 use App\Services\Studio\NodeSaveService;
+use App\Services\Studio\NodeVersionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,7 @@ class UnifiedEditorController extends Controller
     public function __construct(
         private EntityContentService $contentService,
         private NodeSaveService $nodeSaveService,
+        private NodeVersionService $nodeVersionService,
     ) {}
 
     /**
@@ -121,6 +123,8 @@ class UnifiedEditorController extends Controller
         }
 
         // Map to Studio Props
+        $isSingleNode = ! $isFullView && $node !== null;
+
         $studioProps = [
             'type' => $type,
             'entity' => $entity,
@@ -129,6 +133,8 @@ class UnifiedEditorController extends Controller
             'isFullView' => $isFullView,
             'contentNode' => (! $isFullView && $node) ? $node : null,
             'activeChildId' => $isFullView ? null : $node?->id,
+            'contentVersions' => $isSingleNode ? $this->nodeVersionService->summaries($node) : [],
+            'contentVersionsCount' => $isSingleNode ? $this->nodeVersionService->count($node) : 0,
             'title' => $entity->title.' | Entity Studio',
             'visual_map' => ContentNodeType::getVisualMap($entityType),
             '_legacy' => $data,
@@ -455,6 +461,96 @@ class UnifiedEditorController extends Controller
         return response()->json($response);
     }
 
+    /**
+     * معاينة نسخة محددة برقمها المستقر: /studio/{type}/{slug}/{childId}/versions/{versionNumber}
+     */
+    public function showVersion(string $type, string $slug, string $childId, int $versionNumber): JsonResponse
+    {
+        $entityType = EntityType::tryFrom($type);
+        if (! $entityType) {
+            abort(404, 'Invalid entity type');
+        }
+
+        $parent = $this->resolveParentEntity($entityType, $slug);
+        if (! $parent) {
+            abort(404, 'Parent entity not found');
+        }
+        Gate::authorize('update', $parent);
+
+        $node = $this->findChildNode($parent, $childId);
+        if (! $node) {
+            return response()->json(['error' => 'Specific content node not found'], 404);
+        }
+
+        $revision = $this->nodeVersionService->find($node, $versionNumber);
+        if (! $revision) {
+            return response()->json(['error' => 'Version not found'], 404);
+        }
+
+        return response()->json([
+            'version_number' => $revision->version_number,
+            'created_at' => $revision->created_at?->toIso8601String(),
+            'change_summary' => $revision->change_summary,
+            'title' => $revision->title,
+            'content_html' => $revision->content_html,
+            'content_json' => $revision->content_json,
+            'plain_text' => $revision->plain_text,
+            'word_count' => $revision->word_count,
+            'char_count' => $revision->char_count,
+            'content_hash' => $revision->content_hash,
+        ]);
+    }
+
+    /**
+     * استرجاع نسخة برقمها المستقر: /studio/{type}/{slug}/{childId}/versions/{versionNumber}/restore
+     */
+    public function restoreVersionByNumber(Request $request, string $type, string $slug, string $childId, int $versionNumber): JsonResponse
+    {
+        $request->validate([
+            'lock_token' => 'nullable|string|max:100',
+        ]);
+
+        $entityType = EntityType::tryFrom($type);
+        if (! $entityType) {
+            abort(404, 'Invalid entity type');
+        }
+
+        $parent = $this->resolveParentEntity($entityType, $slug);
+        if (! $parent) {
+            abort(404, 'Parent entity not found');
+        }
+        Gate::authorize('update', $parent);
+
+        $node = $this->findChildNode($parent, $childId);
+        if (! $node) {
+            return response()->json(['error' => 'Specific content node not found'], 404);
+        }
+
+        $revision = $this->nodeVersionService->find($node, $versionNumber);
+        if (! $revision) {
+            return response()->json(['error' => 'Version not found'], 404);
+        }
+
+        try {
+            $result = $this->nodeSaveService->save(
+                $node,
+                $this->nodeVersionService->toRestorePayload($revision),
+                $request->input('lock_token'),
+                NodeSaveService::SAVE_MODE_AUTOSAVE,
+                $request->user()?->id,
+                true,
+            );
+        } catch (StudioLockConflictException $exception) {
+            return $this->lockConflictResponse($exception);
+        }
+
+        return response()->json([
+            'message' => 'تم استرجاع النسخة بنجاح',
+            'restored_content' => $result['node']->content_html,
+            'version_number' => $revision->version_number,
+        ]);
+    }
+
     private function lockConflictResponse(StudioLockConflictException $exception): JsonResponse
     {
         return response()->json([
@@ -491,7 +587,9 @@ class UnifiedEditorController extends Controller
     }
 
     /**
-     * تراجع عن نسخة سابقة
+     * تراجع عن نسخة سابقة بالاعتماد على ترتيب مصفوفة versions.
+     *
+     * @deprecated استخدم restoreVersionByNumber مع رقم الإصدار المستقر.
      */
     public function restoreVersion(Request $request, string $type, string $slug, string $childId, int $versionIndex)
     {
@@ -517,36 +615,17 @@ class UnifiedEditorController extends Controller
             return response()->json(['error' => 'Version not found'], 404);
         }
 
-        $targetVersion = $versions[$versionIndex];
+        $versionNumber = (int) $versions[$versionIndex]['version_number'];
 
-        $payload = [];
+        $response = $this->restoreVersionByNumber($request, $type, $slug, $childId, $versionNumber);
 
-        if (array_key_exists('content_html', $targetVersion) && $targetVersion['content_html'] !== null) {
-            $payload['content_html'] = $targetVersion['content_html'];
-        }
-
-        $payload['content_json'] = $targetVersion['content_json'] ?? null;
-
-        if (array_key_exists('plain_text', $targetVersion) && $targetVersion['plain_text'] !== null) {
-            $payload['plain_text'] = $targetVersion['plain_text'];
-        }
-
-        try {
-            $result = $this->nodeSaveService->save(
-                $node,
-                $payload,
-                $request->input('lock_token'),
-                NodeSaveService::SAVE_MODE_AUTOSAVE,
-                $request->user()?->id,
-                true,
-            );
-        } catch (StudioLockConflictException $exception) {
-            return $this->lockConflictResponse($exception);
+        if ($response->getStatusCode() !== 200) {
+            return $response;
         }
 
         return response()->json([
             'message' => 'تم استرجاع النسخة بنجاح',
-            'restored_content' => $result['node']->content_html,
+            'restored_content' => $response->getData(true)['restored_content'],
         ]);
     }
 
@@ -568,6 +647,19 @@ class UnifiedEditorController extends Controller
         $entity->load('children');
 
         return $entity;
+    }
+
+    private function findChildNode(Entity $parent, string $childId): ?ContentNode
+    {
+        if (Str::isUuid($childId)) {
+            $node = $parent->nodes()->where('id', $childId)->first();
+
+            if ($node !== null) {
+                return $node;
+            }
+        }
+
+        return $parent->nodes()->where('slug', $childId)->first();
     }
 
     protected function resolveParentEntity(EntityType $type, string $slug)
