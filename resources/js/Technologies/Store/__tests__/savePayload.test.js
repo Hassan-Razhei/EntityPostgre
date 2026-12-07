@@ -80,7 +80,20 @@ describe('EditorStore save payload', () => {
         expect(payload.save_mode).toBe('autosave')
     })
 
-    it('omits lock_token when the active lock belongs to another node', async () => {
+    it('blocks a single node save when there is no active lock', async () => {
+        const store = useEditorStore()
+        store.loadDocument(
+            { slug: 'book-one', children: [] },
+            { id: NODE_ID, title: 'فصل', content: '<p>نص</p>' },
+        )
+
+        await expect(store.save({ mode: 'milestone' })).resolves.toBe(false)
+
+        expect(axios.post).not.toHaveBeenCalled()
+        expect(store.lastSaveMessage).toBe('لا يمكن الحفظ: لا يوجد قفل نشط لهذه العقدة.')
+    })
+
+    it('blocks a single node save when the active lock belongs to another node', async () => {
         const store = useEditorStore()
         store.loadDocument(
             { slug: 'book-one', children: [] },
@@ -90,16 +103,23 @@ describe('EditorStore save payload', () => {
         lockState.nodeId.value = OTHER_NODE_ID
         lockState.lockToken.value = 'lock-token-other'
 
-        axios.post.mockResolvedValueOnce({
-            data: { message: 'تم الحفظ بنجاح', last_saved: SAVED_AT },
-        })
+        await expect(store.save()).resolves.toBe(false)
 
-        await expect(store.save()).resolves.toBe(true)
+        expect(axios.post).not.toHaveBeenCalled()
+        expect(store.lastSaveMessage).toBe('لا يمكن الحفظ: لا يوجد قفل نشط لهذه العقدة.')
+    })
 
-        const payload = axios.post.mock.calls[0][1]
+    it('stays silent when an auto-save is blocked without a lock', async () => {
+        const store = useEditorStore()
+        store.loadDocument(
+            { slug: 'book-one', children: [] },
+            { id: NODE_ID, title: 'فصل', content: '<p>نص</p>' },
+        )
 
-        expect(payload).not.toHaveProperty('lock_token')
-        expect(payload).not.toHaveProperty('lock_node_id')
+        await expect(store.save({ mode: 'autosave', silent: true })).resolves.toBe(false)
+
+        expect(axios.post).not.toHaveBeenCalled()
+        expect(store.lastSaveMessage).toBeNull()
     })
 
     it('sends autosave by default and milestone when requested', async () => {
@@ -108,6 +128,9 @@ describe('EditorStore save payload', () => {
             { slug: 'book-one', children: [] },
             { id: NODE_ID, title: 'فصل', content: '<p>نص</p>' },
         )
+
+        lockState.nodeId.value = NODE_ID
+        lockState.lockToken.value = 'lock-token-1'
 
         axios.post
             .mockResolvedValueOnce({
@@ -148,12 +171,35 @@ describe('EditorStore save payload', () => {
         expect(payload.save_mode).toBe('milestone')
     })
 
+    it('allows a full view save without a lock', async () => {
+        const store = useEditorStore()
+        store.loadDocument(
+            { slug: 'book-one', children: [] },
+            { id: 'full', title: 'كامل المحتوى', content: '<h2>فصل</h2><p>نص</p>' },
+        )
+
+        axios.post.mockResolvedValueOnce({
+            data: { message: 'تم الحفظ بنجاح', last_saved: SAVED_AT },
+        })
+
+        await expect(store.save({ mode: 'milestone' })).resolves.toBe(true)
+
+        const payload = axios.post.mock.calls[0][1]
+
+        expect(payload.child_id).toBe('full')
+        expect(payload).not.toHaveProperty('lock_token')
+        expect(payload).not.toHaveProperty('lock_node_id')
+    })
+
     it('stores the returned revision and shows its number in the save message', async () => {
         const store = useEditorStore()
         store.loadDocument(
             { slug: 'book-one', children: [] },
             { id: NODE_ID, title: 'فصل', content: '<p>نص</p>' },
         )
+
+        lockState.nodeId.value = NODE_ID
+        lockState.lockToken.value = 'lock-token-1'
 
         const revision = {
             id: 'revision-uuid',

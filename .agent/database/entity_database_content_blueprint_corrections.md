@@ -108,6 +108,30 @@
 > **استثناء المتون التأسيسية من عتبة التفكيك (The Matn Decomposition Exception):**  
 > تُستثنى المتون التأسيسية المستقرة في سجل `matn_nodes` من قاعدة التوقف عند الفصل؛ حيث يُسمح بتفكيك المتن المعياري ذرياً إلى مستوى **(الجملة النثرية / البيت الشعري)** كأسطر فيزيائية مستقلة، لكونه يمثل الأصل الحاكم والمحور الثابت الذي تُربط به وتُقارن عليه شروح الأئمة وحواشيهم في شاشات المقارنة المتزامنة.
 
+### 1.4.1 مصفوفة الأنواع المعتمدة (The Authoritative Node Type Matrix)
+
+المصفوفة التالية هي المرجع الوحيد لأنواع الصفوف المسموحة في `content_nodes`، وهي مطابقة حرفياً لـ `App\Enums\ContentNodeType::allowedFor()`:
+
+| الأصل (`entity_type`) | أنواع الصفوف المسموحة في `content_nodes` | النوع الافتراضي | البنية الفيزيائية |
+| :--- | :--- | :--- | :--- |
+| `book` | `sub-book`, `volume`, `part`, `bab`, `chapter` | `chapter` | شجرة هرمية (`parent_id`, `path LTREE`) |
+| `manuscript` | `folio`, `page` | `page` | شريط مسطح بلا تداخل شجري |
+| `audio` | `segment` | `segment` | خط زمني أحادي البعد (`start_ms`, `end_ms`) |
+| `video` | `segment`, `scene` | `scene` | خط زمني أحادي البعد (`start_ms`, `end_ms`) |
+
+**مصفوفة أنواع المتون التأسيسية (`matn_nodes`):**
+
+| الجدول | الأنواع المسموحة |
+| :--- | :--- |
+| `matn_nodes` | `sub-book`, `bab`, `fasl`, `matn_sentence`, `matn_bayt` |
+
+**قاعدة الحصر:** لا يجوز استخدام أي نوع خارج المصفوفتين أعلاه كقيمة للعمود `type` في `content_nodes` أو `matn_nodes`. الأنواع التالية تعيش حصراً داخل `content_json` وتُمثَّل بـ `App\Enums\EditorNodeType`:
+
+`section`, `qism`, `masalah`, `paragraph`, `page_break_anchor`, `quranic_verse`, `hadith`, `athar`, `heritage_poetry`, `scientific_footnote`, `blockquote`, `isnad_chain`, `segment_link`, `cross_entity_link`, `matn`, `sharh`, `hashiyah`, `taqrir`.
+
+> [!NOTE]
+> `page` مسموحة كصف في المخطوط فقط. أما في الكتاب فالصفحة ليست رتبة معرفية، وتُعامل كعلامة `page_break_anchor` داخل `content_json`. و`masalah` و`section` و`qism` ليست صفوفاً في أي أصل.
+
 ---
 
 ## 1.5 عقيدة "قابلية العنونة المطلقة" (Universal Addressability)
@@ -2116,151 +2140,133 @@ public function projectGraphEdgesFromAst(string $sourceType, string $sourceId, a
 
 ### 1. العزل التام عن جداول المحتوى (Zero-MVCC Churn):
 * **قاعدة معمارية قطعية:** يُحظر حظراً باتاً تخزين نبضات القفل وحالات التحرير في جداول المحتوى الأساسية (`content_nodes` أو `matn_nodes`).
-* **القفل التوزيعي فائق السرعة (Redis Layer):** يُدار القفل حصراً عبر **Redis** معتمداً على صيغة العقد البرمجي الموحد:  
-  `SET {entity_type}:{id}:lock {user_id} EX 45 NX`  
-  مستوعباً صراحةً: `content_node:{id}:lock` و `matn_node:{id}:lock`.
-* **الجدول الاحتياطي (PostgreSQL Fallback Layer):** يُعتمد على جدول `studio_locks` كجدول من نوع **`UNLOGGED TABLE`** في PostgreSQL؛ لا يُكتب في سجلات الـ WAL ولا يُثقل محرك الـ Autovacuum، ويضمن استمرارية الأقفال في حال انقطاع Redis.
+* **التنفيذ الحالي (PostgreSQL حصراً):** يُدار القفل عبر جدول `studio_locks` من نوع **`UNLOGGED TABLE`**؛ لا يُكتب في سجلات الـ WAL ولا يُثقل محرك الـ Autovacuum. طبقة Redis غير مفعلة في هذه المرحلة، وتُترك كتوسعة مستقبلية عند الحاجة.
+* **بنية الجدول:** `node_id` مفتاحاً أساسياً، و`user_id`، و`lock_token`، و`locked_at`، و`expires_at`؛ **بلا عمود `node_type`** وبلا مفاتيح أجنبية، لأن جدول `UNLOGGED` يحظر الـ FKs. التمييز بين `content_nodes` و`matn_nodes` يتم في طبقة الخدمة بنطاق الاستدعاء، لا بعمود إضافي.
+* **الاتصال:** يُستخدم اتصال قاعدة البيانات الافتراضي (`DB::connection()`)، ولا يوجد اتصال `pgsql::write` في التطبيق الحالي.
 
 ### 2. النبضات الحية وتجديد القفل والشفاء الذاتي (Self-Healing Heartbeat Lease):
 * يرسل محرر المتصفح نبضة تجديد (`Heartbeat Pulse`) كل 30 ثانية تلقائياً.
-* تنتهي صلاحية القفل تلقائياً بعد 45 ثانية من انقطاع الاتصال دون الحاجة لأي تدخل يدوي.
-* في حال إعادة تشغيل خادم قاعدة البيانات أو انهياره وتفريغ جدول `UNLOGGED` تلقائياً، يقوم الخادم بإعادة حيازة القفل بشفافية تامة (`reacquired_after_crash`) دون مقاطعة المحقق أو تشويش واجهته.
+* تنتهي صلاحية القفل تلقائياً بعد 45 ثانية من انقطاع الاتصال.
+* عند انتهاء القفل يستطيع المحقق إعادة حيازته عبر `acquire()` برمز جديد؛ والصفوف المنتهية تُنظَّف دورياً بـ `cleanup_orphaned_locks()` كل دقيقة.
+* الحجز والتجديد والتحرير كلها داخل معاملات مع `lockForUpdate` لمنع سباقات الإدراج.
 
 ### 3. التطبيق البرمجي لنموذج وخدمة الأقفال الموحدة:
 
 ```php
-// 1. نموذج قفل الاستوديو الموجه للكاتب الأساسي (StudioLock.php)
+// 1. نموذج قفل الاستوديو (StudioLock.php)
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 
 class StudioLock extends Model
 {
-    protected $connection = "pgsql::write"; // حظر القراءة من النسخ المتماثلة (Replicas) حظراً باتاً
-    protected $table = "studio_locks";
-    protected $primaryKey = "node_id";
+    protected $table = 'studio_locks';
+    protected $primaryKey = 'node_id';
     public $incrementing = false;
-    protected $keyType = "string";
+    protected $keyType = 'string';
     public $timestamps = false;
 
     protected $fillable = [
-        "node_type", "node_id", "user_id", "lock_token", "locked_at", "expires_at"
+        'node_id', 'user_id', 'lock_token', 'locked_at', 'expires_at',
     ];
 
-    public static function acquire(string $nodeType, string $nodeId, string $userId, string $token): bool
-    {
-        try {
-            return DB::connection("pgsql::write")->table("studio_locks")->insertOrIgnore([
-                "node_type"  => $nodeType, // content_node أو matn_node
-                "node_id"    => $nodeId,
-                "user_id"    => $userId,
-                "lock_token" => $token,
-                "locked_at"  => now(),
-                "expires_at" => now()->addSeconds(45),
-            ]) > 0;
-        } catch (\Throwable $e) {
-            return false;
-        }
-    }
+    protected $casts = [
+        'locked_at' => 'datetime',
+        'expires_at' => 'datetime',
+    ];
 }
+```
 
-// 2. خدمة إدارة الأقفال والشفاء الذاتي (StudioLockService.php)
+```php
+// 2. خدمة إدارة الأقفال (StudioLockService.php)
 namespace App\Services\Studio;
 
+use App\Exceptions\StudioLockConflictException;
+use App\Models\StudioLock;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
+use Illuminate\Support\Str;
 
 class StudioLockService
 {
-    protected string $connection = "pgsql::write";
+    public const TTL_SECONDS = 45;
+    public const HEARTBEAT_SECONDS = 30;
 
-    public function heartbeat(string $nodeType, string $nodeId, string $userId, string $lockToken): array
+    public function acquire(string $nodeId, string $userId): array
     {
-        $now = Carbon::now();
-        $expiresAt = $now->copy()->addSeconds(45);
+        return DB::transaction(function () use ($nodeId, $userId): array {
+            $now = now();
+            $lock = StudioLock::query()->whereKey($nodeId)->lockForUpdate()->first();
 
-        return DB::connection($this->connection)->transaction(function () use ($nodeType, $nodeId, $userId, $lockToken, $now, $expiresAt) {
-            $lock = DB::connection($this->connection)
-                ->table("studio_locks")
-                ->where("node_id", $nodeId)
-                ->lockForUpdate()
-                ->first();
+            if ($lock === null) {
+                $token = Str::random(64);
+                $expiresAt = $now->copy()->addSeconds(self::TTL_SECONDS);
 
-            if ($lock && $lock->lock_token === $lockToken) {
-                DB::connection($this->connection)->table("studio_locks")
-                    ->where("node_id", $nodeId)
-                    ->update(["expires_at" => $expiresAt]);
+                $inserted = StudioLock::query()->insertOrIgnore([
+                    'node_id' => $nodeId,
+                    'user_id' => $userId,
+                    'lock_token' => $token,
+                    'locked_at' => $now,
+                    'expires_at' => $expiresAt,
+                ]);
 
-                return ["status" => "renewed", "expires_at" => $expiresAt->toIso8601String()];
+                if ($inserted === 1) {
+                    return $this->lockPayload($token, $expiresAt);
+                }
+
+                $lock = StudioLock::query()->whereKey($nodeId)->lockForUpdate()->first();
             }
 
-            if ($lock && $lock->expires_at > $now && $lock->user_id !== $userId) {
-                return ["status" => "locked_by_other", "locked_by" => $lock->user_id];
+            if ($lock->expires_at->isFuture()) {
+                if ($lock->user_id !== $userId) {
+                    throw new StudioLockConflictException(
+                        lockedBy: $lock->user_id,
+                        expiresAt: $lock->expires_at->toIso8601String(),
+                    );
+                }
+
+                $expiresAt = $now->copy()->addSeconds(self::TTL_SECONDS);
+                StudioLock::query()->whereKey($nodeId)->update(['expires_at' => $expiresAt]);
+
+                return $this->lockPayload($lock->lock_token, $expiresAt);
             }
 
-            // الشفاء الذاتي وإعادة الحيازة بعد انهيار الخادم أو تفريغ جدول الـ UNLOGGED
-            DB::connection($this->connection)->table("studio_locks")->updateOrInsert(
-                ["node_id" => $nodeId],
-                [
-                    "node_type"  => $nodeType,
-                    "user_id"    => $userId,
-                    "lock_token" => $lockToken,
-                    "locked_at"  => $now,
-                    "expires_at" => $expiresAt,
-                ]
-            );
+            $token = Str::random(64);
+            $expiresAt = $now->copy()->addSeconds(self::TTL_SECONDS);
 
-            return ["status" => "reacquired_after_crash", "expires_at" => $expiresAt->toIso8601String()];
+            StudioLock::query()->whereKey($nodeId)->update([
+                'user_id' => $userId,
+                'lock_token' => $token,
+                'locked_at' => $now,
+                'expires_at' => $expiresAt,
+            ]);
+
+            return $this->lockPayload($token, $expiresAt);
         });
     }
+
+    // heartbeat/release/assertHeld: نفس النمط داخل معاملة مع lockForUpdate.
 }
 ```
 
 ```javascript
-// 3. نبضة قلب الواجهة الأمامية الشاملة (studioHeartbeat.js)
-export class StudioHeartbeat {
-    constructor(nodeType, nodeId, userId, token) {
-        this.nodeType = nodeType; // "content_node" | "matn_node"
-        this.nodeId = nodeId;
-        this.userId = userId;
-        this.lockToken = token || crypto.randomUUID();
-        this.timer = null;
-    }
+// 3. نبضة قلب الواجهة الأمامية (useStudioLock.js)
+import axios from 'axios'
+import { route } from 'ziggy-js'
 
-    start() {
-        this.timer = setInterval(() => this.pulse(), 30000);
-        this.pulse();
-    }
+const { data } = await axios.post(
+    route('api.studio.locks.heartbeat', nodeId.value),
+    { lock_token: lockToken.value },
+)
 
-    async pulse() {
-        try {
-            const res = await fetch(`/api/studio/${this.nodeType}s/${this.nodeId}/lock/heartbeat`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
-                    user_id: this.userId, 
-                    lock_token: this.lockToken 
-                })
-            });
-            const data = await res.json();
-            if (data.status === "locked_by_other") {
-                window.dispatchEvent(new CustomEvent("studio:locked", { detail: data }));
-            }
-        } catch (e) {
-            console.warn("⚠️ تعذر إرسال نبضة القفل، سيتم إعادة المحاولة تلقائياً...");
-        }
-    }
-
-    stop() {
-        if (this.timer) clearInterval(this.timer);
-    }
-}
+// استجابة النجاح: { lock_token, expires_at, heartbeat_interval: 30 }
+// استجابة التعارض: 423 { message, code: 'lock_conflict', locked_by, expires_at }
 ```
 
 ### 4.5.1 حظر الكتابة فوق قفل مسروق (Stale Lease Save Override Protection):
-* **قاعدة معمارية صارمة:** يُحظر على خادم الـ API قبول أي طلب حفظ (`POST /api/nodes/{id}/save`) دون التحقق الذري داخل نفس المعاملة من أن الـ `lock_token` المصاحب للطلب ما زال حياً ويطابق القفل المسجل في `studio_locks`.
-* **سلوك الرفض الآمن:** إذا انتهت صلاحية القفل أو استحوذ عليه محقق آخر، يُرفض الحفظ فوراً برمز `HTTP 423 Locked (Precondition Failed)` مع منع الكتابة في قاعدة البيانات، وإرجاع أحدث نسخة للمحرر السابق لتمكينه من دمج الفروقات يدوياً (Diff & Merge) بدلاً من سحق التعديلات الصامت.
+* **قاعدة معمارية صارمة:** يُحظر على خادم الـ API قبول أي طلب حفظ لعقدة واحدة (`POST /studio/{type}/{slug}/{childId}/save` أو `POST /api/book-children/{id}/save`) دون التحقق الذري من أن `lock_token` المصاحب ما زال حياً ويطابق القفل المسجل في `studio_locks` لنفس العقدة والمستخدم.
+* **سلوك الرفض الآمن:** إذا انتهت صلاحية القفل أو استحوذ عليه محقق آخر، يُرفض الحفظ فوراً برمز `HTTP 423 Locked` مع `code = lock_conflict`، ويُمنع أي كتابة في قاعدة البيانات.
+* **الاستثناء الموثق (E):** حفظ العرض الكامل `POST /studio/{type}/{slug}/full/save` يبقى مسموحاً بلا `lock_token` حتى يتوفر قفل على مستوى المستند كاملاً؛ وإذا مُرر `lock_token` فيه فيبقى شرط `lock_node_id` قائماً.
+* **التحقق الذري:** يتم داخل معاملة الحفظ نفسها عبر `NodeSaveService` و`StudioLockService::assertHeld()`، لا في طبقة تحقق سابقة فقط.
 
 ---
 
@@ -2428,7 +2434,8 @@ class ProcessPendingTreeOperationsJob implements ShouldQueue, ShouldBeUnique
 ---
 
 ### ADR-002: اعتماد عتبة التفكيك الهيكلي والنقل الذري للشجرة الفرعية (Decomposition & Subtree Migration)
-* **الحالة (Status):** مُعتمد سيادياً ومُلزم برمجياً (Accepted & Enforced).
+* **الحالة (Status):** مُعتمد سيادياً ومُلزم برمجياً، ومُنفذ ومُتحقق في المرحلة B2 (Accepted, Enforced & Verified — B2).
+* **مرجع التنفيذ:** تريجرات `content_nodes` لـ `path/depth/is_leaf`، وحراسة `parent_id`، ودالة `move_content_node()`، وقيد `path NOT NULL` و`CHECK (depth = nlevel(path) - 1)`.
 * **السياق والمشكلة الهندسية (Context & Problem Statement):**
   يؤدي تفكيك المصنفات إلى مستوى الفقرات والجمل كصفوف مستقلة في جداول المحتوى إلى انفجار غير مبرر في حجم قاعدة البيانات بمئات ملايين الأسطر، مما يشل فهارس الشجرة الهرمية ويدمر كفاءة الاستعلامات. علاوة على ذلك، فإن عمليات نقل الفروع والشُّعب داخل شجرة المصنف عبر تحديث مباشر لحقل `parent_id` (Direct UPDATE) تتسبب في كارثة انفصال مسارات الأبناء (Subtree Orphan Trap)، حيث يفقد الأبناء مسارهم الصحيح في امتداد `ltree`.
 * **القرار المعماري السيادي (Sovereign Decision):**
@@ -2483,7 +2490,8 @@ class ProcessPendingTreeOperationsJob implements ShouldQueue, ShouldBeUnique
 ---
 
 ### ADR-005: سياسة حفظ المراجعات الكبرى ومكافحة التكرار بالبصمة (Milestone Versioning & Hash Deduplication)
-* **الحالة (Status):** مُعتمد سيادياً ومُلزم برمجياً (Accepted & Enforced).
+* **الحالة (Status):** مُعتمد سيادياً ومُلزم برمجياً، ومُنفذ ومُتحقق في المرحلة B4 مع تعديل نطاق الـ dedupe (Accepted, Enforced & Verified — B4).
+* **مرجع التنفيذ:** `NodeRevisionService` يمنع التكرار مقابل آخر مراجعة فقط، وفهرس `idx_node_revisions_hash` غير الفريد على `(node_type, node_id, content_hash)`؛ والفهرس الفريد الشامل `uq_node_revisions_hash` أُزيل.
 * **السياق والمشكلة الهندسية (Context & Problem Statement):**
   توليد سجل مراجعة تاريخية عند كل نبضة حفظ تلقائي (Auto-save) في الاستوديو يؤدي إلى تضخم كارثي لجدول `node_revisions` بملايين السجلات المتطابقة أو شبه المتطابقة، مما يستنزف سعة التخزين ويعطل عمليات التدقيق والمقارنة التاريخية.
 * **القرار المعماري السيادي (Sovereign Decision):**
@@ -2550,7 +2558,8 @@ class ProcessPendingTreeOperationsJob implements ShouldQueue, ShouldBeUnique
 ---
 
 ### ADR-009: عزل أقفال التزامن عن دورة حياة MVCC (Zero-MVCC Studio Locking)
-* **الحالة (Status):** مُعتمد سيادياً ومُلزم برمجياً (Accepted & Enforced).
+* **الحالة (Status):** مُعتمد سيادياً ومُلزم برمجياً، ومُنفذ ومُتحقق في المرحلة B3 (Accepted, Enforced & Verified — B3).
+* **مرجع التنفيذ:** لا أعمدة قفل في `content_nodes` أو `matn_nodes`؛ الأقفال في جدول `studio_locks` من نوع `UNLOGGED` حصراً. طبقة Redis غير مفعلة في التنفيذ الحالي، والاعتماد على PostgreSQL مباشرة.
 * **السياق والمشكلة الهندسية (Context & Problem Statement):**
   إدارة أقفال التحرير التزامني عبر حقول مضافة في جدول `content_nodes` (مثل `locked_by`, `locked_at`) مع إرسال نبضات تجديد القفل (Heartbeats) كل 30 ثانية من واجهات المحققين، يؤدي إلى توليد ملايين النسخ الميتة من الصفوف (Dead Tuples) يومياً في محرك PostgreSQL، مما يفجر حجم الجداول على القرص، ويستنزف موارد المعالج في عمليات Autovacuum مستمرة، ويعطل الذاكرة التخزينية المؤقتة.
 * **القرار المعماري السيادي (Sovereign Decision):**
@@ -2582,7 +2591,8 @@ class ProcessPendingTreeOperationsJob implements ShouldQueue, ShouldBeUnique
 ---
 
 ### ADR-011: التحصين الشامل للحذف الناعم بالأشجار المليارية (Session Flag Cascading Trigger & Threshold Routing)
-* **الحالة (Status):** مُعتمد سيادياً ومُلزم برمجياً (Accepted & Enforced).
+* **الحالة (Status):** مُعتمد سيادياً ومُلزم برمجياً، ومُنفذ ومُتحقق في المرحلة B2 (Accepted, Enforced & Verified — B2).
+* **مرجع التنفيذ:** تريجر الكاسكيد المحمي بـ `entity.cascade_in_progress`، وفرز عتبة 500 عقدة إلى `pending_tree_operations`، وعامل المعالجة `fn_process_pending_tree_operations_batch()`.
 * **السياق والمشكلة الهندسية (Context & Problem Statement):**
   تطبيق الحذف الناعم على عقدة أب في شجرة هرمية عملاقة يتطلب حذف كافة الفروع التابعة تسلسلياً. محاولة تنفيذ ذلك عبر دوال تكرارية بسيطة تتسبب في انهيار المعاملة عند وجود تريجرات تدقيق خارجية (Audit Triggers)، أو تؤدي إلى فقدان الإشعارات عند تجاوز حدود `pg_notify` في الأشجار الضخمة. كما أن استرجاع الشجرة بعد الحذف قد يتسبب في إحياء عقد فرعية كان قد تم حذفها عمداً قبل حذف الأب.
 * **القرار المعماري السيادي (Sovereign Decision):**
@@ -2617,7 +2627,8 @@ class ProcessPendingTreeOperationsJob implements ShouldQueue, ShouldBeUnique
 ---
 
 ### ADR-013: أقفال الاستوديو ذاتية الشفاء وتجريد أقفال الاستشارة 64-بت (64-Bit Advisory Locks & Self-Healing)
-* **الحالة (Status):** مُعتمد سيادياً ومُلزم برمجياً (Accepted & Enforced).
+* **الحالة (Status):** مُعتمد سيادياً ومُلزم برمجياً، ومُنفذ ومُتحقق في المرحلة B3 (Accepted, Enforced & Verified — B3).
+* **مرجع التنفيذ:** `StudioLockService` يدير صفوف `studio_locks` بـ `lockForUpdate` مع TTL 45 ثانية ونبضة 30 ثانية وإعادة حيازة بعد الانتهاء؛ و`fn_generate_entity_lock_key()` تعتمد `hashtextextended` للأقفال الاستشارية في عمليات الشجرة.
 * **السياق والمشكلة الهندسية (Context & Problem Statement):**
   استخدام دالة `hashtext()` لتوليد مفاتيح الأقفال الاستشارية (Advisory Locks) في PostgreSQL يعتمد على مخرجات 32-بت، مما يرفع احتمالية تصادم المفاتيح (Hash Collision) بين أصول غير مترابطة ويؤدي إلى تجمد تحرير مستند لا علاقة له بالمستند المقفول. بالإضافة إلى ذلك، فإن جداول `UNLOGGED` في PostgreSQL تحظر تعريف مفاتيح أجنبية (`FOREIGN KEY`)، مما يهدد ببقاء أقفال يتيمة عند انقطاع الاتصال المفاجئ.
 * **القرار المعماري السيادي (Sovereign Decision):**

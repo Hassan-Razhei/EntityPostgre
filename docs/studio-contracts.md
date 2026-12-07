@@ -183,7 +183,7 @@ export interface SaveNodeRequest {
 - `title` اختياري، والحد الأقصى 255 حرفاً.
 - `summary` و`change_summary` اختياريان، والحد الأقصى 1000 حرف، ويُستخدمان في المراجعات فقط.
 - `save_mode` افتراضياً `autosave`.
-- `lock_node_id` يخص العرض الكامل، ويُقرأ فقط عند تمرير `lock_token`؛ تمريره وحده دون `lock_token` يُتجاهل في B4 ولا يُفحص.
+- `lock_node_id` يخص العرض الكامل، ويُقرأ فقط عند تمرير `lock_token`؛ تمريره وحده دون `lock_token` يُتجاهل في B4/E ولا يُفحص.
 
 ### 4.1 مطابقة الأسماء السلكية بالحقول القانونية
 
@@ -218,7 +218,7 @@ export interface BookChildSaveRequest {
 
 - هذا النوع يخص `POST /api/book-children/{id}/save` فقط، ولا ينطبق على `/studio/{type}/{slug}/{childId?}/save`.
 - `content_blocks` يُطبع إلى `content_json` قبل الحفظ، و`content_html` و`plain_text` يمرران كما هما.
-- `lock_token` اختياري ويُتحقق منه على العقدة نفسها؛ لا يوجد `lock_node_id` في هذا المسار.
+- `lock_token` اختياري في B4، و**إلزامي في E** لحفظ العقدة الواحدة، ويُتحقق منه على العقدة نفسها؛ لا يوجد `lock_node_id` في هذا المسار.
 - الاستجابة `{ "message": "Saved" }` مع `revision` عند إنشاء مراجعة كبرى.
 
 مثال طلب حفظ عقدة واحدة:
@@ -330,6 +330,7 @@ export interface FullViewSaveResponse {
 | الحالة | الرمز | الشكل |
 | --- | --- | --- |
 | قفل محجوز لمستخدم آخر، أو رمز غير مطابق، أو قفل منتهٍ عند النبضة أو الحفظ | `423` | `StudioLockConflict` مع `code = lock_conflict` |
+| حفظ عقدة واحدة دون `lock_token` في المرحلة E | `423` | `StudioLockConflict` مع `code = lock_conflict` |
 | `lock_token` في العرض الكامل دون `lock_node_id` | `422` | `LockNodeError` مع `code = lock_node_required` |
 | تمرير `lock_token` مع `lock_node_id` لا ينتمي إلى الأصل | `422` | `LockNodeError` مع `code = lock_node_mismatch` |
 | حمولة غير صالحة (حقل ناقص أو نوع خاطئ أو تجاوز الحد) | `422` | `{ "message": string, "errors": Record<string, string[]> }` |
@@ -363,8 +364,9 @@ export interface LockNodeError {
 ## 8. وضع `lock_token` بين B4 وE
 
 - في B4، `lock_token` **اختياري** في طلبات الحفظ. الحفظ بلا رمز مسموح، وإذا مُرر الرمز فيجب أن يطابق قفلاً نشطاً، ويُتحقق منه ذرياً داخل معاملة الحفظ (4.5.1).
-- في المرحلة E يصبح `lock_token` **إلزامياً** للحفظ، ويُرفض أي حفظ دونه.
-- هذا العقد يجمّد الشكل الحالي في B4، ولا يفرض إلزامية الرمز الآن.
+- في المرحلة E يصبح `lock_token` **إلزامياً لحفظ العقدة الواحدة**: `/studio/{type}/{slug}/{childId}/save` و`/api/book-children/{id}/save`. أي حفظ مفرد بلا رمز يُرفض بـ `423`.
+- **استثناء موثق:** حفظ العرض الكامل `/studio/{type}/{slug}/full/save` يبقى مسموحاً بلا `lock_token` في E، لأنه لا يوجد بعد قفل على مستوى المستند كاملاً. إذا مُرر `lock_token` في العرض الكامل، يبقى شرط `lock_node_id` قائماً.
+- هذا العقد يجمّد الشكل الحالي في B4، ويوثّق إلزام E للحفظ المفرد.
 
 ---
 

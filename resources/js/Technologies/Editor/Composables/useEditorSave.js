@@ -13,7 +13,7 @@ export function useEditorSave() {
         if (autoSaveInterval.value) clearInterval(autoSaveInterval.value)
         autoSaveInterval.value = setInterval(() => {
             if (store.hasUnsavedChanges) {
-                save({ mode: 'autosave' })
+                save({ mode: 'autosave', silent: true })
             }
         }, 30000)
     }

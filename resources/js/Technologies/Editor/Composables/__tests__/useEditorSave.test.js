@@ -53,6 +53,6 @@ describe('useEditorSave save modes', () => {
         vi.advanceTimersByTime(30000)
 
         expect(storeMock.save).toHaveBeenCalledTimes(1)
-        expect(storeMock.save).toHaveBeenCalledWith({ mode: 'autosave' })
+        expect(storeMock.save).toHaveBeenCalledWith({ mode: 'autosave', silent: true })
     })
 })

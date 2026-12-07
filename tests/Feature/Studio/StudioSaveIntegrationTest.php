@@ -18,46 +18,37 @@ class StudioSaveIntegrationTest extends TestCase
     use DatabaseTransactions;
 
     #[Test]
-    public function it_saves_a_node_without_a_lock_token_and_updates_stats_and_hash(): void
+    public function it_rejects_a_single_node_save_without_a_lock_token(): void
     {
         $user = User::factory()->editor()->create();
         $book = Book::factory()->create();
         $node = ContentNode::factory()->create([
             'entity_type' => 'book',
             'entity_id' => $book->id,
-            'title' => 'فصل الحفظ الحر',
+            'title' => 'فصل الحفظ المحمي',
             'content_html' => '<p>المحتوى الأصلي</p>',
             'plain_text' => 'المحتوى الأصلي',
             'content_json' => ['type' => 'doc', 'content' => []],
         ]);
 
-        $plainText = 'نص الحفظ الحر بعد التعديل';
-        $contentHtml = '<p>'.$plainText.'</p>';
-
         $response = $this->actingAs($user)->postJson(
             "/studio/book/{$book->slug}/{$node->id}/save",
             [
                 'child_id' => $node->id,
-                'title' => 'فصل الحفظ الحر المعدل',
-                'content' => $contentHtml,
-                'html_content' => $contentHtml,
-                'plain_text' => $plainText,
+                'title' => 'محاولة حفظ بلا قفل',
+                'content' => '<p>محتوى غير مسموح</p>',
+                'html_content' => '<p>محتوى غير مسموح</p>',
+                'plain_text' => 'محتوى غير مسموح',
             ]
         );
 
-        $response->assertOk()->assertJson(['message' => 'تم الحفظ بنجاح']);
-        $this->assertArrayNotHasKey('revision', $response->json());
+        $response->assertStatus(423)
+            ->assertJsonPath('code', 'lock_conflict');
 
         $saved = DB::table('content_nodes')->where('id', $node->id)->first();
 
-        $this->assertSame($contentHtml, $saved->content_html);
-        $this->assertSame($plainText, $saved->plain_text);
-        $this->assertSame(5, $saved->word_count);
-        $this->assertSame(mb_strlen($plainText), $saved->char_count);
-        $this->assertSame(hash('sha256', $plainText), $saved->content_hash);
-        $this->assertSame('فصل الحفظ الحر المعدل', $saved->title);
-        $this->assertTrue((bool) $saved->is_manually_edited);
-        $this->assertSame($user->id, $saved->last_editor_id);
+        $this->assertSame('<p>المحتوى الأصلي</p>', $saved->content_html);
+        $this->assertSame('المحتوى الأصلي', $saved->plain_text);
         $this->assertDatabaseMissing('node_revisions', ['node_id' => $node->id]);
     }
 
@@ -78,6 +69,8 @@ class StudioSaveIntegrationTest extends TestCase
         $previousUpdatedAt = now()->subDay()->startOfSecond();
         DB::table('content_nodes')->where('id', $node->id)->update(['updated_at' => $previousUpdatedAt]);
 
+        $lock = (new StudioLockService)->acquire($node->id, $user->id);
+
         $plainText = 'نص يثبت تحديث الختم الزمني';
         $contentHtml = '<p>'.$plainText.'</p>';
 
@@ -87,6 +80,7 @@ class StudioSaveIntegrationTest extends TestCase
                 'child_id' => $node->id,
                 'content' => $contentHtml,
                 'html_content' => $contentHtml,
+                'lock_token' => $lock['lock_token'],
             ]
         );
 

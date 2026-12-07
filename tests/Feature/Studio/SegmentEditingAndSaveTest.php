@@ -3,8 +3,8 @@
 namespace Tests\Feature\Studio;
 
 use App\Models\Audio;
-use App\Models\ContentNode;
 use App\Models\User;
+use App\Services\Studio\StudioLockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -70,6 +70,7 @@ class SegmentEditingAndSaveTest extends TestCase
 
         $newHtml = '<p>المحتوى الجديد بعد التعديل والحفظ بنجاح</p>';
         $newTitle = 'العنوان المحدث';
+        $lock = (new StudioLockService)->acquire($segment->id, $user->id);
 
         $response = $this->actingAs($user)
             ->postJson("/studio/audio/{$audio->slug}/{$segment->id}/save", [
@@ -78,6 +79,7 @@ class SegmentEditingAndSaveTest extends TestCase
                 'content' => $newHtml,
                 'html_content' => $newHtml,
                 'plain_text' => strip_tags($newHtml),
+                'lock_token' => $lock['lock_token'],
             ]);
 
         $response->assertStatus(200);
@@ -111,6 +113,8 @@ class SegmentEditingAndSaveTest extends TestCase
             'plain_text' => 'سيتم مسحه',
         ]);
 
+        $lock = (new StudioLockService)->acquire($segment->id, $user->id);
+
         $response = $this->actingAs($user)
             ->postJson("/studio/audio/{$audio->slug}/{$segment->id}/save", [
                 'child_id' => $segment->id,
@@ -118,6 +122,7 @@ class SegmentEditingAndSaveTest extends TestCase
                 'content' => '',
                 'html_content' => '',
                 'plain_text' => '',
+                'lock_token' => $lock['lock_token'],
             ]);
 
         $response->assertStatus(200);

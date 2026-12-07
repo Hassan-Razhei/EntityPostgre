@@ -122,6 +122,7 @@ class BookContentController extends Controller
                     $lockToken,
                     $saveMode,
                     $request->user()?->id,
+                    true,
                 );
             });
         } catch (StudioLockConflictException $exception) {

@@ -4,6 +4,7 @@ namespace Tests\Feature\Entities\Books;
 
 use App\Models\Book;
 use App\Models\User;
+use App\Services\Studio\StudioLockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -34,11 +35,13 @@ class BookEditorControllerTest extends TestCase
     public function test_save_content_updates_data_and_sets_protection(): void
     {
         $newContent = [['type' => 'paragraph', 'content' => 'New modified content']];
+        $lock = (new StudioLockService)->acquire($this->child->id, $this->user->id);
 
         $response = $this->actingAs($this->user)
             ->postJson(route('api.book-children.save', $this->child->id), [
                 'content_blocks' => $newContent,
                 'save_mode' => 'milestone',
+                'lock_token' => $lock['lock_token'],
             ]);
 
         $response->assertStatus(200);

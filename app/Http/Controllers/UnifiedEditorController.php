@@ -241,6 +241,7 @@ class UnifiedEditorController extends Controller
                     $lockToken,
                     $saveMode,
                     $request->user()?->id,
+                    true,
                 );
             });
         } catch (StudioLockConflictException $exception) {
@@ -420,12 +421,14 @@ class UnifiedEditorController extends Controller
                             ? $lockToken
                             : null;
 
+                    // E: العرض الكامل مستثنى من إلزام lock_token حتى يتوفر قفل على مستوى المستند.
                     $result = $this->nodeSaveService->save(
                         $child,
                         $payload,
                         $nodeLockToken,
                         $saveMode,
                         $userId,
+                        false,
                     );
 
                     if ($result['revision'] !== null) {

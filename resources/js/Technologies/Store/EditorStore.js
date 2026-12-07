@@ -144,14 +144,22 @@ export const useEditorStore = defineStore('editor', () => {
             return false
         }
 
+        const childId = currentContentNode.value.id === 'full' ? 'full' : (currentContentNode.value._id || currentContentNode.value.id)
+        const saveMode = options.mode === 'milestone' ? 'milestone' : 'autosave'
+        const lockToken = lockState.lockToken.value
+        const lockNodeId = lockState.nodeId.value
+
+        if (childId !== 'full' && (!lockToken || lockNodeId !== childId)) {
+            if (!options.silent) {
+                lastSaveMessage.value = 'لا يمكن الحفظ: لا يوجد قفل نشط لهذه العقدة.'
+            }
+
+            return false
+        }
+
         isSaving.value = true
 
         try {
-            const childId = currentContentNode.value.id === 'full' ? 'full' : (currentContentNode.value._id || currentContentNode.value.id)
-            const saveMode = options.mode === 'milestone' ? 'milestone' : 'autosave'
-            const lockToken = lockState.lockToken.value
-            const lockNodeId = lockState.nodeId.value
-
             // Sync latest content from editor if active
             if (editor.value) {
                 content.value = editor.value.getHTML()
@@ -265,7 +273,11 @@ export const useEditorStore = defineStore('editor', () => {
 
             if (error.response?.status === 423) {
                 lockState.setConflict(error.response.data)
-                lastSaveMessage.value = 'تعذر الحفظ: القفل محجوز لمستخدم آخر'
+
+                if (!options.silent) {
+                    lastSaveMessage.value = 'تعذر الحفظ: القفل محجوز لمستخدم آخر'
+                }
+
                 return false
             }
 

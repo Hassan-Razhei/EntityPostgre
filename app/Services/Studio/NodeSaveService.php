@@ -37,13 +37,18 @@ class NodeSaveService
         array $payload,
         ?string $lockToken,
         string $saveMode,
-        ?string $userId
+        ?string $userId,
+        bool $requireLock = false
     ): array {
-        return DB::transaction(function () use ($node, $payload, $lockToken, $saveMode, $userId): array {
+        return DB::transaction(function () use ($node, $payload, $lockToken, $saveMode, $userId, $requireLock): array {
             $lockedNode = ContentNode::query()
                 ->whereKey($node->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            if ($requireLock && $lockToken === null) {
+                throw new StudioLockConflictException(message: 'lock_token مطلوب لحفظ هذه العقدة.');
+            }
 
             if ($lockToken !== null) {
                 if ($userId === null) {
