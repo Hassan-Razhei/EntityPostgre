@@ -462,6 +462,33 @@ class UnifiedEditorController extends Controller
     }
 
     /**
+     * ملخصات مراجعات العقدة عند الطلب: /studio/{type}/{slug}/{childId}/versions
+     */
+    public function indexVersions(string $type, string $slug, string $childId): JsonResponse
+    {
+        $entityType = EntityType::tryFrom($type);
+        if (! $entityType) {
+            abort(404, 'Invalid entity type');
+        }
+
+        $parent = $this->resolveParentEntity($entityType, $slug);
+        if (! $parent) {
+            abort(404, 'Parent entity not found');
+        }
+        Gate::authorize('update', $parent);
+
+        $node = $this->findChildNode($parent, $childId);
+        if (! $node) {
+            return response()->json(['error' => 'Specific content node not found'], 404);
+        }
+
+        return response()->json([
+            'contentVersions' => $this->nodeVersionService->summaries($node),
+            'contentVersionsCount' => $this->nodeVersionService->count($node),
+        ]);
+    }
+
+    /**
      * معاينة نسخة محددة برقمها المستقر: /studio/{type}/{slug}/{childId}/versions/{versionNumber}
      */
     public function showVersion(string $type, string $slug, string $childId, int $versionNumber): JsonResponse

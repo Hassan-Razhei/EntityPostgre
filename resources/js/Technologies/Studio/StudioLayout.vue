@@ -5,12 +5,14 @@ import ReferencePane from './Panes/ReferencePane.vue'
 import EditorPane from './Panes/EditorPane.vue'
 import StudioAddButton from './Components/StudioAddButton.vue'
 import StudioLockStatus from './Components/StudioLockStatus.vue'
+import VersionHistoryPanel from './Components/VersionHistoryPanel.vue'
 import { useStudioContentProcess } from './Composables/useStudioContentProcess'
 import { useStudioLock, resolveStudioLockNodeId } from './Composables/useStudioLock'
+import { useVersionSummaries } from './Composables/useVersionSummaries'
 import { useEditorStore } from '../Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
-import { Play } from 'lucide-vue-next'
-import { onMounted, onUnmounted, computed, watch, ref, provide, nextTick } from 'vue'
+import { History, Play } from 'lucide-vue-next'
+import { onMounted, onUnmounted, computed, watch, ref, provide, nextTick, toRef } from 'vue'
 
 const props = defineProps({
     type: { type: String, required: true }, // 'manuscript' | 'audio' | 'video'
@@ -22,6 +24,8 @@ const props = defineProps({
     title: { type: String, default: 'Entity Studio' },
     visual_map: { type: Object, default: () => ({}) },
     contentNode: { type: Object, default: null }, // Critical: Added missing prop
+    contentVersions: { type: Array, default: () => [] },
+    contentVersionsCount: { type: Number, default: 0 },
     _legacy: { type: Object, default: () => ({}) }
 })
 
@@ -49,6 +53,20 @@ const lockNodeId = computed(() => resolveStudioLockNodeId({
     legacyContentNodeId: props._legacy?.contentNode?.id,
     activeChildId: props.activeChildId,
 }))
+
+const {
+    versions: historyVersions,
+    count: historyCount,
+    isLoading: isHistoryLoading,
+    error: historyError,
+    load: loadHistorySummaries,
+} = useVersionSummaries({
+    type: toRef(props, 'type'),
+    slug: computed(() => props.entity.slug),
+    nodeId: lockNodeId,
+    initialVersions: toRef(props, 'contentVersions'),
+    initialCount: toRef(props, 'contentVersionsCount'),
+})
 
 let lockSyncQueue = Promise.resolve()
 let requestedLockNodeId
@@ -101,6 +119,58 @@ watch(lockNodeId, (newNodeId, oldNodeId) => {
 
     syncStudioLock(newNodeId)
 })
+
+const isHistoryOpen = ref(false)
+
+const isHistoryDisabled = computed(() => (
+    localFullView.value
+    || !store.currentContentNode
+    || store.currentContentNode.id === 'full'
+))
+
+watch(isHistoryDisabled, (disabled) => {
+    if (disabled) {
+        isHistoryOpen.value = false
+    }
+})
+
+// Switching nodes invalidates the summaries currently held by the page props.
+watch(lockNodeId, (newNodeId, oldNodeId) => {
+    if (newNodeId !== oldNodeId) {
+        isHistoryOpen.value = false
+    }
+})
+
+const toggleHistory = async () => {
+    if (isHistoryDisabled.value) {
+        return
+    }
+
+    if (isHistoryOpen.value) {
+        isHistoryOpen.value = false
+
+        return
+    }
+
+    const requestedNodeId = lockNodeId.value
+
+    await loadHistorySummaries()
+
+    if (!isHistoryDisabled.value && requestedNodeId === lockNodeId.value) {
+        isHistoryOpen.value = true
+    }
+}
+
+const closeHistory = () => {
+    isHistoryOpen.value = false
+}
+
+const handleVersionRestored = () => {
+    isHistoryOpen.value = false
+    router.reload({
+        only: ['contentNode', 'editorContent', 'contentVersions', 'contentVersionsCount', '_legacy'],
+    })
+}
 
 const isPlayerDocked = ref(true)
 
@@ -456,6 +526,35 @@ const handleInsertNode = ({ type, title, time }) => {
 
             <StudioLockStatus />
 
+            <button
+                id="studio-history-btn"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                :class="isHistoryOpen
+                    ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+                    : 'border-gray-700 bg-gray-800/80 text-gray-300 hover:bg-gray-700/80 hover:text-white'"
+                :disabled="isHistoryDisabled || isHistoryLoading"
+                :title="isHistoryDisabled ? 'سجل النسخ متاح للعقدة المفردة فقط' : 'سجل النسخ'"
+                :aria-expanded="isHistoryOpen"
+                aria-controls="studio-history-panel"
+                aria-label="سجل النسخ"
+                @click="toggleHistory"
+            >
+                <span
+                    v-if="isHistoryLoading"
+                    class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-gray-500 border-t-transparent"
+                    aria-hidden="true"
+                ></span>
+                <History v-else class="h-3.5 w-3.5" aria-hidden="true" />
+                <span>السجل</span>
+                <span
+                    v-if="historyCount > 0"
+                    class="rounded-full bg-black/30 px-1.5 py-0.5 font-mono text-[9px] leading-none text-gray-300"
+                >
+                    {{ historyCount }}
+                </span>
+            </button>
+
             <!-- Step 3: Studio Add Button (Always Visible in Studio) -->
             <StudioAddButton 
                 :visual-map="visual_map"
@@ -659,5 +758,18 @@ const handleInsertNode = ({ type, title, time }) => {
       </div>
 
     </div>
+
+    <VersionHistoryPanel
+      v-if="isHistoryOpen && !isHistoryDisabled"
+      :versions="historyVersions"
+      :count="historyCount"
+      :type="props.type"
+      :slug="props.entity.slug"
+      :node-id="lockNodeId"
+      :disabled="isHistoryDisabled"
+      :load-error="historyError"
+      @close="closeHistory"
+      @restored="handleVersionRestored"
+    />
   </div>
 </template>

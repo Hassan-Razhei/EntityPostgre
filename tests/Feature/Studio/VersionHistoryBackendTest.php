@@ -463,4 +463,102 @@ class VersionHistoryBackendTest extends TestCase
         $this->assertSame('<p>النسخة الأولى</p>', $saved->content_html);
         $this->assertSame('النسخة الأولى', $saved->plain_text);
     }
+
+    #[Test]
+    public function it_returns_lightweight_version_summaries_from_the_dedicated_endpoint(): void
+    {
+        $user = User::factory()->editor()->create([
+            'email' => 'version-history-'.Str::uuid().'@example.test',
+        ]);
+        $book = Book::factory()->create();
+        $node = ContentNode::factory()->create([
+            'entity_type' => 'book',
+            'entity_id' => $book->id,
+            'title' => 'فصل ملخصات الطلب',
+            'content_html' => '<p>المحتوى الأولي</p>',
+            'plain_text' => 'المحتوى الأولي',
+            'content_json' => ['type' => 'doc', 'content' => []],
+        ]);
+
+        $saveService = app(NodeSaveService::class);
+
+        $saveService->save($node, [
+            'content_html' => '<p>النسخة الأولى</p>',
+            'plain_text' => 'النسخة الأولى',
+            'content_json' => ['type' => 'doc', 'content' => []],
+            'summary' => 'أول نقطة حفظ',
+        ], null, NodeSaveService::SAVE_MODE_MILESTONE, $user->id);
+
+        $saveService->save($node->fresh(), [
+            'content_html' => '<p>النسخة الثانية</p>',
+            'plain_text' => 'النسخة الثانية',
+            'content_json' => ['type' => 'doc', 'content' => []],
+            'summary' => 'ثاني نقطة حفظ',
+        ], null, NodeSaveService::SAVE_MODE_MILESTONE, $user->id);
+
+        $response = $this->actingAs($user)->getJson(route('studio.versions.index', [
+            'type' => 'book',
+            'slug' => $book->slug,
+            'childId' => $node->id,
+        ]));
+
+        $response->assertOk()
+            ->assertJsonPath('contentVersionsCount', 2)
+            ->assertJsonCount(2, 'contentVersions')
+            ->assertJsonPath('contentVersions.0.version_number', 2)
+            ->assertJsonPath('contentVersions.1.version_number', 1)
+            ->assertJsonPath('contentVersions.0.change_summary', 'ثاني نقطة حفظ')
+            ->assertJsonPath('contentVersions.1.change_summary', 'أول نقطة حفظ')
+            ->assertJsonPath('contentVersions.0.title', 'فصل ملخصات الطلب')
+            ->assertJsonPath('contentVersions.0.word_count', 2)
+            ->assertJsonPath('contentVersions.0.char_count', mb_strlen('النسخة الثانية'))
+            ->assertJsonPath('contentVersions.0.content_hash', hash('sha256', 'النسخة الثانية'));
+
+        $firstSummary = $response->json('contentVersions.0');
+
+        $this->assertArrayNotHasKey('content_html', $firstSummary);
+        $this->assertArrayNotHasKey('content_json', $firstSummary);
+        $this->assertArrayNotHasKey('plain_text', $firstSummary);
+    }
+
+    #[Test]
+    public function it_forbids_the_version_summaries_endpoint_for_a_user_without_update_permission(): void
+    {
+        $user = User::factory()->researcher()->create([
+            'email' => 'version-history-'.Str::uuid().'@example.test',
+        ]);
+        $book = Book::factory()->create();
+        $node = ContentNode::factory()->create([
+            'entity_type' => 'book',
+            'entity_id' => $book->id,
+            'content_html' => '<p>المحتوى الأولي</p>',
+            'plain_text' => 'المحتوى الأولي',
+            'content_json' => ['type' => 'doc', 'content' => []],
+        ]);
+
+        $response = $this->actingAs($user)->getJson(route('studio.versions.index', [
+            'type' => 'book',
+            'slug' => $book->slug,
+            'childId' => $node->id,
+        ]));
+
+        $response->assertForbidden();
+    }
+
+    #[Test]
+    public function it_returns_404_for_the_version_summaries_endpoint_when_the_node_is_missing(): void
+    {
+        $user = User::factory()->editor()->create([
+            'email' => 'version-history-'.Str::uuid().'@example.test',
+        ]);
+        $book = Book::factory()->create();
+
+        $response = $this->actingAs($user)->getJson(route('studio.versions.index', [
+            'type' => 'book',
+            'slug' => $book->slug,
+            'childId' => Str::uuid(),
+        ]));
+
+        $response->assertNotFound();
+    }
 }
