@@ -1,8 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import axios from 'axios'
 import { allowedVisualMap, isAllowedContentNodeType } from '@/Technologies/Studio/Composables/visualMapGuard'
+import { useStudioLock } from '@/Technologies/Studio/Composables/useStudioLock'
 
 export const useEditorStore = defineStore('editor', () => {
+    const lockState = useStudioLock()
+
     // State
     const currentEntity = ref(null)
     const currentContentNode = ref(null)
@@ -11,6 +15,8 @@ export const useEditorStore = defineStore('editor', () => {
     const editorMode = ref('book')
     const isSaving = ref(false)
     const lastSaved = ref(null)
+    const lastRevision = ref(null)
+    const lastRevisions = ref([])
     const lastSaveMessage = ref(null) // NEW: Capture backend message
     const editor = ref(null)
     const resourceData = ref(null)
@@ -132,7 +138,7 @@ export const useEditorStore = defineStore('editor', () => {
         return editor.value.isActive(name, attributes)
     }
 
-    const save = async () => {
+    const save = async (options = {}) => {
         if (!currentContentNode.value || !currentEntity.value) {
             console.error('[EditorStore] Cannot save: missing entity or content node')
             return false
@@ -142,6 +148,9 @@ export const useEditorStore = defineStore('editor', () => {
 
         try {
             const childId = currentContentNode.value.id === 'full' ? 'full' : (currentContentNode.value._id || currentContentNode.value.id)
+            const saveMode = options.mode === 'milestone' ? 'milestone' : 'autosave'
+            const lockToken = lockState.lockToken.value
+            const lockNodeId = lockState.nodeId.value
 
             // Sync latest content from editor if active
             if (editor.value) {
@@ -195,6 +204,17 @@ export const useEditorStore = defineStore('editor', () => {
                 }))
             }
 
+            if (childId === 'full') {
+                if (lockToken && lockNodeId) {
+                    payload.lock_token = lockToken
+                    payload.lock_node_id = lockNodeId
+                }
+            } else if (lockToken && lockNodeId === childId) {
+                payload.lock_token = lockToken
+            }
+
+            payload.save_mode = saveMode
+
             const response = await axios.post(
                 route('studio.save', {
                     type: editorMode.value,
@@ -204,8 +224,19 @@ export const useEditorStore = defineStore('editor', () => {
                 payload
             )
 
+            const revision = response.data.revision ?? response.data.revisions?.[0] ?? null
+            const revisions = response.data.revisions ?? (revision ? [revision] : [])
+            lastRevision.value = revision
+            lastRevisions.value = revisions
             lastSaved.value = new Date(response.data.last_saved || new Date())
-            lastSaveMessage.value = response.data.message || 'تم الحفظ بنجاح'
+
+            if (revisions.length > 1) {
+                lastSaveMessage.value = `تم الحفظ — ${revisions.length} مراجعات`
+            } else if (revision) {
+                lastSaveMessage.value = `تم الحفظ — مراجعة #${revision.version_number}`
+            } else {
+                lastSaveMessage.value = 'تم الحفظ بنجاح'
+            }
 
             // Sync local node state so hasUnsavedChanges immediately becomes false
             if (currentContentNode.value) {
@@ -231,7 +262,14 @@ export const useEditorStore = defineStore('editor', () => {
             return true
         } catch (error) {
             console.error('[EditorStore] Save failed:', error)
-            alert('فشل الحفظ: ' + (error.response?.data?.message || error.message))
+
+            if (error.response?.status === 423) {
+                lockState.setConflict(error.response.data)
+                lastSaveMessage.value = 'تعذر الحفظ: القفل محجوز لمستخدم آخر'
+                return false
+            }
+
+            lastSaveMessage.value = 'فشل الحفظ: ' + (error.response?.data?.message || error.message)
             return false
         } finally {
             isSaving.value = false
@@ -274,7 +312,7 @@ export const useEditorStore = defineStore('editor', () => {
 
     return {
         currentEntity, currentContentNode, content, isToolbarPinned,
-        editorMode, resourceData, isSaving, lastSaved, lastSaveMessage, editor,
+        editorMode, resourceData, isSaving, lastSaved, lastRevision, lastRevisions, lastSaveMessage, editor,
         hierarchy, navigation,
         documentTitle, hasUnsavedChanges,
         setEditor, loadDocument, updateContent, togglePin,

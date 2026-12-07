@@ -5,15 +5,15 @@ export function useEditorSave() {
     const store = useEditorStore()
     const autoSaveInterval = ref(null)
 
-    const save = async () => {
-        return await store.save()
+    const save = async (options = {}) => {
+        return await store.save(options)
     }
 
     const startAutoSave = () => {
         if (autoSaveInterval.value) clearInterval(autoSaveInterval.value)
         autoSaveInterval.value = setInterval(() => {
             if (store.hasUnsavedChanges) {
-                save()
+                save({ mode: 'autosave' })
             }
         }, 30000)
     }

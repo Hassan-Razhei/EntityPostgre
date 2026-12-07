@@ -96,6 +96,14 @@ function resolveErrorMessage(error, fallback) {
     return error?.response?.data?.message ?? error?.message ?? fallback
 }
 
+function setConflict(payload) {
+    conflict.value = normalizeConflict(payload)
+    lockToken.value = null
+    expiresAt.value = null
+    status.value = 'conflict'
+    stopHeartbeat()
+}
+
 async function sendHeartbeat(generation) {
     if (generation !== requestGeneration || status.value !== 'locked') {
         return
@@ -274,5 +282,6 @@ export function useStudioLock() {
         release,
         stopHeartbeat,
         reset,
+        setConflict,
     }
 }

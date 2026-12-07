@@ -168,7 +168,7 @@ onUnmounted(() => {
 const handleGlobalKeydown = (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        store.save();
+        store.save({ mode: 'milestone' });
     }
 };
 
@@ -591,7 +591,7 @@ const handleInsertNode = ({ type, title, time }) => {
         <button 
             id="studio-save-btn"
             class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-4 py-1.5 rounded font-bold transition-colors shadow-lg shadow-blue-900/20"
-            @click="store.save"
+            @click="store.save({ mode: 'milestone' })"
         >
             حفظ
         </button>
