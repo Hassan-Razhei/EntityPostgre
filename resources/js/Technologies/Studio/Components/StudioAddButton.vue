@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { Plus, ChevronDown, Check } from 'lucide-vue-next'
 import { useStudioContentProcess } from '../Composables/useStudioContentProcess'
+import { allowedVisualMap } from '../Composables/visualMapGuard'
 import { storeToRefs } from 'pinia'
 
 /**
@@ -25,9 +26,9 @@ const nodeTimeSeconds = ref(0) // Raw seconds
 const formattedNodeTime = ref('00:00') // Display format
 
 const allowedTypes = computed(() => {
-    return Object.keys(props.visualMap).map(key => ({
+    return Object.entries(allowedVisualMap(props.visualMap)).map(([key, config]) => ({
         id: key,
-        ...props.visualMap[key]
+        ...config
     }))
 })
 

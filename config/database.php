@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Str;
+use Pdo\Mysql;
 
 return [
 
@@ -59,7 +60,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                (PHP_VERSION_ID >= 80500 ? \Pdo\Mysql::ATTR_SSL_CA : \PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
@@ -79,7 +80,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                (PHP_VERSION_ID >= 80500 ? \Pdo\Mysql::ATTR_SSL_CA : \PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
@@ -112,23 +113,6 @@ return [
             // 'encrypt' => env('DB_ENCRYPT', 'yes'),
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
-
-        'mongodb' => [
-            'driver' => 'mongodb',
-            'host' => env('DB_HOST_MONGO', '127.0.0.1'),
-            'port' => env('DB_PORT_MONGO', 27017),
-            'database' => env('DB_DATABASE_MONGO', 'entity_content'),
-            'username' => env('DB_USERNAME_MONGO', ''),
-            'password' => env('DB_PASSWORD_MONGO', ''),
-            'options' => [
-                'database' => env('DB_AUTHENTICATION_DATABASE_MONGO', 'admin'),
-                // Ensure writes are acknowledged before returning
-                'w' => 'majority',
-                // Always read from primary to ensure read-after-write consistency
-                'readPreference' => 'primary',
-            ],
-        ],
-
 
     ],
 

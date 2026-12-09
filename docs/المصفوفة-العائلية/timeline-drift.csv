@@ -1,0 +1,151 @@
+capability,model,first_seen,first_commit,last_change,last_commit,status,evidence
+الوراثة,Book,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| docs/كشف-Book/versions.json:92-96 — extends=Entity في 9/9 نسخ؛ أول blob ddbae16e
+$table,Book,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1→2| books ثابت في 9/9 حتى blob postgre 00f386cd (2026-10-13)
+$fillable,Book,2025-12-26,4434edff,2026-10-13,91af14fa,drift,جيل1→2| 6 مفاتيح (ddbae16e) → 9 (b71d9a3e 2025-12-26) → 10 بإضافة status (91af14fa postgre)
+slug,Book,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| 'slug' داخل fillable في 9/9؛ لا تغيّر
+UUID,Book,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| HasUuids موروثة من Entity.php:31؛ لا use محلي في Book
+SoftDeletes,Book,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| SoftDeletes موروثة من Entity.php:31؛ لا use محلي
+timestamps,Book,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| created_at/updated_at في fillable في 9/9
+casts,Book,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا $casts في app/Models/Book.php ولا في 9/9 نسخ؛ members-index.csv:9 يذكره بلا دليل كود
+scopes,Book,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| HasCommonScopes موروثة من Entity.php:31 (active/recent/popular)
+factories,Book,2025-12-26,4434edff,2026-11-30,651b24e2,drift,جيل1→2| HasFactory محلي Book.php:22 من النسخة 1؛ BookFactory أُعيدت مواءمتها مع المخطط في 651b24e2
+policies,Book,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| app/Policies يحوي EntityPolicy.php فقط؛ لا BookPolicy ولا تسجيل Gate لموديل Book
+routes,Book,غير متاح,غير متاح,2026-10-04,5563536,غير متاح,جيل2| routes/web.php:144 Route::resource('books')؛ تاريخ ما قبل أساس postgre 2026-10-04 غير متاح محلياً
+UI,Book,غير متاح,غير متاح,2026-10-07,a58fb68,غير متاح,جيل2| resources/js/Pages/Books (8 ملفات) آخر تغيير a58fb68؛ لا تاريخ جيل1 محلياً
+versions,Book,2025-12-28,1aa7fa5,2025-12-28,4b9a8873,drift,جيل1| hasMany (76d3f7eb) → morphMany (dc590a8b) → السمة (8c2643c2) في 2025-12-28
+authors,Book,2025-12-28,1aa7fa5,2025-12-28,4b9a8873,drift,جيل1| belongsToMany author_book → morphToMany authorable → HasPolymorphicRelations في يوم واحد
+nodes,Book,2026-09-30,ddf0011,2026-09-30,ddf0011,متسق,"جيل1→2| Entity.php:74-77 morphMany(ContentNode,'entity')؛ docs/كشف-Book/relations.csv:6"
+content_nodes,Book,2026-09-30,ddf0011,2026-09-30,ddf0011,متسق,جيل1→2| ربط الكتابة إلى content_nodes عبر morph entity؛ لم يعلن Book محلياً
+status,Book,2026-10-13,91af14fa,2026-10-13,91af14fa,drift,جيل2| +status في fillable (versions.json:721-790)؛ غائب عن كل نسخ جيل1
+code,Book,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| فجوة تكافؤ: books بلا عمود code؛ parity-gaps.md §1 وBook/schema.md
+duration_ms,Book,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| books بلا duration وبلا duration_ms في كل النسخ (Book/schema.md:24-58)
+book_id,Book,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| Book هو الطرف الهدف؛ books لا يعلن book_id (Book/schema.md)
+audio_id,Book,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا ذكر لـaudio_id في Book/schema.md ولا في 9/9 نسخ
+legacy,Book,2025-12-29,1df7060,2026-10-13,85f84fe,drift,جيل1→2| BookChild (blob 4bd3fb22) أُزيل في 85f84fe؛ relations.csv سطر children (BookChild)
+الوراثة,Manuscript,2025-12-26,4434edff,2025-12-26,4434edff,متسق,"جيل1| class Manuscript extends Entity في 15/15 نسخة (versions.json:448,629)"
+$table,Manuscript,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1→2| manuscripts ثابت من blob 43f8a21 إلى a60246e (2026-11-30)
+$fillable,Manuscript,2025-12-26,4434edff,2026-11-30,651b24e2,drift,جيل1→2| 10 → 13 → 26 → 29 → 25 → 26 → 51 مفتاحاً؛ القفزة الأخيرة postgre 651b24e2
+slug,Manuscript,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| 'slug' في fillable في 15/15
+UUID,Manuscript,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| HasUuids موروثة من Entity.php:31
+SoftDeletes,Manuscript,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| SoftDeletes موروثة من Entity.php:31
+timestamps,Manuscript,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| created_at/updated_at في fillable في 15/15
+casts,Manuscript,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا $casts في app/Models/Manuscript.php ولا في 15/15 نسخة
+scopes,Manuscript,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| HasCommonScopes موروثة من Entity.php:31
+factories,Manuscript,2025-12-26,4434edff,2026-11-30,651b24e2,drift,جيل1→2| HasFactory موروثة؛ ManuscriptFactory أُعيدت مواءمتها 651b24e2
+policies,Manuscript,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا ManuscriptPolicy في app/Policies؛ EntityPolicy عامة فقط
+routes,Manuscript,غير متاح,غير متاح,2026-10-04,5563536,غير متاح,جيل2| routes/web.php:150 Route::resource('manuscripts')؛ ما قبل 2026-10-04 غير متاح
+UI,Manuscript,غير متاح,غير متاح,2026-10-05,622de7e,غير متاح,جيل2| resources/js/Pages/Manuscripts (4 ملفات) آخر تغيير 622de7e
+versions,Manuscript,2025-12-28,33a791e,2026-01-13,0ed98ba5,drift,جيل1→2| morphMany (e47938a) ثم hasMany محلية تتجاوز السمة (adf4518 2026-01-13)؛ ما زالت في 2026-11-30
+authors,Manuscript,2025-12-28,33a791e,2025-12-28,4b9a8873,drift,جيل1| morphToMany محلية (e47938a) ثم نُقلت إلى السمة (4b9a8873)
+nodes,Manuscript,2026-09-30,ddf0011,2026-09-30,ddf0011,متسق,جيل1→2| Entity::nodes()؛ docs/كشف-Manuscript/relations.csv سطر nodes
+content_nodes,Manuscript,2026-09-30,ddf0011,2026-09-30,ddf0011,متسق,جيل1→2| ربط عبر content_nodes.entity_id؛ لم يعلن محلياً
+status,Manuscript,2026-10-13,91af14fa,2026-10-13,91af14fa,drift,جيل2| +status في fillable (26 مفتاحاً) في 91af14fa؛ غائب عن جيل1
+code,Manuscript,2026-01-13,4ff4f851,2026-01-13,4ff4f851,متسق,جيل1| +code في fillable عند التوسعة الكبرى (blob 638e809a)؛ باقٍ في 2026-11-30
+duration_ms,Manuscript,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| manuscripts بلا duration وبلا duration_ms في 15/15 نسخة
+book_id,Manuscript,2026-11-29,310b7de,2026-11-30,651b24e2,drift,جيل2| العمود 310b7de (2026-11-29) ثم fillable 651b24e2 (2026-11-30)؛ بلا علاقة belongsTo
+audio_id,Manuscript,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| manuscripts لا يعلن audio_id؛ البحث في schema.md و15 نسخة = 0
+legacy,Manuscript,2026-01-03,c8c2b38f,2026-09-30,42e03ae,drift,جيل1→2| علاقة children إلى ManuscriptChild/ManuscriptPage (a8be4fd) أُزيلت في 42e03ae
+الوراثة,Audio,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| class Audio extends Entity في 11/11 (versions.json answers.extends_entity_all_versions=true)
+$table,Audio,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1→2| audios ثابت 11/11 حتى blob postgre 651b24e2
+$fillable,Audio,2025-12-26,4434edff,2026-11-30,651b24e2,drift,جيل1→2| 9 → 12 → 13 → 14 → 17 مدخلاً؛ آخرها +duration_ms وتكرار bitrate/sample_rate
+slug,Audio,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| 'slug' في fillable في 11/11
+UUID,Audio,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| HasUuids موروثة من Entity.php:31
+SoftDeletes,Audio,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| SoftDeletes موروثة من Entity.php:31
+timestamps,Audio,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| created_at/updated_at في fillable في 11/11
+casts,Audio,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا $casts في app/Models/Audio.php ولا في 11/11 نسخة
+scopes,Audio,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| HasCommonScopes موروثة من Entity.php:31
+factories,Audio,2025-12-26,4434edff,2026-11-30,651b24e2,drift,جيل1→2| HasFactory موروثة؛ AudioFactory أُعيدت مواءمتها 651b24e2
+policies,Audio,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا AudioPolicy في app/Policies
+routes,Audio,غير متاح,غير متاح,2026-10-04,5563536,غير متاح,جيل2| routes/web.php:154 Route::resource('audios')؛ ما قبل 2026-10-04 غير متاح
+UI,Audio,غير متاح,غير متاح,2026-10-05,622de7e,غير متاح,جيل2| resources/js/Pages/Audios (4 ملفات) آخر تغيير 622de7e
+versions,Audio,2025-12-28,33a791e,2025-12-28,4b9a8873,drift,جيل1| morphMany محلية (blob 8cd5e0a5) ثم نُقلت إلى السمة في 4b9a8873
+authors,Audio,2025-12-28,33a791e,2025-12-28,4b9a8873,drift,جيل1| morphToMany محلية ثم نُقلت إلى HasPolymorphicRelations
+nodes,Audio,2026-09-30,ddf0011,2026-09-30,ddf0011,متسق,جيل1→2| Entity::nodes()؛ docs/كشف-Audio/relations.csv وschema.md
+content_nodes,Audio,2026-09-30,ddf0011,2026-09-30,ddf0011,متسق,جيل1→2| content_nodes هو بديل audio_segments (entity_type='audio')
+status,Audio,2026-10-13,91af14fa,2026-10-13,91af14fa,drift,جيل2| +status في fillable 91af14fa؛ المخطط غيّر نوعه enum→string 2026-11-29 لكن العضو لم يتغيّر
+code,Audio,2026-01-13,4ff4f851,2026-01-13,4ff4f851,متسق,جيل1| code_fillable_first في answers = 237a7355/4ff4f851؛ باقٍ حتى 2026-11-30
+duration_ms,Audio,2026-11-30,651b24e2,2026-11-30,651b24e2,drift,جيل2| duration_ms_fillable_first (versions.json:23) = ee61bd97/651b24e2؛ جيل1 كان duration بالثواني فقط
+book_id,Audio,2026-11-29,310b7de,2026-11-29,310b7de,drift,"جيل2| audios.book_id عمود FK فقط (schema.md:69,113)؛ غير موجود في fillable ولا في جيل1"
+audio_id,Audio,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| audios لا يعلن audio_id؛ العلاقة على videos.audio_id وليست على Audio
+legacy,Audio,2026-01-07,3ccc288,2026-10-13,85f84fe,drift,"جيل1→2| AudioSegment (Mongo ثم ContentNode) أُزيل في 85f84fe؛ legacy-AudioSegment.md:8,47"
+الوراثة,Video,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| class Video extends Entity في 10/10 (answers.extends_entity_all_versions=true)
+$table,Video,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1→2| videos ثابت 10/10 حتى 651b24e2
+$fillable,Video,2025-12-26,4434edff,2026-11-30,651b24e2,drift,جيل1→2| 6 → 9 → 10 → 11 → 14 مفتاحاً؛ آخرها +duration_ms وvideo_codec/audio_codec
+slug,Video,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| 'slug' في fillable في 10/10
+UUID,Video,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| HasUuids موروثة من Entity.php:31
+SoftDeletes,Video,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| SoftDeletes موروثة من Entity.php:31
+timestamps,Video,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| created_at/updated_at في fillable في 10/10
+casts,Video,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا $casts في app/Models/Video.php ولا في 10/10 نسخة
+scopes,Video,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| HasCommonScopes موروثة من Entity.php:31
+factories,Video,2025-12-26,4434edff,2026-11-30,651b24e2,drift,جيل1→2| HasFactory موروثة؛ VideoFactory أُعيدت مواءمتها 651b24e2
+policies,Video,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا VideoPolicy في app/Policies
+routes,Video,غير متاح,غير متاح,2026-10-04,5563536,غير متاح,جيل2| routes/web.php:158 Route::resource('videos')؛ ما قبل 2026-10-04 غير متاح
+UI,Video,غير متاح,غير متاح,2026-10-05,622de7e,غير متاح,جيل2| resources/js/Pages/Videos (4 ملفات) آخر تغيير 622de7e
+versions,Video,2025-12-28,33a791e,2025-12-28,4b9a8873,drift,جيل1| morphMany محلية (blob c5f6cfc5) ثم نُقلت إلى السمة
+authors,Video,2025-12-28,33a791e,2025-12-28,4b9a8873,drift,جيل1| morphToMany محلية ثم نُقلت إلى HasPolymorphicRelations
+nodes,Video,2026-09-30,ddf0011,2026-09-30,ddf0011,متسق,جيل1→2| Entity::nodes()؛ docs/كشف-Video/relations.csv
+content_nodes,Video,2026-09-30,ddf0011,2026-09-30,ddf0011,متسق,جيل1→2| content_nodes بديل VideoSegment (entity_type='video')
+status,Video,2026-10-13,91af14fa,2026-10-13,91af14fa,drift,جيل2| +status في fillable 91af14fa؛ غائب عن جيل1
+code,Video,2026-01-13,4ff4f851,2026-01-13,4ff4f851,متسق,جيل1| code_fillable_first = d51763d8/4ff4f851؛ باقٍ حتى 2026-11-30
+duration_ms,Video,2026-11-30,651b24e2,2026-11-30,651b24e2,drift,جيل2| duration_ms_fillable_first (versions.json:25) = 7061f47c/651b24e2؛ +get/setDurationAttribute
+book_id,Video,2026-11-29,310b7de,2026-11-29,310b7de,drift,"جيل2| videos.book_id عمود FK (schema.md:103,139)؛ غير في fillable ولا في جيل1"
+audio_id,Video,2026-11-29,310b7de,2026-11-29,310b7de,drift,"جيل2| videos.audio_id أول ظهور 310b7de (Video/schema.md:15,102,177-188)؛ بلا علاقة audio()"
+legacy,Video,2026-01-07,3ccc288,2026-10-13,85f84fe,drift,"جيل1→2| VideoSegment أُزيل في 85f84fe؛ legacy-VideoSegment.md:16-17,53"
+الوراثة,Entity,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1| Entity هو الأب المجرد (class Entity)؛ لا extends في V01-V11 — لا ينطبق
+$table,Entity,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1| Entity.php لا يعلن $table؛ كل ابن يحدد جدوله (F1 الحد-الفاصل §2-أ)
+$fillable,Entity,2025-12-26,4434edff,2025-12-26,4434edff,متسق,"جيل1| ['title','slug'] ثابت في 11/11؛ يظلله $fillable في الأبناء الأربعة"
+slug,Entity,2025-12-26,4434edff,2026-11-30,651b24e2,drift,جيل1→2| V01 hook معلّق → V02 2025-12-27 تفعيل → V08 2026-01-26 SlugHelper → V11 2026-11-30 لاحقة تفرّد -2/-3
+UUID,Entity,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| HasUuids في Entity.php:31 من V01 (UUIDv7، keyType=string)
+SoftDeletes,Entity,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| SoftDeletes في Entity.php:31 من V01
+timestamps,Entity,2025-12-26,4434edff,2025-12-26,4434edff,متسق,جيل1| ضمني ($timestamps غير معلن)؛ created_at/updated_at في جداول الأبناء
+casts,Entity,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا $casts في Entity.php ولا في 11/11 نسخة
+الوراثة,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| class ContentNode extends Model في 8/8؛ لا Entity؛ V1-V5=hassan، V6-V8=postgre (لا دمج) · Node/versions.json summary.extends
+namespace,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| App\Models ثابت 8/8 · Node/تركيب-مثالي.md:85
+$table,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| content_nodes ثابت 8/8 · Node/تركيب-مثالي.md:90
+$fillable,ContentNode,2026-09-30,071fc196,2026-11-30,651b24e2,drift,جيل1| 12 (V1/hassan) → 30 (V2/f495c3fd) → 31 (V3/0385499a) → 30 (V8/651b24e2 postgre) · Node/evolution.csv:2-9
+$casts,ContentNode,2026-09-30,071fc196,2026-11-30,651b24e2,drift,جيل1| 4 مفاتيح (order/content_json/metadata/versions) → 3 (حُذف versions) في V8 · Node/استبعادات.md §1.3 #40
+$appends,ContentNode,2026-10-02,0385499a,2026-10-02,a1929763,drift,جيل1| 0 (V1) → 3 (V3) → 5 (V4) → 7 (V5/a1929763)؛ لم يتغيّر بعدها · Node/evolution.csv:4-6
+UUID,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| HasUuids سمة محلية من V1 (8/8) · Node/تركيب-مثالي.md:89
+SoftDeletes,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| SoftDeletes سمة محلية من V1 (8/8) · Node/تركيب-مثالي.md:89
+HasNodeMetadata,ContentNode,2026-10-13,d8fd4aee,2026-10-13,d8fd4aee,drift,جيل1→2| أُضيفت في V7/postgre ونُقل إليها 24 accessor/mutator · Node/استبعادات.md §1.1
+entity_type,ContentNode,2026-09-30,071fc196,2026-11-30,651b24e2,drift,جيل1| عمود من V1؛ V8 أضاف setEntityTypeAttribute لتطبيع alias · Node/تركيب-مثالي.md:110
+entity_id,ContentNode,2026-09-30,071fc196,2026-11-30,651b24e2,drift,جيل1| عمود من V1؛ V8 أضاف setEntityTypeAttribute المرافق · Node/schema.md:29
+parent_id,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| عمود + علاقة parent/children من V1 · Node/schema.md:30
+type,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| عمود type ثابت في 8/8 · Node/schema.md:36
+title,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| fillable + عمود في 8/8 · Node/schema.md:37
+slug,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| fillable + عمود في 8/8 · Node/schema.md:38
+order,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| fillable + cast integer في 8/8 · Node/schema.md:39
+content_html,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| عمود من V1 · Node/schema.md:51
+plain_text,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| عمود من V1 · Node/schema.md:52
+content_json,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| عمود jsonb + cast array في 8/8 · Node/schema.md:53
+metadata,ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| عمود jsonb + cast array في 8/8 · Node/schema.md:56
+entity(),ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| morphTo entity في 8/8 · Node/relations.csv:2
+parent(),ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| belongsTo parent_id في 8/8 · Node/relations.csv:7
+children(),ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| hasMany parent_id في 8/8 · Node/relations.csv:8
+recursiveChildren(),ContentNode,2026-09-30,071fc196,2026-09-30,071fc196,متسق,جيل1| children()->with recursive في 8/8 · Node/relations.csv:9
+book(),ContentNode,2026-10-13,85f84fe7,2026-10-13,85f84fe7,drift,جيل1→2| belongsTo Book عبر entity_id؛ أُضيف في V6/postgre (3/8) · Node/relations.csv:3
+audio(),ContentNode,2026-10-13,85f84fe7,2026-10-13,85f84fe7,drift,جيل1→2| belongsTo Audio عبر entity_id؛ أُضيف في V6/postgre (3/8) · Node/relations.csv:4
+video(),ContentNode,2026-10-13,85f84fe7,2026-10-13,85f84fe7,drift,جيل1→2| belongsTo Video عبر entity_id؛ أُضيف في V6/postgre (3/8) · Node/relations.csv:5
+manuscript(),ContentNode,2026-10-13,85f84fe7,2026-10-13,85f84fe7,drift,جيل1→2| belongsTo Manuscript عبر entity_id؛ أُضيف في V6/postgre (3/8) · Node/relations.csv:6
+createVersion(),ContentNode,2026-09-30,071fc196,2026-11-30,651b24e2,drift,جيل1| يخزّن في عمود versions (V1-hassan) → يدرج في node_revisions (V8-postgre) · Node/evolution.csv:9
+getVersionsAttribute(),ContentNode,2026-11-30,651b24e2,2026-11-30,651b24e2,drift,جيل2| أُضيف في V8/postgre للقراءة من node_revisions (1/8) · Node/تركيب-مثالي.md:129
+getIdAttribute(),ContentNode,2026-10-02,0385499a,2026-10-02,0385499a,متسق,جيل1| توافق id؛ أُضيف V3/hassan وبقي · Node/تركيب-مثالي.md:130
+get_IdAttribute(),ContentNode,2026-09-30,f495c3fd,2026-09-30,f495c3fd,متسق,جيل1| توافق _id؛ من V2/hassan وبقي · Node/تركيب-مثالي.md:131
+setAttribute(),ContentNode,2026-10-02,0385499a,2026-10-02,0385499a,متسق,جيل1| تجاوز _id↔id؛ أُضيف V3/hassan · Node/تركيب-مثالي.md:133
+getAttribute(),ContentNode,2026-10-02,0385499a,2026-10-02,0385499a,متسق,جيل1| تجاوز _id↔id؛ أُضيف V3/hassan · Node/تركيب-مثالي.md:134
+getContentAttribute(),ContentNode,2026-09-30,f495c3fd,2026-09-30,f495c3fd,متسق,جيل1| accessor على content_html/plain_text؛ من V2/hassan · Node/تركيب-مثالي.md:135
+getContentBlocksAttribute(),ContentNode,2026-09-30,f495c3fd,2026-09-30,f495c3fd,متسق,جيل1| accessor على content_json؛ من V2/hassan · Node/تركيب-مثالي.md:139
+getHtmlContentAttribute(),ContentNode,2026-10-02,a1929763,2026-10-02,a1929763,متسق,جيل1| alias لـ content_html؛ أُضيف V5/hassan (4/8) · Node/تركيب-مثالي.md:137
+getIdAttribute/setEntityTypeAttribute,ContentNode,2026-11-30,651b24e2,2026-11-30,651b24e2,drift,جيل2| setEntityTypeAttribute جديد في V8/postgre لتطبيع alias · Node/تركيب-مثالي.md:110
+accessors book_id/audio_id/video_id/manuscript_id,ContentNode,2026-09-30,f495c3fd,2026-10-13,85f84fe7,drift,جيل1→2| 8 accessors/mutators من V2/hassan؛ نُقلت جوار العلاقات في V6/postgre · Node/evolution.csv:6
+24 accessor/mutator,ContentNode,2026-09-30,f495c3fd,2026-10-13,d8fd4aee,drift,جيل1→2| كانت inline في V2-V6 ثم نُقلت إلى HasNodeMetadata في V7/postgre · Node/استبعادات.md §1.1
+INodeContract,ContentNode,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| grep implements = 0/8؛ لم يُخترع · Node/contract-gap.md
+versions (عمود/cast),ContentNode,2026-09-30,071fc196,2026-11-30,651b24e2,drift,جيل1| عمود jsonb حتى V7؛ حُذف في 310b7de واستُبدل بـ node_revisions في V8 · Node/schema.md §2
+status,ContentNode,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| content_nodes بلا status؛ البديل transcription_status (5 قيم) · Node/schema.md:57 · parity-gaps.md §1
+serial_number,ContentNode,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| content_nodes بلا serial_number؛ البديل canonical_urn UNIQUE · Node/schema.md:27 · parity-gaps.md §3
+description (عمود),ContentNode,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا عمود description؛ القدرة عبر metadata.description في HasNodeMetadata · parity-gaps.md §2
+cover_path,ContentNode,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا عمود cover_path في content_nodes · parity-gaps.md §5
+file_path,ContentNode,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا عمود file_path؛ المحتوى مضمّن (content_html/plain_text/content_json) · parity-gaps.md §4
+created_by,ContentNode,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا created_by؛ last_editor_id فقط (schema.md:59) · parity-gaps.md §6
+views_count,ContentNode,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| لا عدّادات عرض في content_nodes · parity-gaps.md §7
+chunks()/revisions()/redirects(),ContentNode,غير متاح,غير متاح,غير متاح,غير متاح,غائب,جيل1→2| 0/8؛ العلاقات العكسية فقط (ContentChunk/NodeRevision/NodeRedirect) · Node/استبعادات.md §3

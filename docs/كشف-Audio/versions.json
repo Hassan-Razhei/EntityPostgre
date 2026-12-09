@@ -1,0 +1,824 @@
+{
+  "model": "App\\Models\\Audio",
+  "path": "app/Models/Audio.php",
+  "repos": [
+    "zaidd",
+    "hassan",
+    "postgre"
+  ],
+  "refs_total": 34,
+  "blobs_total": 11,
+  "method": "git rev-list --all --objects | grep app/Models/Audio.php ثم عزل blobs وإزالة التكرار؛ لكل مرجع git log <ref> -- app/Models/Audio.php",
+  "answers": {
+    "extends_entity_all_versions": true,
+    "table": "audios (ثابت في 11/11)",
+    "videos_relation": "غير موجودة في أي نسخة (0/11)",
+    "duration_accessors_first": "aaec6e9b2398c77be1382c7f99c241f430e14293 (2025-12-26T18:01:47+03:00)",
+    "has_factory_trait": false,
+    "local_traits": [
+      "MongoDB\\Laravel\\Eloquent\\HybridRelations (4 نسخ: 1c554d21, 8cd5e0a5, 237a7355, 7507d923)"
+    ],
+    "code_fillable_first": "237a73559c704aecfd6402a7315286e09b492b61 (4ff4f851, 2026-01-13T18:01:42+03:00)",
+    "status_fillable_first": "5d0538a951c0748fda2ec3b6ba81e2b39b1ac7f8 (91af14fa, 2026-10-13T01:42:40+03:00)",
+    "duration_ms_fillable_first": "ee61bd976df978f81be9d5c17223d725fa29bd42 (651b24e2, 2026-11-30T00:28:39+03:00)",
+    "alternate_path": "لا يوجد؛ المسار app/Models/Audio.php وحده في كل تاريخ المستودعات الثلاثة"
+  },
+  "versions": [
+    {
+      "index": 1,
+      "blob": "aaec6e9b2398c77be1382c7f99c241f430e14293",
+      "path": "app/Models/Audio.php",
+      "bytes": 1042,
+      "loc": 46,
+      "sha256": "edd1e868df9091e9c1745c507d250a8def69c69fce26934a86f0a0991c0b5ba1",
+      "first_seen": {
+        "repo": "zaidd",
+        "commit": "4434edff5abdf9225e409dcb59f201699fb7f884",
+        "date": "2025-12-26T18:01:47+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "Initial commit",
+        "also_repos": [
+          "hassan"
+        ]
+      },
+      "found_in_repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_count": 27,
+      "refs": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/editor",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "zaidd:refs/tags/Basics",
+        "zaidd:refs/tags/v1.0.0",
+        "zaidd:refs/tags/v1.0.1",
+        "zaidd:refs/tags/v1.0.2",
+        "zaidd:refs/tags/v1.0.3",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/editor",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies",
+        "hassan:refs/tags/Basics",
+        "hassan:refs/tags/v1.0.0",
+        "hassan:refs/tags/v1.0.1",
+        "hassan:refs/tags/v1.0.2",
+        "hassan:refs/tags/v1.0.3"
+      ],
+      "class": "Audio extends Entity",
+      "table": "audios",
+      "traits": [],
+      "use": [],
+      "relations": [],
+      "accessors": [
+        "duration_in_minutes",
+        "duration_formatted",
+        "bitrate_formatted",
+        "sample_rate_formatted"
+      ],
+      "mutators": [],
+      "docblock": false,
+      "fillable": [
+        "title",
+        "slug",
+        "duration",
+        "format",
+        "bitrate",
+        "sample_rate",
+        "file_size",
+        "created_at",
+        "updated_at"
+      ],
+      "fillable_count": 9,
+      "category": "fillable",
+      "change_summary": "النسخة الأولى: fillable أساسي (9 حقول) + 4 accessors للمدة/البِتريت؛ لا علاقات، لا docblock، لا traits."
+    },
+    {
+      "index": 2,
+      "blob": "37a458baa1b9737cdc78d664ee172efc2f9d3e24",
+      "path": "app/Models/Audio.php",
+      "bytes": 1092,
+      "loc": 47,
+      "sha256": "927326fd4224996570f50d4d88b9c109c83aa04c940c305730176d65e41d8519",
+      "first_seen": {
+        "repo": "zaidd",
+        "commit": "d3117441884183d7bc233e1df8822cf977554fca",
+        "date": "2025-12-26T21:03:27+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "Implement full file workflow for all Entities (Book, Video, Audio, Manuscript) using native storage, and add comprehensive tests.",
+        "also_repos": [
+          "hassan"
+        ]
+      },
+      "found_in_repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_count": 27,
+      "refs": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/editor",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "zaidd:refs/tags/Basics",
+        "zaidd:refs/tags/v1.0.0",
+        "zaidd:refs/tags/v1.0.1",
+        "zaidd:refs/tags/v1.0.2",
+        "zaidd:refs/tags/v1.0.3",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/editor",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies",
+        "hassan:refs/tags/Basics",
+        "hassan:refs/tags/v1.0.0",
+        "hassan:refs/tags/v1.0.1",
+        "hassan:refs/tags/v1.0.2",
+        "hassan:refs/tags/v1.0.3"
+      ],
+      "class": "Audio extends Entity",
+      "table": "audios",
+      "traits": [],
+      "use": [],
+      "relations": [],
+      "accessors": [
+        "duration_in_minutes",
+        "duration_formatted",
+        "bitrate_formatted",
+        "sample_rate_formatted"
+      ],
+      "mutators": [],
+      "docblock": false,
+      "fillable": [
+        "title",
+        "slug",
+        "duration",
+        "format",
+        "bitrate",
+        "sample_rate",
+        "file_size",
+        "description",
+        "cover_path",
+        "file_path",
+        "created_at",
+        "updated_at"
+      ],
+      "fillable_count": 12,
+      "category": "fillable",
+      "change_summary": "إضافة description/cover_path/file_path إلى fillable (سير عمل الملفات)."
+    },
+    {
+      "index": 3,
+      "blob": "fef5df781a7da1a840cb94f9885129afef9b5a26",
+      "path": "app/Models/Audio.php",
+      "bytes": 1534,
+      "loc": 71,
+      "sha256": "7785e0a2831365ce739afac9f2662a34d6d942915859e078bbc6cbd1d2263932",
+      "first_seen": {
+        "repo": "zaidd",
+        "commit": "33a791e93d0bdd7f78e0f186eca7ba9ba2b10d1d",
+        "date": "2025-12-28T19:50:36+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "Generalize Media Ecosystem: Polymorphic Authors, Publishers, Versions",
+        "also_repos": [
+          "hassan"
+        ]
+      },
+      "found_in_repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_count": 19,
+      "refs": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/editor",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "zaidd:refs/tags/Basics",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/editor",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies",
+        "hassan:refs/tags/Basics"
+      ],
+      "class": "Audio extends Entity",
+      "table": "audios",
+      "traits": [],
+      "use": [],
+      "relations": [
+        "versions(): morphMany Version, versionable",
+        "authors(): morphToMany Author, authorable"
+      ],
+      "accessors": [
+        "duration_in_minutes",
+        "duration_formatted",
+        "bitrate_formatted",
+        "sample_rate_formatted"
+      ],
+      "mutators": [],
+      "docblock": false,
+      "fillable": [
+        "title",
+        "slug",
+        "duration",
+        "format",
+        "bitrate",
+        "sample_rate",
+        "file_size",
+        "description",
+        "cover_path",
+        "file_path",
+        "created_at",
+        "updated_at"
+      ],
+      "fillable_count": 12,
+      "category": "relations",
+      "change_summary": "إضافة علاقتين محليتين: versions() morphMany و authors() morphToMany + إعادة تنسيق fillable سطراً لكل حقل."
+    },
+    {
+      "index": 4,
+      "blob": "812d047e4c8a8c87a1bf2928cfb15d7488c6db2b",
+      "path": "app/Models/Audio.php",
+      "bytes": 1158,
+      "loc": 57,
+      "sha256": "05b9e5b147d7b77f573ca4a7b09199cf5aa99912e19b1d949371b524a1dab7fe",
+      "first_seen": {
+        "repo": "zaidd",
+        "commit": "4b9a88733c371ed06f3a51aa0ba105a9b8870a0a",
+        "date": "2025-12-28T20:18:46+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "Refactor: Move common polymorphic relations (authors, versions, bookers) to HasPolymorphicRelations trait",
+        "also_repos": [
+          "hassan"
+        ]
+      },
+      "found_in_repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_count": 19,
+      "refs": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/editor",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "zaidd:refs/tags/Basics",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/editor",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies",
+        "hassan:refs/tags/Basics"
+      ],
+      "class": "Audio extends Entity",
+      "table": "audios",
+      "traits": [],
+      "use": [],
+      "relations": [],
+      "accessors": [
+        "duration_in_minutes",
+        "duration_formatted",
+        "bitrate_formatted",
+        "sample_rate_formatted"
+      ],
+      "mutators": [],
+      "docblock": false,
+      "fillable": [
+        "title",
+        "slug",
+        "duration",
+        "format",
+        "bitrate",
+        "sample_rate",
+        "file_size",
+        "description",
+        "cover_path",
+        "file_path",
+        "created_at",
+        "updated_at"
+      ],
+      "fillable_count": 12,
+      "category": "relations",
+      "change_summary": "حذف versions()/authors() بعد نقلهما إلى HasPolymorphicRelations (تُرك سطران فارغان)."
+    },
+    {
+      "index": 5,
+      "blob": "1c554d21a8fdd384b167e59f35f42f3bd25fe30b",
+      "path": "app/Models/Audio.php",
+      "bytes": 1430,
+      "loc": 68,
+      "sha256": "3be119410d3f3704abf75bbaf1e1defdd9e51b6973364f4e7bbe810cb99a39a2",
+      "first_seen": {
+        "repo": "zaidd",
+        "commit": "c6202754afbb2a8be7b3098d27323a580bda9dba",
+        "date": "2026-01-12T01:13:53+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "Enhance SeedRealisticData, fix login, and restore Audio/Video Editor button",
+        "also_repos": [
+          "hassan"
+        ]
+      },
+      "found_in_repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_count": 15,
+      "refs": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies"
+      ],
+      "class": "Audio extends Entity",
+      "table": "audios",
+      "traits": [
+        "HybridRelations"
+      ],
+      "use": [
+        "MongoDB\\Laravel\\Eloquent\\HybridRelations"
+      ],
+      "relations": [
+        "children(): hasMany AudioSegment, audio_id, id"
+      ],
+      "accessors": [
+        "duration_in_minutes",
+        "duration_formatted",
+        "bitrate_formatted",
+        "sample_rate_formatted"
+      ],
+      "mutators": [],
+      "docblock": false,
+      "fillable": [
+        "title",
+        "slug",
+        "duration",
+        "format",
+        "bitrate",
+        "sample_rate",
+        "file_size",
+        "description",
+        "cover_path",
+        "file_path",
+        "created_at",
+        "updated_at"
+      ],
+      "fillable_count": 12,
+      "category": "relations",
+      "change_summary": "إدخال MongoDB: use HybridRelations + children() hasMany AudioSegment(AudioSegment محلي داخل Audio)."
+    },
+    {
+      "index": 6,
+      "blob": "8cd5e0a5144e4f8a4bb38f1f4d0697a32307d8f2",
+      "path": "app/Models/Audio.php",
+      "bytes": 2076,
+      "loc": 87,
+      "sha256": "447e3b70929b5358177d3ce32c3e13c8cb1ae1c35c34ff558bed7341fbd0144d",
+      "first_seen": {
+        "repo": "zaidd",
+        "commit": "6d387f5d61c3990ed984fb55a223b64808c173d9",
+        "date": "2026-01-12T17:02:26+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "Refactor: Core Services Standardization and Model Cleanup",
+        "also_repos": [
+          "hassan"
+        ]
+      },
+      "found_in_repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_count": 15,
+      "refs": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies"
+      ],
+      "class": "Audio extends Entity",
+      "table": "audios",
+      "traits": [
+        "HybridRelations"
+      ],
+      "use": [
+        "MongoDB\\Laravel\\Eloquent\\HybridRelations"
+      ],
+      "relations": [
+        "children(): hasMany AudioSegment, audio_id, id"
+      ],
+      "accessors": [
+        "duration_in_minutes",
+        "duration_formatted",
+        "bitrate_formatted",
+        "sample_rate_formatted"
+      ],
+      "mutators": [],
+      "docblock": true,
+      "fillable": [
+        "title",
+        "slug",
+        "duration",
+        "format",
+        "bitrate",
+        "sample_rate",
+        "file_size",
+        "description",
+        "cover_path",
+        "file_path",
+        "created_at",
+        "updated_at"
+      ],
+      "fillable_count": 12,
+      "category": "docblock",
+      "change_summary": "إضافة docblock كامل (16 @property + 4 @property-read)؛ لا تغيير سلوكي."
+    },
+    {
+      "index": 7,
+      "blob": "237a73559c704aecfd6402a7315286e09b492b61",
+      "path": "app/Models/Audio.php",
+      "bytes": 2092,
+      "loc": 88,
+      "sha256": "5e6db98b1e405b0ba98d8dfba073e5021fe564625d93481fd8e3785c8c890e2e",
+      "first_seen": {
+        "repo": "zaidd",
+        "commit": "4ff4f8515bf2848616c511e9ada80b1d7bbb3bd3",
+        "date": "2026-01-13T18:01:42+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "feat: Implement Entity Versioning, Rich Manuscript Metadata, and Immersive Media Player",
+        "also_repos": [
+          "hassan"
+        ]
+      },
+      "found_in_repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_count": 15,
+      "refs": [
+        "zaidd:refs/heads/BookContents",
+        "zaidd:refs/heads/BookEditor",
+        "zaidd:refs/heads/IndexedDB",
+        "zaidd:refs/heads/Reader",
+        "zaidd:refs/heads/TechEnhance",
+        "zaidd:refs/heads/master",
+        "zaidd:refs/heads/technologies",
+        "hassan:refs/heads/BookContents",
+        "hassan:refs/heads/BookEditor",
+        "hassan:refs/heads/EntityPostgre",
+        "hassan:refs/heads/IndexedDB",
+        "hassan:refs/heads/Reader",
+        "hassan:refs/heads/TechEnhance",
+        "hassan:refs/heads/master",
+        "hassan:refs/heads/technologies"
+      ],
+      "class": "Audio extends Entity",
+      "table": "audios",
+      "traits": [
+        "HybridRelations"
+      ],
+      "use": [
+        "MongoDB\\Laravel\\Eloquent\\HybridRelations"
+      ],
+      "relations": [
+        "children(): hasMany AudioSegment, audio_id, id"
+      ],
+      "accessors": [
+        "duration_in_minutes",
+        "duration_formatted",
+        "bitrate_formatted",
+        "sample_rate_formatted"
+      ],
+      "mutators": [],
+      "docblock": true,
+      "fillable": [
+        "title",
+        "code",
+        "slug",
+        "duration",
+        "format",
+        "bitrate",
+        "sample_rate",
+        "file_size",
+        "description",
+        "cover_path",
+        "file_path",
+        "created_at",
+        "updated_at"
+      ],
+      "fillable_count": 13,
+      "category": "fillable",
+      "change_summary": "إضافة code إلى fillable. (Blob نفسه أُعيد إنتاجه بالـ revert a70f1bf3 بعد إزالة segments)."
+    },
+    {
+      "index": 8,
+      "blob": "7507d923eacd30f014bf3aa5b654ab84d9732dc0",
+      "path": "app/Models/Audio.php",
+      "bytes": 2314,
+      "loc": 97,
+      "sha256": "336a3342b982770ccaf2c1492bad71d1d18fa23e82b9d2887e5218e02ea7b963",
+      "first_seen": {
+        "repo": "zaidd",
+        "commit": "78ed7f08ad9f7d00344e4f8be06f8b441ca74cec",
+        "date": "2026-02-07T17:54:45+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "feat(pwa): Implement Full Offline PWA Mastery (Phase 13)",
+        "also_repos": [
+          "hassan"
+        ]
+      },
+      "found_in_repos": [
+        "zaidd",
+        "hassan"
+      ],
+      "refs_count": 2,
+      "refs": [
+        "zaidd:refs/heads/IndexedDB",
+        "hassan:refs/heads/IndexedDB"
+      ],
+      "class": "Audio extends Entity",
+      "table": "audios",
+      "traits": [
+        "HybridRelations"
+      ],
+      "use": [
+        "MongoDB\\Laravel\\Eloquent\\HybridRelations"
+      ],
+      "relations": [
+        "segments(): alias -> children()",
+        "children(): hasMany AudioSegment, audio_id, id"
+      ],
+      "accessors": [
+        "duration_in_minutes",
+        "duration_formatted",
+        "bitrate_formatted",
+        "sample_rate_formatted"
+      ],
+      "mutators": [],
+      "docblock": true,
+      "fillable": [
+        "title",
+        "code",
+        "slug",
+        "duration",
+        "format",
+        "bitrate",
+        "sample_rate",
+        "file_size",
+        "description",
+        "cover_path",
+        "file_path",
+        "created_at",
+        "updated_at"
+      ],
+      "fillable_count": 13,
+      "category": "relations",
+      "change_summary": "إضافة segments() كـalias لـchildren() (تعليق مكرر)؛ الوحيد الذي يعلن segments()."
+    },
+    {
+      "index": 9,
+      "blob": "843e11bcdbaeb361772b81e8ec057ee0d7df5a4c",
+      "path": "app/Models/Audio.php",
+      "bytes": 1822,
+      "loc": 79,
+      "sha256": "790a862ba7b9ae06d1ef827a93fe936576348ba98c1c7bad505e2848e9a49e2d",
+      "first_seen": {
+        "repo": "hassan",
+        "commit": "ddf0011267482f68a8d81c7326939c00fa554008",
+        "date": "2026-09-30T01:33:02+03:00",
+        "author": "Hassan-Razhei",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "feat(models): link core entities to ContentNode and make SlugHelper cross-db compatible"
+      },
+      "found_in_repos": [
+        "hassan",
+        "postgre"
+      ],
+      "refs_count": 8,
+      "refs": [
+        "hassan:refs/heads/EntityPostgre",
+        "postgre:refs/heads/EntityAISDK",
+        "postgre:refs/heads/EntityAdapter",
+        "postgre:refs/heads/EntityAuth",
+        "postgre:refs/heads/EntityFront",
+        "postgre:refs/heads/EntityRefactor",
+        "postgre:refs/heads/entity-storage",
+        "postgre:refs/heads/main"
+      ],
+      "class": "Audio extends Entity",
+      "table": "audios",
+      "traits": [],
+      "use": [],
+      "relations": [],
+      "accessors": [
+        "duration_in_minutes",
+        "duration_formatted",
+        "bitrate_formatted",
+        "sample_rate_formatted"
+      ],
+      "mutators": [],
+      "docblock": true,
+      "fillable": [
+        "title",
+        "code",
+        "slug",
+        "duration",
+        "format",
+        "bitrate",
+        "sample_rate",
+        "file_size",
+        "description",
+        "cover_path",
+        "file_path",
+        "created_at",
+        "updated_at"
+      ],
+      "fillable_count": 13,
+      "category": "use",
+      "change_summary": "إزالة HybridRelations وchildren() (وsegments كان قد أُزيل قبلاً)؛ إبقاء docblock وcode. نقطة أساس postgre."
+    },
+    {
+      "index": 10,
+      "blob": "5d0538a951c0748fda2ec3b6ba81e2b39b1ac7f8",
+      "path": "app/Models/Audio.php",
+      "bytes": 1840,
+      "loc": 80,
+      "sha256": "63e9dba5a0f1deb9394ff5048adf702b1f85cd2b00b4807d72b97fcd0117b020",
+      "first_seen": {
+        "repo": "postgre",
+        "commit": "91af14faaad6caa183c4d961498eac4874b0f13f",
+        "date": "2026-10-13T01:42:40+03:00",
+        "author": "Hassan-Razhei",
+        "email": "a@sr1",
+        "subject": "feat(dashboard): إضافة حالات دورة الحياة وترقيم الخادم وتحديث البذور"
+      },
+      "found_in_repos": [
+        "postgre"
+      ],
+      "refs_count": 5,
+      "refs": [
+        "postgre:refs/heads/EntityAISDK",
+        "postgre:refs/heads/EntityAdapter",
+        "postgre:refs/heads/EntityFront",
+        "postgre:refs/heads/EntityRefactor",
+        "postgre:refs/heads/main"
+      ],
+      "class": "Audio extends Entity",
+      "table": "audios",
+      "traits": [],
+      "use": [],
+      "relations": [],
+      "accessors": [
+        "duration_in_minutes",
+        "duration_formatted",
+        "bitrate_formatted",
+        "sample_rate_formatted"
+      ],
+      "mutators": [],
+      "docblock": true,
+      "fillable": [
+        "title",
+        "code",
+        "slug",
+        "status",
+        "duration",
+        "format",
+        "bitrate",
+        "sample_rate",
+        "file_size",
+        "description",
+        "cover_path",
+        "file_path",
+        "created_at",
+        "updated_at"
+      ],
+      "fillable_count": 14,
+      "category": "fillable",
+      "change_summary": "إضافة status إلى fillable (حالات دورة الحياة)."
+    },
+    {
+      "index": 11,
+      "blob": "ee61bd976df978f81be9d5c17223d725fa29bd42",
+      "path": "app/Models/Audio.php",
+      "bytes": 2389,
+      "loc": 97,
+      "sha256": "095888c360105f2af139c1aade4606612d3d8298f6b1254c20c345419f315b93",
+      "first_seen": {
+        "repo": "postgre",
+        "commit": "651b24e291274e0cf07ebb4aef2a527e25776812",
+        "date": "2026-11-30T00:28:39+03:00",
+        "author": "ZaiddCloud",
+        "email": "hsnm774330213@gmail.com",
+        "subject": "مواءمة المصانع والنماذج مع المخطط الجديد وإصلاح البحث والنسخ"
+      },
+      "found_in_repos": [
+        "postgre"
+      ],
+      "refs_count": 1,
+      "refs": [
+        "postgre:refs/heads/EntityAdapter"
+      ],
+      "class": "Audio extends Entity",
+      "table": "audios",
+      "traits": [],
+      "use": [],
+      "relations": [],
+      "accessors": [
+        "duration (getDurationAttribute)",
+        "duration_in_minutes",
+        "duration_formatted",
+        "bitrate_formatted",
+        "sample_rate_formatted"
+      ],
+      "mutators": [
+        "setDurationAttribute -> duration_ms"
+      ],
+      "docblock": true,
+      "fillable": [
+        "title",
+        "code",
+        "slug",
+        "status",
+        "duration_ms",
+        "duration",
+        "bitrate",
+        "sample_rate",
+        "format",
+        "bitrate",
+        "sample_rate",
+        "file_size",
+        "description",
+        "cover_path",
+        "file_path",
+        "created_at",
+        "updated_at"
+      ],
+      "fillable_count": 17,
+      "category": "accessors",
+      "change_summary": "التحول إلى duration_ms: إضافة duration_ms وget/setDurationAttribute وتحويل accessors المدة إلى ms؛ تكرار bitrate/sample_rate في fillable؛ docblock يعلن duration_ms بدل duration."
+    }
+  ]
+}

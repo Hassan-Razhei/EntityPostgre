@@ -21,7 +21,7 @@ class StudioHierarchyTest extends DuskTestCase
     {
         parent::setUp();
         
-        // Ensure clean slate for MongoDB collections
+        // Ensure clean slate for content tables
         BookChild::truncate();
         ManuscriptPage::truncate();
     }

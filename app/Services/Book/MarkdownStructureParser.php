@@ -7,7 +7,10 @@ use App\Enums\ContentNodeType;
 class MarkdownStructureParser
 {
     /**
-     * Parse markdown into a flat array of nodes with their content blocks.
+     * Parse markdown into a flat array of database-backed nodes with their content blocks.
+     *
+     * Only H1–H4 produce rows. H5–H8 are preserved as heading blocks inside the
+     * content_json of the nearest preceding H1–H4 node (the decomposition threshold).
      */
     public function parse(string $markdown): array
     {
@@ -20,37 +23,58 @@ class MarkdownStructureParser
             2 => ContentNodeType::PART->value,
             3 => ContentNodeType::BAB->value,
             4 => ContentNodeType::CHAPTER->value,
-            5 => ContentNodeType::MASALAH->value,
-            6 => ContentNodeType::MASALAH->value,
-            7 => ContentNodeType::MASALAH->value,
-            8 => ContentNodeType::MASALAH->value
         ];
 
         foreach ($lines as $line) {
             $line = trim($line);
-            if (empty($line))
+            if (empty($line)) {
                 continue;
+            }
 
             if (preg_match('/^(#{1,8})\s+(.+)$/', $line, $matches)) {
                 $level = strlen($matches[1]);
                 $title = $matches[2];
 
-                $nodes[] = [
-                    'title' => $title,
-                    'level' => $level,
-                    'type' => $typeMap[$level] ?? ContentNodeType::CHAPTER->value,
-                    'blocks' => []
-                ];
-                $currentIndex = count($nodes) - 1;
-            } elseif ($currentIndex !== -1) {
+                if (isset($typeMap[$level])) {
+                    $nodes[] = [
+                        'title' => $title,
+                        'level' => $level,
+                        'type' => $typeMap[$level],
+                        'blocks' => [],
+                    ];
+                    $currentIndex = count($nodes) - 1;
+
+                    continue;
+                }
+
+                // H5–H8 live below the threshold: keep them as heading blocks only.
+                if ($level <= 8 && $currentIndex !== -1) {
+                    $nodes[$currentIndex]['blocks'][] = [
+                        'type' => 'heading',
+                        'attrs' => [
+                            'level' => $level,
+                        ],
+                        'content' => [
+                            [
+                                'type' => 'text',
+                                'text' => $title,
+                            ],
+                        ],
+                    ];
+                }
+
+                continue;
+            }
+
+            if ($currentIndex !== -1) {
                 $nodes[$currentIndex]['blocks'][] = [
                     'type' => 'paragraph',
                     'content' => [
                         [
                             'type' => 'text',
-                            'text' => $line
-                        ]
-                    ]
+                            'text' => $line,
+                        ],
+                    ],
                 ];
             }
         }
@@ -70,7 +94,7 @@ class MarkdownStructureParser
         foreach ($nodes as &$node) {
             $node['children'] = [];
 
-            while (!empty($stack) && $stack[count($stack) - 1]['level'] >= $node['level']) {
+            while (! empty($stack) && $stack[count($stack) - 1]['level'] >= $node['level']) {
                 array_pop($stack);
             }
 

@@ -1,0 +1,31 @@
+CREATE INDEX idx_videos_canonical_urn ON videos(canonical_urn);
+CREATE INDEX idx_videos_metadata_gin ON videos USING GIN (metadata);
+```
+
+---
+
+## 3.2 سجل المصحف الشريف المعياري والسيادي (The Canonical Quran Registry)
+المصحف الشريف هو الأصل المعصوم السيادي في الطبقة الأولى، وتُعامل آياته كمرجعية رقمية حاكمة مطلقة ترتبط بها سائر تفاسير وعلوم الأمة:
+
+```sql
+-- 1. جدول سور القرآن الكريم (114 سورة)
+CREATE TABLE quran_surahs (
+    id SMALLINT PRIMARY KEY,                             -- 1 إلى 114 (الترقيم التوقيفي للسورة)
+    name_arabic VARCHAR(100) NOT NULL,                  -- 'الفاتحة', 'البقرة'...
+    name_english VARCHAR(100) NOT NULL,                 -- 'Al-Fatihah', 'Al-Baqarah'...
+    revelation_type VARCHAR(20) NOT NULL CHECK (revelation_type IN ('meccan', 'medinan')),
+    ayahs_count SMALLINT NOT NULL,                      -- عدد آيات السورة
+    order_index SMALLINT NOT NULL UNIQUE                -- الترتيب المصحفي التوقيفي
+);
+
+-- 2. جدول آيات القرآن الكريم (6,236 آية مرقومة ذرياً)
+CREATE TABLE quran_ayahs (
+    id INTEGER PRIMARY KEY,                              -- 1 إلى 6236 (الترقيم التسلسلي العالمي التوقيفي للآية)
+    uuid UUID DEFAULT gen_random_uuid() UNIQUE NOT NULL, -- معرف UUID بوليمورفي سيادي للربط المتطابق مع شبكة المعرفة
+    canonical_urn VARCHAR(255) GENERATED ALWAYS AS ('urn:entity:quran:ayah:' || surah_id::text || ':' || ayah_number::text) STORED UNIQUE,
+    surah_id SMALLINT NOT NULL REFERENCES quran_surahs(id) ON DELETE RESTRICT,
+    ayah_number SMALLINT NOT NULL,                       -- رقم الآية داخل السورة
+    juz SMALLINT NOT NULL,                               -- 1 إلى 30
+    hizb SMALLINT NOT NULL,                              -- 1 إلى 60
+    rub SMALLINT NOT NULL,                               -- 1 إلى 240
+    page SMALLINT NOT NULL,                              -- 1 إلى 604 (ترقيم مصحف المدينة النبوية)

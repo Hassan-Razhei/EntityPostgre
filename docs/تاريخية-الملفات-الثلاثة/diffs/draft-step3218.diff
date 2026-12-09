@@ -1,0 +1,170 @@
+@@ -276,11 +276,16 @@
+ CREATE TABLE books (
+     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+     serial_number BIGSERIAL UNIQUE NOT NULL,
+-    title VARCHAR(500) NOT NULL,
+-    subtitle VARCHAR(500),
+-    original_title VARCHAR(500),
+-    slug VARCHAR(255) UNIQUE NOT NULL,
+-    author VARCHAR(255), -- كاش نصي سريع للعرض (الضبط الاستنادي عبر authorables)
++    canonical_urn VARCHAR(255) UNIQUE,                  -- المعرف الكوني الدائم (e.g., urn:entity:book:{slug})
++    title VARCHAR(500) NOT NULL,
++    subtitle VARCHAR(500),
++    original_title VARCHAR(500),
++    slug VARCHAR(255) UNIQUE NOT NULL,
++    isbn VARCHAR(20) UNIQUE,                             -- الرقم الدولي المعياري للكتاب
++    author VARCHAR(255),                                -- كاش نصي سريع للعرض (الضبط الاستنادي عبر authorables)
++    author_death_hijri_year INTEGER,                    -- سنة وفاة المؤلف بالهجري للترتيب والفرز الزمني التراثي الفوري
++    volumes_count INTEGER DEFAULT 1,                    -- عدد مجلدات المصنف
++    pages_count INTEGER DEFAULT 0,                      -- إجمالي عدد الصفحات
+     status VARCHAR(30) DEFAULT 'draft' CHECK (status IN ('draft', 'transcribed', 'verified', 'revised', 'curriculum', 'scholarly', 'published')),
+     original_language_id UUID REFERENCES languages(id) ON DELETE SET NULL,
+     translation_language_id UUID REFERENCES languages(id) ON DELETE SET NULL,
+@@ -288,6 +288,7 @@
+     abstract TEXT,
+     description TEXT,
+     cover_path VARCHAR(1000),
++    file_path VARCHAR(1000),                            -- مسار الملف الرقمي الرئيسي (PDF / EPUB)
+     license_type VARCHAR(50) DEFAULT 'public_domain',
+     copyright_status VARCHAR(50) DEFAULT 'unknown',
+     metadata JSONB DEFAULT '{}'::jsonb,
+@@ -303,6 +303,8 @@
+ 
+ CREATE INDEX idx_books_status_featured ON books(status, is_featured);
+ CREATE INDEX idx_books_language_status ON books(original_language_id, status);
++CREATE INDEX idx_books_author_death_year ON books(author_death_hijri_year);
++CREATE INDEX idx_books_canonical_urn ON books(canonical_urn);
+ CREATE INDEX idx_books_created_at ON books(created_at);
+ CREATE INDEX idx_books_metadata_gin ON books USING GIN (metadata);
+ 
+@@ -309,6 +309,7 @@
+ CREATE TABLE manuscripts (
+     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+     serial_number BIGSERIAL UNIQUE NOT NULL,
++    canonical_urn VARCHAR(255) UNIQUE,                  -- المعرف الكوني الدائم (e.g., urn:entity:manuscript:{slug})
+     title VARCHAR(500) NOT NULL,
+     original_title VARCHAR(500),
+     slug VARCHAR(255) UNIQUE NOT NULL,
+@@ -315,9 +315,18 @@
+-    code VARCHAR(50), -- الرمز التحقيقي للنسخة في المقابلة (أ، ظ، ك)
++    code VARCHAR(50),                                   -- الرمز التحقيقي للنسخة في المقابلة (أ، ظ، ك)
++    catalog_number VARCHAR(100),                        -- رقم الفهرس العام بالمكتبة أو الخزانة
+     parts VARCHAR(255),
+     book_id UUID REFERENCES books(id) ON DELETE SET NULL,
+     base_manuscript_id UUID REFERENCES manuscripts(id) ON DELETE SET NULL,
+-    is_autograph BOOLEAN DEFAULT FALSE,
+-    scribe VARCHAR(255), -- كاش نصي سريع (الضبط الاستنادي عبر bookables)
++    
++    -- ثلاثية حوكمة المجاميع الخطية (Majmu / Composite Manuscripts)
++    is_composite BOOLEAN DEFAULT FALSE,                 -- هل النسخة جزء من مجموع يضم رسائل متعددة
++    composite_order INTEGER,                           -- ترتيب الرسالة داخل المجموع (1، 2...)
++    composite_parent_id UUID REFERENCES manuscripts(id) ON DELETE SET NULL, -- معرّف المخطوط الأم الحاضن للمجموع
++    
++    is_autograph BOOLEAN DEFAULT FALSE,                 -- نسخة المؤلف (بخط يده)
++    completeness_status VARCHAR(50) DEFAULT 'complete' 
++        CHECK (completeness_status IN ('complete', 'fragment', 'incomplete_beginning', 'incomplete_end', 'mutilated')),
++    scribe VARCHAR(255),                                -- كاش نصي سريع (الضبط الاستنادي عبر bookables)
+     copy_date VARCHAR(255),
+     copy_hijri_year INTEGER,
+     copy_gregorian_year INTEGER,
+@@ -337,6 +337,7 @@
+     incipit TEXT,
+     explicit TEXT,
+     colophon TEXT,
++    inscriptions TEXT,                                  -- سجل القيود والتملكات والسماعات والوقفيات النصي السريع FTS
+     repository VARCHAR(255),
+     shelf_mark VARCHAR(100),
+     collection_name VARCHAR(255),
+@@ -360,9 +360,12 @@
+ );
+ 
+ CREATE INDEX idx_manuscripts_repo_shelf ON manuscripts(repository, shelf_mark);
++CREATE INDEX idx_manuscripts_catalog ON manuscripts(catalog_number);
++CREATE INDEX idx_manuscripts_composite ON manuscripts(composite_parent_id, composite_order);
+ CREATE INDEX idx_manuscripts_century_script ON manuscripts(century, script_type);
+ CREATE INDEX idx_manuscripts_year_status ON manuscripts(copy_hijri_year, status);
+ CREATE INDEX idx_manuscripts_book_status ON manuscripts(book_id, status);
++CREATE INDEX idx_manuscripts_canonical_urn ON manuscripts(canonical_urn);
+ CREATE INDEX idx_manuscripts_codicological_gin ON manuscripts USING GIN (codicological_records);
+ CREATE INDEX idx_manuscripts_metadata_gin ON manuscripts USING GIN (metadata);
+ 
+@@ -369,24 +369,27 @@
+ CREATE TABLE audios (
+     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+     serial_number BIGSERIAL UNIQUE NOT NULL,
+-    title VARCHAR(500) NOT NULL,
+-    subtitle VARCHAR(500),
+-    slug VARCHAR(255) UNIQUE NOT NULL,
+-    code VARCHAR(50),
+-    status VARCHAR(30) DEFAULT 'draft' CHECK (status IN ('draft', 'uploaded', 'transcribed', 'verified', 'published')),
+-    content_type VARCHAR(50) DEFAULT 'lecture',
+-    speaker VARCHAR(255),
+-    series_id UUID REFERENCES series(id) ON DELETE SET NULL,
+-    episode_number INTEGER,
+-    event_name VARCHAR(255),
+-    recording_date DATE,
+-    recording_hijri_year INTEGER,
+-    recording_location VARCHAR(255),
+-    recording_city VARCHAR(100),
+-    recording_country VARCHAR(100),
+-    duration_ms BIGINT DEFAULT 0,
+-    file_path VARCHAR(1000),
+-    cover_path VARCHAR(1000),
++    canonical_urn VARCHAR(255) UNIQUE,                  -- المعرف الكوني الدائم (e.g., urn:entity:audio:{slug})
++    title VARCHAR(500) NOT NULL,
++    subtitle VARCHAR(500),
++    slug VARCHAR(255) UNIQUE NOT NULL,
++    code VARCHAR(50),
++    status VARCHAR(30) DEFAULT 'draft' CHECK (status IN ('draft', 'uploaded', 'transcribed', 'verified', 'published')),
++    content_type VARCHAR(50) DEFAULT 'lecture',
++    speaker VARCHAR(255),
++    series_id UUID REFERENCES series(id) ON DELETE SET NULL,
++    episode_number INTEGER,
++    event_name VARCHAR(255),
++    recording_date DATE,
++    recording_hijri_year INTEGER,
++    recording_location VARCHAR(255),
++    recording_city VARCHAR(100),
++    recording_country VARCHAR(100),
++    duration_ms BIGINT DEFAULT 0,
++    file_path VARCHAR(1000),
++    cover_path VARCHAR(1000),
++    stream_url VARCHAR(1000),                           -- رابط البث التدفقي المباشر HLS/m3u8
++    external_id VARCHAR(255),                          -- معرّف المنصات الخارجية أو البودكاست
+     file_size_bytes BIGINT DEFAULT 0,
+     format VARCHAR(20) DEFAULT 'mp3',
+     bitrate INTEGER,
+@@ -418,6 +418,8 @@
+ CREATE INDEX idx_audios_content_status ON audios(content_type, status);
+ CREATE INDEX idx_audios_book_status ON audios(book_id, status);
+ CREATE INDEX idx_audios_year_status ON audios(recording_hijri_year, status);
++CREATE INDEX idx_audios_external_id ON audios(external_id);
++CREATE INDEX idx_audios_canonical_urn ON audios(canonical_urn);
+ CREATE INDEX idx_audios_metadata_gin ON audios USING GIN (metadata);
+ 
+ -- 4. جدول المرئيات (الأصل المرئي - Video Asset)
+@@ -424,5 +424,6 @@
+     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+     serial_number BIGSERIAL UNIQUE NOT NULL,
++    canonical_urn VARCHAR(255) UNIQUE,                  -- المعرف الكوني الدائم (e.g., urn:entity:video:{slug})
+     title VARCHAR(500) NOT NULL,
+     subtitle VARCHAR(500),
+     slug VARCHAR(255) UNIQUE NOT NULL,
+@@ -444,6 +444,9 @@
+     height_pixels INTEGER,
+     frame_rate NUMERIC(5, 2),
+     format VARCHAR(20) DEFAULT 'mp4',
++    video_codec VARCHAR(50),                            -- ترميز الفيديو المادي (H.264, HEVC, VP9, AV1)
++    audio_codec VARCHAR(50),                            -- ترميز الصوت المدمج (AAC, Opus, MP3)
++    bitrate INTEGER,                                    -- معدل البت الإجمالي للملف
+     file_size_bytes BIGINT DEFAULT 0,
+     file_checksum VARCHAR(64),
+     stream_url VARCHAR(1000),
+@@ -480,6 +480,7 @@
+ CREATE INDEX idx_videos_book_status ON videos(book_id, status);
+ CREATE INDEX idx_videos_year_status ON videos(recording_hijri_year, status);
+ CREATE INDEX idx_videos_external_id ON videos(external_id);
++CREATE INDEX idx_videos_canonical_urn ON videos(canonical_urn);
+ CREATE INDEX idx_videos_metadata_gin ON videos USING GIN (metadata);
+ ```
+ 

@@ -1,0 +1,2430 @@
+{
+ "meta": {
+  "generated": "2026-11-30T22:43:14",
+  "scope": "app/Models/Manuscript.php",
+  "repos": [
+   "zaidd",
+   "hassan",
+   "postgre"
+  ],
+  "method": [
+   "git -C <repo>.git for-each-ref --format='%(refname)'",
+   "git -C <repo>.git rev-list --all --objects -- app/Models/Manuscript.php",
+   "git -C <repo>.git cat-file -t <object>  # isolate blobs",
+   "git -C <repo>.git log --all --date=iso-strict --pretty=format:'%H|%ad|%an|%ae|%s' --raw --no-abbrev -- app/Models/Manuscript.php",
+   "git -C <repo>.git rev-list <ref> --objects -- app/Models/Manuscript.php  # per-ref history"
+  ],
+  "refs_total": 36,
+  "refs_by_repo": {
+   "zaidd": 14,
+   "hassan": 14,
+   "postgre": 8
+  },
+  "blobs_total": 15,
+  "head_blobs": [
+   "41f87d3e59d6415a4081fb189dc88e5ab1f1cb78",
+   "55d5692190f7b9feafc01ce4cc344ddf44d289df",
+   "7b549ef5e81349b56f09a9dc1458c9e04ec74eaf",
+   "a60246e7fe0a2a4e36e9376738ca311642e19cec",
+   "a8be4fd9cd8d056f9312ea50cdf2ba0858e4ea63",
+   "adf451886e34ae0ba3d50ffafb0b07bbab765454",
+   "eb9af4f14a9a3e8a31ef7f1907e3b6c4e512458c",
+   "f2cb5baa4cb6135d5108d8f8ef57bdfe51d96d4b"
+  ],
+  "historical_only_blobs": [
+   "34bd12ff8d0204d593a2d25f3cbf73798963fc11",
+   "42e03ae95a9f137ddfd728b3b2d8f93cfe9a51cc",
+   "43f8a2109d14b259696b006adc5cc1cccac2da7d",
+   "638e80973b7f58b3cd115ebf34b8deec9802d922",
+   "c8122542af4d0b08b3a485c6748644271602980a",
+   "e47938a3b36949f41f63178df8dc38544a665a72",
+   "fef44339d5e637149f2d12d90341c747fe7a7148"
+  ],
+  "oldest": {
+   "blob": "43f8a2109d14b259696b006adc5cc1cccac2da7d",
+   "date": "2025-12-26T18:01:47+03:00"
+  },
+  "newest": {
+   "blob": "a60246e7fe0a2a4e36e9376738ca311642e19cec",
+   "date": "2026-11-30T00:28:39+03:00"
+  }
+ },
+ "refs": [
+  {
+   "repo": "zaidd",
+   "ref": "refs/heads/BookContents",
+   "commit": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+   "date": "2026-01-24",
+   "blob": "adf451886e34ae0ba3d50ffafb0b07bbab765454"
+  },
+  {
+   "repo": "zaidd",
+   "ref": "refs/heads/BookEditor",
+   "commit": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+   "date": "2026-01-24",
+   "blob": "adf451886e34ae0ba3d50ffafb0b07bbab765454"
+  },
+  {
+   "repo": "zaidd",
+   "ref": "refs/heads/IndexedDB",
+   "commit": "2a497df1e2007b4496d224f9e782b367a64a3e65",
+   "date": "2026-02-11",
+   "blob": "adf451886e34ae0ba3d50ffafb0b07bbab765454"
+  },
+  {
+   "repo": "zaidd",
+   "ref": "refs/heads/Reader",
+   "commit": "4ef1968d08144bcc4a08025e352313292f99ba7b",
+   "date": "2026-02-02",
+   "blob": "adf451886e34ae0ba3d50ffafb0b07bbab765454"
+  },
+  {
+   "repo": "zaidd",
+   "ref": "refs/heads/TechEnhance",
+   "commit": "609edf73ce5e1ab1a903124406c38d66d834163b",
+   "date": "2026-04-05",
+   "blob": "f2cb5baa4cb6135d5108d8f8ef57bdfe51d96d4b"
+  },
+  {
+   "repo": "zaidd",
+   "ref": "refs/heads/editor",
+   "commit": "d5429c4a501b3a944ddfba8d981f81888d05ea9c",
+   "date": "2026-01-08",
+   "blob": "a8be4fd9cd8d056f9312ea50cdf2ba0858e4ea63"
+  },
+  {
+   "repo": "zaidd",
+   "ref": "refs/heads/master",
+   "commit": "609edf73ce5e1ab1a903124406c38d66d834163b",
+   "date": "2026-04-05",
+   "blob": "f2cb5baa4cb6135d5108d8f8ef57bdfe51d96d4b"
+  },
+  {
+   "repo": "zaidd",
+   "ref": "refs/heads/technologies",
+   "commit": "13317d67612bebcac393c821f9d27b7d6d046e70",
+   "date": "2026-01-25",
+   "blob": "adf451886e34ae0ba3d50ffafb0b07bbab765454"
+  },
+  {
+   "repo": "zaidd",
+   "ref": "refs/pull/1/head",
+   "commit": "0506ca55532f8bc6af55787897f932b9670df06f",
+   "date": "2026-10-02",
+   "blob": "55d5692190f7b9feafc01ce4cc344ddf44d289df"
+  },
+  {
+   "repo": "zaidd",
+   "ref": "refs/tags/Basics",
+   "commit": "686e7cae1cd9f6ed96cccc8a874d7be457b7e36b",
+   "date": "2025-12-29",
+   "blob": "7b549ef5e81349b56f09a9dc1458c9e04ec74eaf"
+  },
+  {
+   "repo": "zaidd",
+   "ref": "refs/tags/v1.0.0",
+   "commit": "9c8e02ce3a1bafddb966ed8d113e8a793446b70e",
+   "date": "2025-12-26",
+   "blob": "41f87d3e59d6415a4081fb189dc88e5ab1f1cb78"
+  },
+  {
+   "repo": "zaidd",
+   "ref": "refs/tags/v1.0.1",
+   "commit": "73fd6461daa0c6b69e31e6d1fa2c7b8f65cca9f3",
+   "date": "2025-12-26",
+   "blob": "41f87d3e59d6415a4081fb189dc88e5ab1f1cb78"
+  },
+  {
+   "repo": "zaidd",
+   "ref": "refs/tags/v1.0.2",
+   "commit": "99f74244e73a8ae0222bbe56767a2cefafdeb24a",
+   "date": "2025-12-27",
+   "blob": "41f87d3e59d6415a4081fb189dc88e5ab1f1cb78"
+  },
+  {
+   "repo": "zaidd",
+   "ref": "refs/tags/v1.0.3",
+   "commit": "fa85dec71301a00c01f71adf395eccd39a166f1f",
+   "date": "2025-12-27",
+   "blob": "41f87d3e59d6415a4081fb189dc88e5ab1f1cb78"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/heads/BookContents",
+   "commit": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+   "date": "2026-01-24",
+   "blob": "adf451886e34ae0ba3d50ffafb0b07bbab765454"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/heads/BookEditor",
+   "commit": "5693b5ca2f794089d006ef4e18a9058b66e2274a",
+   "date": "2026-01-24",
+   "blob": "adf451886e34ae0ba3d50ffafb0b07bbab765454"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/heads/EntityPostgre",
+   "commit": "0506ca55532f8bc6af55787897f932b9670df06f",
+   "date": "2026-10-02",
+   "blob": "55d5692190f7b9feafc01ce4cc344ddf44d289df"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/heads/IndexedDB",
+   "commit": "2a497df1e2007b4496d224f9e782b367a64a3e65",
+   "date": "2026-02-11",
+   "blob": "adf451886e34ae0ba3d50ffafb0b07bbab765454"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/heads/Reader",
+   "commit": "4ef1968d08144bcc4a08025e352313292f99ba7b",
+   "date": "2026-02-02",
+   "blob": "adf451886e34ae0ba3d50ffafb0b07bbab765454"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/heads/TechEnhance",
+   "commit": "609edf73ce5e1ab1a903124406c38d66d834163b",
+   "date": "2026-04-05",
+   "blob": "f2cb5baa4cb6135d5108d8f8ef57bdfe51d96d4b"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/heads/editor",
+   "commit": "d5429c4a501b3a944ddfba8d981f81888d05ea9c",
+   "date": "2026-01-08",
+   "blob": "a8be4fd9cd8d056f9312ea50cdf2ba0858e4ea63"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/heads/master",
+   "commit": "609edf73ce5e1ab1a903124406c38d66d834163b",
+   "date": "2026-04-05",
+   "blob": "f2cb5baa4cb6135d5108d8f8ef57bdfe51d96d4b"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/heads/technologies",
+   "commit": "13317d67612bebcac393c821f9d27b7d6d046e70",
+   "date": "2026-01-25",
+   "blob": "adf451886e34ae0ba3d50ffafb0b07bbab765454"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/tags/Basics",
+   "commit": "686e7cae1cd9f6ed96cccc8a874d7be457b7e36b",
+   "date": "2025-12-29",
+   "blob": "7b549ef5e81349b56f09a9dc1458c9e04ec74eaf"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/tags/v1.0.0",
+   "commit": "9c8e02ce3a1bafddb966ed8d113e8a793446b70e",
+   "date": "2025-12-26",
+   "blob": "41f87d3e59d6415a4081fb189dc88e5ab1f1cb78"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/tags/v1.0.1",
+   "commit": "73fd6461daa0c6b69e31e6d1fa2c7b8f65cca9f3",
+   "date": "2025-12-26",
+   "blob": "41f87d3e59d6415a4081fb189dc88e5ab1f1cb78"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/tags/v1.0.2",
+   "commit": "99f74244e73a8ae0222bbe56767a2cefafdeb24a",
+   "date": "2025-12-27",
+   "blob": "41f87d3e59d6415a4081fb189dc88e5ab1f1cb78"
+  },
+  {
+   "repo": "hassan",
+   "ref": "refs/tags/v1.0.3",
+   "commit": "fa85dec71301a00c01f71adf395eccd39a166f1f",
+   "date": "2025-12-27",
+   "blob": "41f87d3e59d6415a4081fb189dc88e5ab1f1cb78"
+  },
+  {
+   "repo": "postgre",
+   "ref": "refs/heads/EntityAISDK",
+   "commit": "2f40a1df4e8cb2eb592329fd3d09112acad7af68",
+   "date": "2026-11-27",
+   "blob": "eb9af4f14a9a3e8a31ef7f1907e3b6c4e512458c"
+  },
+  {
+   "repo": "postgre",
+   "ref": "refs/heads/EntityAdapter",
+   "commit": "1d8e483c772abe9762e934b19bcba6f491ce1625",
+   "date": "2026-11-30",
+   "blob": "a60246e7fe0a2a4e36e9376738ca311642e19cec"
+  },
+  {
+   "repo": "postgre",
+   "ref": "refs/heads/EntityAuth",
+   "commit": "84f20b7372dbfdb4ac8a0cb70afdd08492c4eefd",
+   "date": "2026-10-06",
+   "blob": "55d5692190f7b9feafc01ce4cc344ddf44d289df"
+  },
+  {
+   "repo": "postgre",
+   "ref": "refs/heads/EntityFront",
+   "commit": "7e5639e31f760ff9bb2dacc32f6ebf2d5b3797ec",
+   "date": "2026-10-13",
+   "blob": "eb9af4f14a9a3e8a31ef7f1907e3b6c4e512458c"
+  },
+  {
+   "repo": "postgre",
+   "ref": "refs/heads/EntityRefactor",
+   "commit": "82d03e8cf79a53bc0e2c43225c90cc4598e68360",
+   "date": "2026-10-17",
+   "blob": "eb9af4f14a9a3e8a31ef7f1907e3b6c4e512458c"
+  },
+  {
+   "repo": "postgre",
+   "ref": "refs/heads/entity-storage",
+   "commit": "f15fd8885157c6df7afda1614d20d5afeee247eb",
+   "date": "2026-10-04",
+   "blob": "55d5692190f7b9feafc01ce4cc344ddf44d289df"
+  },
+  {
+   "repo": "postgre",
+   "ref": "refs/heads/main",
+   "commit": "7e5639e31f760ff9bb2dacc32f6ebf2d5b3797ec",
+   "date": "2026-10-13",
+   "blob": "eb9af4f14a9a3e8a31ef7f1907e3b6c4e512458c"
+  },
+  {
+   "repo": "postgre",
+   "ref": "refs/pull/1/head",
+   "commit": "30d8412ba2a8cc7c1fa3fd58decfa275c3240fff",
+   "date": "2026-10-04",
+   "blob": "55d5692190f7b9feafc01ce4cc344ddf44d289df"
+  }
+ ],
+ "versions": [
+  {
+   "order": 1,
+   "blob": "43f8a2109d14b259696b006adc5cc1cccac2da7d",
+   "short": "43f8a21",
+   "first_seen": {
+    "commit": "4434edff5abdf9225e409dcb59f201699fb7f884",
+    "date": "2025-12-26T18:01:47+03:00",
+    "author": "ZaiddCloud",
+    "email": "hsnm774330213@gmail.com",
+    "message": "Initial commit",
+    "repo": "zaidd",
+    "repos": [
+     "zaidd",
+     "hassan"
+    ]
+   },
+   "also_in_repos": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_count": 28,
+   "refs": [
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/editor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/technologies"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/pull/1/head"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/tags/Basics"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/tags/v1.0.0"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/tags/v1.0.1"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/tags/v1.0.2"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/tags/v1.0.3"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/EntityPostgre"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/editor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/technologies"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/tags/Basics"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/tags/v1.0.0"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/tags/v1.0.1"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/tags/v1.0.2"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/tags/v1.0.3"
+    }
+   ],
+   "is_ref_head": false,
+   "historical_only": true,
+   "loc": 52,
+   "loc_nonempty": 41,
+   "bytes": 1236,
+   "sha256": "ec5ab31d876a12e021a47fefb93f206c5eee66b6001dfc005ef2c15d3d3c7734",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 10,
+   "fillable": [
+    "title",
+    "slug",
+    "author",
+    "century",
+    "language",
+    "pages",
+    "publisher",
+    "location",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern"
+   ],
+   "relations": [],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": false,
+   "parent_blob": null,
+   "diff": {
+    "added_lines": 52,
+    "removed_lines": 0
+   }
+  },
+  {
+   "order": 2,
+   "blob": "41f87d3e59d6415a4081fb189dc88e5ab1f1cb78",
+   "short": "41f87d3",
+   "first_seen": {
+    "commit": "d3117441884183d7bc233e1df8822cf977554fca",
+    "date": "2025-12-26T21:03:27+03:00",
+    "author": "ZaiddCloud",
+    "email": "hsnm774330213@gmail.com",
+    "message": "Implement full file workflow for all Entities (Book, Video, Audio, Manuscript) using native storage, and add comprehensive tests.",
+    "repo": "zaidd",
+    "repos": [
+     "zaidd",
+     "hassan"
+    ]
+   },
+   "also_in_repos": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_count": 28,
+   "refs": [
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/editor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/technologies"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/pull/1/head"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/tags/Basics"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/tags/v1.0.0"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/tags/v1.0.1"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/tags/v1.0.2"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/tags/v1.0.3"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/EntityPostgre"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/editor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/technologies"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/tags/Basics"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/tags/v1.0.0"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/tags/v1.0.1"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/tags/v1.0.2"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/tags/v1.0.3"
+    }
+   ],
+   "is_ref_head": true,
+   "historical_only": false,
+   "loc": 53,
+   "loc_nonempty": 42,
+   "bytes": 1286,
+   "sha256": "121be54bedb18368bbc931faffd0ba30f6b5ae55d8e9e51c4e3bfafe6123cde2",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 13,
+   "fillable": [
+    "title",
+    "slug",
+    "author",
+    "century",
+    "language",
+    "pages",
+    "publisher",
+    "location",
+    "description",
+    "cover_path",
+    "file_path",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern"
+   ],
+   "relations": [],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": false,
+   "parent_blob": "43f8a2109d14b259696b006adc5cc1cccac2da7d",
+   "diff": {
+    "added_lines": 1,
+    "removed_lines": 0
+   }
+  },
+  {
+   "order": 3,
+   "blob": "e47938a3b36949f41f63178df8dc38544a665a72",
+   "short": "e47938a",
+   "first_seen": {
+    "commit": "33a791e93d0bdd7f78e0f186eca7ba9ba2b10d1d",
+    "date": "2025-12-28T19:50:36+03:00",
+    "author": "ZaiddCloud",
+    "email": "hsnm774330213@gmail.com",
+    "message": "Generalize Media Ecosystem: Polymorphic Authors, Publishers, Versions",
+    "repo": "zaidd",
+    "repos": [
+     "zaidd",
+     "hassan"
+    ]
+   },
+   "also_in_repos": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_count": 20,
+   "refs": [
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/editor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/technologies"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/pull/1/head"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/tags/Basics"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/EntityPostgre"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/editor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/technologies"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/tags/Basics"
+    }
+   ],
+   "is_ref_head": false,
+   "historical_only": true,
+   "loc": 78,
+   "loc_nonempty": 65,
+   "bytes": 1736,
+   "sha256": "322de9a4b61539f0910ee05303020829a95e7e43666dc8de357d23561b6c53b0",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 13,
+   "fillable": [
+    "title",
+    "slug",
+    "author",
+    "century",
+    "language",
+    "pages",
+    "publisher",
+    "location",
+    "description",
+    "cover_path",
+    "file_path",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "versions",
+    "authors",
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern"
+   ],
+   "relations": [
+    "versions",
+    "authors"
+   ],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": false,
+   "parent_blob": "41f87d3e59d6415a4081fb189dc88e5ab1f1cb78",
+   "diff": {
+    "added_lines": 29,
+    "removed_lines": 4
+   }
+  },
+  {
+   "order": 4,
+   "blob": "7b549ef5e81349b56f09a9dc1458c9e04ec74eaf",
+   "short": "7b549ef",
+   "first_seen": {
+    "commit": "4b9a88733c371ed06f3a51aa0ba105a9b8870a0a",
+    "date": "2025-12-28T20:18:46+03:00",
+    "author": "ZaiddCloud",
+    "email": "hsnm774330213@gmail.com",
+    "message": "Refactor: Move common polymorphic relations (authors, versions, bookers) to HasPolymorphicRelations trait",
+    "repo": "zaidd",
+    "repos": [
+     "zaidd",
+     "hassan"
+    ]
+   },
+   "also_in_repos": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_count": 20,
+   "refs": [
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/editor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/technologies"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/pull/1/head"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/tags/Basics"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/EntityPostgre"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/editor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/technologies"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/tags/Basics"
+    }
+   ],
+   "is_ref_head": true,
+   "historical_only": false,
+   "loc": 64,
+   "loc_nonempty": 51,
+   "bytes": 1360,
+   "sha256": "db0b4bba0a7e29f70867407201f73930c0b0352f8abbb04bc96560c763b5529a",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 13,
+   "fillable": [
+    "title",
+    "slug",
+    "author",
+    "century",
+    "language",
+    "pages",
+    "publisher",
+    "location",
+    "description",
+    "cover_path",
+    "file_path",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern"
+   ],
+   "relations": [],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": false,
+   "parent_blob": "e47938a3b36949f41f63178df8dc38544a665a72",
+   "diff": {
+    "added_lines": 0,
+    "removed_lines": 14
+   }
+  },
+  {
+   "order": 5,
+   "blob": "a8be4fd9cd8d056f9312ea50cdf2ba0858e4ea63",
+   "short": "a8be4fd",
+   "first_seen": {
+    "commit": "c8c2b38f58ef5bbe9329125cfdd134ffbc7492b6",
+    "date": "2026-01-03T21:44:06+03:00",
+    "author": "ZaiddCloud",
+    "email": "hsnm774330213@gmail.com",
+    "message": "refactor: Reorganize editor structure and add new features",
+    "repo": "zaidd",
+    "repos": [
+     "zaidd",
+     "hassan"
+    ]
+   },
+   "also_in_repos": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_count": 18,
+   "refs": [
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/editor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/technologies"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/pull/1/head"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/EntityPostgre"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/editor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/technologies"
+    }
+   ],
+   "is_ref_head": true,
+   "historical_only": false,
+   "loc": 72,
+   "loc_nonempty": 58,
+   "bytes": 1566,
+   "sha256": "8d5fb218ffcf22d45a634096b5baa07aaae42a21e927a232de0c71fa751c0990",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 13,
+   "fillable": [
+    "title",
+    "slug",
+    "author",
+    "century",
+    "language",
+    "pages",
+    "publisher",
+    "location",
+    "description",
+    "cover_path",
+    "file_path",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern",
+    "children"
+   ],
+   "relations": [
+    "children"
+   ],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": false,
+   "parent_blob": "7b549ef5e81349b56f09a9dc1458c9e04ec74eaf",
+   "diff": {
+    "added_lines": 8,
+    "removed_lines": 0
+   }
+  },
+  {
+   "order": 6,
+   "blob": "34bd12ff8d0204d593a2d25f3cbf73798963fc11",
+   "short": "34bd12f",
+   "first_seen": {
+    "commit": "e137d64d82a0132beccb92ff19df0a660a947096",
+    "date": "2026-01-11T23:57:41+03:00",
+    "author": "ZaiddCloud",
+    "email": "hsnm774330213@gmail.com",
+    "message": "Refactor: Unified Hook-Based Controller Architecture",
+    "repo": "zaidd",
+    "repos": [
+     "zaidd",
+     "hassan"
+    ]
+   },
+   "also_in_repos": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_count": 16,
+   "refs": [
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/technologies"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/pull/1/head"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/EntityPostgre"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/technologies"
+    }
+   ],
+   "is_ref_head": false,
+   "historical_only": true,
+   "loc": 72,
+   "loc_nonempty": 58,
+   "bytes": 1565,
+   "sha256": "a081576aa1aecc10ad3cd1cfb8723c55a38e669f15897668a2437f4ffff7c8e0",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 13,
+   "fillable": [
+    "title",
+    "slug",
+    "author",
+    "century",
+    "language",
+    "pages",
+    "publisher",
+    "location",
+    "description",
+    "cover_path",
+    "file_path",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern",
+    "children"
+   ],
+   "relations": [
+    "children"
+   ],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": false,
+   "parent_blob": "a8be4fd9cd8d056f9312ea50cdf2ba0858e4ea63",
+   "diff": {
+    "added_lines": 1,
+    "removed_lines": 1
+   }
+  },
+  {
+   "order": 7,
+   "blob": "fef44339d5e637149f2d12d90341c747fe7a7148",
+   "short": "fef4433",
+   "first_seen": {
+    "commit": "6d387f5d61c3990ed984fb55a223b64808c173d9",
+    "date": "2026-01-12T17:02:26+03:00",
+    "author": "ZaiddCloud",
+    "email": "hsnm774330213@gmail.com",
+    "message": "Refactor: Core Services Standardization and Model Cleanup",
+    "repo": "zaidd",
+    "repos": [
+     "zaidd",
+     "hassan"
+    ]
+   },
+   "also_in_repos": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_count": 16,
+   "refs": [
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/technologies"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/pull/1/head"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/EntityPostgre"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/technologies"
+    }
+   ],
+   "is_ref_head": false,
+   "historical_only": true,
+   "loc": 91,
+   "loc_nonempty": 77,
+   "bytes": 2185,
+   "sha256": "f7864a0802f97097ca6331a0ded70b79ef6fdc508a729fca46acdf841174ea7a",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 13,
+   "fillable": [
+    "title",
+    "slug",
+    "author",
+    "century",
+    "language",
+    "pages",
+    "publisher",
+    "location",
+    "description",
+    "cover_path",
+    "file_path",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern",
+    "children"
+   ],
+   "relations": [
+    "children"
+   ],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": true,
+   "parent_blob": "34bd12ff8d0204d593a2d25f3cbf73798963fc11",
+   "diff": {
+    "added_lines": 19,
+    "removed_lines": 0
+   }
+  },
+  {
+   "order": 8,
+   "blob": "638e80973b7f58b3cd115ebf34b8deec9802d922",
+   "short": "638e809",
+   "first_seen": {
+    "commit": "4ff4f8515bf2848616c511e9ada80b1d7bbb3bd3",
+    "date": "2026-01-13T18:01:42+03:00",
+    "author": "ZaiddCloud",
+    "email": "hsnm774330213@gmail.com",
+    "message": "feat: Implement Entity Versioning, Rich Manuscript Metadata, and Immersive Media Player",
+    "repo": "zaidd",
+    "repos": [
+     "zaidd",
+     "hassan"
+    ]
+   },
+   "also_in_repos": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_count": 16,
+   "refs": [
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/technologies"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/pull/1/head"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/EntityPostgre"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/technologies"
+    }
+   ],
+   "is_ref_head": false,
+   "historical_only": true,
+   "loc": 104,
+   "loc_nonempty": 90,
+   "bytes": 2464,
+   "sha256": "233a413ead5898b51df8fc9674404e6c8694806986d6e9656de904dd6b7b7282",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 26,
+   "fillable": [
+    "title",
+    "original_title",
+    "code",
+    "slug",
+    "catalog_number",
+    "madhab",
+    "scribe",
+    "copy_date",
+    "parts",
+    "script_type",
+    "dimensions",
+    "lines_per_page",
+    "inscriptions",
+    "notes",
+    "author",
+    "century",
+    "century_label",
+    "language",
+    "pages",
+    "publisher",
+    "location",
+    "description",
+    "cover_path",
+    "file_path",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern",
+    "children"
+   ],
+   "relations": [
+    "children"
+   ],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": true,
+   "parent_blob": "fef44339d5e637149f2d12d90341c747fe7a7148",
+   "diff": {
+    "added_lines": 13,
+    "removed_lines": 0
+   }
+  },
+  {
+   "order": 9,
+   "blob": "adf451886e34ae0ba3d50ffafb0b07bbab765454",
+   "short": "adf4518",
+   "first_seen": {
+    "commit": "0ed98ba532f4f03614d741877713a1756a183960",
+    "date": "2026-01-13T22:35:35+03:00",
+    "author": "ZaiddCloud",
+    "email": "hsnm774330213@gmail.com",
+    "message": "Add versions relationship to Manuscript model",
+    "repo": "zaidd",
+    "repos": [
+     "zaidd",
+     "hassan"
+    ]
+   },
+   "also_in_repos": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_count": 16,
+   "refs": [
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/technologies"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/pull/1/head"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookContents"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/BookEditor"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/EntityPostgre"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/IndexedDB"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/Reader"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/technologies"
+    }
+   ],
+   "is_ref_head": true,
+   "historical_only": false,
+   "loc": 113,
+   "loc_nonempty": 98,
+   "bytes": 2710,
+   "sha256": "56611c6321f5cd4d20b304f005e3aff2951e3665c1e64a281c4c6d21518a8241",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 26,
+   "fillable": [
+    "title",
+    "original_title",
+    "code",
+    "slug",
+    "catalog_number",
+    "madhab",
+    "scribe",
+    "copy_date",
+    "parts",
+    "script_type",
+    "dimensions",
+    "lines_per_page",
+    "inscriptions",
+    "notes",
+    "author",
+    "century",
+    "century_label",
+    "language",
+    "pages",
+    "publisher",
+    "location",
+    "description",
+    "cover_path",
+    "file_path",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern",
+    "children",
+    "versions"
+   ],
+   "relations": [
+    "children",
+    "versions"
+   ],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": true,
+   "parent_blob": "638e80973b7f58b3cd115ebf34b8deec9802d922",
+   "diff": {
+    "added_lines": 9,
+    "removed_lines": 0
+   }
+  },
+  {
+   "order": 10,
+   "blob": "c8122542af4d0b08b3a485c6748644271602980a",
+   "short": "c812254",
+   "first_seen": {
+    "commit": "5815a9c852d8cdd7792e086a1cc1a6523efd10ae",
+    "date": "2026-02-17T22:38:28+03:00",
+    "author": "ZaiddCloud",
+    "email": "hsnm774330213@gmail.com",
+    "message": "Update frontend pages and backend models to support new schema",
+    "repo": "zaidd",
+    "repos": [
+     "zaidd",
+     "hassan"
+    ]
+   },
+   "also_in_repos": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_count": 6,
+   "refs": [
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/pull/1/head"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/EntityPostgre"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/master"
+    }
+   ],
+   "is_ref_head": false,
+   "historical_only": true,
+   "loc": 116,
+   "loc_nonempty": 101,
+   "bytes": 2865,
+   "sha256": "9a9180fc9afe84b2cd6c1587b1a6fcf59f7f263ed85ca578924a06fb172c78a8",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 29,
+   "fillable": [
+    "title",
+    "original_title",
+    "code",
+    "slug",
+    "catalog_number",
+    "madhab",
+    "scribe",
+    "copy_date",
+    "parts",
+    "script_type",
+    "dimensions",
+    "lines_per_page",
+    "inscriptions",
+    "notes",
+    "author",
+    "manuscript_century",
+    "manuscript_century_label",
+    "manuscript_start",
+    "manuscript_end",
+    "is_autograph",
+    "language",
+    "pages",
+    "publisher",
+    "location",
+    "description",
+    "cover_path",
+    "file_path",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern",
+    "children",
+    "versions"
+   ],
+   "relations": [
+    "children",
+    "versions"
+   ],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": true,
+   "parent_blob": "adf451886e34ae0ba3d50ffafb0b07bbab765454",
+   "diff": {
+    "added_lines": 6,
+    "removed_lines": 3
+   }
+  },
+  {
+   "order": 11,
+   "blob": "f2cb5baa4cb6135d5108d8f8ef57bdfe51d96d4b",
+   "short": "f2cb5ba",
+   "first_seen": {
+    "commit": "609edf73ce5e1ab1a903124406c38d66d834163b",
+    "date": "2026-04-05T00:52:28+03:00",
+    "author": "ZaiddCloud",
+    "email": "hsnm774330213@gmail.com",
+    "message": "feat(manuscripts): migrate to polymorphic authorables & stabilize browser testing",
+    "repo": "zaidd",
+    "repos": [
+     "zaidd",
+     "hassan"
+    ]
+   },
+   "also_in_repos": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_count": 6,
+   "refs": [
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/heads/master"
+    },
+    {
+     "repo": "zaidd",
+     "ref": "refs/pull/1/head"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/EntityPostgre"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/TechEnhance"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/master"
+    }
+   ],
+   "is_ref_head": true,
+   "historical_only": false,
+   "loc": 113,
+   "loc_nonempty": 98,
+   "bytes": 2885,
+   "sha256": "1cd9755c358e06a329ce490ecdc5d44c93b802845b2dc3c0c300ed868ad33f2c",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 25,
+   "fillable": [
+    "title",
+    "original_title",
+    "code",
+    "slug",
+    "catalog_number",
+    "scribe",
+    "copy_date",
+    "parts",
+    "script_type",
+    "dimensions",
+    "lines_per_page",
+    "inscriptions",
+    "notes",
+    "manuscript_century",
+    "manuscript_century_label",
+    "manuscript_start",
+    "manuscript_end",
+    "is_autograph",
+    "pages",
+    "location",
+    "description",
+    "cover_path",
+    "file_path",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern",
+    "children",
+    "versions"
+   ],
+   "relations": [
+    "children",
+    "versions"
+   ],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": true,
+   "parent_blob": "c8122542af4d0b08b3a485c6748644271602980a",
+   "diff": {
+    "added_lines": 7,
+    "removed_lines": 10
+   }
+  },
+  {
+   "order": 12,
+   "blob": "42e03ae95a9f137ddfd728b3b2d8f93cfe9a51cc",
+   "short": "42e03ae",
+   "first_seen": {
+    "commit": "ddf0011267482f68a8d81c7326939c00fa554008",
+    "date": "2026-09-30T01:33:02+03:00",
+    "author": "Hassan-Razhei",
+    "email": "hsnm774330213@gmail.com",
+    "message": "feat(models): link core entities to ContentNode and make SlugHelper cross-db compatible",
+    "repo": "zaidd",
+    "repos": [
+     "zaidd",
+     "hassan"
+    ]
+   },
+   "also_in_repos": [
+    "hassan",
+    "zaidd"
+   ],
+   "refs_count": 2,
+   "refs": [
+    {
+     "repo": "zaidd",
+     "ref": "refs/pull/1/head"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/EntityPostgre"
+    }
+   ],
+   "is_ref_head": false,
+   "historical_only": true,
+   "loc": 106,
+   "loc_nonempty": 91,
+   "bytes": 2681,
+   "sha256": "5fe5b33eb885305531fe872ff1d558f3b1dc12c985f8dbf2461951e8d311143c",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 25,
+   "fillable": [
+    "title",
+    "original_title",
+    "code",
+    "slug",
+    "catalog_number",
+    "scribe",
+    "copy_date",
+    "parts",
+    "script_type",
+    "dimensions",
+    "lines_per_page",
+    "inscriptions",
+    "notes",
+    "manuscript_century",
+    "manuscript_century_label",
+    "manuscript_start",
+    "manuscript_end",
+    "is_autograph",
+    "pages",
+    "location",
+    "description",
+    "cover_path",
+    "file_path",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern",
+    "versions"
+   ],
+   "relations": [
+    "versions"
+   ],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": true,
+   "parent_blob": "f2cb5baa4cb6135d5108d8f8ef57bdfe51d96d4b",
+   "diff": {
+    "added_lines": 0,
+    "removed_lines": 7
+   }
+  },
+  {
+   "order": 13,
+   "blob": "55d5692190f7b9feafc01ce4cc344ddf44d289df",
+   "short": "55d5692",
+   "first_seen": {
+    "commit": "e5965a3b1b2350c924a6a103d1dfaeb978251fda",
+    "date": "2026-10-02T02:24:47+03:00",
+    "author": "Hassan-Razhei",
+    "email": "hsnm774330213@gmail.com",
+    "message": "إصلاحات وتطويرات شاملة لنظام المخطوطات، عارض اللوحات، الأستوديو، ومقارنة النسخ المتعددة",
+    "repo": "zaidd",
+    "repos": [
+     "zaidd",
+     "hassan"
+    ]
+   },
+   "also_in_repos": [
+    "hassan",
+    "postgre",
+    "zaidd"
+   ],
+   "refs_count": 10,
+   "refs": [
+    {
+     "repo": "zaidd",
+     "ref": "refs/pull/1/head"
+    },
+    {
+     "repo": "hassan",
+     "ref": "refs/heads/EntityPostgre"
+    },
+    {
+     "repo": "postgre",
+     "ref": "refs/heads/EntityAISDK"
+    },
+    {
+     "repo": "postgre",
+     "ref": "refs/heads/EntityAdapter"
+    },
+    {
+     "repo": "postgre",
+     "ref": "refs/heads/EntityAuth"
+    },
+    {
+     "repo": "postgre",
+     "ref": "refs/heads/EntityFront"
+    },
+    {
+     "repo": "postgre",
+     "ref": "refs/heads/EntityRefactor"
+    },
+    {
+     "repo": "postgre",
+     "ref": "refs/heads/entity-storage"
+    },
+    {
+     "repo": "postgre",
+     "ref": "refs/heads/main"
+    },
+    {
+     "repo": "postgre",
+     "ref": "refs/pull/1/head"
+    }
+   ],
+   "is_ref_head": true,
+   "historical_only": false,
+   "loc": 106,
+   "loc_nonempty": 91,
+   "bytes": 2690,
+   "sha256": "a059bef16e3dd87b3f6b65a4039c9dfb6b3af3243128789f6a6b592ee2cfccfc",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 25,
+   "fillable": [
+    "title",
+    "original_title",
+    "code",
+    "slug",
+    "catalog_number",
+    "scribe",
+    "copy_date",
+    "parts",
+    "script_type",
+    "dimensions",
+    "lines_per_page",
+    "inscriptions",
+    "notes",
+    "manuscript_century",
+    "manuscript_century_label",
+    "manuscript_start",
+    "manuscript_end",
+    "is_autograph",
+    "pages",
+    "location",
+    "description",
+    "cover_path",
+    "file_path",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern",
+    "versions"
+   ],
+   "relations": [
+    "versions"
+   ],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": true,
+   "parent_blob": "42e03ae95a9f137ddfd728b3b2d8f93cfe9a51cc",
+   "diff": {
+    "added_lines": 1,
+    "removed_lines": 1
+   }
+  },
+  {
+   "order": 14,
+   "blob": "eb9af4f14a9a3e8a31ef7f1907e3b6c4e512458c",
+   "short": "eb9af4f",
+   "first_seen": {
+    "commit": "91af14faaad6caa183c4d961498eac4874b0f13f",
+    "date": "2026-10-13T01:42:40+03:00",
+    "author": "Hassan-Razhei",
+    "email": "a@sr1",
+    "message": "feat(dashboard): إضافة حالات دورة الحياة وترقيم الخادم وتحديث البذور",
+    "repo": "postgre",
+    "repos": [
+     "postgre"
+    ]
+   },
+   "also_in_repos": [
+    "postgre"
+   ],
+   "refs_count": 5,
+   "refs": [
+    {
+     "repo": "postgre",
+     "ref": "refs/heads/EntityAISDK"
+    },
+    {
+     "repo": "postgre",
+     "ref": "refs/heads/EntityAdapter"
+    },
+    {
+     "repo": "postgre",
+     "ref": "refs/heads/EntityFront"
+    },
+    {
+     "repo": "postgre",
+     "ref": "refs/heads/EntityRefactor"
+    },
+    {
+     "repo": "postgre",
+     "ref": "refs/heads/main"
+    }
+   ],
+   "is_ref_head": true,
+   "historical_only": false,
+   "loc": 107,
+   "loc_nonempty": 92,
+   "bytes": 2708,
+   "sha256": "80d08ecb08de1184708c3e40a1b7810e40aa84b1801d1f66db5766febde18a71",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 26,
+   "fillable": [
+    "title",
+    "original_title",
+    "code",
+    "slug",
+    "status",
+    "catalog_number",
+    "scribe",
+    "copy_date",
+    "parts",
+    "script_type",
+    "dimensions",
+    "lines_per_page",
+    "inscriptions",
+    "notes",
+    "manuscript_century",
+    "manuscript_century_label",
+    "manuscript_start",
+    "manuscript_end",
+    "is_autograph",
+    "pages",
+    "location",
+    "description",
+    "cover_path",
+    "file_path",
+    "created_at",
+    "updated_at"
+   ],
+   "methods": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern",
+    "versions"
+   ],
+   "relations": [
+    "versions"
+   ],
+   "accessors": [
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [],
+   "has_book_id": false,
+   "has_book_relation": false,
+   "docblock": true,
+   "parent_blob": "55d5692190f7b9feafc01ce4cc344ddf44d289df",
+   "diff": {
+    "added_lines": 1,
+    "removed_lines": 0
+   }
+  },
+  {
+   "order": 15,
+   "blob": "a60246e7fe0a2a4e36e9376738ca311642e19cec",
+   "short": "a60246e",
+   "first_seen": {
+    "commit": "651b24e291274e0cf07ebb4aef2a527e25776812",
+    "date": "2026-11-30T00:28:39+03:00",
+    "author": "ZaiddCloud",
+    "email": "hsnm774330213@gmail.com",
+    "message": "مواءمة المصانع والنماذج مع المخطط الجديد وإصلاح البحث والنسخ",
+    "repo": "postgre",
+    "repos": [
+     "postgre"
+    ]
+   },
+   "also_in_repos": [
+    "postgre"
+   ],
+   "refs_count": 1,
+   "refs": [
+    {
+     "repo": "postgre",
+     "ref": "refs/heads/EntityAdapter"
+    }
+   ],
+   "is_ref_head": true,
+   "historical_only": false,
+   "loc": 236,
+   "loc_nonempty": 205,
+   "bytes": 6140,
+   "sha256": "192944f57a95f8368a4fec28403675e58306a5757e6f248d51203e030c32210f",
+   "class_declaration": "class Manuscript extends Entity",
+   "extends": "Entity",
+   "table": "manuscripts",
+   "traits": [],
+   "fillable_count": 51,
+   "fillable": [
+    "title",
+    "original_title",
+    "code",
+    "slug",
+    "status",
+    "catalog_number",
+    "book_id",
+    "parts",
+    "scribe",
+    "copy_date",
+    "copy_hijri_year",
+    "century",
+    "script_type",
+    "material_type",
+    "lines_per_page",
+    "folios_count",
+    "pages_count",
+    "quires_count",
+    "width_cm",
+    "height_cm",
+    "repository",
+    "shelf_mark",
+    "collection_name",
+    "country",
+    "city",
+    "inscriptions",
+    "incipit",
+    "explicit",
+    "colophon",
+    "notes",
+    "description",
+    "cover_path",
+    "file_path",
+    "is_autograph",
+    "is_composite",
+    "composite_order",
+    "composite_parent_id",
+    "completeness_status",
+    "language_id",
+    "is_verified",
+    "metadata",
+    "codicological_records",
+    "created_at",
+    "updated_at",
+    "manuscript_century",
+    "manuscript_century_label",
+    "manuscript_start",
+    "manuscript_end",
+    "pages",
+    "dimensions",
+    "location"
+   ],
+   "methods": [
+    "getManuscriptCenturyAttribute",
+    "setManuscriptCenturyAttribute",
+    "getManuscriptCenturyLabelAttribute",
+    "setManuscriptCenturyLabelAttribute",
+    "getPagesAttribute",
+    "setPagesAttribute",
+    "getDimensionsAttribute",
+    "setDimensionsAttribute",
+    "getLocationAttribute",
+    "setLocationAttribute",
+    "getManuscriptStartAttribute",
+    "setManuscriptStartAttribute",
+    "getManuscriptEndAttribute",
+    "setManuscriptEndAttribute",
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute",
+    "isAncient",
+    "isModern",
+    "versions"
+   ],
+   "relations": [
+    "versions"
+   ],
+   "accessors": [
+    "getManuscriptCenturyAttribute",
+    "setManuscriptCenturyAttribute",
+    "getManuscriptCenturyLabelAttribute",
+    "setManuscriptCenturyLabelAttribute",
+    "getPagesAttribute",
+    "setPagesAttribute",
+    "getDimensionsAttribute",
+    "setDimensionsAttribute",
+    "getLocationAttribute",
+    "setLocationAttribute",
+    "getManuscriptStartAttribute",
+    "setManuscriptStartAttribute",
+    "getManuscriptEndAttribute",
+    "setManuscriptEndAttribute",
+    "getCenturyDisplayAttribute",
+    "getAgeAttribute",
+    "getPagesFormattedAttribute"
+   ],
+   "compatibility_accessors": [
+    "getManuscriptCenturyAttribute",
+    "setManuscriptCenturyAttribute",
+    "getManuscriptCenturyLabelAttribute",
+    "setManuscriptCenturyLabelAttribute",
+    "getPagesAttribute",
+    "setPagesAttribute",
+    "getDimensionsAttribute",
+    "setDimensionsAttribute",
+    "getLocationAttribute",
+    "setLocationAttribute",
+    "getManuscriptStartAttribute",
+    "setManuscriptStartAttribute",
+    "getManuscriptEndAttribute",
+    "setManuscriptEndAttribute"
+   ],
+   "has_book_id": true,
+   "has_book_relation": false,
+   "docblock": true,
+   "parent_blob": "eb9af4f14a9a3e8a31ef7f1907e3b6c4e512458c",
+   "diff": {
+    "added_lines": 138,
+    "removed_lines": 9
+   }
+  }
+ ]
+}

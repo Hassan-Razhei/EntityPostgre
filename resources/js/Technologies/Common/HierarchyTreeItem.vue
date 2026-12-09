@@ -2,10 +2,8 @@
   <div class="mb-1">
     <div 
       class="flex items-center group cursor-pointer py-2 px-3 rounded-xl transition-all duration-200"
-      :class="[
-        isSelected ? 'bg-indigo-50 text-indigo-700 font-bold border border-indigo-100 shadow-sm' : 'hover:bg-slate-50 text-slate-600',
-        isChildItem ? 'mr-4' : ''
-      ]"
+      :class="isSelected ? 'bg-indigo-50 text-indigo-700 font-bold border border-indigo-100 shadow-sm' : 'hover:bg-slate-50 text-slate-600'"
+      :style="{ marginRight: (displayDepth * 16) + 'px' }"
       @click="handleClick"
     >
       <!-- Toggle Icon -->
@@ -63,6 +61,7 @@
 
 <script setup>
 import { computed, inject } from 'vue';
+import { nodeDepth, nodeIsLeaf } from '@/types/treeDisplay';
 
 const props = defineProps({
     item: {
@@ -87,11 +86,14 @@ const context = inject('sidebarContext');
 const isExpanded = computed(() => context.isExpanded(props.item._id));
 const isSelected = computed(() => props.item.slug === props.selectedSlug);
 
+// Display depth comes from the backend; isChildItem only provides the fallback.
+const displayDepth = computed(() => nodeDepth(props.item, props.isChildItem ? 1 : 0));
+
 const children = computed(() => {
     return props.allItems.filter(i => i.parent_id === props.item._id);
 });
 
-const hasChildren = computed(() => children.value.length > 0);
+const hasChildren = computed(() => !nodeIsLeaf(props.item, children.value.length));
 
 const toggle = () => {
     context.toggleExpand(props.item._id);

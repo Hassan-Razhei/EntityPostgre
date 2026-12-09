@@ -47,7 +47,8 @@ class BookEcosystemSeeder extends Seeder
         // 3. Create Versions for each book
         $books->each(function ($book) use ($publishers, $shelves) {
             Version::factory()->create([
-                'book_id' => $book->id,
+                'versionable_type' => 'book',
+                'versionable_id' => $book->id,
                 'publisher_id' => $publishers->random()->id,
                 'shelf_id' => $shelves->random()->id,
             ]);
@@ -55,7 +56,8 @@ class BookEcosystemSeeder extends Seeder
             // Sometimes add a second edition version
             if (rand(0, 1)) {
                 Version::factory()->create([
-                    'book_id' => $book->id,
+                    'versionable_type' => 'book',
+                    'versionable_id' => $book->id,
                     'publisher_id' => $publishers->random()->id,
                     'edition_number' => 2,
                 ]);

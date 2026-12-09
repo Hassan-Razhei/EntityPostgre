@@ -1,0 +1,302 @@
+* 609edf7 (HEAD -> master, TechEnhance) feat(manuscripts): migrate to polymorphic authorables & stabilize browser testing
+* 32482b4 feat(studio): link manuscript versions by code prefix and enhance UI labels
+* 745f0e6 feat(manuscripts): implement intelligent hyphenated codes and sequential slugs
+* 5815a9c Update frontend pages and backend models to support new schema
+* aa40d1b Update DB migrations and schema definitions
+* 33e67c9 Enhance schema for Manuscripts and Authors, and update Seeder
+* e8ff364 feat(studio): constitutional alignment, hierarchy implementation and test stabilization
+* ecd16a5 refactor(studio): standardize content markers and remove colons
+* c3ca1dc Fix: Studio Player-Editor Sync and HTML/JSON Persistence Bug
+* d810a31 feat(studio): enhance navigation flow and add click-outside behavior
+* d89d903 feat(studio): complete content addition workflow and verify all tests
+* 71bedd0 feat(studio): finalize content addition workflow and strict compliance
+* b625609 Studio Content Addition: Step 1 (Harmonic Structure) Complete ✅
+* 8cbce9f Studio Testing Suite: 100% Green Stability & 404 Bug Fix
+* 3801eb4 chore: remove legacy mockup and generated ziggy.js from public
+* 2eaac61 chore: purify project root by removing legacy reports and cache files
+* 3905559 docs: purify implementation standards and finalize structural order
+* 414a7e2 docs: reorder encyclopedia to place Final Technical Verdict at the end
+* 226bd30 docs: finalize technical authority by absorbing .cursorrules into encyclopedia
+* 23c4dec docs: purify agent encyclopedia and synchronize system prompt
+* bb046a9 chore: remove redundant files and directories from .agent
+* 8f3b039 chore: align .agent knowledge base with Pure Master Encyclopedia
+| * 2a497df (IndexedDB) feat: إضافة ملفات PWA المتجاهلة (Service Worker & Manifest)
+| * f90fe21 docs: إضافة الموسوعة الذرية للماستر وتحديثات الاستوديو والمزامنة
+| * 9eba375 chore: configure VITE_PWA_DEV env var for flexible PWA testing
+| * 7c4b94f fix: add missing useResilientSync import in GlobalSyncObserver
+| * b998a98 fix(critical): eliminate UI flicker in MediaStore.loadMedia
+| * 5ef34ad fix(critical): eliminate UI flicker in EditorStore.loadDocument
+| * a70f1bf fix(breaking-change-14): remove redundant segments alias from Audio model
+| * 03f9295 fix(breaking-change-10): optimize studio hierarchy parameters
+| * 9d3defe docs: update fix-log for Fix #9 completion
+| * 566a638 fix(breaking-change-9): conditionally render global components in RootLayout
+| * f6d9ce1 docs: complete implementation notes for Fix #5 and Fix #18
+| * d76c75b fix(breaking-change-18): refactor getAssignedEntityIds and fix migration redundancy
+| * 9fa3d0b docs: update fix-log for Fix #5 completion
+| * 82bbd79 fix(breaking-change-5): manuscript-store lazy init and presence cleanup
+| * 550aa70 docs: update fix-log for Fix #4 completion
+| * c5f6b56 fix(breaking-change-4): media-store async cleanup and monitoring
+| * 74a9423 docs: update fix-log for Fix #3 completion
+| * 9194679 fix(breaking-change-3): editor-store async cleanup and imports
+| * e188b31 docs: update breaking changes restoration logs and protocol
+| * df77136 fix(breaking-change-2): secure logout detection in app.js
+| * 1ead4a6 fix(vite): add ziggy generation to dev script
+| * 24b4f7f fix(breaking-change-1): restore hybrid API approach in PlayerClient
+| * 4724ae5 docs(sync): finalize Phase 18 documentation with commit hashes
+| * 21652f4 feat(sync/studio): heal regressions & refine layouts (Phase 18 Final)
+| * 889c745 docs(sync): document regression healing phase in milestones
+| * 5b68682 fix(sync): heal regressions and clean up technical debt
+| * 9fcf028 docs(sync): update milestones with commit hash for Phase 17 & 18
+| * bc79e12 feat(sync): relocate data hub to navbar & enhance studio toolbar
+| * 357795f docs(sync): Update milestones with commit hash for Phase 15 & 16
+| * 2665fd9 feat(sync): Phase 15 & 16 - Assignments + Real-Time Presence (Integrated)
+| * 1879d31 docs(sync): Update milestones with commit hash for Phase 15 & 16
+| * ad18cb0 feat(sync): Phase 15 & 16 - Assignments + Real-Time Presence
+| * 1df30e7 docs(sync): Update milestones with commit hash for Phase 13
+| * 78ed7f0 feat(pwa): Implement Full Offline PWA Mastery (Phase 13)
+| * 57cc082 feat(sync): implement intelligent caching, LRU eviction, and storage metrics UI (Phase 8)
+| * 43acf33 feat(sync): implement intelligent caching, LRU eviction, and storage metrics UI (Phase 8)
+| * c5f0439 feat(security): Implement Phase 7 Encryption Layer & Increase Test Coverage
+| * f038143 docs: add comprehensive Testing & Quality Assurance section to sync-milestones
+| * fc7b8be docs: update sync-milestones with accurate commit IDs and actual file structure
+| * 722b2fa docs: correct architectural milestones and commit IDs in sync-milestones.md
+| * a3c7822 Touch #7: Data Sovereignty & Portability - Full Export/Import engine with multi-format support, hierarchy sync, and hardened SRT timing
+| * 66c9d1a docs: complete Touch #6 milestones and remove legacy .cursorrules
+| * b729e66 docs: Update sync milestones with Phase 8 persistence details
+| * 5a135b4 feat(pwa): Implement offline support, finalize background sync, and fix JSON persistence
+| * 1f60714 feat: implement The Living Interface (Touch 4) with global toasts, network status, and per-entity icons
+| * c7573a1 docs: update milestones with phase 3 (conflict resolution) completion
+| * 32df438 feat(sync): implement conflict resolution protocol (Touch #3) with visual resolution center
+| * 2038b33 docs: update sync milestones with phase 4 (advanced features) implementation details
+| * 7d9b7b3 feat(sync): implement advanced offline features (compression, chunking) and polymorphic support
+| * 4333541 feat(sync-poc): implement local-first sync architecture (phase 1 & 2)
+| * 99ba705 docs: Add Local-First & Intelligent Sync architecture documentation
+|/  
+* 4ef1968 (Reader) Touch #25: Harmony Restoration (Master Styles, Smart Guard & Instant Switching)
+* ce8cc4b Touch #24: Playlist Minimalism (Extreme UI, Phosphorescent & Bi-Directional)
+* 5d691af docs: Update studio milestones with Touches #17, #22, and #23
+* f006390 feat: Studio Studio persistence, interactive sync, and Full View JSON save
+* 2a94e9a feat(player): implement minimalist visual harmony (touch #16)
+* 9c629d0 docs: update studio milestones for touch #15 [4833f74]
+* 4833f74 feat(player): implement dynamic suite controls (touch #15)
+* 40fcce6 Touch #14: The Command Hub (Centralized Layout & Ultra-Minimal Icons)
+* 9e6fa9f Docs: Update studio milestones and sync ziggy routes
+* c401b23 Touch #13: Cinematic Timeline (Glassmorphism, Seek Logic, Streaming)
+* c42ce46 feat(player): implement Touch #13 Cinematic Timeline
+* 2f9f45a docs(studio): mark Player Header as 'Golden Reference' (Perfect State)
+* a0c9871 feat(studio): finalize Touch #12 Global UX Audit
+* 183c269 fix(player): fix ReferenceError in PlayerClient initialization order
+* 7bcd58f fix(player): sync type metadata and fix resetLayout proportions
+* d24a572 fix(player): fix positioning sync and visibility control
+* 3f4e49f feat(player): implement Touch #11 - Activating EntPlayer Command Center
+* 0945a59 fix(player): ensure floating player hides when closed (Teleport fix)
+* da4beb3 fix(studio): fix undocking logic while maintaining size restrictions
+* f41bd33 fix(studio): restore Touch #2 Close & Restore behavior
+* 8c9455f feat(player/studio): implement Touch #10 - Mirrored Header Layout & Size Restrictions
+* 8388c6f feat(studio): complete The Nine Touches - Player UX refinements (Touch #7-9)
+* 8e0ce0e feat(player): implement dynamic positioning for perfect dock/float transition (Touch #1 Studio)
+* e2f74d5 feat(player): enhance floating state with teleport and clamping (Touch #5)
+* a261bb9 feat(player): implement minimize to compact mode (Touch #4)
+* 65005a3 Enhance: Player Multi-Size Presets (Touch #3)
+* 1c048a5 Enhance: Player Close and Restore Logic (Touch #2)
+* 66e0918 Rebrand: Change player name to EntPlayer (Touch #1)
+* e4e3e65 Docs: Document Reader UX milestones and integrate into Frontend rules
+* ab7535e Enhance: Auto-scroll and Context-Aware Navigation (Touch #9)
+* b13c2b3 Enhance: Applied 'Capsule' active style to TOC and Search
+* 5233142 Enhance: Final Reader Polish (TOC, Search, Highlights)
+* e304cf7 Enhance: Reader UI/UX Improvements
+* 0158148 UX: Keep search results panel open after selection
+* ee63e9a Enhance: Improved Reader TOC with hierarchical tree structure
+* 96047f8 Fix: Audio/Video content display and TOC navigation sync
+* d66e595 Fix: Reader Search navigation and metadata display
+* bd7ad99 Fix: Independent scrollbars for TOC and Content in Reader
+* f79cd9e Feat: Implement manuscript:sync Command
+* 64137d7 Feat: Modernize ImportTranscripts Command
+* 2d07a40 Revert "Feat: Restore Player Waveform & Transcript Sync"
+* 45b8da6 Feat: Restore Player Waveform & Transcript Sync
+* 0274298 Feat: Studio Dropdown Navigation & UI Fixes
+* 42e515a Refactor: Content Loading & Studio UI Improvements
+* 532b6f0 feat: refactor Studio URL structure to parent-slug/child-id and implement automatic full-content loading
+* 78ed92b docs: add UI verification results and screenshots to walkthrough
+* 9e4b3b0 chore: ignore nohup.out logs
+* b007211 docs: archive enum refactoring documentation
+* 535e525 docs: add agent skills, rules, and system prompt
+* 1a0aefa refactor: replace magic strings with EntityType and ContentNodeType enums, fix SyncStorage bugs and update tests
+* 2507e1b feat(reader): enhance reader experience with unified entry points, vertical scroll, and focus mode
+* ee4da8e feat: implement reader technology with full-text search and media sync
+* 5f6fd07 refactor: clean up immersive player for pure consumption mode
+* c4d870a fix: correct getFirstChildSlug to work with Mongo relations
+* e3a7459 fix: correct Studio button slugs for Manuscripts, Audios, and Videos
+*   a461ecd Merge branch 'technologies' into master
+|\  
+| * 13317d6 (technologies) feat: assimilate legacy Book editor into unified Studio layout
+| * 4073504 fix: resolve aggregation in UnifiedEditor, update SyncStorage command and tests
+| * 5693b5c (BookEditor, BookContents) feat: implement 'Fetch Full Transcript' aggregation and editor reactivity
+| * 45f3966 refactor(editor): modularize editor architecture per point 5
+| * d65b3f1 docs(player): update README to reflect modular V2 architecture and features
+| * ef0d9f9 feat(player): full migration to modular architecture with V1 parity
+| * a23b7bc feat: Implement hybrid draggable integrated media player
+| * 8fc5b89 feat(editor): implement automatic sequential footnote renumbering and update modulator styling to light mode
+| * 78038a7 feat(editor): implement dynamic sequential numbering for scientific footnotes
+| * 35072db fix(import): update ImportTranscripts to support multi-format content storage
+| * 55dc686 fix(seeding): update SeedRealisticData to support multi-format content storage
+| * 9745e4f fix(models): add json_content and plain_text to ManuscriptChild fillable fields
+| * 17e15d0 fix(editor): resolve toolbar responsiveness by ensuring editor registration in store and disable player autoplay
+| * 1346c68 fix(player): resolve emit reference error in useMedia composable
+| * 6aeb382 chore(sandbox): add footnote verification tools and mock data
+| * 6397b52 fix(models): add json_content and plain_text to fillable attributes
+| * 818713a feat(editor): implement scientific footnote system with backend support and UI
+| * 32c2b3d feat: implement multi-field content storage (html, json, text) for unified editor
+| * 1cd9487 docs: add git safety protocol to cursorrules
+| * 109dbb9 fix: restored scrollbar visibility and layout integrity in AuthenticatedLayout
+| * 1984a07 docs: comprehensive update to architectural map in .cursorrules
+| * dea1c9e docs: إرساء دستور مشروع Entity (The Monolith Constitution) بـ 8 أركان معمارية
+| * 8d44097 feat: Optimized transcript concatenation and fixed player sync in Studio
+| * ea272a4 feat: Comprehensive media metadata extraction (ffmpeg)
+| * dbfc0eb fix: Preserve segment title in transcript body
+| * 2018bcf fix: Robust transcript parsing and content extraction
+| * 87fafa7 feat: Support external media libraries via symlinks
+| * 2a9d011 feat: Implement SyncStorage command and verify pipeline
+| * 2769c31 refactor: Optimize transcript import for duplicate media
+| * 48239ba feat: Add System Commands Dashboard and Transcript Import
+| * d21bf93 fix: Improve time formatting logic for long durations
+| * d5557f6 feat: Implement HH:MM:SS time format for media segments
+| * 00804ea feat: Sync editor content when switching between segments
+| * ea3255c feat: Add segment/scene creation feature for Audio/Video
+| * 44a065f fix: Resolve ManuscriptClient error and improve SeedRealisticData storage integration
+| * c4b0e70 docs: Comprehensive README update with Studio features and architecture
+| * 910d9af feat: Implement Audio/Video Bundle Support and Studio Resume Feature
+| * 0ed98ba Add versions relationship to Manuscript model
+| * bb15b8e Replace all remaining editor.show references with studio.show
+| * adc014d Fix automated test failures and enhance component robustness
+| * b9d9a21 Implement Entity Studio Shell and Unified Routing
+| * 4ff4f85 feat: Implement Entity Versioning, Rich Manuscript Metadata, and Immersive Media Player
+| * 1603267 refactor: Standardize controller types and reduce PHPStan errors to 101
+| * 2c377b1 refactor: Fix controller property access - reduce PHPStan errors to 137
+| * 6c619be refactor: Add PHPDoc to MongoDB models - reduce PHPStan errors to 147
+| * c2ed907 refactor: PHPStan improvements - reduce errors from 233 to 167
+| * 6d387f5 Refactor: Core Services Standardization and Model Cleanup
+| * c620275 Enhance SeedRealisticData, fix login, and restore Audio/Video Editor button
+| * e137d64 Refactor: Unified Hook-Based Controller Architecture
+| * 02914c6 chore: ignore architecture analysis markdown files
+| * 092896d chore: update AnalyzeArchitecture command
+| * 270fb88 feat(player): implement Media Player Studio with Segments Editor and synchronous state management
+| * 3b2edf9 Refine Compare Mode with Resize Handles and fix various imports
+| * e8bfd2c feat: Add Notion-like features to Tiptap editor
+| * 5160728 Fix Tiptap editor crash, revert Table extension, and implement custom Link/Image prompts
+| * b347fbd Feat: Implemented Architecture Isolation (Sandboxes & Split Stores)
+| * 09cab8a Cleanup: Removed old Editor components after migration
+| * 3505fe8 Phase 4: Migrated ResourceNavigator to Technologies/Common
+| * beb844f Phase 3: Migrated ManuscriptViewer to Technologies/Manuscripter
+| * e1ca7e7 Phase 2: Migrated MediaPlayer to Technologies/Player
+| * 31c03a9 Phase 1: Created Technologies folder structure with README files
+| * c0fbc8e Fixed viewer and controller issues - Resource navigation and smart parent-to-child redirection
+| * d5429c4 (editor) feat(frontend/editor): enhance manuscript viewer and unify media toolbar
+| * d8a96b6 feat(sync/editor): implement recursive hybrid sync and verify all editors
+| * 3ccc288 Refactor: Separate EntityContent storage and fix Save functionality
+| * b147fe2 docs: add implementation plans and changes checklist for separated collections
+| * 75f3759 توحيد التصميم لجميع وحدات النظام (التصنيفات، الأنشطة، التعليقات، الملاحظات، المحذوفات) وتصحيح أخطاء البناء
+| * 66fafb9 توحيد واجهات المستخدم لمختلف الوحدات، تفعيل العمليات الأساسية للرفوف، وتحديث آلية توليد البيانات التجريبية
+| * 3a4ed2f feat: Implement reusable Table components and standardize Books index
+| * 525e3f1 feat: Add reusable UI components, update Books index, and finalize Reader cleanup
+| * f01dc84 Refactor: Extract Sidebar and Navbar from AuthenticatedLayout, and update Reader to use Unified Editor
+| * 294ce5a relocate `show` method in `ManuscriptController` to improve organization.
+| * e19469e add AnalyzeArchitecture
+| * 7d30021 refactor: update editor components and remove deprecated BookEditorController
+| * 13665cf refactor: update entity content service logic
+| * ce8afe5 feat: polymorphic unified editor with legacy manuscript support
+| * 391db7c feat: Add Content Editor button and complete Pro Editor integration
+| * 7595e17 feat: Implement Pro Editor with unified routing and navigation intelligence
+| * 94c9bae feat: Implement Unified Editor Architecture
+| * d57191e fix: Correct resize handle calculation for reversed RTL layout
+| * c8c2b38 refactor: Reorganize editor structure and add new features
+| * ed21e05 feat: Reverse editor layout (RTL) - editor on right, viewer on left
+| * 8063745 Refactor: Implement V2 Glass Toolbar matching strict blueprint, remove sidebar and legacy components
+| * 6ab869c chore: stop tracking .mongo directory
+| * 04e8194 chore: ignore local mongodb data
+| * ded16b8 refactor: Upgrade Editor UI to v2.0 (Glassmorphism & MegaMenu)
+| * b5403f1 chore: resolve rebase conflicts
+| * 8f4dfb6 feat: add editor test page, controller, route, and Tiptap/Pinia dependencies
+| * fd9ab83 feat: Complete Entity Studio Editor structure
+| * f6d30e3 feat(editor): initialize professional editor structure from master base
+| * 42c0bb2 chore: Initialize MongoDB WiredTiger data directory and files
+| * a4b1d09 style: fix formatting in Reader/Index.vue
+| * 4f90952 feat: implement sidebar expansion controls and optimize reader performance with partial reloads
+| * 28c5827 fix(tests): update BookChildTest to match new TipTap JSON schema
+| * a5cc816 fix: remove BubbleMenu import and add route helper for export functionality
+| * e8cb5b6 feat: implement multi-format Export Engine (PDF, Word, Markdown) with RTL and scholarly footnote support
+| * 0d3f297 feat: implement advanced scholarly TipTap features (Footnotes, Block Handles, Smart Navigation)
+| * aa666e5 feat: implement TipTap Editor Workspace with Triple Mode and Unified Rendering
+| * 44e4d33 feat: implement BookEditor API with Sync Protection and Versioning
+| * 427472c feat: implement MarkdownStructureParser with H1-H8 support and tests
+| * b740c61 docs & refactor: Finalize TDD plan and complete Bab (Door) renaming across system
+| * a315b2d docs: finalize TDD plan with 100% toolbar coverage, H1-H8 support, persistence, and constitutional integrity tests
+| * b46f993 docs: rename Full-screen Mode to FullEditor Mode in constitution
+| * d5191e2 docs: add BookEditor constitution (Pillars) in Markdown and PlantUML
+|/  
+* a003d9a docs: refactor README.md to English and add technical overview of hybrid architecture
+* 6a388d8 test: harden BooksPageTest to prevent flakiness on master
+* 4af4622 test: fix tests to align with new StorageSync logic and improved browser loading
+* d647ec6 feat: enhance StorageSync with header-based hierarchy and footnote extraction, fix Dusk tests, and update seeding
+* daca4b4 test: fix flaky dusk tests for authors and global search
+* 7b04698 feat: enhance book reader with dynamic visual hierarchy, drag-and-drop sorting, and improved persistence
+* 969be01 fix(reader): resolve sidebar navigation failure
+* 83ddfb8 fix(env): revert APP_URL to default and fix UI directives
+* 6fb4d46 chore: remove serve.sh and revert to default server settings
+* 373c856 feat(ui): enhance reader experience and navigation
+* 207bb96 Update env.testing
+* 116c95a Update test files to use PHPUnit attributes instead of doc-comments for PHPUnit 12 compatibility
+* fac092c تحديث bootstrap/app.php
+* 4da92f6 chore: Add convenience script for starting Laravel server
+* 867e37f fix: Improve reader UX and fix data seeding consistency
+* 4e522e2 feat: implement deep-linking for book reader and improve UI accessibility
+* ae834e5 feat: implement Book Reader UI, Content Controller and Seeder
+* 1df7060 feat: implement BookContentService, cross-DB relationships, and cascade deletion
+* abc9c55 feat: implement hybrid architecture foundation with MongoDB and BookChild model
+* 79315f8 docs: add hybrid architecture design for BookContents phase
+* 686e7ca (tag: Basics) Update Ziggy configuration for www.asl.com domain
+* 976c62e Implement Author CRUD and Comprehensive Test Suite Upgrade
+* 57f9882 Update Index.vueحذف ال svg
+* d94f3fb نجاح شامل لاختبارات Dusk: 11/11 اختبار ناجح (100%) - تبسيط الاختبارات وإزالة ExampleTest
+* 17e9939 تبسيط اختبارات Dashboard: إزالة assertions العناصر غير الموجودة والتركيز على Inertia page loading
+* ad69803 محاولة إصلاح مشاكل الجلسة في اختبارات Dusk: إضافة Chrome flags وإنشاء helper للمصادقة
+* 01b9d00 تحسين اختبارات Dusk: استبدال assertions النصوص العربية بفحوصات العناصر والمسارات
+* 09005c1 إعداد اختبارات Inertia باستخدام Laravel Dusk: تثبيت Dusk، إنشاء اختبارات المتصفح، وإصلاح مشاكل Foreign Keys
+* e5c26b9 إعداد بيئة اختبار Vue باستخدام Vitest: تثبيت المكتبات، إعداد الملفات، وإنشاء اختبارات أساسية للتحقق من عمل النظام
+* 297ddd8 إضافة اختبارات الميزات للبحث العالمي والحذف الجماعي مع توثيق نتائج الاختبارات الشاملة (187 اختباراً ناجحاً)
+* 1114e85 تحديث شامل للوحة التحكم: إعادة تصميم كافة صفحات الفهرس، إضافة البحث العالمي، وتطوير نظام الملاحة والهوية البصرية
+* 2e61c7e إعادة هيكلة الأرقام التسلسلية (Serial Numbers) ودمجها مباشرة في المهاجرات الأصلية لـ 14 جدولاً أساسياً
+* 912a692 Implement auto-incrementing serial numbers for all entities
+* 5c2ffcf Enhance SeedRealisticData and Booker relationships
+* 4b9a887 Refactor: Move common polymorphic relations (authors, versions, bookers) to HasPolymorphicRelations trait
+* d18675f Fix syntax error in Dashboard.vue: Remove duplicate style end tag
+* 33a791e Generalize Media Ecosystem: Polymorphic Authors, Publishers, Versions
+* 4fbecfd Major Dashboard Redesign (Premium UI & Data Integration)
+* 187fe57 Update SeedRealisticData command to support new Book ecosystem
+* 1aa7fa5 Implement Book Ecosystem: Authors, Publishers, Versions, and UI Updates
+* 8645504 Update architecture.pumlاصلاح المخطط
+* 086b7d8 chore: Update testing database name and username in `env.testing`.
+* 79dd4e9 إصلاح أزرار العرض والتعديل: استخدام slug بدلاً من id للكيانات
+* 8804b90 إضافة ملفات Vue المفقودة لـ Comments و Notes وتحويل Controllers إلى Inertia
+* 0b23e49 إصلاح مشكلة 404: تحديث Dashboard لاستخدام slugs وإضافة اختبارات للصفحات
+* 9e98c8e إصلاح خطأ RelationNotFoundException عبر إضافة علاقة user لمستندات النشاط والحذف
+* fe5b994 تحديث لوحة التحكم (تعريب وتحسين الإحصائيات)، إصلاح عرض سجلات النشاط والحذف، وتحديث الاختبارات إلى PHPUnit 11
+* 516442e Update testing environment database configuration
+* bce48c3 Update project diagrams with realistic seeding and comprehensive testing details
+* 2528539 Add realistic data seeding command and exhaustive command tests
+* 3f5feb2 Consolidate migrations, update admin credentials, and fix seeder/test issues
+* 8a4cd38 Standardize tests to use factories and fix slug-based routing issues
+* fa2dd04 Implement slug-based routing for all entities and standardize factories for automatic slug generation
+* 37f91c8 Update technical documentation (Architecture & Testing) to reflect UUID shift and StorageSync command
+* 489956d Improve login flow: redirect to dashboard and Arabic translation
+* fa85dec (tag: v1.0.3) Implement storage:sync command to synchronize files with database
+* 99f7424 (tag: v1.0.2) Fix TypeError: Cannot read properties of undefined (reading 'user')
+* 73fd646 (tag: v1.0.1) Fix Ziggy route error and update production assets for v1.0.1
+* 99296e9 (tag: v1.0.0) Update README.md with project details and installation guide
+* cd87654 Implement Unified Dashboard with library stats and updated navigation
+* f834eee test: Update controller access feature tests.
+* 65ba1b5 Implement authentication system (Login/Register) with premium glassmorphism design and revamped landing page.
+* d311744 Implement full file workflow for all Entities (Book, Video, Audio, Manuscript) using native storage, and add comprehensive tests.
+* 4e8f5f3 refactor: Apply validation and security standards to all Entity controllers
+* a311991 feat: Implement backend security, authorization standards, and validation
+* 4434edf Initial commit

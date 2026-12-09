@@ -2,10 +2,17 @@
 
 namespace App\Models;
 
+use App\Helpers\SlugHelper;
+use App\Services\Studio\NodeRevisionService;
+use App\Traits\HasNodeMetadata;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -17,21 +24,25 @@ use Illuminate\Support\Str;
  * @property string $title
  * @property string $slug
  * @property int $order
+ * @property int $word_count
+ * @property int $char_count
+ * @property float $reading_time_minutes
+ * @property string|null $content_hash
  * @property string|null $content_html
  * @property string|null $plain_text
  * @property array|null $content_json
  * @property array|null $metadata
  * @property array|null $versions
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property-read Model|\Eloquent $entity
  * @property-read ContentNode|null $parent
- * @property-read \Illuminate\Database\Eloquent\Collection|ContentNode[] $children
+ * @property-read Collection|ContentNode[] $children
  */
 class ContentNode extends Model
 {
-    use HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasNodeMetadata, HasUuids, SoftDeletes;
 
     protected $table = 'content_nodes';
 
@@ -44,13 +55,16 @@ class ContentNode extends Model
         'slug',
         'order',
         'content',
+        'word_count',
+        'char_count',
+        'reading_time_minutes',
+        'content_hash',
         'content_html',
         'plain_text',
         'content_json',
         'content_blocks',
         'json_content',
         'metadata',
-        'versions',
         'is_manually_edited',
         'last_editor_id',
         'last_updated',
@@ -71,12 +85,26 @@ class ContentNode extends Model
 
     protected $casts = [
         'order' => 'integer',
+        'word_count' => 'integer',
+        'char_count' => 'integer',
+        'reading_time_minutes' => 'float',
         'content_json' => 'array',
         'metadata' => 'array',
-        'versions' => 'array',
+        'is_manually_edited' => 'boolean',
     ];
 
     protected $appends = ['_id', 'start_time', 'end_time', 'image_url', 'folio_number', 'content', 'html_content'];
+
+    /**
+     * تطبيع entity_type: يقبل اسم الصنف الكامل (Book::class) ويحوّله إلى alias الـ morphMap،
+     * توافقاً مع قيد chk_entity_type الذي يفرض (book|manuscript|audio|video).
+     */
+    public function setEntityTypeAttribute($value): void
+    {
+        $aliases = array_flip(Relation::morphMap());
+
+        $this->attributes['entity_type'] = $aliases[$value] ?? $value;
+    }
 
     protected static function booted()
     {
@@ -91,7 +119,7 @@ class ContentNode extends Model
             }
 
             if (empty($node->slug)) {
-                $node->slug = \App\Helpers\SlugHelper::generate($node->title) ?: Str::uuid()->toString();
+                $node->slug = SlugHelper::generate($node->title) ?: Str::uuid()->toString();
             }
         });
     }
@@ -102,6 +130,70 @@ class ContentNode extends Model
     public function entity()
     {
         return $this->morphTo();
+    }
+
+    public function book()
+    {
+        return $this->belongsTo(Book::class, 'entity_id');
+    }
+
+    public function audio()
+    {
+        return $this->belongsTo(Audio::class, 'entity_id');
+    }
+
+    public function video()
+    {
+        return $this->belongsTo(Video::class, 'entity_id');
+    }
+
+    public function manuscript()
+    {
+        return $this->belongsTo(Manuscript::class, 'entity_id');
+    }
+
+    public function getBookIdAttribute(): ?string
+    {
+        return $this->entity_type === 'book' ? $this->entity_id : null;
+    }
+
+    public function setBookIdAttribute($value): void
+    {
+        $this->attributes['entity_id'] = $value;
+        $this->attributes['entity_type'] = 'book';
+    }
+
+    public function getAudioIdAttribute(): ?string
+    {
+        return $this->entity_type === 'audio' ? $this->entity_id : null;
+    }
+
+    public function setAudioIdAttribute($value): void
+    {
+        $this->attributes['entity_id'] = $value;
+        $this->attributes['entity_type'] = 'audio';
+    }
+
+    public function getVideoIdAttribute(): ?string
+    {
+        return $this->entity_type === 'video' ? $this->entity_id : null;
+    }
+
+    public function setVideoIdAttribute($value): void
+    {
+        $this->attributes['entity_id'] = $value;
+        $this->attributes['entity_type'] = 'video';
+    }
+
+    public function getManuscriptIdAttribute(): ?string
+    {
+        return $this->entity_type === 'manuscript' ? $this->entity_id : null;
+    }
+
+    public function setManuscriptIdAttribute($value): void
+    {
+        $this->attributes['entity_id'] = $value;
+        $this->attributes['entity_type'] = 'manuscript';
     }
 
     /**
@@ -129,40 +221,47 @@ class ContentNode extends Model
     }
 
     /**
-     * إنشاء وحفظ نسخة تاريخية في حقل versions (بديل لما كان في MongoDB)
+     * إنشاء نسخة تاريخية عبر خدمة المراجعات الموحدة (ADR-005 و3.8).
+     * يحل محل حقل versions القديم الذي كان في MongoDB.
      */
     public function createVersion(string $description = 'Manual Edit'): void
     {
-        $versions = $this->versions ?? [];
-        $versions[] = [
-            'content_blocks' => $this->content_blocks,
-            'content_json' => $this->content_json,
-            'content_html' => $this->content_html,
-            'metadata' => $this->metadata,
-            'created_at' => now()->toISOString(),
-            'description' => $description,
-        ];
+        // المراجعة تُبنى من الحالة المحفوظة والمقفلة داخل الخدمة، فنثبّت أي تعديلات معلّقة أولاً.
+        if ($this->exists && $this->isDirty()) {
+            $this->save();
+        }
 
-        $this->versions = $versions;
-        $this->save();
+        app(NodeRevisionService::class)->createMilestone($this, $description, auth()->id());
+    }
+
+    /**
+     * توافقية: versions تُقرأ من جدول node_revisions بالترتيب الزمني.
+     */
+    public function getVersionsAttribute(): ?array
+    {
+        $rows = DB::table('node_revisions')
+            ->where('node_id', $this->getKey())
+            ->where('node_type', 'content_node')
+            ->orderBy('version_number')
+            ->get();
+
+        if ($rows->isEmpty()) {
+            return null;
+        }
+
+        return $rows->map(fn ($r) => [
+            'content_html' => $r->content_html,
+            'content_json' => $r->content_json !== null ? json_decode($r->content_json, true) : null,
+            'content_blocks' => $r->content_json !== null ? json_decode($r->content_json, true) : [],
+            'metadata' => null,
+            'created_at' => $r->created_at,
+            'description' => $r->change_summary,
+            'version_number' => $r->version_number,
+        ])
+            ->all();
     }
 
     // ==================== Accessors & Mutators مساعدة للتوافق السلس ====================
-
-    /**
-     * هل تم التعديل يدوياً من المحرر
-     */
-    public function getIsManuallyEditedAttribute(): bool
-    {
-        return (bool) ($this->metadata['is_manually_edited'] ?? false);
-    }
-
-    public function setIsManuallyEditedAttribute($value): void
-    {
-        $meta = $this->metadata ?? [];
-        $meta['is_manually_edited'] = (bool) $value;
-        $this->metadata = $meta;
-    }
 
     /**
      * خاصية _id متوافقة مع الأنظمة السابقة
@@ -187,6 +286,7 @@ class ContentNode extends Model
         if ($key === '_id') {
             $key = 'id';
         }
+
         return parent::setAttribute($key, $value);
     }
 
@@ -195,6 +295,7 @@ class ContentNode extends Model
         if ($key === '_id') {
             return (string) parent::getAttribute('id');
         }
+
         return parent::getAttribute($key);
     }
 
@@ -246,215 +347,5 @@ class ContentNode extends Model
     public function setJsonContentAttribute(?array $value): void
     {
         $this->content_json = $value;
-    }
-
-    /**
-     * معرف آخر محرر
-     */
-    public function getLastEditorIdAttribute(): ?string
-    {
-        return $this->metadata['last_editor_id'] ?? null;
-    }
-
-    public function setLastEditorIdAttribute($value): void
-    {
-        $meta = $this->metadata ?? [];
-        $meta['last_editor_id'] = $value;
-        $this->metadata = $meta;
-    }
-
-    /**
-     * وقت آخر تعديل
-     */
-    public function getLastUpdatedAttribute(): ?\Illuminate\Support\Carbon
-    {
-        return $this->updated_at;
-    }
-
-    public function setLastUpdatedAttribute($value): void
-    {
-        // Automatically handled by Eloquent timestamps
-    }
-
-    /**
-     * للصوتيات والمرئيات: بداية المقطع
-     */
-    public function getStartTimeAttribute(): ?float
-    {
-        return isset($this->metadata['start_time']) ? (float) $this->metadata['start_time'] : null;
-    }
-
-    public function setStartTimeAttribute($value): void
-    {
-        $meta = $this->metadata ?? [];
-        $meta['start_time'] = (float) $value;
-        $this->metadata = $meta;
-    }
-
-    /**
-     * للصوتيات والمرئيات: نهاية المقطع
-     */
-    public function getEndTimeAttribute(): ?float
-    {
-        return isset($this->metadata['end_time']) ? (float) $this->metadata['end_time'] : null;
-    }
-
-    public function setEndTimeAttribute($value): void
-    {
-        $meta = $this->metadata ?? [];
-        $meta['end_time'] = (float) $value;
-        $this->metadata = $meta;
-    }
-
-    /**
-     * مدة المقطع بالثواني
-     */
-    public function getDurationAttribute(): ?float
-    {
-        return isset($this->metadata['duration']) ? (float) $this->metadata['duration'] : null;
-    }
-
-    public function setDurationAttribute($value): void
-    {
-        $meta = $this->metadata ?? [];
-        $meta['duration'] = (float) $value;
-        $this->metadata = $meta;
-    }
-
-    /**
-     * للمخطوطات: رقم اللوحة
-     */
-    public function getFolioNumberAttribute(): ?string
-    {
-        return $this->metadata['folio_number'] ?? null;
-    }
-
-    public function setFolioNumberAttribute($value): void
-    {
-        $meta = $this->metadata ?? [];
-        $meta['folio_number'] = $value;
-        $this->metadata = $meta;
-    }
-
-    /**
-     * للمخطوطات: رابط صورة اللوحة
-     */
-    public function getImageUrlAttribute(): ?string
-    {
-        return $this->metadata['image_url'] ?? null;
-    }
-
-    public function setImageUrlAttribute($value): void
-    {
-        $meta = $this->metadata ?? [];
-        $meta['image_url'] = $value;
-        $this->metadata = $meta;
-    }
-
-    /**
-     * الوصف للمشاهد أو المقاطع
-     */
-    public function getDescriptionAttribute(): ?string
-    {
-        return $this->metadata['description'] ?? null;
-    }
-
-    public function setDescriptionAttribute($value): void
-    {
-        $meta = $this->metadata ?? [];
-        $meta['description'] = $value;
-        $this->metadata = $meta;
-    }
-
-    /**
-     * رابط المورد الخارجي
-     */
-    public function getResourceUrlAttribute(): ?string
-    {
-        return $this->metadata['resource_url'] ?? null;
-    }
-
-    public function setResourceUrlAttribute($value): void
-    {
-        $meta = $this->metadata ?? [];
-        $meta['resource_url'] = $value;
-        $this->metadata = $meta;
-    }
-
-    /**
-     * حالة النسخ/التفريغ
-     */
-    public function getTranscriptionStatusAttribute(): ?string
-    {
-        return $this->metadata['transcription_status'] ?? null;
-    }
-
-    public function setTranscriptionStatusAttribute($value): void
-    {
-        $meta = $this->metadata ?? [];
-        $meta['transcription_status'] = $value;
-        $this->metadata = $meta;
-    }
-
-    /**
-     * رقم الصفحة
-     */
-    public function getPageNumberAttribute(): ?int
-    {
-        return isset($this->metadata['page_number']) ? (int) $this->metadata['page_number'] : null;
-    }
-
-    public function setPageNumberAttribute($value): void
-    {
-        $meta = $this->metadata ?? [];
-        $meta['page_number'] = (int) $value;
-        $this->metadata = $meta;
-    }
-
-    /**
-     * محولات المفاتيح الأجنبية القديمة للتوافق الشامل
-     */
-    public function getBookIdAttribute(): ?string
-    {
-        return $this->entity_type === 'book' ? $this->entity_id : null;
-    }
-
-    public function setBookIdAttribute($value): void
-    {
-        $this->attributes['entity_id'] = $value;
-        $this->attributes['entity_type'] = 'book';
-    }
-
-    public function getManuscriptIdAttribute(): ?string
-    {
-        return $this->entity_type === 'manuscript' ? $this->entity_id : null;
-    }
-
-    public function setManuscriptIdAttribute($value): void
-    {
-        $this->attributes['entity_id'] = $value;
-        $this->attributes['entity_type'] = 'manuscript';
-    }
-
-    public function getAudioIdAttribute(): ?string
-    {
-        return $this->entity_type === 'audio' ? $this->entity_id : null;
-    }
-
-    public function setAudioIdAttribute($value): void
-    {
-        $this->attributes['entity_id'] = $value;
-        $this->attributes['entity_type'] = 'audio';
-    }
-
-    public function getVideoIdAttribute(): ?string
-    {
-        return $this->entity_type === 'video' ? $this->entity_id : null;
-    }
-
-    public function setVideoIdAttribute($value): void
-    {
-        $this->attributes['entity_id'] = $value;
-        $this->attributes['entity_type'] = 'video';
     }
 }

@@ -41,8 +41,21 @@ abstract class Entity extends Model
     protected static function booted()
     {
         static::saving(function ($entity) {
-            if (empty($entity->slug)) {
-                $entity->slug = \App\Helpers\SlugHelper::generate($entity->title) ?: Str::uuid()->toString();
+            // توليد الـ slug عند الإنشاء، وإعادة توليده عند تغيّر العنوان، مع ضمان التفرّد.
+            if (empty($entity->slug) || $entity->isDirty('title')) {
+                $base = \App\Helpers\SlugHelper::generate($entity->title) ?: Str::uuid()->toString();
+                $slug = $base;
+                $suffix = 2;
+
+                while (static::query()
+                    ->where('slug', $slug)
+                    ->when($entity->exists, fn ($q) => $q->whereKeyNot($entity->getKey()))
+                    ->exists()
+                ) {
+                    $slug = $base.'-'.$suffix++;
+                }
+
+                $entity->slug = $slug;
             }
         });
 

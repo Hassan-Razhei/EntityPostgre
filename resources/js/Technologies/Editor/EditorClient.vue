@@ -36,7 +36,7 @@ watch(() => props.initialContent, (newVal) => {
 
 const handleCommand = ({ command, value }) => {
     if (command === 'save') {
-        save()
+        save({ mode: 'milestone' })
     } else {
         store.executeCommand(command, value)
     }

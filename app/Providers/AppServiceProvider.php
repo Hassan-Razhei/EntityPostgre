@@ -18,7 +18,6 @@ use App\Observers\EntityAuditObserver;
 use App\Observers\EntityCacheObserver;
 use App\Observers\EntityLifecycleObserver;
 use App\Observers\EntityContentObserver;
-use App\Models\BookChild;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -66,6 +65,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(\App\Models\Publisher::class, EntityPolicy::class);
         Gate::policy(\App\Models\Series::class, EntityPolicy::class);
         Gate::policy(\App\Models\Topic::class, EntityPolicy::class);
+        Gate::policy(\App\Models\Booker::class, EntityPolicy::class);
+        Gate::policy(\App\Models\Language::class, EntityPolicy::class);
+        Gate::policy(\App\Models\Shelf::class, EntityPolicy::class);
+        Gate::policy(\App\Models\Collection::class, EntityPolicy::class);
+        Gate::policy(\App\Models\Comment::class, EntityPolicy::class);
+        Gate::policy(\App\Models\Note::class, EntityPolicy::class);
 
         Book::flushEventListeners();
         Video::flushEventListeners();
@@ -180,7 +185,9 @@ class AppServiceProvider extends ServiceProvider
             'shelf' => \App\Models\Shelf::class,
             'version' => \App\Models\Version::class,
             'content_node' => \App\Models\ContentNode::class,
-            'book_child' => \App\Models\BookChild::class,
+            // السجلات المعيارية الحاكمة (الوثيقة 3.1) — مطلوبة لأنواع knowledge_links
+            'matn_node' => \App\Models\MatnNode::class,
+            'quran_ayah' => \App\Models\QuranAyah::class,
         ]);
     }
 
@@ -214,6 +221,7 @@ class AppServiceProvider extends ServiceProvider
         // تسجيل cache observer فقط لـ Tag و Category
         Tag::observe($cacheObserver);
         Category::observe($cacheObserver);
+        \App\Models\ContentNode::observe(\App\Observers\ContentNodeObserver::class);
 
 
     }

@@ -13,10 +13,37 @@ class Language extends Model
 {
     use HasFactory, HasUuids;
 
+    /**
+     * جدول اللغات يحمل created_at فقط (الوثيقة الحاكمة 3.2).
+     */
+    public $timestamps = false;
+
     protected $fillable = [
-        'name',
         'code',
+        'name_arabic',
+        'name_native',
+        'direction',
+        'is_active',
+        // توافقية: name قديم يُخزَّن في name_arabic
+        'name',
     ];
+
+    /**
+     * توافقية: name ← name_arabic.
+     */
+    public function getNameAttribute(): ?string
+    {
+        return $this->name_arabic;
+    }
+
+    public function setNameAttribute($value): void
+    {
+        $this->attributes['name_arabic'] = $value;
+
+        if (empty($this->attributes['name_native'] ?? null)) {
+            $this->attributes['name_native'] = $value;
+        }
+    }
 
     public function versions()
     {

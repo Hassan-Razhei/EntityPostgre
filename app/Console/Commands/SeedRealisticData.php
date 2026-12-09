@@ -208,26 +208,27 @@ class SeedRealisticData extends Command
         $this->info("Seeding Authors, Publishers and Contributors...");
 
         $authorsList = [
-            ['name' => 'ابن خلدون', 'madhab' => 'مالكي', 'region' => 'أندلسي', 'century' => 'القرن الثامن'],
-            ['name' => 'البخاري', 'madhab' => 'شافعي', 'region' => 'أوزبكي', 'century' => 'القرن الثالث'],
-            ['name' => 'الجاحظ', 'madhab' => 'معتزلي', 'region' => 'عراقي', 'century' => 'القرن الثالث'],
-            ['name' => 'المتنبي', 'madhab' => null, 'region' => 'عراقي', 'century' => 'القرن الرابع'],
-            ['name' => 'ابن رشد', 'madhab' => 'مالكي', 'region' => 'أندلسي', 'century' => 'القرن السادس'],
-            ['name' => 'نجيب محفوظ', 'madhab' => null, 'region' => 'مصري', 'century' => 'القرن العشرين'],
-            ['name' => 'طه حسين', 'madhab' => null, 'region' => 'مصري', 'century' => 'القرن العشرين'],
-            ['name' => 'ابن المقفع', 'madhab' => null, 'region' => 'فارسي', 'century' => 'القرن الثاني'],
-            ['name' => 'الشافعي', 'madhab' => 'شافعي', 'region' => 'مكي', 'century' => 'القرن الثاني'],
-            ['name' => 'المنشاوي', 'madhab' => 'شافعي', 'region' => 'مصري', 'century' => 'القرن العشرين'],
-            ['name' => 'د. السويدان', 'madhab' => null, 'region' => 'كويتي', 'century' => 'القرن الواحد والعشرين']
+            ['name' => 'ابن خلدون', 'madhab' => 'مالكي', 'region' => 'أندلسي', 'century' => 8],
+            ['name' => 'البخاري', 'madhab' => 'شافعي', 'region' => 'أوزبكي', 'century' => 3],
+            ['name' => 'الجاحظ', 'madhab' => 'معتزلي', 'region' => 'عراقي', 'century' => 3],
+            ['name' => 'المتنبي', 'madhab' => null, 'region' => 'عراقي', 'century' => 4],
+            ['name' => 'ابن رشد', 'madhab' => 'مالكي', 'region' => 'أندلسي', 'century' => 6],
+            ['name' => 'نجيب محفوظ', 'madhab' => null, 'region' => 'مصري', 'century' => 14],
+            ['name' => 'طه حسين', 'madhab' => null, 'region' => 'مصري', 'century' => 14],
+            ['name' => 'ابن المقفع', 'madhab' => null, 'region' => 'فارسي', 'century' => 2],
+            ['name' => 'الشافعي', 'madhab' => 'شافعي', 'region' => 'مكي', 'century' => 2],
+            ['name' => 'المنشاوي', 'madhab' => 'شافعي', 'region' => 'مصري', 'century' => 14],
+            ['name' => 'د. السويدان', 'madhab' => null, 'region' => 'كويتي', 'century' => 15]
         ];
-        
+
         $authors = collect($authorsList)->map(fn($data) => Author::query()->firstOrCreate(
-            ['name' => $data['name']],
+            ['full_name' => $data['name']],
             [
+                'famous_name' => $data['name'],
                 'slug' => Str::slug($data['name'], '-', null),
                 'madhab' => $data['madhab'],
                 'original_region' => $data['region'],
-                'century_lived' => $data['century']
+                'century_hijri' => $data['century']
             ]
         ));
 
@@ -461,7 +462,7 @@ class SeedRealisticData extends Command
                     $attributes['manuscript_end'] = "...وهذا آخر ما تيسر إيراده، والحمد لله وحده.";
                     
                 } elseif (EntityType::tryFrom($type)?->supportsDuration()) {
-                    $attributes['duration'] = rand(300, 3600);
+                    $attributes['duration_ms'] = rand(300, 3600) * 1000;
                 }
 
                 // --- Generic File Handling (Search Local or Download) ---
@@ -637,7 +638,7 @@ class SeedRealisticData extends Command
 
                 // Attach Specific or Random Authors
                 $authorName = $itemData['author'];
-                $assignedAuthor = Author::query()->where('name', $authorName)->first();
+                $assignedAuthor = Author::query()->where('full_name', $authorName)->first();
                 if ($assignedAuthor) {
                     $entity->authors()->attach($assignedAuthor->id);
                 } else {
@@ -645,8 +646,9 @@ class SeedRealisticData extends Command
                 }
 
                 // Attach Contributors (Bookers) for Books and Manuscripts
+                // القيم ملزمة بقيد chk_bookables_role (contributor/investigator/scribe/translator/reviser/reader/commentator/preface_writer)
                 if (EntityType::tryFrom($type)?->supportsPages() && rand(1, 10) > 4) {
-                    $role = (EntityType::tryFrom($type) === EntityType::BOOK) ? 'editor' : 'illustrator';
+                    $role = (EntityType::tryFrom($type) === EntityType::BOOK) ? 'reviser' : 'scribe';
                     $entity->bookers()->attach($bookers->random()->id, ['role' => $role]);
                 }
 

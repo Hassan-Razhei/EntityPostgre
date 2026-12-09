@@ -7,7 +7,7 @@ namespace App\Models;
  * @property string $id
  * @property string $title
  * @property string $slug
- * @property int $duration
+ * @property int|null $duration_ms
  * @property string $format
  * @property int|null $bitrate
  * @property int|null $sample_rate
@@ -31,7 +31,10 @@ class Audio extends Entity
         'code',
         'slug',
         'status',
+        'duration_ms',
         'duration',
+        'bitrate',
+        'sample_rate',
         'format',
         'bitrate',
         'sample_rate',
@@ -49,16 +52,30 @@ class Audio extends Entity
      * خصائص إضافية للصوت
      */
 
+    /**
+     * توافقية: duration بالثواني ← duration_ms.
+     */
+    public function getDurationAttribute(): ?int
+    {
+        return $this->duration_ms !== null ? (int) round($this->duration_ms / 1000) : null;
+    }
+
+    public function setDurationAttribute($value): void
+    {
+        $this->attributes['duration_ms'] = $value !== null ? (int) round($value * 1000) : null;
+    }
+
     public function getDurationInMinutesAttribute(): float
     {
-        return $this->duration / 60;
+        return (int) $this->duration_ms / 60000;
     }
 
     public function getDurationFormattedAttribute(): string
     {
-        $hours = floor($this->duration / 3600);
-        $minutes = floor(($this->duration % 3600) / 60);
-        $seconds = $this->duration % 60;
+        $totalSeconds = (int) floor(((int) $this->duration_ms) / 1000);
+        $hours = intdiv($totalSeconds, 3600);
+        $minutes = intdiv($totalSeconds % 3600, 60);
+        $seconds = $totalSeconds % 60;
 
         if ($hours > 0) {
             return sprintf('%d:%02d:%02d', $hours, $minutes, $seconds);

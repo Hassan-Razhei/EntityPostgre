@@ -7,7 +7,6 @@ use App\Models\Audio;
 use App\Models\Book;
 use App\Models\Comment;
 use App\Models\Manuscript;
-use App\Models\Review;
 use App\Models\Tag;
 use App\Models\Category;
 use App\Models\Note;
@@ -59,20 +58,6 @@ trait HasPolymorphicRelations
         return $this->morphMany(Comment::class, 'entity');
     }
 
-    /*
-    public function reviews()
-    {
-        return $this->morphMany(Review::class, 'entity');
-    }
-    */
-
-    /*
-    public function favourites()
-    {
-        return $this->morphMany(Favourite::class, 'entity');
-    }
-    */
-
     public function notes()
     {
         return $this->morphMany(Note::class, 'entity');
@@ -82,20 +67,6 @@ trait HasPolymorphicRelations
     {
         return $this->morphMany(Deletion::class, 'entity');
     }
-
-    /*
-    public function searchTerms()
-    {
-        return $this->morphMany(SearchTerm::class, 'entity');
-    }
-    */
-
-    /*
-    public function views()
-    {
-        return $this->morphMany(View::class, 'entity');
-    }
-    */
 
     /**
      * علاقة Many-to-Many بوليمورفية (الأصلية)
@@ -107,7 +78,7 @@ trait HasPolymorphicRelations
             : 'taggables';
 
         return $this->morphToMany(Tag::class, 'entity', $pivotTable)
-            ->withTimestamps();
+            ->withPivot('created_at');
     }
 
     public function categories()
@@ -117,7 +88,7 @@ trait HasPolymorphicRelations
             : 'categorizables';
 
         return $this->morphToMany(Category::class, 'entity', $pivotTable)
-            ->withTimestamps();
+            ->withPivot('created_at');
     }
 
     public function collections()
@@ -285,4 +256,75 @@ trait HasPolymorphicRelations
     {
         return $this->nodes();
     }
+
+    /**
+     * إرفاق وسوم بالاسم (إنشاؤها تلقائياً إن لم تكن موجودة)
+     */
+    public function attachTagsByName(array $names): array
+    {
+        $ids = [];
+        foreach ($names as $name) {
+            $name = trim($name);
+            if ($name === '') {
+                continue;
+            }
+            $tag = Tag::firstOrCreate(['name' => $name]);
+            $ids[] = $tag->id;
+        }
+
+        if (!empty($ids)) {
+            $this->tags()->syncWithoutDetaching($ids);
+        }
+
+        return $ids;
+    }
+
+    /**
+     * إرفاق تصنيفات بالاسم (إنشاؤها تلقائياً إن لم تكن موجودة)
+     */
+    public function attachCategoriesByName(array $names): array
+    {
+        $ids = [];
+        foreach ($names as $name) {
+            $name = trim($name);
+            if ($name === '') {
+                continue;
+            }
+            $category = Category::firstOrCreate(['name' => $name]);
+            $ids[] = $category->id;
+        }
+
+        if (!empty($ids)) {
+            $this->categories()->syncWithoutDetaching($ids);
+        }
+
+        return $ids;
+    }
+
+    /**
+     * نسخ الوسوم من كيان آخر
+     */
+    public function copyTagsFrom($source, bool $replace = false): void
+    {
+        $sourceTagIds = $source->tags()->pluck('tags.id')->toArray();
+
+        if ($replace) {
+            $this->tags()->sync($sourceTagIds);
+        } else {
+            $this->tags()->syncWithoutDetaching($sourceTagIds);
+        }
+    }
+
+    /**
+     * استخراج الوسوم المشتركة مع كيان آخر
+     */
+    public function getCommonTagsWith($other): EloquentCollection
+    {
+        $myTagIds = $this->tags()->pluck('tags.id')->toArray();
+        $otherTagIds = $other->tags()->pluck('tags.id')->toArray();
+        $commonTagIds = array_intersect($myTagIds, $otherTagIds);
+
+        return Tag::whereIn('id', $commonTagIds)->get();
+    }
 }
+

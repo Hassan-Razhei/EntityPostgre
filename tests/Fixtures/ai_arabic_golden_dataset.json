@@ -1,0 +1,64 @@
+[
+    {
+        "id": "diacritics-and-alef",
+        "description": "الاستعلام بلا تشكيل عن نص مشكول مع اختلاف الهمزات والتاء المربوطة",
+        "entity_title": "الرسالة الفقهية",
+        "entity_status": "published",
+        "node_title": "باب الطهارة والوضوء",
+        "node_content": "<p>قَالَ الإِمَامُ الشَّافِعِيُّ: فُرُوضُ الوُضُوءِ سِتَّةٌ، وَالنِّيَّةُ شَرْطٌ لِصِحَّةِ الصَّلَاةِ.</p>",
+        "query": "ما احكام فروض الوضوء والصلاه عند الامام الشافعي؟",
+        "expect_hit": true
+    },
+    {
+        "id": "kashida-and-digits",
+        "description": "الكشيدة والأرقام الهندية مقابل الغربية",
+        "entity_title": "فهارس المخطوطات",
+        "entity_status": "published",
+        "node_title": "وصف اللوحة ١٢٣",
+        "node_content": "<p>الـمَـخْـطُـوطَـةُ مؤرخة في صفحة ١٢٣ بخط نسخ واضح.</p>",
+        "query": "مخطوطه صفحه 123 بخط نسخ",
+        "expect_hit": true
+    },
+    {
+        "id": "alef-maksura-and-waw-prefix",
+        "description": "الألف المقصورة والتصاق واو العطف",
+        "entity_title": "تاريخ النحو",
+        "entity_status": "published",
+        "node_title": "فصل الكوفيين والبصريين",
+        "node_content": "<p>ذهب موسى وعيسى إلى ترجيح مذهب البصرة في القياس والنحو.</p>",
+        "query": "موسي والقياس النحوي",
+        "expect_hit": true
+    },
+    {
+        "id": "tiptap-heritage-poetry-and-quran",
+        "description": "استخراج نص تراثي من Tiptap JSON يحتوي آية وبيت شعر",
+        "entity_title": "آداب الطلب",
+        "entity_status": "published",
+        "node_title": "فصل شرف العلم",
+        "node_json": {
+            "type": "doc",
+            "content": [
+                {
+                    "type": "quranicVerse",
+                    "attrs": { "text": "وَقُل رَّبِّ زِدْنِي عِلْمًا", "surah": "طه", "ayah": "114" }
+                },
+                {
+                    "type": "heritagePoetry",
+                    "attrs": { "sadr": "تعلم فليس المرء يولد عالماً", "ajuz": "وليس أخو علم كمن هو جاهل", "poet": "حكيم" }
+                }
+            ]
+        },
+        "query": "قل رب زدني علما سوره طه",
+        "expect_hit": true
+    },
+    {
+        "id": "draft-zero-leakage",
+        "description": "ضمان عدم تسرب مسودة سرية مطابقة لنص البحث إلى الباحث العام",
+        "entity_title": "تحقيق خاص غير منشور",
+        "entity_status": "draft",
+        "node_title": "مسودة الكيمياء القديمة",
+        "node_content": "<p>تجارب جابر بن حيان السرية في التقطير والتحليل.</p>",
+        "query": "تجارب جابر بن حيان في التقطير",
+        "expect_hit": false
+    }
+]

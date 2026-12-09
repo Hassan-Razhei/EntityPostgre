@@ -4,9 +4,9 @@ namespace Tests\Feature\Editor;
 
 use App\Models\Audio;
 use App\Models\Book;
-use App\Models\ContentNode;
 use App\Models\Manuscript;
 use App\Models\User;
+use App\Services\Studio\StudioLockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -27,10 +27,13 @@ class PolymorphicSaveTest extends TestCase
             'content_html' => '<p>قديم</p>',
         ]);
 
+        $lock = (new StudioLockService)->acquire($chapter->id, $user->id);
+
         $response = $this->actingAs($user)->post("/studio/book/{$book->slug}/{$chapter->id}/save", [
             'content' => '<p>محتوى كتاب جديد معدل</p>',
             'child_id' => $chapter->id,
             'title' => 'الفصل الأول بعد التعديل',
+            'lock_token' => $lock['lock_token'],
         ]);
 
         $response->assertStatus(200);
@@ -53,9 +56,12 @@ class PolymorphicSaveTest extends TestCase
             'content_html' => '<p>نص اللوحة القديم</p>',
         ]);
 
+        $lock = (new StudioLockService)->acquire($folio->id, $user->id);
+
         $response = $this->actingAs($user)->post("/studio/manuscript/{$manuscript->slug}/{$folio->id}/save", [
             'content' => '<p>تحقيق جديد لنص اللوحة</p>',
             'child_id' => $folio->id,
+            'lock_token' => $lock['lock_token'],
         ]);
 
         $response->assertStatus(200);
@@ -77,9 +83,12 @@ class PolymorphicSaveTest extends TestCase
             'content_html' => '<p>تفريغ قديم</p>',
         ]);
 
+        $lock = (new StudioLockService)->acquire($segment->id, $user->id);
+
         $response = $this->actingAs($user)->post("/studio/audio/{$audio->slug}/{$segment->id}/save", [
             'content' => '<p>تفريغ صوتي منقح ودقيق</p>',
             'child_id' => $segment->id,
+            'lock_token' => $lock['lock_token'],
         ]);
 
         $response->assertStatus(200);

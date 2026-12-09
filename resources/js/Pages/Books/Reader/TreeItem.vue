@@ -6,12 +6,12 @@
         selectedId === item.id ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-900 dark:text-amber-400 border border-amber-200/50 dark:border-amber-700/50 shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-700/50 text-slate-600 dark:text-slate-400',
         isOpen ? 'mb-1' : ''
       ]"
-      :style="{ paddingRight: (level * 16 + 12) + 'px' }"
+      :style="{ paddingRight: (displayDepth * 16 + 12) + 'px' }"
       @click="handleClick"
     >
       <!-- Indentation Line for children -->
       <div
-        v-if="level > 0"
+        v-if="displayDepth > 0"
         class="absolute right-4 top-0 bottom-0 w-px bg-slate-200/50 dark:bg-slate-700/50"
       />
 
@@ -47,7 +47,7 @@
         class="ml-2 opacity-50 text-[10px] font-bold uppercase tracking-widest hidden group-hover:inline-block bg-slate-200 dark:bg-slate-700 px-1 rounded dark:text-slate-300"
         :title="item.type"
       >
-        {{ item.type_label || (item.type ? item.type[0] : '?') }}
+        {{ item.type_label || (item.type ? contentNodeLabel(item.type) : '?') }}
       </span>
 
       <!-- Real Link -->
@@ -113,6 +113,8 @@ import { computed, inject, ref, watch } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import Draggable from 'vuedraggable';
 import axios from 'axios';
+import { contentNodeLabel } from '@/types/nodeTypeLabels';
+import { nodeDepth, nodeIsLeaf } from '@/types/treeDisplay';
 
 const props = defineProps({
     item: Object,
@@ -133,28 +135,14 @@ const { toggleExpand, isExpanded } = inject('sidebarContext');
 // Helper to get open state
 const isOpen = computed(() => isExpanded(props.item.id));
 
+// Display depth comes from the backend; level is only a fallback.
+const displayDepth = computed(() => nodeDepth(props.item, props.level));
+
 // Children Logic for Sorting
 const localChildren = ref([]);
 
-// Helper for labels
-const getTypeLabel = (type) => {
-    const types = {
-        'sub-book': 'كتاب فرعي',
-        'part': 'جزء',
-        'bab': 'باب',
-        'chapter': 'فصل',
-        'masala': 'مسألة',
-        'section': 'مبحث'
-    };
-    return types[type] || type;
-};
-
 const headingClasses = computed(() => {
-    if (props.item.type === 'masala') {
-        return 'font-normal text-slate-500 dark:text-slate-400 text-xs italic';
-    }
-
-    switch (props.level) {
+    switch (displayDepth.value) {
         case 0: return 'font-extrabold text-slate-900 dark:text-slate-100 text-base';
         case 1: return 'font-bold text-slate-800 dark:text-slate-200 text-sm';
         case 2: return 'font-semibold text-slate-700 dark:text-slate-300 text-sm';
@@ -168,7 +156,7 @@ const computeChildren = () => {
     if (!props.allItems) return [];
     return props.allItems
         .filter(i => String(i.parent_id) === String(props.item.id))
-        .map(i => ({ ...i, type_label: getTypeLabel(i.type) }))
+        .map(i => ({ ...i, type_label: contentNodeLabel(i.type) }))
         .sort((a, b) => (a.order || 0) - (b.order || 0));
 };
 
@@ -176,7 +164,7 @@ watch(() => props.allItems, () => {
     localChildren.value = computeChildren();
 }, { immediate: true });
 
-const hasChildren = computed(() => localChildren.value.length > 0);
+const hasChildren = computed(() => !nodeIsLeaf(props.item, localChildren.value.length));
 
 const handleClick = (e) => {
     if (hasChildren.value) {

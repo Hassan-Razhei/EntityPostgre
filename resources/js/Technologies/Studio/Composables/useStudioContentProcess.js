@@ -1,6 +1,7 @@
 import { useEditorStore } from '../../Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
 import { useTiptapStore } from '../../Editor/Core/TiptapStore'
+import { allowedVisualMap, isAllowedContentNodeType } from './visualMapGuard'
 import { router } from '@inertiajs/vue3'
 
 /**
@@ -34,7 +35,14 @@ export function useStudioContentProcess() {
     }
 
     const insertNode = async (type, title, time = null) => {
-        if (!editorStore.currentEntity) return
+        if (!editorStore.currentEntity) return false
+
+        const visualMap = allowedVisualMap(editorStore.resourceData?.visual_map)
+
+        if (!isAllowedContentNodeType(type) || !visualMap[type]) {
+            console.error('[useStudioContentProcess] Rejected non-content node type:', type)
+            return false
+        }
 
         const parentId = findParentIdFromEditor()
 

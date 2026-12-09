@@ -106,12 +106,12 @@ class SeedRealisticEnhancementsTest extends TestCase
         // Check folio numbers on manuscript content nodes
         $manuscriptNodes = ContentNode::where('type', 'page')->get();
         $this->assertNotEmpty($manuscriptNodes);
-        $hasFolio = $manuscriptNodes->contains(fn($node) => !empty($node->folio_number));
+        $hasFolio = $manuscriptNodes->contains(fn ($node) => ! empty($node->folio_number));
         $this->assertTrue($hasFolio, 'Expected manuscript pages to have folio_number populated');
 
         // Check studio curation metadata via model accessors
-        $curatedNodes = ContentNode::all()->filter(fn($node) => $node->is_manually_edited);
+        $curatedNodes = ContentNode::all()->filter(fn ($node) => $node->is_manually_edited);
         $this->assertNotEmpty($curatedNodes, 'Expected some nodes to be marked as curated in studio');
-        $this->assertNotNull($curatedNodes->first()->metadata['last_editor_id'] ?? null);
+        $this->assertNotNull($curatedNodes->first()->last_editor_id);
     }
 }

@@ -1,0 +1,28 @@
+member,kind,v01_aaec,v02_37a4,v03_fef5,v04_812d,v05_1c55,v06_8cd5,v07_237a,v08_7507,v09_843e,v10_5d05,v11_ee61,presence_count,status,reason
+title,fillable_key,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,11,صالح,عمود audios.title (migration:21)؛ يُعيد Audio إعلانه داخل قائمته فلا يُعدّ نسخاً من Entity
+slug,fillable_key,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,11,صالح,عمود audios.slug (migration:23)؛ يُعاد إعلانه في Audio
+duration,fillable_key,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,11,مستبعد,لا عمود duration في audios (49 عموداً)؛ المكافئ duration_ms (migration:38) — قاعدة 3
+format,fillable_key,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,11,صالح,عمود audios.format (migration:46)
+bitrate,fillable_key,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,11,صالح,عمود audios.bitrate (migration:47)
+sample_rate,fillable_key,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,11,صالح,عمود audios.sample_rate (migration:48)
+file_size,fillable_key,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,11,مستبعد,لا عمود file_size في audios؛ العمود file_size_bytes (migration:45) بلا accessor/mutator — قاعدة 3
+created_at,fillable_key,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,11,صالح,عمود audios.created_at (migration:72)
+updated_at,fillable_key,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,11,صالح,عمود audios.updated_at (migration:73)
+description,fillable_key,—,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,10,صالح,عمود audios.description (migration:61)؛ أُضيف في 37a4 (d311744)
+cover_path,fillable_key,—,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,10,صالح,عمود audios.cover_path (migration:42)
+file_path,fillable_key,—,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,10,صالح,عمود audios.file_path (migration:41)
+code,fillable_key,—,—,—,—,—,—,✓,✓,✓,✓,✓,5,صالح,عمود audios.code (migration:24)؛ أُضيف في 237a (4ff4f851)
+status,fillable_key,—,—,—,—,—,—,—,—,—,✓,✓,2,صالح,عمود audios.status (migration:25)؛ أُضيف في 5d05 (91af14fa)
+duration_ms,fillable_key,—,—,—,—,—,—,—,—,—,—,✓,1,صالح,عمود audios.duration_ms (migration:38)؛ أُضيف في ee61 (651b24e2)
+versions,relation,—,—,✓,—,—,—,—,—,—,—,—,1,مستبعد,انتقلت إلى HasPolymorphicRelations (trait:27-30) في 812d؛ إعادتها تكرّر تعريفاً موروثاً
+authors,relation,—,—,✓,—,—,—,—,—,—,—,—,1,مستبعد,انتقلت إلى HasPolymorphicRelations (trait:35-38) في 812d؛ إعادتها تكرّر تعريفاً موروثاً
+children,relation,—,—,—,—,✓,✓,✓,✓,—,—,—,4,مستبعد,hasMany إلى AudioSegment المنقرض؛ Entity::children صار alias لـnodes() — قاعدة 6
+segments,relation,—,—,—,—,—,—,—,✓,—,—,—,1,مستبعد,alias إلى children()/AudioSegment؛ منقرض ومُزال بـa70f1bf — قاعدة 6
+getDurationInMinutesAttribute,function,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,11,صالح,accessor؛ جسم V11 يقرأ duration_ms بدل duration
+getDurationFormattedAttribute,function,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,11,صالح,accessor؛ جسم V11 يقرأ duration_ms بدل duration
+getBitrateFormattedAttribute,function,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,11,صالح,accessor يقرأ audios.bitrate
+getSampleRateFormattedAttribute,function,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓,11,صالح,accessor يقرأ audios.sample_rate
+getDurationAttribute,function,—,—,—,—,—,—,—,—,—,—,✓,1,صالح,accessor توافق ثوانٍ←duration_ms؛ لا يحتاج عمود duration
+setDurationAttribute,function,—,—,—,—,—,—,—,—,—,—,✓,1,صالح,mutator يكتب attributes[duration_ms]؛ يبقى فعالاً للإسناد المباشر بعد إخراج duration من fillable
+HybridRelations,trait,—,—,—,—,✓,✓,✓,✓,—,—,—,4,مستبعد,سمة MongoDB وُجدت فقط لدعم children()/AudioSegment؛ حُذفت في 843e (ddf00112)
+docblock,doc,—,—,—,—,—,✓,✓,✓,✓,✓,✓,6,صالح,توثيق خصائص الصنف؛ يُنقّى من @property file_size الوهمي

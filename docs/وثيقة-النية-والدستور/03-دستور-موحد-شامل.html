@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدستور الموحد الجديد</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f7f8fa; --panel:#fff; --ink:#1b2430; --muted:#667085; --line:#dde3ea;
+  --accent:#0f766e; --accent2:#0b4f6c; --code:#f2f4f7; --quote:#eef7f6;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 10px 30px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0b1220;--panel:#111a2b;--ink:#e6edf7;--muted:#9aa8bd;--line:#223149;
+        --accent:#2dd4bf;--accent2:#7dd3fc;--code:#0d1626;--quote:#0f2430;
+        --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  line-height:1.85;font-size:16px;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;width:min(1380px,calc(100% - 40px));margin:0 auto}
+aside{
+  position:sticky;top:0;height:100vh;overflow:auto;padding:22px 0;
+  border-inline-start:1px solid var(--line);
+}
+aside .brand{font-weight:800;color:var(--accent2);margin:0 0 6px;font-size:1.05rem}
+aside .meta{color:var(--muted);font-size:.78rem;margin:0 0 14px}
+.toc-wrap{margin:0}
+.toc-wrap > summary{display:none;cursor:pointer;color:var(--muted);font-size:.82rem;padding:6px 0}
+.toc-wrap > summary::marker{color:var(--accent)}
+.toc{list-style:none;padding:0;margin:0}
+.toc li{margin:2px 0}
+.toc a{display:block;padding:5px 8px;border-radius:8px;color:var(--muted);font-size:.84rem}
+.toc a:hover{background:var(--panel);color:var(--ink);text-decoration:none}
+.toc-l1 a{font-weight:800;color:var(--ink)}
+.toc-l2 a{padding-inline-start:18px}
+.toc-l3 a{padding-inline-start:32px;font-size:.8rem}
+.doc-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.doc-nav a{
+  border:1px solid var(--line);background:var(--panel);border-radius:999px;
+  padding:4px 9px;font-size:.76rem;color:var(--muted)
+}
+.doc-nav a:hover{color:var(--ink);text-decoration:none;border-color:var(--accent)}
+main{min-width:0;padding:28px 0 68px}
+.doc-head{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:26px 28px;margin:0 0 22px;box-shadow:var(--shadow)
+}
+.doc-head h1{margin:0 0 6px;font-size:clamp(1.45rem,2.6vw,2.15rem);line-height:1.35;letter-spacing:-.01em}
+.subtitle{color:var(--muted);font-size:1.02rem;margin:0 0 10px}
+.source-line{color:var(--muted);font-size:.8rem;margin:8px 0 0;word-break:break-all}
+h1,h2,h3,h4{line-height:1.4;letter-spacing:-.005em}
+h2{margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--line);font-size:1.35rem;color:var(--accent2)}
+h3{margin:1.7em 0 .5em;font-size:1.1rem;color:var(--accent)}
+h4{margin:1.4em 0 .4em;font-size:1rem}
+p{margin:.7em 0}
+blockquote{
+  margin:1em 0;padding:12px 16px;background:var(--quote);
+  border-inline-start:4px solid var(--accent);border-radius:10px;color:var(--ink)
+}
+blockquote p{margin:.35em 0}
+code{
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  background:var(--code);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:.88em
+}
+pre{
+  background:var(--code);border:1px solid var(--line);border-radius:12px;
+  padding:14px;overflow:auto;line-height:1.6
+}
+pre code{background:none;border:0;padding:0}
+.table-wrap{overflow:auto;margin:1em 0;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:.88rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{background:var(--quote);font-weight:800;color:var(--accent2)}
+tr:last-child td{border-bottom:0}
+ul,ol{margin:.6em 0;padding-inline-start:1.5em}
+li{margin:.25em 0}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.status{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.74rem;font-weight:800;background:var(--quote);color:var(--accent2)}
+.evidence{color:var(--muted);font-size:.82rem}
+.note{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;color:var(--muted);font-size:.8rem}
+@media (max-width: 900px){
+  .layout{display:block;width:min(100% - 24px, 900px)}
+  aside{position:static;height:auto;max-height:none;border-inline-start:0;border-bottom:1px solid var(--line);padding:16px 0}
+  main{padding-top:16px}
+  .toc-wrap > summary{display:block}
+  .toc-wrap:not([open]) > .toc{display:none}
+}
+@media print{
+  aside,.doc-nav{display:none!important}
+  .layout{display:block;width:100%}
+  body{background:#fff;color:#000;font-size:11pt}
+  .doc-head{box-shadow:none}
+  a{color:#000;text-decoration:none}
+  pre,table,blockquote{break-inside:avoid}
+}
+</style>
+</head>
+<body id="top">
+<div class="layout">
+<aside>
+  <p class="brand">وثائق النية والدستور</p>
+  <p class="meta">مبنية من سجل المحادثة فقط</p>
+  <nav class="doc-nav"><a href="index.html">الرئيسية</a><a href="01-نية-ومتطلبات-شاملة.html">نية شاملة</a><a href="02-نية-ومتطلبات-تنفيذية.html">نية تنفيذية</a><a href="03-دستور-موحد-شامل.html">دستور شامل</a><a href="04-دستور-موحد-تنفيذي.html">دستور تنفيذي</a></nav>
+  <p class="meta">فهرس الصفحة</p>
+  <details class="toc-wrap">
+    <summary>إظهار/إخفاء الفهرس</summary>
+    <ul class="toc"><li class="toc-l2"><a href="#h-1">الديباجة</a></li><li class="toc-l2"><a href="#h-2">جدول المواد</a></li><li class="toc-l2"><a href="#h-3">الباب الأول: التأسيس والغاية</a></li><li class="toc-l3"><a href="#h-4">المادة 1 — غاية المشروع</a></li><li class="toc-l3"><a href="#h-5">المادة 2 — الأصول الأربعة</a></li><li class="toc-l3"><a href="#h-6">المادة 3 — النص جامع مشترك</a></li><li class="toc-l3"><a href="#h-7">المادة 4 — مستويان من العقد</a></li><li class="toc-l3"><a href="#h-8">المادة 5 — وحدة العقدة والنص</a></li><li class="toc-l3"><a href="#h-9">المادة 6 — قابلية العنونة المطلقة</a></li><li class="toc-l2"><a href="#h-10">الباب الثاني: الطوبولوجيا ومعجم العقد</a></li><li class="toc-l3"><a href="#h-11">المادة 7 — عقد الكتاب</a></li><li class="toc-l3"><a href="#h-12">المادة 8 — عقد المخطوط</a></li><li class="toc-l3"><a href="#h-13">المادة 9 — عقد الصوت والفيديو</a></li><li class="toc-l3"><a href="#h-14">المادة 10 — عقد المحرر</a></li><li class="toc-l3"><a href="#h-15">المادة 11 — الرتب والتداخل</a></li><li class="toc-l3"><a href="#h-16">المادة 12 — عتبة التفكيك</a></li><li class="toc-l2"><a href="#h-17">الباب الثالث: التخزين والبيانات</a></li><li class="toc-l3"><a href="#h-18">المادة 13 — PostgreSQL وJSONB</a></li><li class="toc-l3"><a href="#h-19">المادة 14 — content_nodes</a></li><li class="toc-l3"><a href="#h-20">المادة 15 — matn_nodes</a></li><li class="toc-l3"><a href="#h-21">المادة 16 — quran_ayahs</a></li><li class="toc-l3"><a href="#h-22">المادة 17 — الربط والمعرفة</a></li><li class="toc-l3"><a href="#h-23">المادة 18 — الجداول والـEnums</a></li><li class="toc-l3"><a href="#h-24">المادة 19 — العلاقات بين الجداول</a></li><li class="toc-l2"><a href="#h-25">الباب الرابع: الاستوديو</a></li><li class="toc-l3"><a href="#h-26">المادة 20 — المحرر سطح نصي جامع</a></li><li class="toc-l3"><a href="#h-27">المادة 21 — موضع الغرض في الاستوديو</a></li><li class="toc-l3"><a href="#h-28">المادة 22 — المتون والقرآن في الاستوديو</a></li><li class="toc-l2"><a href="#h-29">الباب الخامس: الحوكمة</a></li><li class="toc-l3"><a href="#h-30">المادة 23 — سيادة المستخدم</a></li><li class="toc-l3"><a href="#h-31">المادة 24 — حظر التعديل دون إذن</a></li><li class="toc-l3"><a href="#h-32">المادة 25 — منهجية التصحيح</a></li><li class="toc-l3"><a href="#h-33">المادة 26 — سلوك المساعد</a></li><li class="toc-l3"><a href="#h-34">المادة 27 — التكامل المرحلي</a></li><li class="toc-l3"><a href="#h-35">المادة 28 — مرجعية الوثيقة</a></li><li class="toc-l2"><a href="#h-36">الباب السادس: المؤجل وغير المحسوم</a></li><li class="toc-l3"><a href="#h-37">المادة 29 — ما لا يحسمه هذا الدستور</a></li><li class="toc-l3"><a href="#h-38">المادة 30 — آلية الإلحاق</a></li><li class="toc-l2"><a href="#h-39">ملحق 1: التتبع</a></li><li class="toc-l2"><a href="#h-40">ملحق 2: الاقتباسات التأسيسية</a></li><li class="toc-l3"><a href="#h-41">R-001 — تنظيم المحتوى استراتيجياً</a></li><li class="toc-l3"><a href="#h-42">R-002 — الجمع بين الفهرسة الكبرى والذرية</a></li><li class="toc-l3"><a href="#h-43">R-006 — الفلسفة التأسيسية</a></li><li class="toc-l3"><a href="#h-44">R-011 — النص هو الجامع المشترك الأعظم</a></li><li class="toc-l3"><a href="#h-45">R-014 — تخزين كل عقدة مع نصها</a></li><li class="toc-l3"><a href="#h-46">R-017 — هوية رقمية ثابتة لكل جزء</a></li><li class="toc-l3"><a href="#h-47">R-032 — جدول matn_nodes مستقل</a></li><li class="toc-l3"><a href="#h-48">R-035 — موديلان للمتن والشرح</a></li><li class="toc-l3"><a href="#h-49">R-041 — الرسم العثماني والإملائي</a></li><li class="toc-l3"><a href="#h-50">R-065 — المسار (أ)</a></li><li class="toc-l2"><a href="#h-51">ملحق 3: ما لم يعتمده هذا الدستور</a></li><li class="toc-l2"><a href="#h-52">ملحق 4: منهج البناء</a></li></ul>
+  </details>
+</aside>
+<main>
+  <header class="doc-head">
+    <h1>الدستور الموحد الجديد</h1>
+    <p class="subtitle">دستور المحتوى والفهرسة الذرية — مُعاد بناؤه من كلام المستخدم فقط</p>
+    <p class="source-line">المصدر: سجل المحادثة JSONL · SHA-256: 1600cba9a86ab076…</p>
+  </header>
+  <blockquote><p><strong>المصدر الوحيد:</strong> <code>/home/z/Desktop/conversation_d1565ff2-8dd6-4a82-a311-711ae8298c45_full.jsonl</code></p><p><strong>بصمة المصدر (SHA-256):</strong> <code>1600cba9a86ab076101a66db801b5445a02ffb997773bb7978e2668006a31ed2</code></p><p><strong>إجمالي السجلات:</strong> 3521 · <strong>رسائل المستخدم:</strong> 302 · <strong>المدى:</strong> 2026-10-13T15:31:05Z → 2026-12-01T18:51:07Z</p><p><strong>حجم نصوص المستخدم:</strong> 203,698 حرفاً</p><p><strong>تاريخ البناء:</strong> 2026-12-02</p><p><strong>القيد المنهجي:</strong> لم يُستخدم أي مصدر خارج السجل: لا ملفات المشروع الحالية، ولا الكود، ولا الويب، ولا أي وثيقة سابقة.</p><p><strong>النسخة:</strong> 1.0 — شاملة، 30 مادة، مع التتبع والاقتباسات.</p></blockquote><hr><h2 id="h-1">الديباجة</h2><blockquote><p>هذا الدستور إعادةُ بناءٍ لما أراده المستخدم في سجل المحادثة، لا نقلٌ للوثائق الحالية ولا للملفات الثلاثة.</p></blockquote><blockquote><p>المصدر الوحيد هو سجل المحادثة بصيغة JSONL. لم يُستخدم أي ملف أو مصدر خارج السجل: لا ملفات المشروع الحالية، ولا الكود، ولا الويب.</p></blockquote><blockquote><p>كل مادة تحمل درجة إثبات: «محكمة» إذا وردت في كلام المستخدم أو اعتمدها صراحة، و«مؤجلة» إذا كانت اقتراحاً من الموديل لم يعتمدها المستخدم.</p></blockquote><blockquote><p>لا يُنسب إلى المستخدم ما لم يقله أو يعتمده صراحة. وما لم يحسمه السجل يُثبت في باب «المؤجل» لا في صلب الدستور.</p></blockquote><hr><h2 id="h-2">جدول المواد</h2><div class="table-wrap"><table>
+<thead><tr>
+<th>المادة</th>
+<th>العنوان</th>
+<th>الحالة</th>
+</tr></thead><tbody>
+<tr>
+<td>المادة 1</td>
+<td>غاية المشروع</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 2</td>
+<td>الأصول الأربعة</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 3</td>
+<td>النص جامع مشترك</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 4</td>
+<td>مستويان من العقد</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 5</td>
+<td>وحدة العقدة والنص</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 6</td>
+<td>قابلية العنونة المطلقة</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 7</td>
+<td>عقد الكتاب</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 8</td>
+<td>عقد المخطوط</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 9</td>
+<td>عقد الصوت والفيديو</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 10</td>
+<td>عقد المحرر</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 11</td>
+<td>الرتب والتداخل</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 12</td>
+<td>عتبة التفكيك</td>
+<td>مؤجلة/مثال</td>
+</tr>
+<tr>
+<td>المادة 13</td>
+<td>PostgreSQL وJSONB</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 14</td>
+<td>content_nodes</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 15</td>
+<td>matn_nodes</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 16</td>
+<td>quran_ayahs</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 17</td>
+<td>الربط والمعرفة</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 18</td>
+<td>الجداول والـEnums</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 19</td>
+<td>العلاقات بين الجداول</td>
+<td>مؤجلة</td>
+</tr>
+<tr>
+<td>المادة 20</td>
+<td>المحرر سطح نصي جامع</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 21</td>
+<td>موضع الغرض في الاستوديو</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 22</td>
+<td>المتون والقرآن في الاستوديو</td>
+<td>مؤجلة التفاصيل</td>
+</tr>
+<tr>
+<td>المادة 23</td>
+<td>سيادة المستخدم</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 24</td>
+<td>حظر التعديل دون إذن</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 25</td>
+<td>منهجية التصحيح</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 26</td>
+<td>سلوك المساعد</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 27</td>
+<td>التكامل المرحلي</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 28</td>
+<td>مرجعية الوثيقة</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 29</td>
+<td>ما لا يحسمه هذا الدستور</td>
+<td>مؤجلة</td>
+</tr>
+<tr>
+<td>المادة 30</td>
+<td>آلية الإلحاق</td>
+<td>محكمة إجرائياً</td>
+</tr>
+</tbody></table></div><h2 id="h-3">الباب الأول: التأسيس والغاية</h2><h3 id="h-4">المادة 1 — غاية المشروع</h3><p><strong>الحالة:</strong> محكمة</p><p>يقوم المشروع على تنظيم المحتوى استراتيجياً في الأصول الأربعة، والجمع بين عظمة الفهرسة الهرمية الكبرى والدقة الذرية على مستوى الفقرة والسطر وبيت الشعر والمقطع الزمني والحاشية. والغاية الوصول إلى أرقى بناء معماري لقاعدة بيانات المحتوى والفهرسة الذرية.</p><p><strong>المواد المرتبطة:</strong> R-001 · R-002 · R-006 · R-008</p><p><strong>دليل نصي (step 1607):</strong></p><blockquote><p>انا افضل من الان العمل على المدى الاستراتيجي والتنظيمي للمحتوى سواء بالنسبة للكتب او المخطوطات او الصوتيات او الفيديوهات</p></blockquote><h3 id="h-5">المادة 2 — الأصول الأربعة</h3><p><strong>الحالة:</strong> محكمة</p><p>الأصول الممثلة في المشروع أربعة: الكتاب، والمخطوطة، والصوت، والفيديو. ولكل أصل نص، ولا يُفترض أن عقد النص واحد لكل الأصول؛ فقد تختلف العقود بحسب الأصل، مع إمكان وجود عقد مشتركة.</p><p><strong>المواد المرتبطة:</strong> R-009 · R-010</p><p><strong>دليل نصي (step 1673):</strong></p><blockquote><p>كتاب ومخطوطة وصوت وفيديو</p></blockquote><h3 id="h-6">المادة 3 — النص جامع مشترك</h3><p><strong>الحالة:</strong> محكمة</p><p>الجامع المشترك الأعظم بين الأصول هو «النص»؛ فغايتها المعرفية تصب في نص مكتوب أو مفرّغ. وداخل المحرر، كل شيء نص، بغض النظر عن كونه نصاً لعقدة ذرية أو غير ذرية.</p><p><strong>المواد المرتبطة:</strong> R-011 · R-016</p><p><strong>دليل نصي (step 1679):</strong></p><blockquote><p>الجامع المشترك الأعظم هو "النص"</p></blockquote><h3 id="h-7">المادة 4 — مستويان من العقد</h3><p><strong>الحالة:</strong> محكمة</p><p>تتفرع العقد إلى مستويين متكاملين: عقد نوعية خاصة بطبيعة الأصل، وعقد نصية ذرية مشتركة تصلح للجميع. وتشمل العقد المشتركة على الأقل: الفقرة، وبيت الشعر، والآية القرآنية، والحاشية، والاقتباس، والرابط الزمني. وكون الآية عقدة نصية مشتركة في المحرر لا يلغي تمثيلها المعياري المستقل في <code>quran_ayahs</code> (المادة 16).</p><p><strong>المواد المرتبطة:</strong> R-012 · R-013</p><p><strong>دليل نصي (step 1679):</strong></p><blockquote><p>تفرّع العُقَد إلى مستويين</p></blockquote><h3 id="h-8">المادة 5 — وحدة العقدة والنص</h3><p><strong>الحالة:</strong> محكمة</p><p>تُخزَّن كل عقدة من عقد الأصول مع نصها. ولا يُعامل المحتوى ككتلة نصية مائعة صماء، ولا كفهرس مجرد منفصل عن متنه؛ بل العقدة والنص كيان حي واحد.</p><p><strong>المواد المرتبطة:</strong> R-014 · R-015</p><p><strong>دليل نصي (step 1681):</strong></p><blockquote><p>الذي اريده من النظام هو تخزين كل عقدة من عقد الاصول مع نصها</p></blockquote><h3 id="h-9">المادة 6 — قابلية العنونة المطلقة</h3><p><strong>الحالة:</strong> محكمة</p><p>لكل جزء في المنصة هوية رقمية ومعرّف ثابت (Anchor ID)، يمكّن من: الإحالة برابط قطعي دائم إلى سطر أو فقرة أو حاشية أو دقيقة محددة؛ التعليق والتصنيف والوسم المستقل على مستوى الفقرة أو السطر؛ والربط المتصالب بين الأصول على مستوى الوحدة الدقيقة.</p><p><strong>المواد المرتبطة:</strong> R-007 · R-017 · R-018 · R-019 · R-020</p><p><strong>دليل نصي (step 1671):</strong></p><blockquote><p>عقيدة "قابلية العنونة المطلقة" (Universal Addressability)</p></blockquote><h2 id="h-10">الباب الثاني: الطوبولوجيا ومعجم العقد</h2><h3 id="h-11">المادة 7 — عقد الكتاب</h3><p><strong>الحالة:</strong> محكمة/جزئية</p><p>الكتاب ذو عقد هيكلية/علمية (مجلد، جزء، باب، فصل، مسألة، صفحة...). وعقد الكتاب تُخزَّن كأسطر في قاعدة البيانات. واستُخدم «الفصل» في مثال المستخدم كحدّ لما فوق عتبة التفكيك، لا كقاعدة عامة لكل الكتب.</p><p><strong>المواد المرتبطة:</strong> R-024 · R-030 · R-063</p><p><strong>دليل نصي (step 1818):</strong></p><blockquote><p>لنفترض ان الفصل هو نهاية ما فوق عتبة التفكيك</p></blockquote><h3 id="h-12">المادة 8 — عقد المخطوط</h3><p><strong>الحالة:</strong> محكمة/جزئية</p><p>المخطوط في قاعدة البيانات صور أو صفحات PDF، وقد تكون بفوليو وقد تكون لوجه واحد؛ فلا تُحصر عقد المخطوط في اللوحات. وعقد المخطوط المشابهة لعقد الكتاب تكون في JSONB، بينما تبقى عقد الكتاب أسطراً. والصفحة مرشحة لأن تكون عقدة مخطوط.</p><p><strong>المواد المرتبطة:</strong> R-028 · R-029 · R-030 · R-031</p><p><strong>دليل نصي (step 2485):</strong></p><blockquote><p>الاصل المشترك بينها كاسطر في قاعدة البيانات هو انها عبارة عن صور او صفحات pdf</p></blockquote><h3 id="h-13">المادة 9 — عقد الصوت والفيديو</h3><p><strong>الحالة:</strong> محكمة</p><p>عقود الصوت والفيديو تختلف في التسمية، لكن الصفوف المشتركة لها في قاعدة البيانات نقاط زمنية لا تراتبية بينها ولا تداخل.</p><p><strong>المواد المرتبطة:</strong> R-043 · R-044</p><p><strong>دليل نصي (step 2485):</strong></p><blockquote><p>الاصل المشترك بينها كاسطر في قاعدة البيانات هو انها نقاط زمنية لا تراتبية بينها ولا تداخل</p></blockquote><h3 id="h-14">المادة 10 — عقد المحرر</h3><p><strong>الحالة:</strong> محكمة</p><p>المحرر هو السطح النصي الجامع. والعقدة فيه أشبه بالعنوان في المحرر، والسطر في قاعدة البيانات، والوحدة في الفهرسة الشجرية.</p><p><strong>المواد المرتبطة:</strong> R-016 · R-021</p><p><strong>دليل نصي (step 2477):</strong></p><blockquote><p>اقصد ان كل شي داخل  المحرر هو نص بغض النظر عن كونه نصا لعقدة ذرية او لعقدة غير ذرية</p></blockquote><h3 id="h-15">المادة 11 — الرتب والتداخل</h3><p><strong>الحالة:</strong> محكمة/جزئية</p><p>لا تداخل في الرتب إلا في رتب الكتاب. والمخطوط يشبه الكتاب من زاوية التداخل الهرمي، لكن صفوفه صور/صفحات، وعقده المشابهة للكتاب في JSONB. أما الوسائط فرتبها زمنية لا تراتبية. والقائمة الكاملة لرتب كل أصل لم يحسمها السجل.</p><p><strong>المواد المرتبطة:</strong> R-028 · R-030 · R-043</p><p><strong>دليل نصي (step 2485):</strong></p><blockquote><p>الاصل المشترك بينها كاسطر في قاعدة البيانات هو انها عبارة عن صور او صفحات pdf</p></blockquote><h3 id="h-16">المادة 12 — عتبة التفكيك</h3><p><strong>الحالة:</strong> مؤجلة/مثال</p><p>ذكر المستخدم «عتبة التفكيك» وافترض أن الفصل نهايتها في مثال الكتاب. والسجل لا يثبت عتبة موحدة لكل الأصول؛ لذلك تُعامل كقاعدة قابلة للضبط، لا كرقم ثابت.</p><p><strong>المواد المرتبطة:</strong> R-024</p><p><strong>دليل نصي (step 1818):</strong></p><blockquote><p>لنفترض ان الفصل هو نهاية ما فوق عتبة التفكيك</p></blockquote><h2 id="h-17">الباب الثالث: التخزين والبيانات</h2><h3 id="h-18">المادة 13 — PostgreSQL وJSONB</h3><p><strong>الحالة:</strong> محكمة</p><p>يُعتمد PostgreSQL وJSONB أساساً للتخزين، بديلاً عن المزج بين MySQL وMongoDB، لأن الحاجة جامعة بين الفهرسة والعمل على مستوى الفقرات.</p><p><strong>المواد المرتبطة:</strong> R-045</p><p><strong>دليل نصي (step 1607):</strong></p><blockquote><p>لم ينتقل من هذا المزيج إلا بعد ان قرأ ان البوستقرس ربما توفر له لوحدها من خلال ال JSONB ما كان سيوفر له هذا المزيج</p></blockquote><h3 id="h-19">المادة 14 — content_nodes</h3><p><strong>الحالة:</strong> محكمة/جزئية</p><p><code>content_nodes</code> وعاء المحتوى الجامع للأصول. والسجل يثبت أن المتن يُسجَّل فيه كسائر الكتب/المخطوطات، لكنه لم يحسم أين ينتهي تخزين العقد كصفوف ويبدأ تخزينها في JSONB.</p><p><strong>المواد المرتبطة:</strong> R-022 · R-023 · R-036</p><p><strong>دليل نصي (step 1783):</strong></p><blockquote><p>هل افهم من كلامك ان الكونتينت نود ستكون عبارة عن اسطر في قاعدة البيانات وان المحتويات التابعة لها ستكون في جيسون؟</p></blockquote><h3 id="h-20">المادة 15 — matn_nodes</h3><p><strong>الحالة:</strong> محكمة</p><p>يُعتمد جدول <code>matn_nodes</code> مستقلاً للمتون وشروحها، لكي لا يؤدي بقاءها في <code>content_nodes</code> إلى تضخم أسطره. وجملة المتن سطر في الجدول، والشروح المتعلقة بالجملة في JSON. وللمتن والشرح موديلان. والمتن يشارك الكتاب والمخطوط في عقدهما، ويتميز بعقد خاص. ويُسجَّل المتن أولاً في الكتاب/المخطوط وفي <code>content_nodes</code>، ثم يُختار في <code>matn_nodes</code>. وفروق الروايات لا تُحشر في <code>matn_nodes</code>، وتُؤجل. والمتن قد يكون نثراً أو منظوماً.</p><p><strong>المواد المرتبطة:</strong> R-032 · R-033 · R-034 · R-035 · R-036 · R-037 · R-038 · R-039</p><p><strong>دليل نصي (step 2776 · step 2807):</strong></p><blockquote><p>كنت افكر في ان يكون للمتون جدولا خاصا بها matn_nodes يكون لها ولشروحها لكي لا يؤدي بقاءها في جدول الكونتينت نود الى تضخم اسطره</p></blockquote><h3 id="h-21">المادة 16 — quran_ayahs</h3><p><strong>الحالة:</strong> محكمة</p><p>للآيات القرآنية تمثيل مستقل كما للمتون. ويُحفظ الرسم العثماني، ويُضاف الرسم الإملائي في عمود آخر، للجمع بين الرسمين.</p><p><strong>المواد المرتبطة:</strong> R-040 · R-041 · R-042</p><p><strong>دليل نصي (step 2797):</strong></p><blockquote><p>انا افكر ايضا ان اجعل للايات القرانية نفس ما اناقشك فيه الان</p></blockquote><h3 id="h-22">المادة 17 — الربط والمعرفة</h3><p><strong>الحالة:</strong> محكمة/جزئية</p><p>الربط المتصالب بين الأصول، والتعليق، والوسم، والتصنيف، كلها مطلوبة على مستوى الوحدة الدقيقة. أما البنية الفيزيائية لشبكة المعرفة فلم يحسمها السجل.</p><p><strong>المواد المرتبطة:</strong> R-019 · R-020</p><p><strong>دليل نصي (step 1755):</strong></p><blockquote><p>كتابة التعليقات، والفوائد، وإرفاق الوسوم الموضوعية على مستوى "الفقرة" أو "السطر" دون حشو متن الأصل أو تشويهه</p></blockquote><h3 id="h-23">المادة 18 — الجداول والـEnums</h3><p><strong>الحالة:</strong> محكمة/جزئية</p><p>لا يُستخدم <code>ALTER TABLE</code> في مرحلة التطوير؛ بل تُدرج الأعمدة في الجداول مباشرة. وتُراجع الجداول كلها، لا جداول المحتوى فقط. ويجب أن تكون الـEnums في PHP مطابقة لقيود قاعدة البيانات. والجداول الـ11 المذكورة في نطاق العمل لم يُعتمد كل جدول/عمود فيها بمفرده.</p><p><strong>المواد المرتبطة:</strong> R-046 · R-047 · R-048 · R-049 · R-075</p><p><strong>دليل نصي (step 3210):</strong></p><blockquote><p>لا اريد ALTER TABLE content_nodes ADD لاننا لا نزال في مرحلة التطوير حاليا وبالامكان ادراج الاعمدة في الجداول</p></blockquote><h3 id="h-24">المادة 19 — العلاقات بين الجداول</h3><p><strong>الحالة:</strong> مؤجلة</p><p>لم يحدد السجل المفاتيح الأجنبية أو نوع العلاقة بين <code>content_nodes</code> و<code>matn_nodes</code> و<code>quran_ayahs</code>، ولا آلية الترحيل بينها. وهذه مادة مؤجلة للتصميم التقني المعتمد.</p><h2 id="h-25">الباب الرابع: الاستوديو</h2><h3 id="h-26">المادة 20 — المحرر سطح نصي جامع</h3><p><strong>الحالة:</strong> محكمة</p><p>المحرر هو المكان الذي تلتقي فيه الأصول على سطح النص. وكل ما فيه نص، مع تنوع العقد التي يمثلها.</p><p><strong>المواد المرتبطة:</strong> R-016 · R-021</p><p><strong>دليل نصي (step 2477):</strong></p><blockquote><p>اقصد ان كل شي داخل  المحرر هو نص بغض النظر عن كونه نصا لعقدة ذرية او لعقدة غير ذرية</p></blockquote><h3 id="h-27">المادة 21 — موضع الغرض في الاستوديو</h3><p><strong>الحالة:</strong> محكمة/جزئية</p><p>أراد المستخدم أن يكون للغرض موضعه في الاستوديو، وأن يُتعامل مع <code>matn_nodes</code> كما يُتعامل مع <code>content_nodes</code>، دون انقسام محرك الاستوديو. أما تفاصيل الواجهات فلم تُحسم.</p><p><strong>المواد المرتبطة:</strong> R-039</p><p><strong>دليل نصي (step 2804):</strong></p><blockquote><p>جدول المتون نود مثله مثل جدول الكونتينت نود وكل ما في الامر انه يمكن التعامل مع محتويات المتون نود كانها من الكونتيت نود</p></blockquote><h3 id="h-28">المادة 22 — المتون والقرآن في الاستوديو</h3><p><strong>الحالة:</strong> مؤجلة التفاصيل</p><p>السجل يثبت الحاجة إلى شاشات/مواضع للمتون والقرآن، لكنه لا يحدد تصميمها أو تدفقها.</p><h2 id="h-29">الباب الخامس: الحوكمة</h2><h3 id="h-30">المادة 23 — سيادة المستخدم</h3><p><strong>الحالة:</strong> محكمة</p><p>المستخدم هو صاحب القرار في الترتيب والانتقاء والاعتماد. ولا يُثبت في الوثائق شيء دون عرضه عليه أولاً. والاعتماد الصريح يقرن بإشعار أن القرار على مسؤوليته.</p><p><strong>المواد المرتبطة:</strong> R-050 · R-052 · R-057</p><p><strong>دليل نصي (step 2139):</strong></p><blockquote><p>لقد احزنني منك انك عدلت في الوثيقة قبل ان آذن لك</p></blockquote><h3 id="h-31">المادة 24 — حظر التعديل دون إذن</h3><p><strong>الحالة:</strong> محكمة</p><p>لا يجوز للمساعد تعديل الوثائق أو الملفات قبل إذن صريح مسبق. وقد عبّر المستخدم عن انزعاجه من تعديل سابق قبل الإذن، فصار الحظر قاعدة ملزمة.</p><p><strong>المواد المرتبطة:</strong> R-050 · R-057</p><p><strong>دليل نصي (step 2139):</strong></p><blockquote><p>لقد احزنني منك انك عدلت في الوثيقة قبل ان آذن لك</p></blockquote><h3 id="h-32">المادة 25 — منهجية التصحيح</h3><p><strong>الحالة:</strong> محكمة</p><p>تُبنى التصحيحات في ملف فارغ، خطوة خطوة مع المستخدم، لا منفردة. وتكون شاملة لكل طبقات المشروع. وتُعرض بالاستدراك المقارن مع أرقام الأسطر. ولكل جزء جدوله الخاص، ولكل استدراك صف، بأعمدة: بيان موجز للخلل، بيان موجز للتصحيح، الخطوة العملية، مع ترقيم. والترتيب: الفلسفة، المعجم، قاعدة البيانات، الاستوديو، ADRs.</p><p><strong>المواد المرتبطة:</strong> R-055 · R-056 · R-058 · R-059 · R-060 · R-063</p><p><strong>دليل نصي (step 2511):</strong></p><blockquote><p>اريد ان يكون ملف التصحيحات ملفا فارغا لكي نبنيه معا خطوة خطوة لا ان تبنيه بمفردك</p></blockquote><h3 id="h-33">المادة 26 — سلوك المساعد</h3><p><strong>الحالة:</strong> محكمة</p><p>لا يملك المساعد أن يوافق تملقاً. عليه أن يعترض إذا رأى خطأً، وأن يبيّن سببه. وإذا طلب المستخدم اعتماد ما يراه، يُشعره أن القرار على مسؤوليته.</p><p><strong>المواد المرتبطة:</strong> R-061 · R-062</p><p><strong>دليل نصي (step 2757 · step 2799):</strong></p><blockquote><p>سوف اطرح عليك فكرة ولا توافقني اذا لم تكن فكرة صائبة او افضل مما هو قائم الان لانني وبكل صراحة ابدأ في التخوف اذا وافقتني على كل شي او احسست انك تتملقني</p></blockquote><h3 id="h-34">المادة 27 — التكامل المرحلي</h3><p><strong>الحالة:</strong> محكمة</p><p>يُعتمد المسار (أ): <code>corrections.md</code> وعاء نهائي شامل للاستدراكات أولاً. ويتم الاحتواء على ست مراحل، صفر خسارة، مع توقف بعد كل مرحلة وانتظار «استمر» أو «اعتمد». وتُحفظ الترويسة والتنبيهات. ويُمنع التلخيص والحذف؛ النقل 100% حرفي. ويُفحص التطابق وتجاوز 2,600 سطر. والمسودة لا تُحذف إلا بإذن نهائي.</p><p><strong>المواد المرتبطة:</strong> R-065 · R-066 · R-067 · R-068 · R-069 · R-070</p><p><strong>دليل نصي (step 3527):</strong></p><blockquote><p>أعتمد بشكل صريح "المسار (أ)"</p></blockquote><h3 id="h-35">المادة 28 — مرجعية الوثيقة</h3><p><strong>الحالة:</strong> محكمة</p><p>الوثيقة مرجع حاكم، ولا يُنشئ مطور أو وكيل جدولاً/حقلاً أو يعدل النماذج والخدمات والتعدادات دون الرجوع إلى المطور. ويُحدَّث <code>entity_database_content_blueprint.md</code> ليطابق <code>CONSTITUTION.md</code> 3.4 حرفياً عند الطلب.</p><p><strong>المواد المرتبطة:</strong> R-005 · R-064</p><p><strong>دليل نصي (step 1648):</strong></p><blockquote><p>يُحظر قطيعاً على أي مطور أو وكيل ذكاء اصطناعي (Agent) اتخاذ أي قرار، أو إنشاء أي جدول أو حقل، أو تعديل طبقات النماذج والخدمات والتعدادات دون الرجوع الى المطور</p></blockquote><h2 id="h-36">الباب السادس: المؤجل وغير المحسوم</h2><h3 id="h-37">المادة 29 — ما لا يحسمه هذا الدستور</h3><p><strong>الحالة:</strong> مؤجلة</p><p>يُرجئ هذا الدستور اعتماد <code>Two-Tier Architecture</code> و<code>Unified Node Contract</code>/<code>INodeContract</code> صراحةً: فقد وردت في التصحيح، وسأل المستخدم عن معناها وضرورتها، ولم يظهر نص اعتماد مستقل. كما يؤجل التفاصيل الكاملة للجداول الـ11، ونصوص <code>ADR-001</code> إلى <code>ADR-016</code>، وحل فروق الروايات، وآلية الإدخال، وتصميم الاستوديو التفصيلي، والحد النهائي بين الصفوف وJSONB. هذه مواد مؤجلة، ولا تُنسب إلى المستخدم إلا إذا اعتمدها صراحة.</p><p><strong>المواد المرتبطة:</strong> R-072 · R-073 · R-074 · R-075 · R-076</p><p><strong>دليل نصي (step 2889):</strong></p><blockquote><p>اشرح لي ما هي Two-Tier Architecture وما هي الضرورة التي دعتنا الى اعتمادها في التصحيح؟</p></blockquote><h3 id="h-38">المادة 30 — آلية الإلحاق</h3><p><strong>الحالة:</strong> محكمة إجرائياً</p><p>كل مادة مؤجلة تُلحق لاحقاً بنص صريح، وبدليل من السجل أو باعتماد مستخدم موثق. ولا تُرقّى مادة مؤجلة إلى محكمة بالصمت أو بالتكرار أو بموافقة ضمنية غير مسجلة.</p><p><strong>المواد المرتبطة:</strong> R-065 · R-067 · R-069</p><p><strong>دليل نصي (step 3527):</strong></p><blockquote><p>أعتمد بشكل صريح "المسار (أ)"</p></blockquote><hr><h2 id="h-39">ملحق 1: التتبع</h2><div class="table-wrap"><table>
+<thead><tr>
+<th>المادة</th>
+<th>المواد المرتبطة</th>
+<th>الحالة</th>
+</tr></thead><tbody>
+<tr>
+<td>المادة 1</td>
+<td>R-001 · R-002 · R-006 · R-008</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 2</td>
+<td>R-009 · R-010</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 3</td>
+<td>R-011 · R-016</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 4</td>
+<td>R-012 · R-013</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 5</td>
+<td>R-014 · R-015</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 6</td>
+<td>R-007 · R-017 · R-018 · R-019 · R-020</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 7</td>
+<td>R-024 · R-030 · R-063</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 8</td>
+<td>R-028 · R-029 · R-030 · R-031</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 9</td>
+<td>R-043 · R-044</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 10</td>
+<td>R-016 · R-021</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 11</td>
+<td>R-028 · R-030 · R-043</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 12</td>
+<td>R-024</td>
+<td>مؤجلة/مثال</td>
+</tr>
+<tr>
+<td>المادة 13</td>
+<td>R-045</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 14</td>
+<td>R-022 · R-023 · R-036</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 15</td>
+<td>R-032 · R-033 · R-034 · R-035 · R-036 · R-037 · R-038 · R-039</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 16</td>
+<td>R-040 · R-041 · R-042</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 17</td>
+<td>R-019 · R-020</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 18</td>
+<td>R-046 · R-047 · R-048 · R-049 · R-075</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 19</td>
+<td>G-02 · G-03</td>
+<td>مؤجلة</td>
+</tr>
+<tr>
+<td>المادة 20</td>
+<td>R-016 · R-021</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 21</td>
+<td>R-039</td>
+<td>محكمة/جزئية</td>
+</tr>
+<tr>
+<td>المادة 22</td>
+<td>G-09</td>
+<td>مؤجلة التفاصيل</td>
+</tr>
+<tr>
+<td>المادة 23</td>
+<td>R-050 · R-052 · R-057</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 24</td>
+<td>R-050 · R-057</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 25</td>
+<td>R-055 · R-056 · R-058 · R-059 · R-060 · R-063</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 26</td>
+<td>R-061 · R-062</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 27</td>
+<td>R-065 · R-066 · R-067 · R-068 · R-069 · R-070</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 28</td>
+<td>R-005 · R-064</td>
+<td>محكمة</td>
+</tr>
+<tr>
+<td>المادة 29</td>
+<td>R-072 · R-073 · R-074 · R-075 · R-076 · G-01 · G-03 · G-04 · G-05 · G-06 · G-07 · G-08 · G-09 · G-10 · G-11 · G-12</td>
+<td>مؤجلة</td>
+</tr>
+<tr>
+<td>المادة 30</td>
+<td>R-065 · R-067 · R-069</td>
+<td>محكمة إجرائياً</td>
+</tr>
+</tbody></table></div><hr><h2 id="h-40">ملحق 2: الاقتباسات التأسيسية</h2><blockquote><p>عشرة نصوص يعتمد عليها الدستور. كلها من رسائل المستخدم.</p></blockquote><h3 id="h-41">R-001 — تنظيم المحتوى استراتيجياً</h3><blockquote><p>انا افضل من الان العمل على المدى الاستراتيجي والتنظيمي للمحتوى سواء بالنسبة للكتب او المخطوطات او الصوتيات او الفيديوهات</p></blockquote><p><em>step 1607</em></p><h3 id="h-42">R-002 — الجمع بين الفهرسة الكبرى والذرية</h3><blockquote><p>يريد ان يبني قاعدة بيانات توفر لله الخدمة الجامعة بين عظمة الفهرسة وبين العمل حتى على مستوى الفقرات</p></blockquote><p><em>step 1607</em></p><h3 id="h-43">R-006 — الفلسفة التأسيسية</h3><blockquote><p>التعامل مع <strong>الفقرة، والسطر، وبيت الشعر، والمقطع الزمني ,والحاشية</strong> ككيان معنون وله هوية حية يمكن استنطاقها، والربط بها، والتعليق عليها، وتوسيمها وتصنيفها بشكل مستقل</p></blockquote><p><em>step 1662</em></p><h3 id="h-44">R-011 — النص هو الجامع المشترك الأعظم</h3><blockquote><p>الجامع المشترك الأعظم هو "النص"</p></blockquote><p><em>step 1679</em></p><h3 id="h-45">R-014 — تخزين كل عقدة مع نصها</h3><blockquote><p>الذي اريده من النظام هو تخزين كل عقدة من عقد الاصول مع نصها</p></blockquote><p><em>step 1681</em></p><h3 id="h-46">R-017 — هوية رقمية ثابتة لكل جزء</h3><blockquote><p>أن يمتلك كل جزء في المنصة <strong>هوية رقمية ومعرفاً ثابتاً (Deterministic Identity / Anchor ID)</strong></p></blockquote><p><em>step 1755</em></p><h3 id="h-47">R-032 — جدول matn_nodes مستقل</h3><blockquote><p>كنت افكر في ان يكون للمتون جدولا خاصا بها matn_nodes يكون لها ولشروحها لكي لا يؤدي بقاءها في جدول الكونتينت نود الى تضخم اسطره</p></blockquote><p><em>step 2776 · step 2807</em></p><h3 id="h-48">R-035 — موديلان للمتن والشرح</h3><blockquote><p>انا افكر في ان اجعل للمتن والشرح مودلين في المشروع</p></blockquote><p><em>step 2794 · step 2807</em></p><h3 id="h-49">R-041 — الرسم العثماني والإملائي</h3><blockquote><p>اود لو امكن اضافة الرسم الاملائي في عمود اخر لكي اجمع بين الرسمين</p></blockquote><p><em>step 2865</em></p><h3 id="h-50">R-065 — المسار (أ)</h3><blockquote><p>أعتمد بشكل صريح "المسار (أ)"</p></blockquote><p><em>step 3527</em></p><hr><h2 id="h-51">ملحق 3: ما لم يعتمده هذا الدستور</h2><ul><li><code>Two-Tier Architecture</code>: سأل المستخدم عن معناه وضرورته، ولم يظهر اعتماد صريح مستقل.</li><li><code>Unified Node Contract</code> / <code>INodeContract</code>: سأل المستخدم عن الثاني، ولم يحسم السجل العلاقة بينهما.</li><li>تفاصيل الجداول الـ11: طلب نقلها كحزمة، ولم يعتمد كل جدول/عمود بمفرده.</li><li><code>ADR-001</code> إلى <code>ADR-016</code>: طلب نقلها كحزمة، ولم يعتمد كل قرار بمفرده.</li><li>حل فروق الروايات، وآلية الإدخال، وتصميم الاستوديو التفصيلي.</li><li>الحد النهائي بين صفوف <code>content_nodes</code> وJSONB.</li><li>العلاقات والمفاتيح بين <code>content_nodes</code> و<code>matn_nodes</code> و<code>quran_ayahs</code>.</li></ul><blockquote><p>هذه المواد تُعرض في ملحق تقني منفصل، ولا تُرقّى إلى دستور إلا باعتماد صريح.</p></blockquote><hr><h2 id="h-52">ملحق 4: منهج البناء</h2><ol><li>المصدر: JSONL فقط.</li><li>استخراج رسائل المستخدم وتنظيفها من الوسوم.</li><li>بناء 76 متطلباً، والتحقق من كل اقتباس حرفياً (76/76).</li><li>تصنيف الحالة: صريح، اعتماد، فهم، سؤال، تصحيح، غير محسوم.</li><li>صياغة الدستور من المواد المحكمة فقط؛ وما لم يحسم في باب المؤجل.</li><li>عدم نسبة أي نص موديل إلى المستخدم.</li></ol><hr><p><em>نهاية الدستور الموحد.</em></p>
+  <footer>
+    هذه الوثيقة مبنية من سجل المحادثة فقط. راجع <code>README.md</code> للمنهج والقيود.
+    <p><a href="#top">العودة إلى أعلى الصفحة</a></p>
+  </footer>
+</main>
+</div>
+<script>
+(function () {
+  function syncToc() {
+    var d = document.querySelector('details.toc-wrap');
+    if (!d) return;
+    d.open = window.matchMedia('(min-width: 901px)').matches;
+  }
+  syncToc();
+  window.addEventListener('resize', syncToc);
+})();
+</script>
+</body>
+</html>

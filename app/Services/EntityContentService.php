@@ -2,26 +2,18 @@
 
 namespace App\Services;
 
-use App\Models\Entity;
+use App\Enums\ContentNodeType;
+use App\Enums\EntityType;
 use App\Models\ContentNode;
+use App\Models\Entity;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class EntityContentService
 {
-    /**
-     * الأنواع المسموحة لكل كيان (Allowed Content Types)
-     * دستور المحتوى لتنظيم وهيكلة البيانات في PostgreSQL
-     */
-    protected array $allowedTypes = [
-        'book' => ['sub-book', 'part', 'bab', 'chapter', 'masalah', 'page', 'section', 'paragraph'],
-        'manuscript' => ['sub-book', 'part', 'bab', 'chapter', 'masalah', 'page', 'section', 'folio', 'paragraph'],
-        'audio' => ['segment', 'track', 'marker', 'paragraph'],
-        'video' => ['segment', 'scene', 'shot', 'paragraph'],
-    ];
-
     /**
      * تحديد Model الموحد
      */
@@ -35,21 +27,23 @@ class EntityContentService
      */
     public function addNode(Entity $entity, string $type, string $title, $time = null, ?string $parentId = null): ContentNode
     {
+        $this->assertTypeIsAllowed($entity, $type);
+
         $maxOrder = $this->getMaxOrder($entity);
-        
+
         $data = [
             'type' => $type,
             'title' => $title,
             'order' => $maxOrder + 1,
-            'slug' => Str::slug($title) . '-' . Str::random(6),
+            'slug' => Str::slug($title).'-'.Str::random(6),
             'parent_id' => $parentId,
         ];
-        
+
         if ($time !== null) {
             $data['start_time'] = (float) $time;
             $data['end_time'] = (float) $time + 10;
         }
-        
+
         return $this->createNode($entity, $data);
     }
 
@@ -58,26 +52,13 @@ class EntityContentService
      */
     public function createNode(Entity $entity, array $data): ContentNode
     {
-        $entityType = strtolower(class_basename($entity));
         $contentType = $data['type'] ?? null;
 
-        if (!$contentType) {
+        if (! is_string($contentType) || $contentType === '') {
             throw ValidationException::withMessages(['type' => 'Content type is required']);
         }
 
-        $allowed = $this->allowedTypes[$entityType] ?? [];
-
-        if (empty($allowed)) {
-            throw ValidationException::withMessages([
-                'entity_type' => "Entity type '{$entityType}' is not configured for content creation."
-            ]);
-        }
-
-        if (!in_array($contentType, $allowed)) {
-            throw ValidationException::withMessages([
-                'type' => "Content type '{$contentType}' is not allowed for '{$entityType}'. Allowed: " . implode(', ', $allowed)
-            ]);
-        }
+        $this->assertTypeIsAllowed($entity, $contentType);
 
         // التعامل مع start_time / end_time / folio_number في metadata
         $metadata = $data['metadata'] ?? [];
@@ -102,23 +83,58 @@ class EntityContentService
             $metadata['page_number'] = (int) $data['page_number'];
             unset($data['page_number']);
         }
-        if (!empty($metadata)) {
+        if (! empty($metadata)) {
             $data['metadata'] = $metadata;
         }
 
-
         // التعامل مع محتوى النص (HTML & Plain Text)
-        if (isset($data['content']) && !isset($data['content_html'])) {
+        if (isset($data['content']) && ! isset($data['content_html'])) {
             $data['content_html'] = $data['content'];
             $data['plain_text'] = strip_tags($data['content']);
             unset($data['content']);
-        } elseif (isset($data['content_html']) && !isset($data['plain_text'])) {
+        } elseif (isset($data['content_html']) && ! isset($data['plain_text'])) {
             $data['plain_text'] = strip_tags($data['content_html']);
         }
 
         /** @var ContentNode $node */
         $node = $entity->nodes()->create($data);
+
         return $node;
+    }
+
+    /**
+     * التحقق من أن نوع العقدة مسموح للأصل قبل أي وصول لقاعدة البيانات.
+     *
+     * @throws ValidationException
+     */
+    protected function assertTypeIsAllowed(Entity $entity, string $type): void
+    {
+        $entityType = $this->resolveEntityType($entity);
+        $allowed = ContentNodeType::allowedValuesFor($entityType);
+
+        if (! in_array($type, $allowed, true)) {
+            throw ValidationException::withMessages([
+                'type' => "Content type '{$type}' is not allowed for '{$entityType->value}'. Allowed: ".implode(', ', $allowed),
+            ]);
+        }
+    }
+
+    /**
+     * حل نوع الأصل من صنف النموذج، مع رفض الأصناف غير المعتمدة.
+     *
+     * @throws ValidationException
+     */
+    protected function resolveEntityType(Entity $entity): EntityType
+    {
+        $entityType = EntityType::tryFrom(strtolower(class_basename($entity)));
+
+        if ($entityType === null) {
+            throw ValidationException::withMessages([
+                'entity_type' => "Entity type '".class_basename($entity)."' is not configured for content creation.",
+            ]);
+        }
+
+        return $entityType;
     }
 
     /**
@@ -152,7 +168,7 @@ class EntityContentService
     public function getHierarchy(Entity $entity, ?int $limit = null): Collection
     {
         $query = $entity->nodes()
-            ->select(['id', 'title', 'slug', 'type', 'order', 'parent_id', 'metadata', 'content_html']);
+            ->select(['id', 'title', 'slug', 'type', 'order', 'parent_id', 'metadata', 'content_html', 'depth', 'is_leaf', 'path']);
 
         if (in_array(class_basename($entity), ['Audio', 'Video'])) {
             $query->reorder()->orderByRaw("(metadata->>'start_time')::float NULLS LAST")->orderBy('order', 'asc');
@@ -199,7 +215,7 @@ class EntityContentService
         if ($slug) {
             try {
                 $node = $this->getNode($entity, $slug);
-            } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            } catch (ModelNotFoundException $e) {
                 $node = $this->getFirstChild($entity);
             }
         } else {
@@ -214,7 +230,7 @@ class EntityContentService
             'title' => $entity->title,
             'slug' => $entity->slug,
             'type' => strtolower(class_basename($entity)),
-            'url' => $entity->file_path ? asset('storage/' . $entity->file_path) : null,
+            'url' => $entity->file_path ? asset('storage/'.$entity->file_path) : null,
         ];
 
         $type = class_basename($entity);
@@ -226,25 +242,25 @@ class EntityContentService
             $versions = $entity->versions()->with('publisher')->get();
 
             $resourceData['versions'] = $versions->map(function ($v) {
-                $title = "الإصدار " . ($v->edition_number ?? '1');
+                $title = 'الإصدار '.($v->edition_number ?? '1');
                 if ($v->title && (str_contains($v->title, 'النسخة') || str_contains($v->title, 'تسجيل'))) {
                     $title = $v->title;
                 }
 
                 if ($v->publisher) {
-                    $title .= " - " . $v->publisher->name;
+                    $title .= ' - '.$v->publisher->name;
                 }
 
                 return [
                     'title' => $title,
-                    'url' => $v->file_path ? asset('storage/' . $v->file_path) : null
+                    'url' => $v->file_path ? asset('storage/'.$v->file_path) : null,
                 ];
             })->toArray();
 
             if (empty($resourceData['versions']) && $entity->file_path && $type !== 'Manuscript') {
                 $resourceData['versions'][] = [
                     'title' => 'الملف الأساسي',
-                    'url' => asset('storage/' . $entity->file_path)
+                    'url' => asset('storage/'.$entity->file_path),
                 ];
             }
         }
@@ -255,7 +271,7 @@ class EntityContentService
             'hierarchy' => $hierarchy,
             'navigation' => $navigation,
             'editor_mode' => strtolower($type),
-            'resource_data' => $resourceData
+            'resource_data' => $resourceData,
         ];
     }
 
@@ -289,7 +305,7 @@ class EntityContentService
     public function aggregateFullContent(Entity $entity): string
     {
         $supportsHierarchy = in_array(class_basename($entity), ['Book', 'Manuscript']);
-        
+
         if ($supportsHierarchy) {
             $rootNodes = $entity->nodes()
                 ->whereNull('parent_id')
@@ -300,6 +316,7 @@ class EntityContentService
             foreach ($rootNodes as $node) {
                 $fullTranscript .= $this->renderNodeWithDescendants($entity, $node);
             }
+
             return $fullTranscript;
         } else {
             $allNodes = $entity->nodes()
@@ -307,55 +324,56 @@ class EntityContentService
                 ->orderByRaw("(metadata->>'start_time')::float NULLS LAST")
                 ->orderBy('order', 'asc')
                 ->get();
-            
+
             $fullTranscript = '';
-            
+
             foreach ($allNodes as $node) {
-                $title = $node->title ?: "قسم";
+                $title = $node->title ?: 'قسم';
                 $level = 'h4';
-                
+
                 $marker = "<{$level} class=\"structure-marker\" ";
-                $marker .= "data-segment-link=\"true\" ";
+                $marker .= 'data-segment-link="true" ';
                 $marker .= "data-id=\"{$node->id}\" ";
                 $marker .= "data-type=\"{$node->type}\" ";
                 if ($node->start_time !== null) {
                     $marker .= "data-start-time=\"{$node->start_time}\" ";
                 }
                 $marker .= ">{$title}</{$level}>";
-                
+
                 $fullTranscript .= $marker;
                 $content = $node->content_html ?? $node->plain_text ?? '';
                 if ($node->entity_type === 'video' && empty($content) && $node->description) {
                     $content = "<p>{$node->description}</p>";
                 }
-                
+
                 $fullTranscript .= $content;
-                $fullTranscript .= "<p><br/></p>";
+                $fullTranscript .= '<p><br/></p>';
             }
+
             return $fullTranscript;
         }
     }
 
     protected function renderNodeWithDescendants(Entity $entity, ContentNode $node): string
     {
-        $title = $node->title ?: "قسم";
+        $title = $node->title ?: 'قسم';
         $level = $this->getHeadingLevel($node);
         $tagClass = ($node->type === 'paragraph') ? 'structure-marker-text' : 'structure-marker';
-        
+
         $marker = "<{$level} class=\"{$tagClass}\" ";
         $marker .= "data-id=\"{$node->id}\" ";
         $marker .= "data-type=\"{$node->type}\" ";
-        $marker .= ">";
+        $marker .= '>';
         $marker .= $title;
         $marker .= "</{$level}>";
-        
+
         $html = $marker;
         $content = $node->content_html ?? $node->plain_text ?? '';
         if ($node->entity_type === 'video' && empty($content) && $node->description) {
             $content = "<p>{$node->description}</p>";
         }
         $html .= $content;
-        $html .= "<p><br/></p>";
+        $html .= '<p><br/></p>';
 
         $children = $node->children()->orderBy('order', 'asc')->get();
         foreach ($children as $child) {
@@ -379,8 +397,8 @@ class EntityContentService
     public function deleteNode(Entity $entity, string $nodeId): bool
     {
         $node = $this->getNode($entity, $nodeId);
-        if (!$node) {
-            throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+        if (! $node) {
+            throw new ModelNotFoundException;
         }
 
         return (bool) $node->delete();
@@ -397,7 +415,9 @@ class EntityContentService
         while ($current->parent_id) {
             $depth++;
             $parent = $current->parent;
-            if (!$parent) break;
+            if (! $parent) {
+                break;
+            }
             $current = $parent;
         }
 
@@ -425,7 +445,9 @@ class EntityContentService
     public function getBranchContent(Entity $entity, string $nodeId): string
     {
         $rootNode = $this->getNode($entity, $nodeId);
-        if (!$rootNode) return '';
+        if (! $rootNode) {
+            return '';
+        }
 
         $allNodes = $this->collectDescendants($rootNode);
         $allNodes->prepend($rootNode);
@@ -434,9 +456,9 @@ class EntityContentService
         foreach ($allNodes as $node) {
             $level = $this->getHeadingLevel($node);
             $tagClass = $level === 'p' ? 'structure-marker-text' : 'structure-marker';
-            
+
             $marker = "<{$level} class=\"{$tagClass}\" ";
-            $marker .= "data-segment-link=\"true\" ";
+            $marker .= 'data-segment-link="true" ';
             $marker .= "data-id=\"{$node->id}\" ";
             $marker .= "data-type=\"{$node->type}\" ";
             if ($node->start_time !== null) {
@@ -446,7 +468,7 @@ class EntityContentService
 
             $html .= $marker;
             $html .= $node->content_html ?? $node->plain_text ?? '';
-            $html .= "<p><br/></p>";
+            $html .= '<p><br/></p>';
         }
 
         return $html;

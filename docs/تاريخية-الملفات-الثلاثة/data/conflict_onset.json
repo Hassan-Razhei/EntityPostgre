@@ -1,0 +1,128 @@
+{
+  "file_level_onset": {
+    "blueprint": null,
+    "corrections": {
+      "first_unified_phrase": 2909,
+      "first_inode": 3462,
+      "definitions": null
+    },
+    "draft": {
+      "first_unified": 2928,
+      "first_inode": 3157,
+      "coexistence": 3157,
+      "definitions": [
+        "UnifiedNodeContract",
+        "INodeContract"
+      ]
+    }
+  },
+  "markers": {
+    "UnifiedNodeContract": 2928,
+    "UnifiedNodeContractPhrase": 2805,
+    "INodeContract": 3151,
+    "TypeScript": 2928,
+    "NodeContentPayload": 3157,
+    "interface UnifiedNodeContract": 2928,
+    "interface INodeContract": 3157,
+    "TwoTierArchitecture": 2810
+  },
+  "first_occurrence": {
+    "UnifiedNodeContract": {
+      "step": 2928,
+      "created_at": "2026-10-18T20:08:12Z",
+      "source": "MODEL",
+      "type": "CODE_ACTION",
+      "file": "draft",
+      "summary": "## 🗄️ 6. الصياغة التنفيذية المقترحة: جداول السجلات المعيارية والعقد الموحد (ضمن الجزء الثالث)"
+    },
+    "UnifiedNodeContractPhrase": {
+      "step": 2805,
+      "created_at": "2026-10-18T17:55:42Z",
+      "source": "MODEL",
+      "type": "PLANNER_RESPONSE",
+      "file": null,
+      "summary": "نعم، فهمتُ تماماً وبكل دقة ما ترمي إليه! وهذا الاستدراك منك **يُسقط اعتراضي السابق بشأن \"انكسار الواجهة والاستوديو\" من أساسه**؛ وأعترف لك بإنصاف وتجرد أنني كنتُ أنظر إليها من زاوية انفصال الـ Schema، بينما أنت تنظر إليها"
+    },
+    "INodeContract": {
+      "step": 3151,
+      "created_at": "2026-10-18T22:51:52Z",
+      "source": "MODEL",
+      "type": "PLANNER_RESPONSE",
+      "file": null,
+      "summary": "**نعم، بكل تأكيد وتوفيق.** نحن الآن على أعتاب مسك الختام المعماري للمخطط الدستوري الشامل: **الجزء الخامس (سجل القرارات المعمارية السيادية — Architecture Decision Records: الأسطر 1491 – 1562)**. --- ### 🔍 أولاً: الفحص الم"
+    },
+    "TypeScript": {
+      "step": 2928,
+      "created_at": "2026-10-18T20:08:12Z",
+      "source": "MODEL",
+      "type": "CODE_ACTION",
+      "file": "draft",
+      "summary": "## 🗄️ 6. الصياغة التنفيذية المقترحة: جداول السجلات المعيارية والعقد الموحد (ضمن الجزء الثالث)"
+    },
+    "NodeContentPayload": {
+      "step": 3157,
+      "created_at": "2026-10-18T22:56:55Z",
+      "source": "MODEL",
+      "type": "CODE_ACTION",
+      "file": "draft",
+      "summary": "# 🏛️ 10. الصياغة التنفيذية المقترحة: سجل القرارات المعمارية السيادية (الجزء الخامس - الأسطر 1491 – 1562)"
+    },
+    "interface UnifiedNodeContract": {
+      "step": 2928,
+      "created_at": "2026-10-18T20:08:12Z",
+      "source": "MODEL",
+      "type": "CODE_ACTION",
+      "file": "draft",
+      "summary": "## 🗄️ 6. الصياغة التنفيذية المقترحة: جداول السجلات المعيارية والعقد الموحد (ضمن الجزء الثالث)"
+    },
+    "interface INodeContract": {
+      "step": 3157,
+      "created_at": "2026-10-18T22:56:55Z",
+      "source": "MODEL",
+      "type": "CODE_ACTION",
+      "file": "draft",
+      "summary": "# 🏛️ 10. الصياغة التنفيذية المقترحة: سجل القرارات المعمارية السيادية (الجزء الخامس - الأسطر 1491 – 1562)"
+    },
+    "TwoTierArchitecture": {
+      "step": 2810,
+      "created_at": "2026-10-18T18:09:46Z",
+      "source": "MODEL",
+      "type": "PLANNER_RESPONSE",
+      "file": null,
+      "summary": "أولاً: أؤكد التزامي التام والصارم بكافة القواعد المثبتة في [rules.md](file:///home/a/PhpstormProjects/EntityPostgre/.agent/database/rules.md)؛ من حظر الكتابة أو التعديل دون موافقة مسبقة صريحة، وحصر التوثيق في الإخلال فقط"
+    }
+  },
+  "per_file_first": {
+    "blueprint": {},
+    "corrections": {
+      "UnifiedNodeContractPhrase": 2909,
+      "INodeContract": 3462,
+      "TwoTierArchitecture": 2909
+    },
+    "draft": {
+      "UnifiedNodeContract": 2928,
+      "UnifiedNodeContractPhrase": 2822,
+      "INodeContract": 3157,
+      "TypeScript": 2928,
+      "NodeContentPayload": 3157,
+      "interface UnifiedNodeContract": 2928,
+      "interface INodeContract": 3157,
+      "TwoTierArchitecture": 2900
+    }
+  },
+  "first_both_names": {
+    "step": 3615,
+    "created_at": "2026-11-21T15:33:42Z",
+    "source": "MODEL",
+    "type": "PLANNER_RESPONSE",
+    "file": null,
+    "summary": "### 🗄️ تقرير إتمام: \"المرحلة 3\" (الجزء الثالث: المواصفات التنفيذية لقاعدة البيانات DDL) تم بحمد الله وتوفيقه إنجاز **المرحلة 3** بنجاح استثنائي، وتطابق تام 100% وبأمان مطلق (Zero-Loss Staged Integration)، في الوثيقة المس"
+  },
+  "notes": [
+    "The conflict is defined here as the coexistence of the two signatures: UnifiedNodeContract and INodeContract.",
+    "The first TypeScript block and the first UnifiedNodeContract are in step 2928, in the draft.",
+    "The INodeContract name first appears in step 3151; its interface is defined in step 3157, in the draft.",
+    "The pre-merge official corrections (step 3464) references both names but defines neither signature.",
+    "The merge was authorized in step 3527; the log does not contain a full post-merge view."
+  ]
+}

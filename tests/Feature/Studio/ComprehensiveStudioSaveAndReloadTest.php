@@ -4,10 +4,10 @@ namespace Tests\Feature\Studio;
 
 use App\Models\Audio;
 use App\Models\Book;
-use App\Models\ContentNode;
 use App\Models\Manuscript;
 use App\Models\User;
 use App\Models\Video;
+use App\Services\Studio\StudioLockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -53,12 +53,14 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
 
         // 2. Save modifications
         $newContent = '<p>المحتوى الصوتي المحدث بعد الحفظ والتعديل</p>';
+        $lock = (new StudioLockService)->acquire($segment->id, $this->user->id);
         $saveRes = $this->postJson("/studio/audio/{$audio->slug}/{$segment->id}/save", [
             'child_id' => $segment->id,
             'title' => 'المقطع الصوتي الأول (منقح)',
             'content' => $newContent,
             'html_content' => $newContent,
             'plain_text' => strip_tags($newContent),
+            'lock_token' => $lock['lock_token'],
         ]);
         $saveRes->assertStatus(200)->assertJson(['message' => 'تم الحفظ بنجاح']);
 
@@ -92,12 +94,14 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
 
         // Save modifications
         $updatedHtml = '<p>تفريغ المشهد المرئي الأول بعد التنقيح الكامل</p>';
+        $lock = (new StudioLockService)->acquire($segment->id, $this->user->id);
         $saveRes = $this->postJson("/studio/video/{$video->slug}/{$segment->id}/save", [
             'child_id' => $segment->id,
             'title' => 'المشهد الأول - معدل',
             'content' => $updatedHtml,
             'html_content' => $updatedHtml,
             'plain_text' => strip_tags($updatedHtml),
+            'lock_token' => $lock['lock_token'],
         ]);
         $saveRes->assertStatus(200);
 
@@ -129,12 +133,14 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
 
         // Save modifications
         $newBookText = '<p>نص باب الإجماع بعد التحقيق العلمي</p>';
+        $lock = (new StudioLockService)->acquire($chapter->id, $this->user->id);
         $saveRes = $this->postJson("/studio/book/{$book->slug}/{$chapter->id}/save", [
             'child_id' => $chapter->id,
             'title' => 'باب الإجماع وأدلته',
             'content' => $newBookText,
             'html_content' => $newBookText,
             'plain_text' => strip_tags($newBookText),
+            'lock_token' => $lock['lock_token'],
         ]);
         $saveRes->assertStatus(200);
 
@@ -167,12 +173,14 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
         ]);
 
         $newText = '<p>نص اللوحة الأولى بعد قراءة خط النسخ بدقة</p>';
+        $lock = (new StudioLockService)->acquire($folio->id, $this->user->id);
         $saveRes = $this->postJson("/studio/manuscript/{$manuscript->slug}/{$folio->id}/save", [
             'child_id' => $folio->id,
             'title' => 'اللوحة 1-أ (محققة)',
             'content' => $newText,
             'html_content' => $newText,
             'plain_text' => strip_tags($newText),
+            'lock_token' => $lock['lock_token'],
         ]);
         $saveRes->assertStatus(200);
 
@@ -214,10 +222,10 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
 
         // Save aggregated content
         $aggregatedHtml =
-            "<h4 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$seg1->id}\">مقطع 1</h4>\n" .
-            "<p>نص مقطع 1 بعد الحفظ الذكي</p>\n" .
-            "<h4 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$seg2->id}\">مقطع 2</h4>\n" .
-            "<p>نص مقطع 2 بعد الحفظ الذكي</p>";
+            "<h4 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$seg1->id}\">مقطع 1</h4>\n".
+            "<p>نص مقطع 1 بعد الحفظ الذكي</p>\n".
+            "<h4 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$seg2->id}\">مقطع 2</h4>\n".
+            '<p>نص مقطع 2 بعد الحفظ الذكي</p>';
 
         $saveRes = $this->postJson("/studio/audio/{$audio->slug}/full/save", [
             'child_id' => 'full',
@@ -268,10 +276,10 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
         ]);
 
         $aggregatedHtml =
-            "<h4 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$seg1->id}\">مشهد 1</h4>\n" .
-            "<p>نص مشهد 1 المحدث</p>\n" .
-            "<h4 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$seg2->id}\">مشهد 2</h4>\n" .
-            "<p>نص مشهد 2 المحدث</p>";
+            "<h4 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$seg1->id}\">مشهد 1</h4>\n".
+            "<p>نص مشهد 1 المحدث</p>\n".
+            "<h4 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$seg2->id}\">مشهد 2</h4>\n".
+            '<p>نص مشهد 2 المحدث</p>';
 
         $saveRes = $this->postJson("/studio/video/{$video->slug}/full/save", [
             'child_id' => 'full',
@@ -314,10 +322,10 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
         ]);
 
         $aggregatedHtml =
-            "<h2 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$chap1->id}\">كتاب البيوع</h2>\n" .
-            "<p>مسائل البيوع المنقحة</p>\n" .
-            "<h2 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$chap2->id}\">كتاب الإجارة</h2>\n" .
-            "<p>مسائل الإجارة المنقحة</p>";
+            "<h2 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$chap1->id}\">كتاب البيوع</h2>\n".
+            "<p>مسائل البيوع المنقحة</p>\n".
+            "<h2 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$chap2->id}\">كتاب الإجارة</h2>\n".
+            '<p>مسائل الإجارة المنقحة</p>';
 
         $saveRes = $this->postJson("/studio/book/{$book->slug}/full/save", [
             'child_id' => 'full',
@@ -408,19 +416,23 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
         ]);
 
         // Save Segment A
+        $lockA = (new StudioLockService)->acquire($segA->id, $this->user->id);
         $this->postJson("/studio/audio/{$audio->slug}/{$segA->id}/save", [
             'child_id' => $segA->id,
             'title' => 'المقطع أ المطور',
             'content' => '<p>النص أ المطور والفريد</p>',
             'html_content' => '<p>النص أ المطور والفريد</p>',
+            'lock_token' => $lockA['lock_token'],
         ])->assertStatus(200);
 
         // Save Segment B
+        $lockB = (new StudioLockService)->acquire($segB->id, $this->user->id);
         $this->postJson("/studio/audio/{$audio->slug}/{$segB->id}/save", [
             'child_id' => $segB->id,
             'title' => 'المقطع ب المطور',
             'content' => '<p>النص ب المطور والفريد</p>',
             'html_content' => '<p>النص ب المطور والفريد</p>',
+            'lock_token' => $lockB['lock_token'],
         ])->assertStatus(200);
 
         // Reload Segment A -> check no content from Segment B
@@ -460,9 +472,10 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
             'content' => [
                 ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'فقرة أولى']]],
                 ['type' => 'blockquote', 'content' => [['type' => 'text', 'text' => 'اقتباس علمي']]],
-            ]
+            ],
         ];
 
+        $lock = (new StudioLockService)->acquire($seg->id, $this->user->id);
         $saveRes = $this->postJson("/studio/video/{$video->slug}/{$seg->id}/save", [
             'child_id' => $seg->id,
             'title' => 'مقطع بنية غنية',
@@ -470,6 +483,7 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
             'html_content' => $richHtml,
             'json_content' => $jsonBlocks,
             'plain_text' => 'فقرة أولى اقتباس علمي',
+            'lock_token' => $lock['lock_token'],
         ]);
         $saveRes->assertStatus(200);
 
@@ -510,10 +524,10 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
         ]);
 
         $aggregatedHtml =
-            "<h2 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$f1->id}\">ورقة 1</h2>\n" .
-            "<p>نص ورقة 1 المنقحة</p>\n" .
-            "<h2 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$f2->id}\">ورقة 2</h2>\n" .
-            "<p>نص ورقة 2 المنقحة</p>";
+            "<h2 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$f1->id}\">ورقة 1</h2>\n".
+            "<p>نص ورقة 1 المنقحة</p>\n".
+            "<h2 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$f2->id}\">ورقة 2</h2>\n".
+            '<p>نص ورقة 2 المنقحة</p>';
 
         $saveRes = $this->postJson("/studio/manuscript/{$manuscript->slug}/full/save", [
             'child_id' => 'full',
@@ -559,11 +573,13 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
 
         // 2. User edits and saves new content
         $editedHtml = '<p>النص المعدل الحاضر الذي نريد التراجع عنه</p>';
+        $lock = (new StudioLockService)->acquire($node->id, $this->user->id);
         $this->postJson("/studio/book/{$book->slug}/{$node->id}/save", [
             'child_id' => $node->id,
             'title' => 'الفصل المؤرخ',
             'content' => $editedHtml,
             'html_content' => $editedHtml,
+            'lock_token' => $lock['lock_token'],
         ])->assertStatus(200);
 
         // Verify edited content was saved
@@ -571,7 +587,11 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
         $this->assertEquals($editedHtml, $node->content_html);
 
         // 3. Restore version index 0
-        $restoreRes = $this->postJson("/studio/book/{$book->slug}/{$node->id}/restore/0");
+        $restoreLock = (new StudioLockService)->acquire($node->id, $this->user->id);
+        $restoreRes = $this->postJson(
+            "/studio/book/{$book->slug}/{$node->id}/restore/0",
+            ['lock_token' => $restoreLock['lock_token']]
+        );
         $restoreRes->assertStatus(200)
             ->assertJson(['message' => 'تم استرجاع النسخة بنجاح']);
 

@@ -1,19 +1,24 @@
-import { ref, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useEditorStore } from '@/Technologies/Store/EditorStore'
 
-export function useEditorSave() {
+export function useEditorSave({ autoStart = false } = {}) {
     const store = useEditorStore()
     const autoSaveInterval = ref(null)
 
-    const save = async () => {
-        return await store.save()
+    const save = async (options = {}) => {
+        return await store.save(options)
     }
 
     const startAutoSave = () => {
         if (autoSaveInterval.value) clearInterval(autoSaveInterval.value)
         autoSaveInterval.value = setInterval(() => {
-            if (store.hasUnsavedChanges) {
-                save()
+            if (
+                store.hasUnsavedChanges
+                && !store.isSaving
+                && store.currentContentNode
+                && store.currentEntity
+            ) {
+                save({ mode: 'autosave', silent: true })
             }
         }, 30000)
     }
@@ -23,6 +28,12 @@ export function useEditorSave() {
             clearInterval(autoSaveInterval.value)
             autoSaveInterval.value = null
         }
+    }
+
+    if (autoStart) {
+        onMounted(() => {
+            startAutoSave()
+        })
     }
 
     onUnmounted(() => {

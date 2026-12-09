@@ -30,7 +30,7 @@ class GlobalSearchController extends Controller
             'manuscripts' => Manuscript::where('title', 'like', "%{$term}%")->limit(5)->get(),
             'audios' => Audio::where('title', 'like', "%{$term}%")->limit(5)->get(),
             'videos' => Video::where('title', 'like', "%{$term}%")->limit(5)->get(),
-            'authors' => Author::where('name', 'like', "%{$term}%")->limit(5)->get(),
+            'authors' => Author::where('full_name', 'like', "%{$term}%")->limit(5)->get(),
             'series' => Series::where('title', 'like', "%{$term}%")->limit(5)->get(),
         ];
 

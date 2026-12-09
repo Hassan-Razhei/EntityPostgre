@@ -28,6 +28,15 @@ class Tag extends Model
         return 'taggables';
     }
 
+    protected static function booted(): void
+    {
+        static::creating(function (Tag $tag) {
+            if (empty($tag->type)) {
+                $tag->type = 'general';
+            }
+        });
+    }
+
     protected $fillable = ['name', 'slug', 'type'];
 
     protected static function boot()

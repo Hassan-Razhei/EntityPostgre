@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>بداية التعارض</title><style>
+:root{color-scheme:light dark;--bg:#f7f8fa;--panel:#fff;--ink:#1b2430;--muted:#667085;--line:#dde3ea;--accent:#0f766e;--accent2:#0b4f6c;--code:#f2f4f7;--quote:#eef7f6;--shadow:0 1px 2px rgba(16,24,40,.05),0 10px 30px rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--panel:#111a2b;--ink:#e6edf7;--muted:#9aa8bd;--line:#223149;--accent:#2dd4bf;--accent2:#7dd3fc;--code:#0d1626;--quote:#0f2430;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif;line-height:1.8;font-size:15px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px;width:min(1440px,calc(100% - 36px));margin:0 auto}
+aside{position:sticky;top:0;height:100vh;overflow:auto;padding:20px 0;border-inline-start:1px solid var(--line)}
+.brand{font-weight:800;color:var(--accent2);margin:0 0 4px} .meta{color:var(--muted);font-size:.78rem;margin:0 0 12px}
+.doc-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.doc-nav a{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 8px;font-size:.75rem;color:var(--muted)}
+.toc{list-style:none;padding:0;margin:0}.toc a{display:block;padding:4px 7px;border-radius:8px;color:var(--muted);font-size:.82rem}.toc a:hover{background:var(--panel);color:var(--ink);text-decoration:none}.toc-l1 a{font-weight:800;color:var(--ink)}.toc-l2 a{padding-inline-start:16px}.toc-l3 a{padding-inline-start:30px;font-size:.78rem}
+main{min-width:0;padding:24px 0 60px}
+.doc-head{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px 26px;margin:0 0 20px;box-shadow:var(--shadow)}
+.doc-head h1{margin:0 0 5px;font-size:clamp(1.35rem,2.5vw,2rem);line-height:1.35}.subtitle{color:var(--muted);margin:0 0 8px}.source-line{color:var(--muted);font-size:.78rem;margin:8px 0 0;word-break:break-all}
+h1,h2,h3,h4{line-height:1.4}h2{margin:2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--line);font-size:1.3rem;color:var(--accent2)}h3{margin:1.6em 0 .5em;font-size:1.08rem;color:var(--accent)}h4{margin:1.3em 0 .4em}
+p{margin:.65em 0}blockquote{margin:1em 0;padding:11px 15px;background:var(--quote);border-inline-start:4px solid var(--accent);border-radius:10px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:.86em}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:13px;overflow:auto;line-height:1.55}pre code{background:none;border:0;padding:0}
+.table-wrap{overflow:auto;margin:1em 0;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:.82rem}
+table.wide{min-width:900px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th:first-child,td:first-child{white-space:nowrap}
+th:nth-child(2),td:nth-child(2){white-space:nowrap}th{background:var(--quote);font-weight:800;color:var(--accent2)}tr:last-child td{border-bottom:0}
+ul,ol{margin:.5em 0;padding-inline-start:1.5em}li{margin:.2em 0;overflow-wrap:anywhere}hr{border:0;border-top:1px solid var(--line);margin:1.6em 0}
+.search{width:100%;padding:9px 12px;margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+footer{border-top:1px solid var(--line);margin-top:30px;padding-top:14px;color:var(--muted);font-size:.8rem}
+@media(max-width:900px){.layout{display:block;width:min(100% - 22px,900px)}aside{position:static;height:auto;border-inline-start:0;border-bottom:1px solid var(--line);padding:14px 0}main{padding-top:12px}}
+@media print{aside,.doc-nav,.search{display:none!important}.layout{display:block;width:100%}body{background:#fff;color:#000;font-size:10.5pt}.doc-head{box-shadow:none}a{color:#000;text-decoration:none}pre,table,blockquote{break-inside:avoid}}
+</style></head>
+<body id="top"><div class="layout"><aside><p class="brand">تاريخية الملفات الثلاثة</p><p class="meta">مبنية من سجل المحادثة فقط</p><nav class="doc-nav"><a href="index.html">الرئيسية</a><a href="00-الملخص-التنفيذي.html">الملخص</a><a href="01-الجدول-الزمني-الكامل.html">الجدول الزمني</a><a href="02-سجل-النسخ-والتغييرات.html">النسخ والتغييرات</a><a href="03-فروق-المحتوى.html">الفروق</a><a href="04-بداية-التعارض.html">بداية التعارض</a><a href="05-خريطة-الملفات-الثلاثة.html">خريطة الملفات</a></nav><p class="meta">فهرس الصفحة</p><ul class="toc"><li class="toc-l2"><a href="#h-1">1. تعريف «التعارض» في هذا التقرير</a></li><li class="toc-l2"><a href="#h-2">2. جدول أول ظهور</a></li><li class="toc-l2"><a href="#h-3">2.1 البداية بحسب الملف</a></li><li class="toc-l2"><a href="#h-4">3. طبقات الظهور</a></li><li class="toc-l2"><a href="#h-5">4. التوقيع الأول</a></li><li class="toc-l2"><a href="#h-6">5. التوقيع الثاني</a></li><li class="toc-l2"><a href="#h-7">6. الوثيقة الرسمية قبل الدمج</a></li><li class="toc-l2"><a href="#h-8">7. متى يبدأ الرصد؟</a></li></ul></aside>
+<main><header class="doc-head"><h1>بداية التعارض</h1><p class="subtitle">متى دخل TypeScript والعقدان؟</p><p class="source-line">المصدر: /home/z/Desktop/conversation_d1565ff2-8dd6-4a82-a311-711ae8298c45_full.jsonl · عدد السجلات ذات الصلة: 507</p></header>
+<input class="search" id="q" type="search" placeholder="ابحث في الجداول…">
+<h2 id="h-1">1. تعريف «التعارض» في هذا التقرير</h2><p>التعارض هنا هو <strong>تعايش توقيعين مختلفين</strong> لنفس العقد:</p><ol><li><code>UnifiedNodeContract</code> — 12 حقلاً، <code>snake_case</code>، ويسمح بعدم القيم في <code>parent_id</code> و<code>path</code> و<code>title</code>.</li><li><code>INodeContract</code> — 10 حقول، <code>camelCase</code>، ويجعل <code>title</code> و<code>treePath</code> غير قابلين للعدم، ويستخدم <code>NodeContentPayload</code> غير المعرّف.</li></ol><h2 id="h-2">2. جدول أول ظهور</h2><div class="table-wrap"><table><thead><tr><th>العلامة</th><th>أول step</th><th>التاريخ</th><th>الملف</th><th>السياق</th></tr></thead><tbody><tr><td><code>UnifiedNodeContract</code></td><td>2928</td><td>2026-10-18T20:08:12Z</td><td>مسودة العمل</td><td>## 🗄️ 6. الصياغة التنفيذية المقترحة: جداول السجلات المعيارية والعقد الموحد (ضمن الجزء الثالث)</td></tr><tr><td><code>UnifiedNodeContractPhrase</code></td><td>2805</td><td>2026-10-18T17:55:42Z</td><td>—</td><td>نعم، فهمتُ تماماً وبكل دقة ما ترمي إليه! وهذا الاستدراك منك **يُسقط اعتراضي السابق بشأن "انكسار الواجهة والاستوديو" من…</td></tr><tr><td><code>INodeContract</code></td><td>3151</td><td>2026-10-18T22:51:52Z</td><td>—</td><td><strong>نعم، بكل تأكيد وتوفيق.</strong> نحن الآن على أعتاب مسك الختام المعماري للمخطط الدستوري الشامل: **الجزء الخامس (سجل القرارات…</td></tr><tr><td><code>TypeScript</code></td><td>2928</td><td>2026-10-18T20:08:12Z</td><td>مسودة العمل</td><td>## 🗄️ 6. الصياغة التنفيذية المقترحة: جداول السجلات المعيارية والعقد الموحد (ضمن الجزء الثالث)</td></tr><tr><td><code>NodeContentPayload</code></td><td>3157</td><td>2026-10-18T22:56:55Z</td><td>مسودة العمل</td><td># 🏛️ 10. الصياغة التنفيذية المقترحة: سجل القرارات المعمارية السيادية (الجزء الخامس - الأسطر 1491 – 1562)</td></tr><tr><td><code>interface UnifiedNodeContract</code></td><td>2928</td><td>2026-10-18T20:08:12Z</td><td>مسودة العمل</td><td>## 🗄️ 6. الصياغة التنفيذية المقترحة: جداول السجلات المعيارية والعقد الموحد (ضمن الجزء الثالث)</td></tr><tr><td><code>interface INodeContract</code></td><td>3157</td><td>2026-10-18T22:56:55Z</td><td>مسودة العمل</td><td># 🏛️ 10. الصياغة التنفيذية المقترحة: سجل القرارات المعمارية السيادية (الجزء الخامس - الأسطر 1491 – 1562)</td></tr><tr><td><code>TwoTierArchitecture</code></td><td>2810</td><td>2026-10-18T18:09:46Z</td><td>—</td><td>أولاً: أؤكد التزامي التام والصارم بكافة القواعد المثبتة في [rules.md](file:///home/a/PhpstormProjects/EntityPostgre/.ag…</td></tr></tbody></table></div><h2 id="h-3">2.1 البداية بحسب الملف</h2><div class="table-wrap"><table><thead><tr><th>الملف</th><th>أول <code>UnifiedNodeContract</code></th><th>أول <code>INodeContract</code></th><th>التعايش</th><th>تعريفات كاملة</th></tr></thead><tbody><tr><td>الدستور الأصلي</td><td>—</td><td>—</td><td>—</td><td>لا</td></tr><tr><td>وثيقة الاستدراك</td><td>عبارة: 2909</td><td>3462</td><td>3462</td><td>لا (إشارات فقط)</td></tr><tr><td>مسودة العمل</td><td>2928</td><td>3157</td><td>3157</td><td>نعم</td></tr></tbody></table></div><h2 id="h-4">3. طبقات الظهور</h2><div class="table-wrap"><table><thead><tr><th>الطبقة</th><th>الحدث</th><th>الدلالة</th></tr></thead><tbody><tr><td><strong>أول TypeScript</strong></td><td>step 2928</td><td>يدخل إلى <strong>المسودة</strong>، لا إلى الدستور.</td></tr><tr><td><strong>أول <code>UnifiedNodeContract</code></strong></td><td>step 2928</td><td>التوقيع الأول.</td></tr><tr><td><strong>أول ذكر <code>INodeContract</code></strong></td><td>step 3151</td><td>اقتراح موديل في سياق ADR-015.</td></tr><tr><td><strong>أول تعريف <code>INodeContract</code></strong></td><td>step 3157</td><td>التوقيع الثاني؛ هنا يبدأ التعارض الفعلي في المسودة.</td></tr><tr><td><strong>أول <code>NodeContentPayload</code></strong></td><td>step 3157</td><td>نوع مذكور وغير معرّف.</td></tr><tr><td><strong>أول ذكر من المستخدم لـTypeScript</strong></td><td>step 3525</td><td>داخل خطة الدمج، لا كطلب أصلي.</td></tr><tr><td><strong>الدمج</strong></td><td>step 3527</td><td>نقل محتوى المسودة إلى الوثيقة الرسمية.</td></tr></tbody></table></div><h2 id="h-5">4. التوقيع الأول</h2><pre><code>interface UnifiedNodeContract {
+  id: string;                     // المعرف الفريد (UUID أو معرف الآية الموحد)
+  origin_table: 'content_nodes' | 'matn_nodes' | 'quran_ayahs';
+  entity_type: string;            // 'book', 'manuscript', 'audio', 'video', 'quran'
+  entity_id: string;              // معرف الأصل
+  node_type: string;              // 'fasl', 'folio', 'page', 'matn_sentence', 'matn_bayt', 'quranic_verse'
+  parent_id: string | null;
+  path: string | null;            // مسار LTREE
+  title: string | null;
+  content_json: object;           // وثيقة Tiptap AST المتجانسة
+  plain_text: string;
+  metadata: Record&lt;string, any&gt;;
+  order_index: number;
+}</code></pre><h2 id="h-6">5. التوقيع الثاني</h2><pre><code>interface INodeContract {
+  id: string | number;
+  urn: string;                 // e.g., "urn:entity:quran:ayah:2:255" or "urn:entity:matn:alfiyyah:node:1"
+  entityType: string;          // "quran" | "matn" | "book" | "manuscript" | "audio" | "video"
+  entityId: string | number;
+  nodeType: string;            // "ayah" | "verse" | "prose" | "chapter"
+  title: string;
+  bodyContent: NodeContentPayload;
+  treePath: string;            // ltree path e.g., "quran.2.255"
+  orderIndex: number;
+  semanticMetadata: Record&lt;string, any&gt;;
+}</code></pre><h2 id="h-7">6. الوثيقة الرسمية قبل الدمج</h2><p>النسخة الكاملة (95 سطراً، step 3464) تذكر الاسمين لكنها لا تعرّف أياً منهما:</p><pre><code>| # | الخلل | بيان الخلل | التصحيح | الخطوة العملية |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | **الأسطر (1493 – 1496):**&lt;br&gt;[ADR-001: اعتماد الجدول الموحد السيادي `content_nodes`]. | إطلاق عبارة التوحيد لتوهم حشر كامل المحتوى قسراً في جدول `content_nodes` دون أي استثناء، مما يوقع القرار في تناقض دستوري صريح مع عزل المصحف الشريف والمتون التأسيسية في سجلات معيارية حاكمة. | تحصين ADR-001 بالنص الصريح على استثناء السجلات المعيارية الحاكمة (`quran_ayahs` و `matn_nodes`)، وإلزام جميع الكيانات (التشغيلية والمعيارية) بالامتثال لـ **العقد البرمجي الموحد (`INodeContract`)**. | تعديل نص القرار والسبب في ADR-001 لإدراج استثناء السجلات المعيارية وإلزام العقد الموحد. |
+| 2 | **الأسطر (1501 – 1508):**&lt;br&gt;[ADR-003 و ADR-004: شبكة المعرفة ونمط الإسقاط البياني]. | قصر وصف أطراف العلاقات في ADR-003 و ADR-004 على دمج `node_links` بـ `entity_relations` دون بيان كيفية ربط السجلات المعيارية الحاكمة أو تقييد خطاف الحفظ لحماية الجدول من تضخم شروح المتون. | 1. توسيع نطاق ADR-003 ليشمل استهداف السجلات المعيارية الحاكمة عبر المعرّف الكوني URN.&lt;br&gt;2. تقييد ADR-004 بـ **الفرز الدلالي للحواف**، بحيث تُستثنى شروح المتون وتُخزن موضعياً في مستودع الشروح، وتُقصر الروابط على الحواف الكبرى. | تحديث نصي القرارين ADR-003 و ADR-004 لتأصيل التكامل مع السجلات المعيارية والفرز الدلالي. |
+| 3 | **السطر 1544:**&lt;br&gt;[ADR-013: أقفال الاستوديو ذاتية الشفاء]. | قصر صياغة الأقفال اللحظية في ADR-013 على عُقد `content_nodes`، وإغفال شمولها لعُقد المتون التأسيسية (`matn_nodes`) التي تخضع لتحقيق وتعديل متزامن من فرق التحقيق. | تعميم حماية الأقفال التحريرية اللحظية وعزلها عن MVCC ليشمل عُقد `content_nodes` وعُقد `matn_nodes` بنفس آليات الشفاء الذاتي وتجزئة 64-بت. | تعديل نص قرار ADR-013 لينص صراحة على حماية عُقد المتون بجانب عقد المحتوى التشغيلي. |
+| 4 | **بعد السطر 1556:**&lt;br&gt;[خلو السجل من قرار يؤصل للسجلات المعيارية والعقد الموحد]. | فراغ تشريعي في الجزء الخامس لغياب قرار معماري سيادي يؤصل لـ "معمارية السجلات المعيارية الحاكمة وميثاق العقد البرمجي الموحد". | سن قرار معماري سيادي جديد برقم **`ADR-015: اعتماد معمارية السجلات المعيارية الحاكمة وميثاق العقد البرمجي الموحد (The Canonical Registries &amp; Unified Node Contract Architecture)`**. | إضافة صياغة ADR-015 متضمنة ميثاق العقد البرمجي الموحد والعنونة الكونية URN. |
+| 5 | **بعد السطر 1556:**&lt;br&gt;[خلو السجل من قرار يحكم حواف شروح المتون ويمنع تضخم شبكة المعرفة]. | فراغ تشريعي في الجزء الخامس لغياب قرار معماري سيادي يمنع تفريغ مئات الآلاف من الشروح والتعليقات الميكروية في جدول `knowledge_links`. | سن قرار معماري سيادي جديد برقم **`ADR-016: حظر تفريغ شروح المتون في شبكة المعرفة والفرز الدلالي للحواف (Semantic Edge Routing &amp; Micro-Commentary Bloat Prevention)`**. | إضافة صياغة ADR-016 لحظر تفريغ الشروح الميكروية وإلزام تخزينها في مستودع `commentaries JSONB`. |</code></pre><p><strong>النتيجة:</strong> التعارض في الحقول لم يكن في الوثيقة الرسمية قبل الدمج؛ كان في المسودة. الدمج كان سينقل المسودة كاملة (صفر خسارة)، وبالتالي ينقل التعارض معها.</p><h2 id="h-8">7. متى يبدأ الرصد؟</h2><ul><li><strong>رصد التوقيع الأول:</strong> step 2928.</li><li><strong>رصد التعارض الفعلي:</strong> step 3157.</li><li><strong>رصد التعارض في الوثيقة الرسمية:</strong> بعد step 3527 (الدمج).</li><li><strong>رصد أول ذكر من المستخدم:</strong> step 3525.</li></ul><blockquote><p>يمكنك لاحقاً البحث في <code>data/events.csv</code> عن <code>UnifiedNodeContract</code> و<code>INodeContract</code> و<code>TypeScript</code> و<code>NodeContentPayload</code> لرؤية كل لحظة.</p></blockquote>
+<footer><p>هذه الحزمة مبنية من السجل فقط. اللقطات الجزئية موسومة، والفروق محفوظة في <code>diffs/</code>.</p><p><a href="#top">أعلى الصفحة</a></p></footer>
+</main></div><script>
+(function(){
+  var q=document.getElementById('q');
+  if(!q) return;
+  q.addEventListener('input',function(){
+    var term=q.value.trim().toLowerCase();
+    document.querySelectorAll('table tbody tr').forEach(function(tr){
+      tr.style.display = !term || tr.innerText.toLowerCase().includes(term) ? '' : 'none';
+    });
+  });
+})();
+</script></body></html>

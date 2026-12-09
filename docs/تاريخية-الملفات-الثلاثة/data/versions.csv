@@ -1,0 +1,148 @@
+id,file,step,created_at,total_lines,total_bytes,showing_from,showing_to,complete,snapshot_path,markers
+v-1636,blueprint,1636,2026-10-14T14:25:19Z,1,0,1,1,True,snapshots/blueprint-step1636-lines1-1.md,
+v-1642,blueprint,1642,2026-10-14T14:29:28Z,5,368,1,5,True,snapshots/blueprint-step1642-lines1-5.md,
+v-1650,blueprint,1650,2026-10-14T14:41:20Z,5,368,1,5,True,snapshots/blueprint-step1650-lines1-5.md,
+v-1654,blueprint,1654,2026-10-14T14:41:44Z,16,1628,1,16,True,snapshots/blueprint-step1654-lines1-16.md,
+v-1660,blueprint,1660,2026-10-14T15:01:12Z,16,1628,1,16,True,snapshots/blueprint-step1660-lines1-16.md,
+v-1669,blueprint,1669,2026-10-14T15:32:51Z,30,3280,1,30,True,snapshots/blueprint-step1669-lines1-30.md,
+v-1742,blueprint,1742,2026-10-14T16:57:21Z,43,4548,25,43,False,snapshots/blueprint-step1742-lines25-43.md,
+v-1765,blueprint,1765,2026-10-14T18:31:37Z,87,9762,8,25,False,snapshots/blueprint-step1765-lines8-25.md,
+v-1767,blueprint,1767,2026-10-14T18:31:42Z,87,9762,75,87,False,snapshots/blueprint-step1767-lines75-87.md,
+v-2432,blueprint,2432,2026-10-16T17:29:26Z,111,14678,1,100,False,snapshots/blueprint-step2432-lines1-100.md,
+v-2434,blueprint,2434,2026-10-16T17:29:30Z,111,14678,100,111,False,snapshots/blueprint-step2434-lines100-111.md,
+v-2467,blueprint,2467,2026-10-16T19:42:28Z,1562,98928,1065,1150,False,snapshots/blueprint-step2467-lines1065-1150.md,
+v-2556,corrections,2556,2026-10-17T13:41:27Z,6,296,1,6,True,snapshots/corrections-step2556-lines1-6.md,
+v-2563,corrections,2563,2026-10-17T13:42:45Z,23,1811,1,23,True,snapshots/corrections-step2563-lines1-23.md,
+v-2570,corrections,2570,2026-10-17T13:49:20Z,24,2288,1,24,True,snapshots/corrections-step2570-lines1-24.md,
+v-2576,corrections,2576,2026-10-17T13:56:42Z,24,2300,1,24,True,snapshots/corrections-step2576-lines1-24.md,
+v-2688,blueprint,2688,2026-10-17T18:49:27Z,1562,98928,15,75,False,snapshots/blueprint-step2688-lines15-75.md,
+v-2690,blueprint,2690,2026-10-17T18:49:32Z,1562,98928,1065,1135,False,snapshots/blueprint-step2690-lines1065-1135.md,
+v-2694,corrections,2694,2026-10-17T18:51:57Z,24,2300,18,24,False,snapshots/corrections-step2694-lines18-24.md,
+v-2698,corrections,2698,2026-10-17T18:52:17Z,33,3891,20,33,False,snapshots/corrections-step2698-lines20-33.md,
+v-2719,blueprint,2719,2026-10-17T19:10:43Z,1562,98928,1070,1127,False,snapshots/blueprint-step2719-lines1070-1127.md,
+v-2737,draft,2737,2026-10-17T20:13:52Z,128,16753,15,60,False,snapshots/draft-step2737-lines15-60.md,
+v-2782,blueprint,2782,2026-10-18T14:36:24Z,1562,98928,910,960,False,snapshots/blueprint-step2782-lines910-960.md,
+v-2814,draft,2814,2026-10-18T18:24:03Z,128,16753,18,128,False,snapshots/draft-step2814-lines18-128.md,
+v-2818,draft,2818,2026-10-18T18:28:29Z,128,16839,25,45,False,snapshots/draft-step2818-lines25-45.md,
+v-2820,draft,2820,2026-10-18T18:28:38Z,128,16839,115,128,False,snapshots/draft-step2820-lines115-128.md,
+v-2829,draft,2829,2026-10-18T18:29:44Z,133,18295,1,133,True,snapshots/draft-step2829-lines1-133.md,UnifiedNodeContractPhrase
+v-2853,blueprint,2853,2026-10-18T18:33:57Z,1562,98928,1071,1130,False,snapshots/blueprint-step2853-lines1071-1130.md,
+v-2860,draft,2860,2026-10-18T18:48:11Z,133,18295,115,133,False,snapshots/draft-step2860-lines115-133.md,
+v-2869,draft,2869,2026-10-18T18:57:18Z,142,20081,120,127,False,snapshots/draft-step2869-lines120-127.md,
+v-2873,draft,2873,2026-10-18T18:57:34Z,142,20258,130,142,False,snapshots/draft-step2873-lines130-142.md,
+v-2877,corrections,2877,2026-10-18T18:58:54Z,33,3891,1,33,True,snapshots/corrections-step2877-lines1-33.md,
+v-2882,corrections,2882,2026-10-18T19:07:11Z,33,3891,20,33,False,snapshots/corrections-step2882-lines20-33.md,
+v-2886,blueprint,2886,2026-10-18T19:11:06Z,1562,98928,22,66,False,snapshots/blueprint-step2886-lines22-66.md,
+v-2898,draft,2898,2026-10-18T19:47:07Z,154,25554,140,154,False,snapshots/draft-step2898-lines140-154.md,
+v-2902,corrections,2902,2026-10-18T19:51:02Z,43,9179,23,43,False,snapshots/corrections-step2902-lines23-43.md,
+v-2907,corrections,2907,2026-10-18T19:59:40Z,43,9179,25,37,False,snapshots/corrections-step2907-lines25-37.md,
+v-2911,corrections,2911,2026-10-18T20:01:22Z,54,13712,1,54,True,snapshots/corrections-step2911-lines1-54.md,UnifiedNodeContractPhrase · TwoTierArchitecture
+v-2917,blueprint,2917,2026-10-18T20:04:12Z,1562,98928,296,360,False,snapshots/blueprint-step2917-lines296-360.md,
+v-2922,blueprint,2922,2026-10-18T20:07:01Z,1562,98928,902,950,False,snapshots/blueprint-step2922-lines902-950.md,
+v-2924,blueprint,2924,2026-10-18T20:07:10Z,1562,98928,68,115,False,snapshots/blueprint-step2924-lines68-115.md,
+v-2926,draft,2926,2026-10-18T20:07:23Z,242,38944,235,242,False,snapshots/draft-step2926-lines235-242.md,UnifiedNodeContractPhrase · TwoTierArchitecture
+v-2933,corrections,2933,2026-10-18T20:19:11Z,54,13712,40,54,False,snapshots/corrections-step2933-lines40-54.md,
+v-2937,corrections,2937,2026-10-18T20:21:45Z,69,19968,50,69,False,snapshots/corrections-step2937-lines50-69.md,UnifiedNodeContractPhrase
+v-2943,blueprint,2943,2026-10-18T20:25:05Z,1562,98928,1128,1175,False,snapshots/blueprint-step2943-lines1128-1175.md,
+v-2945,blueprint,2945,2026-10-18T20:27:26Z,1562,98928,1223,1260,False,snapshots/blueprint-step2945-lines1223-1260.md,
+v-2947,blueprint,2947,2026-10-18T20:28:15Z,1562,98928,1491,1562,False,snapshots/blueprint-step2947-lines1491-1562.md,
+v-2952,blueprint,2952,2026-10-18T20:34:35Z,1562,98928,1155,1210,False,snapshots/blueprint-step2952-lines1155-1210.md,
+v-2954,blueprint,2954,2026-10-18T20:34:44Z,1562,98928,1260,1330,False,snapshots/blueprint-step2954-lines1260-1330.md,
+v-2956,blueprint,2956,2026-10-18T20:35:17Z,1562,98928,1360,1420,False,snapshots/blueprint-step2956-lines1360-1420.md,
+v-2958,blueprint,2958,2026-10-18T20:35:23Z,1562,98928,1421,1490,False,snapshots/blueprint-step2958-lines1421-1490.md,
+v-2962,draft,2962,2026-10-18T20:38:47Z,370,51936,355,370,False,snapshots/draft-step2962-lines355-370.md,UnifiedNodeContractPhrase
+v-2969,draft,2969,2026-10-18T20:58:42Z,381,56158,365,381,False,snapshots/draft-step2969-lines365-381.md,
+v-2973,draft,2973,2026-10-18T20:59:39Z,435,63763,370,435,False,snapshots/draft-step2973-lines370-435.md,UnifiedNodeContractPhrase
+v-2978,draft,2978,2026-10-18T21:00:06Z,435,63763,350,435,False,snapshots/draft-step2978-lines350-435.md,UnifiedNodeContractPhrase
+v-2997,blueprint,2997,2026-10-18T21:07:32Z,1562,98928,1127,1250,False,snapshots/blueprint-step2997-lines1127-1250.md,
+v-2999,blueprint,2999,2026-10-18T21:07:53Z,1562,98928,1250,1490,False,snapshots/blueprint-step2999-lines1250-1490.md,
+v-3001,draft,3001,2026-10-18T21:08:32Z,435,63763,25,95,False,snapshots/draft-step3001-lines25-95.md,UnifiedNodeContractPhrase
+v-3005,draft,3005,2026-10-18T21:09:40Z,435,63763,370,435,False,snapshots/draft-step3005-lines370-435.md,UnifiedNodeContractPhrase
+v-3007,draft,3007,2026-10-18T21:10:47Z,435,63763,370,430,False,snapshots/draft-step3007-lines370-430.md,UnifiedNodeContractPhrase
+v-3065,draft,3065,2026-10-18T22:25:39Z,1003,91311,365,410,False,snapshots/draft-step3065-lines365-410.md,
+v-3067,draft,3067,2026-10-18T22:25:44Z,1003,91311,980,1003,False,snapshots/draft-step3067-lines980-1003.md,
+v-3078,corrections,3078,2026-10-18T22:32:39Z,69,19968,1,69,True,snapshots/corrections-step3078-lines1-69.md,UnifiedNodeContractPhrase · TwoTierArchitecture
+v-3084,blueprint,3084,2026-10-18T22:34:48Z,1562,98928,66,150,False,snapshots/blueprint-step3084-lines66-150.md,
+v-3086,draft,3086,2026-10-18T22:35:01Z,1003,91311,235,355,False,snapshots/draft-step3086-lines235-355.md,UnifiedNodeContract · UnifiedNodeContractPhrase · TypeScript · interface UnifiedNodeContract
+v-3088,blueprint,3088,2026-10-18T22:35:19Z,1562,98928,285,370,False,snapshots/blueprint-step3088-lines285-370.md,
+v-3090,blueprint,3090,2026-10-18T22:35:25Z,1562,98928,370,450,False,snapshots/blueprint-step3090-lines370-450.md,
+v-3092,blueprint,3092,2026-10-18T22:35:50Z,1562,98928,150,285,False,snapshots/blueprint-step3092-lines150-285.md,
+v-3094,blueprint,3094,2026-10-18T22:35:56Z,1562,98928,843,1020,False,snapshots/blueprint-step3094-lines843-1020.md,
+v-3096,blueprint,3096,2026-10-18T22:36:02Z,1562,98928,1018,1072,False,snapshots/blueprint-step3096-lines1018-1072.md,
+v-3100,draft,3100,2026-10-18T22:36:47Z,1003,91311,225,242,False,snapshots/draft-step3100-lines225-242.md,UnifiedNodeContractPhrase · TwoTierArchitecture
+v-3102,draft,3102,2026-10-18T22:36:54Z,1003,91311,345,360,False,snapshots/draft-step3102-lines345-360.md,UnifiedNodeContractPhrase
+v-3110,draft,3110,2026-10-18T22:39:27Z,1744,127412,235,275,False,snapshots/draft-step3110-lines235-275.md,UnifiedNodeContractPhrase
+v-3112,draft,3112,2026-10-18T22:39:35Z,1744,127412,1070,1115,False,snapshots/draft-step3112-lines1070-1115.md,UnifiedNodeContractPhrase
+v-3117,draft,3117,2026-10-18T22:42:52Z,1744,127412,1,160,False,snapshots/draft-step3117-lines1-160.md,
+v-3119,draft,3119,2026-10-18T22:42:59Z,1744,127412,160,240,False,snapshots/draft-step3119-lines160-240.md,UnifiedNodeContractPhrase · TwoTierArchitecture
+v-3121,blueprint,3121,2026-10-18T22:43:12Z,1562,98928,20,66,False,snapshots/blueprint-step3121-lines20-66.md,
+v-3123,blueprint,3123,2026-10-18T22:43:20Z,1562,98928,1071,1126,False,snapshots/blueprint-step3123-lines1071-1126.md,
+v-3131,draft,3131,2026-10-18T22:45:26Z,1755,130256,1,50,False,snapshots/draft-step3131-lines1-50.md,TwoTierArchitecture
+v-3133,draft,3133,2026-10-18T22:45:34Z,1755,130256,105,145,False,snapshots/draft-step3133-lines105-145.md,UnifiedNodeContractPhrase · TwoTierArchitecture
+v-3143,blueprint,3143,2026-10-18T22:51:03Z,1562,98928,1490,1562,False,snapshots/blueprint-step3143-lines1490-1562.md,
+v-3148,blueprint,3148,2026-10-18T22:51:33Z,1562,98928,1485,1562,False,snapshots/blueprint-step3148-lines1485-1562.md,
+v-3150,draft,3150,2026-10-18T22:51:52Z,1755,130256,1735,1755,False,snapshots/draft-step3150-lines1735-1755.md,
+v-3155,draft,3155,2026-10-18T22:54:55Z,1755,130256,1745,1755,False,snapshots/draft-step3155-lines1745-1755.md,
+v-3159,draft,3159,2026-10-18T22:57:02Z,2087,182907,2040,2087,False,snapshots/draft-step3159-lines2040-2087.md,UnifiedNodeContractPhrase · INodeContract
+v-3165,corrections,3165,2026-10-18T22:57:17Z,69,19968,1,69,True,snapshots/corrections-step3165-lines1-69.md,UnifiedNodeContractPhrase · TwoTierArchitecture
+v-3178,draft,3178,2026-10-18T23:07:47Z,2087,182907,270,380,False,snapshots/draft-step3178-lines270-380.md,
+v-3198,draft,3198,2026-10-18T23:08:50Z,2087,182907,375,440,False,snapshots/draft-step3198-lines375-440.md,
+v-3200,draft,3200,2026-10-18T23:08:55Z,2087,182907,440,495,False,snapshots/draft-step3200-lines440-495.md,
+v-3202,draft,3202,2026-10-18T23:09:00Z,2087,182907,496,543,False,snapshots/draft-step3202-lines496-543.md,
+v-3204,draft,3204,2026-10-18T23:09:04Z,2087,182907,544,585,False,snapshots/draft-step3204-lines544-585.md,
+v-3206,draft,3206,2026-10-18T23:09:08Z,2087,182907,610,660,False,snapshots/draft-step3206-lines610-660.md,
+v-3208,draft,3208,2026-10-18T23:09:13Z,2087,182907,907,1010,False,snapshots/draft-step3208-lines907-1010.md,
+v-3214,draft,3214,2026-10-18T23:27:14Z,2087,182907,270,375,False,snapshots/draft-step3214-lines270-375.md,
+v-3216,draft,3216,2026-10-18T23:27:18Z,2087,182907,375,495,False,snapshots/draft-step3216-lines375-495.md,
+v-3220,draft,3220,2026-10-18T23:28:05Z,2119,186279,500,600,False,snapshots/draft-step3220-lines500-600.md,
+v-3222,draft,3222,2026-10-18T23:28:13Z,2119,186279,605,680,False,snapshots/draft-step3222-lines605-680.md,UnifiedNodeContract · UnifiedNodeContractPhrase · TypeScript · interface UnifiedNodeContract
+v-3224,draft,3224,2026-10-18T23:28:17Z,2119,186279,680,720,False,snapshots/draft-step3224-lines680-720.md,
+v-3228,draft,3228,2026-10-18T23:28:50Z,2134,188000,650,730,False,snapshots/draft-step3228-lines650-730.md,
+v-3232,draft,3232,2026-10-18T23:29:17Z,2150,189924,920,1040,False,snapshots/draft-step3232-lines920-1040.md,
+v-3234,draft,3234,2026-10-18T23:29:22Z,2150,189924,1040,1120,False,snapshots/draft-step3234-lines1040-1120.md,
+v-3236,draft,3236,2026-10-18T23:29:27Z,2150,189924,1120,1170,False,snapshots/draft-step3236-lines1120-1170.md,
+v-3238,draft,3238,2026-10-18T23:29:34Z,2150,189924,1168,1195,False,snapshots/draft-step3238-lines1168-1195.md,UnifiedNodeContractPhrase
+v-3240,draft,3240,2026-10-18T23:29:43Z,2150,189924,970,1065,False,snapshots/draft-step3240-lines970-1065.md,
+v-3244,draft,3244,2026-10-18T23:30:13Z,2164,191131,1140,1180,False,snapshots/draft-step3244-lines1140-1180.md,
+v-3246,draft,3246,2026-10-18T23:30:19Z,2164,191131,1180,1205,False,snapshots/draft-step3246-lines1180-1205.md,UnifiedNodeContractPhrase
+v-3250,draft,3250,2026-10-18T23:31:00Z,2167,193706,1175,1210,False,snapshots/draft-step3250-lines1175-1210.md,UnifiedNodeContractPhrase
+v-3281,draft,3281,2026-10-18T23:41:07Z,2167,193706,265,300,False,snapshots/draft-step3281-lines265-300.md,
+v-3283,draft,3283,2026-10-18T23:41:18Z,2167,193706,525,555,False,snapshots/draft-step3283-lines525-555.md,
+v-3285,draft,3285,2026-10-18T23:41:53Z,2167,193706,515,545,False,snapshots/draft-step3285-lines515-545.md,
+v-3289,draft,3289,2026-10-18T23:42:26Z,2354,204387,780,850,False,snapshots/draft-step3289-lines780-850.md,UnifiedNodeContract · UnifiedNodeContractPhrase · TypeScript · interface UnifiedNodeContract
+v-3291,draft,3291,2026-10-18T23:42:33Z,2354,204387,715,740,False,snapshots/draft-step3291-lines715-740.md,
+v-3293,draft,3293,2026-10-18T23:42:40Z,2354,204387,760,775,False,snapshots/draft-step3293-lines760-775.md,
+v-3295,draft,3295,2026-10-18T23:42:48Z,2354,204387,1140,1230,False,snapshots/draft-step3295-lines1140-1230.md,
+v-3297,draft,3297,2026-10-18T23:42:55Z,2354,204387,1320,1400,False,snapshots/draft-step3297-lines1320-1400.md,UnifiedNodeContractPhrase
+v-3299,draft,3299,2026-10-18T23:43:05Z,2354,204387,765,850,False,snapshots/draft-step3299-lines765-850.md,UnifiedNodeContract · UnifiedNodeContractPhrase · TypeScript · interface UnifiedNodeContract
+v-3304,draft,3304,2026-10-18T23:43:32Z,2354,204387,760,850,False,snapshots/draft-step3304-lines760-850.md,UnifiedNodeContract · UnifiedNodeContractPhrase · TypeScript · interface UnifiedNodeContract
+v-3306,draft,3306,2026-10-18T23:43:35Z,2354,204387,1250,1420,False,snapshots/draft-step3306-lines1250-1420.md,UnifiedNodeContractPhrase
+v-3308,draft,3308,2026-10-18T23:43:39Z,2354,204387,700,775,False,snapshots/draft-step3308-lines700-775.md,
+v-3310,draft,3310,2026-10-18T23:43:43Z,2354,204387,1120,1250,False,snapshots/draft-step3310-lines1120-1250.md,
+v-3332,draft,3332,2026-10-18T23:46:20Z,2354,204387,765,850,False,snapshots/draft-step3332-lines765-850.md,UnifiedNodeContract · UnifiedNodeContractPhrase · TypeScript · interface UnifiedNodeContract
+v-3334,draft,3334,2026-10-18T23:46:26Z,2354,204387,1326,1385,False,snapshots/draft-step3334-lines1326-1385.md,UnifiedNodeContractPhrase
+v-3336,draft,3336,2026-10-18T23:46:43Z,2354,204387,765,775,False,snapshots/draft-step3336-lines765-775.md,
+v-3338,draft,3338,2026-10-18T23:46:47Z,2354,204387,820,850,False,snapshots/draft-step3338-lines820-850.md,UnifiedNodeContract · UnifiedNodeContractPhrase · TypeScript · interface UnifiedNodeContract
+v-3340,draft,3340,2026-10-18T23:46:50Z,2354,204387,1134,1220,False,snapshots/draft-step3340-lines1134-1220.md,
+v-3344,draft,3344,2026-10-18T23:47:05Z,2354,204387,1320,1375,False,snapshots/draft-step3344-lines1320-1375.md,
+v-3346,draft,3346,2026-10-18T23:47:35Z,2354,204387,1326,1385,False,snapshots/draft-step3346-lines1326-1385.md,UnifiedNodeContractPhrase
+v-3348,draft,3348,2026-10-18T23:47:40Z,2354,204387,1370,1390,False,snapshots/draft-step3348-lines1370-1390.md,UnifiedNodeContractPhrase
+v-3354,draft,3354,2026-10-18T23:49:29Z,2600,220612,2550,2600,False,snapshots/draft-step3354-lines2550-2600.md,UnifiedNodeContractPhrase · INodeContract
+v-3356,corrections,3356,2026-10-18T23:49:35Z,69,19968,1,69,True,snapshots/corrections-step3356-lines1-69.md,UnifiedNodeContractPhrase · TwoTierArchitecture
+v-3387,draft,3387,2026-10-18T23:54:16Z,2600,220612,850,895,False,snapshots/draft-step3387-lines850-895.md,
+v-3419,draft,3419,2026-10-18T23:56:30Z,2600,220612,400,510,False,snapshots/draft-step3419-lines400-510.md,
+v-3429,draft,3429,2026-10-18T23:57:37Z,2600,220612,80,95,False,snapshots/draft-step3429-lines80-95.md,
+v-3431,draft,3431,2026-10-18T23:57:42Z,2600,220612,140,150,False,snapshots/draft-step3431-lines140-150.md,
+v-3433,draft,3433,2026-10-18T23:57:50Z,2600,220612,400,415,False,snapshots/draft-step3433-lines400-415.md,
+v-3435,draft,3435,2026-10-18T23:57:55Z,2600,220612,460,475,False,snapshots/draft-step3435-lines460-475.md,
+v-3437,draft,3437,2026-10-18T23:58:01Z,2600,220612,700,715,False,snapshots/draft-step3437-lines700-715.md,
+v-3439,draft,3439,2026-10-18T23:58:08Z,2600,220612,780,795,False,snapshots/draft-step3439-lines780-795.md,
+v-3441,draft,3441,2026-10-18T23:58:13Z,2600,220612,860,875,False,snapshots/draft-step3441-lines860-875.md,
+v-3445,draft,3445,2026-10-18T23:58:47Z,2600,220724,1620,1630,False,snapshots/draft-step3445-lines1620-1630.md,UnifiedNodeContractPhrase
+v-3452,corrections,3452,2026-10-19T00:00:21Z,69,19968,1,69,True,snapshots/corrections-step3452-lines1-69.md,UnifiedNodeContractPhrase · TwoTierArchitecture
+v-3454,draft,3454,2026-10-19T00:00:29Z,2600,220840,2180,2230,False,snapshots/draft-step3454-lines2180-2230.md,
+v-3456,draft,3456,2026-10-19T00:00:35Z,2600,220840,2240,2290,False,snapshots/draft-step3456-lines2240-2290.md,INodeContract
+v-3458,draft,3458,2026-10-19T00:00:42Z,2600,220840,2585,2600,False,snapshots/draft-step3458-lines2585-2600.md,UnifiedNodeContractPhrase · INodeContract
+v-3460,corrections,3460,2026-10-19T00:00:51Z,69,19968,55,69,False,snapshots/corrections-step3460-lines55-69.md,UnifiedNodeContractPhrase
+v-3464,corrections,3464,2026-10-19T00:02:11Z,95,34312,1,95,True,snapshots/corrections-step3464-lines1-95.md,UnifiedNodeContractPhrase · INodeContract · TwoTierArchitecture
+v-3471,corrections,3471,2026-10-19T00:02:36Z,95,34312,1,95,True,snapshots/corrections-step3471-lines1-95.md,UnifiedNodeContractPhrase · INodeContract · TwoTierArchitecture

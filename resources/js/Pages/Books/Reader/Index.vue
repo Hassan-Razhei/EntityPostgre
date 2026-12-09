@@ -202,7 +202,7 @@
               <!-- Chapter Header -->
               <div class="text-center mb-12">
                 <span class="inline-block px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs font-bold mb-4 tracking-wider uppercase">
-                  {{ getTypeName(currentChapter.type) }}
+                  {{ contentNodeLabel(currentChapter.type) }}
                 </span>
                 <h2 class="text-4xl md:text-5xl font-extrabold text-slate-800 dark:text-slate-100 leading-tight font-serif tracking-tight">
                   {{ currentChapter.title }}
@@ -339,6 +339,7 @@ import { ref, computed, onMounted, watch, provide } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import axios from 'axios';
 import TreeItem from './TreeItem.vue';
+import { contentNodeLabel } from '@/types/nodeTypeLabels';
 // Use the Unified Editor Engine
 import TiptapEditor from '@/Technologies/Editor/Core/TiptapEditor.vue';
 
@@ -367,7 +368,7 @@ const rootItems = computed(() => {
         );
     }
     return hierarchy.value
-        .filter(item => !item.parent_id)
+        .filter(item => Number.isInteger(item.depth) ? item.depth === 0 : !item.parent_id)
         .sort((a, b) => (a.order || 0) - (b.order || 0));
 });
 
@@ -430,20 +431,6 @@ const nextChapter = computed(() => {
 const navigateTo = (chapter) => {
     if (!chapter) return;
     router.visit(route('books.reader', [props.book.slug, chapter.id]));
-};
-
-const getTypeName = (type) => {
-    const types = {
-        'sub-book': 'كتاب فرعي',
-        'part': 'جزء',
-        'bab': 'باب',
-        'chapter': 'فصل',
-        'masala': 'مسألة',
-        // Fallbacks or others
-        'section': 'قسم',
-        'prologue': 'تمهيد'
-    };
-    return types[type] || 'قسم';
 };
 
 // Persistence Logic for Sidebar

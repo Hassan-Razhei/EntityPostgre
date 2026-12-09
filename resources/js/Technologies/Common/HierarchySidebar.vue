@@ -86,9 +86,9 @@ const props = defineProps({
 const searchQuery = ref('');
 const expandedIds = ref(new Set());
 
-// Root items (those without a parent)
+// Root items: backend depth wins, parent_id is only the fallback.
 const rootItems = computed(() => {
-    let items = props.hierarchy.filter(item => !item.parent_id);
+    let items = props.hierarchy.filter(item => Number.isInteger(item.depth) ? item.depth === 0 : !item.parent_id);
     if (searchQuery.value.trim()) {
         const query = searchQuery.value.toLowerCase();
         return props.hierarchy.filter(item => item?.title?.toLowerCase().includes(query));

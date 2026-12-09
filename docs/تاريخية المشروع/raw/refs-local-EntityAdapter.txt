@@ -1,0 +1,9 @@
+refs/heads/EntityAdapter|1d8e483c772abe9762e934b19bcba6f491ce1625|2026-11-30|تحديث ملف تسليم الجلسة وإدراج قفل التبعيات
+refs/remotes/origin/EntityAISDK|2f40a1df4e8cb2eb592329fd3d09112acad7af68|2026-11-27|feat(ai): implement 15-stage Laravel AI SDK architecture with verified Apache SSE support
+refs/remotes/origin/EntityAdapter|1d8e483c772abe9762e934b19bcba6f491ce1625|2026-11-30|تحديث ملف تسليم الجلسة وإدراج قفل التبعيات
+refs/remotes/origin/EntityAuth|84f20b7372dbfdb4ac8a0cb70afdd08492c4eefd|2026-10-06|feat(dashboard): إضافة النموذج التفاعلي الشامل لقمرة قيادة السوبر أدمن مع السايدبار التراكمي والموديلات الأربعة للاستوديو
+refs/remotes/origin/EntityFront|7e5639e31f760ff9bb2dacc32f6ebf2d5b3797ec|2026-10-13|docs(refactor): توثيق تقرير التحليل المعماري الشامل والعميق لمجلد app وخارطة طريق التنظيف
+refs/remotes/origin/EntityRefactor|82d03e8cf79a53bc0e2c43225c90cc4598e68360|2026-10-17|docs(database): ترقية الدستور المعماري للإصدار 3.4 وتأسيس ملف التصحيحات الهندسية
+refs/remotes/origin/HEAD|7e5639e31f760ff9bb2dacc32f6ebf2d5b3797ec|2026-10-13|docs(refactor): توثيق تقرير التحليل المعماري الشامل والعميق لمجلد app وخارطة طريق التنظيف
+refs/remotes/origin/entity-storage|f15fd8885157c6df7afda1614d20d5afeee247eb|2026-10-04|تكامل منظومة الوسائط: مواءمة واجهات العرض والروابط التلقائية وحزمة الاختبارات الشاملة
+refs/remotes/origin/main|7e5639e31f760ff9bb2dacc32f6ebf2d5b3797ec|2026-10-13|docs(refactor): توثيق تقرير التحليل المعماري الشامل والعميق لمجلد app وخارطة طريق التنظيف

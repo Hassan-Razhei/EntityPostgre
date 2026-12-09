@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>خريطة الملفات الثلاثة</title><style>
+:root{color-scheme:light dark;--bg:#f7f8fa;--panel:#fff;--ink:#1b2430;--muted:#667085;--line:#dde3ea;--accent:#0f766e;--accent2:#0b4f6c;--code:#f2f4f7;--quote:#eef7f6;--shadow:0 1px 2px rgba(16,24,40,.05),0 10px 30px rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--panel:#111a2b;--ink:#e6edf7;--muted:#9aa8bd;--line:#223149;--accent:#2dd4bf;--accent2:#7dd3fc;--code:#0d1626;--quote:#0f2430;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif;line-height:1.8;font-size:15px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px;width:min(1440px,calc(100% - 36px));margin:0 auto}
+aside{position:sticky;top:0;height:100vh;overflow:auto;padding:20px 0;border-inline-start:1px solid var(--line)}
+.brand{font-weight:800;color:var(--accent2);margin:0 0 4px} .meta{color:var(--muted);font-size:.78rem;margin:0 0 12px}
+.doc-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.doc-nav a{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 8px;font-size:.75rem;color:var(--muted)}
+.toc{list-style:none;padding:0;margin:0}.toc a{display:block;padding:4px 7px;border-radius:8px;color:var(--muted);font-size:.82rem}.toc a:hover{background:var(--panel);color:var(--ink);text-decoration:none}.toc-l1 a{font-weight:800;color:var(--ink)}.toc-l2 a{padding-inline-start:16px}.toc-l3 a{padding-inline-start:30px;font-size:.78rem}
+main{min-width:0;padding:24px 0 60px}
+.doc-head{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px 26px;margin:0 0 20px;box-shadow:var(--shadow)}
+.doc-head h1{margin:0 0 5px;font-size:clamp(1.35rem,2.5vw,2rem);line-height:1.35}.subtitle{color:var(--muted);margin:0 0 8px}.source-line{color:var(--muted);font-size:.78rem;margin:8px 0 0;word-break:break-all}
+h1,h2,h3,h4{line-height:1.4}h2{margin:2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--line);font-size:1.3rem;color:var(--accent2)}h3{margin:1.6em 0 .5em;font-size:1.08rem;color:var(--accent)}h4{margin:1.3em 0 .4em}
+p{margin:.65em 0}blockquote{margin:1em 0;padding:11px 15px;background:var(--quote);border-inline-start:4px solid var(--accent);border-radius:10px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:.86em}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:13px;overflow:auto;line-height:1.55}pre code{background:none;border:0;padding:0}
+.table-wrap{overflow:auto;margin:1em 0;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:.82rem}
+table.wide{min-width:900px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th:first-child,td:first-child{white-space:nowrap}
+th:nth-child(2),td:nth-child(2){white-space:nowrap}th{background:var(--quote);font-weight:800;color:var(--accent2)}tr:last-child td{border-bottom:0}
+ul,ol{margin:.5em 0;padding-inline-start:1.5em}li{margin:.2em 0;overflow-wrap:anywhere}hr{border:0;border-top:1px solid var(--line);margin:1.6em 0}
+.search{width:100%;padding:9px 12px;margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+footer{border-top:1px solid var(--line);margin-top:30px;padding-top:14px;color:var(--muted);font-size:.8rem}
+@media(max-width:900px){.layout{display:block;width:min(100% - 22px,900px)}aside{position:static;height:auto;border-inline-start:0;border-bottom:1px solid var(--line);padding:14px 0}main{padding-top:12px}}
+@media print{aside,.doc-nav,.search{display:none!important}.layout{display:block;width:100%}body{background:#fff;color:#000;font-size:10.5pt}.doc-head{box-shadow:none}a{color:#000;text-decoration:none}pre,table,blockquote{break-inside:avoid}}
+</style></head>
+<body id="top"><div class="layout"><aside><p class="brand">تاريخية الملفات الثلاثة</p><p class="meta">مبنية من سجل المحادثة فقط</p><nav class="doc-nav"><a href="index.html">الرئيسية</a><a href="00-الملخص-التنفيذي.html">الملخص</a><a href="01-الجدول-الزمني-الكامل.html">الجدول الزمني</a><a href="02-سجل-النسخ-والتغييرات.html">النسخ والتغييرات</a><a href="03-فروق-المحتوى.html">الفروق</a><a href="04-بداية-التعارض.html">بداية التعارض</a><a href="05-خريطة-الملفات-الثلاثة.html">خريطة الملفات</a></nav><p class="meta">فهرس الصفحة</p><ul class="toc"><li class="toc-l2"><a href="#h-1">العلاقات</a></li><li class="toc-l2"><a href="#h-2">إحصاءات</a></li></ul></aside>
+<main><header class="doc-head"><h1>خريطة الملفات الثلاثة</h1><p class="subtitle">الأدوار والعلاقات</p><p class="source-line">المصدر: /home/z/Desktop/conversation_d1565ff2-8dd6-4a82-a311-711ae8298c45_full.jsonl · عدد السجلات ذات الصلة: 507</p></header>
+<input class="search" id="q" type="search" placeholder="ابحث في الجداول…">
+<div class="table-wrap"><table><thead><tr><th>الملف</th><th>الدور</th><th>أول step</th><th>الحالة</th></tr></thead><tbody><tr><td><code>entity_database_content_blueprint.md</code></td><td>الدستور الأصلي 3.4</td><td>1625</td><td>مجمّد عند 1,562 سطراً / 98,928 بايت</td></tr><tr><td><code>entity_database_content_blueprint_corrections.md</code></td><td>وثيقة الاستدراك الرسمية</td><td>2489</td><td>95 سطراً قبل الدمج، ثم وعاء الدمج</td></tr><tr><td><code>entity_database_content_blueprint_corrections_draft.md</code></td><td>مسودة العمل</td><td>2728</td><td>مستودع الصياغات والـTypeScript والتعارض</td></tr><tr><td><code>CONSTITUTION.md</code></td><td>مصدر نسخة 3.4</td><td>1828</td><td>استُنسخ حرفياً إلى الدستور</td></tr><tr><td><code>rules.md</code></td><td>قواعد الحوكمة</td><td>2649</td><td>تحظر التعديل دون إذن</td></tr></tbody></table></div><h2 id="h-1">العلاقات</h2><ol><li><strong>الدستور الأصلي</strong> كُتب أولاً (2026-10-14)، ثم استُبدل بنسخة <code>CONSTITUTION.md</code> 3.4 (2026-10-16).</li><li><strong>وثيقة الاستدراك</strong> أُنشئت (2026-10-17) لتكون لائحة الأخطاء والتصحيحات، وبقيت 95 سطراً قبل الدمج.</li><li><strong>المسودة</strong> أُنشئت (2026-10-17) كمستودع تنفيذي، وفيها دخل TypeScript والعقدان المتعارضان (2026-10-18).</li><li><strong>الدمج</strong> (2026-11-21) نقل المسودة إلى وثيقة الاستدراك أولاً، دون مساس الدستور الأصلي.</li></ol><h2 id="h-2">إحصاءات</h2><div class="table-wrap"><table><thead><tr><th>الملف</th><th>أحداث</th><th>عروض</th><th>تعديلات/إنشاءات</th></tr></thead><tbody><tr><td>الدستور الأصلي</td><td>48</td><td>40</td><td>8</td></tr><tr><td>وثيقة الاستدراك الرسمية</td><td>31</td><td>20</td><td>11</td></tr><tr><td>مسودة العمل</td><td>109</td><td>87</td><td>22</td></tr><tr><td>CONSTITUTION.md</td><td>0</td><td>0</td><td>0</td></tr><tr><td>rules.md</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<footer><p>هذه الحزمة مبنية من السجل فقط. اللقطات الجزئية موسومة، والفروق محفوظة في <code>diffs/</code>.</p><p><a href="#top">أعلى الصفحة</a></p></footer>
+</main></div><script>
+(function(){
+  var q=document.getElementById('q');
+  if(!q) return;
+  q.addEventListener('input',function(){
+    var term=q.value.trim().toLowerCase();
+    document.querySelectorAll('table tbody tr').forEach(function(tr){
+      tr.style.display = !term || tr.innerText.toLowerCase().includes(term) ? '' : 'none';
+    });
+  });
+})();
+</script></body></html>

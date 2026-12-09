@@ -183,7 +183,7 @@ const updateSegment = async (segment) => {
         editorStore.lastSaveMessage = response.data.message || 'تم تحديث المقطع بنجاح';
         editorStore.lastSaved = new Date();
 
-        // Wait briefly to ensure MongoDB write is visible to subsequent reads
+        // Wait briefly to ensure the write is visible to subsequent reads
         // This prevents race conditions where the reload query runs before the write is committed
         await new Promise(resolve => setTimeout(resolve, 500));
 

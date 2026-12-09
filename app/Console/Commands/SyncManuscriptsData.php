@@ -253,11 +253,12 @@ class SyncManuscriptsData extends Command
         // Normalize Name (Simple)
         $name = trim($name);
         
-        $author = Author::where('name', 'LIKE', $name)->first();
+        $author = Author::where('full_name', 'LIKE', $name)->first();
 
         if (!$author) {
             $author = Author::create([
-                'name' => $name,
+                'full_name' => $name,
+                'famous_name' => $name,
                 'slug' => Str::slug($name, '-', null),
                 'madhab' => $data['madhab'],
                 'original_region' => $data['region'],

@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دراسة تحليلية لتاريخ مشروع Entity</title>
+<style>
+:root{--bg:#fbfaf7;--ink:#1d2321;--muted:#5f6b66;--line:#d9ded9;--accent:#0f5c4a;--accent2:#8a3b2a;--soft:#eef3ef;--code:#f2efe8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic","Amiri",Tahoma,Arial,sans-serif;line-height:1.95;font-size:17px}
+main{max-width:1080px;margin:0 auto;padding:32px 28px 80px}
+h1{font-size:2.05rem;line-height:1.4;margin:.2em 0 .3em;color:#123b31;border-bottom:3px solid var(--accent);padding-bottom:.35em}
+h2{font-size:1.45rem;margin:2.1em 0 .6em;color:#123b31;border-right:6px solid var(--accent);padding-right:.55em}
+h3{font-size:1.15rem;margin:1.6em 0 .45em;color:#2c4a41}
+h4{font-size:1rem;margin:1.2em 0 .3em}
+p{margin:.55em 0 .9em;text-align:justify}
+.meta{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:18px 0 26px;font-size:.93rem}
+.meta p{margin:.25em 0;text-align:right}
+.toc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:18px 0 28px}
+.toc h2{border:0;margin:.1em 0 .4em;font-size:1.05rem;color:var(--accent2)}
+.toc ol{margin:0;padding-right:1.4em;columns:2;column-gap:32px}
+.toc li{break-inside:avoid;margin:.2em 0;font-size:.92rem}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font-family:"Cascadia Code","Consolas",monospace;font-size:.86em;direction:ltr;unicode-bidi:embed}
+pre{background:#1f2925;color:#e9f0ea;padding:14px 16px;border-radius:10px;overflow:auto;direction:ltr;text-align:left}
+pre code{background:none;padding:0;color:inherit;font-size:.82rem}
+table{width:100%;border-collapse:collapse;margin:1em 0 1.3em;font-size:.84rem;background:#fff;display:block;overflow-x:auto;white-space:nowrap}
+thead th{background:#e7efe9;color:#123b31;font-weight:700;border:1px solid var(--line);padding:7px 9px;text-align:right;position:sticky;top:0}
+td{border:1px solid var(--line);padding:6px 9px;vertical-align:top}
+tbody tr:nth-child(even){background:#fafcf9}
+blockquote{margin:1em 0;padding:.7em 1em;border-right:5px solid var(--accent2);background:#fff8f4;color:#3d332f;border-radius:8px}
+blockquote p{margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+strong{color:#123b31}
+ul,ol{padding-right:1.5em}
+li{margin:.25em 0}
+@media print{body{background:#fff;font-size:11pt}main{max-width:none;padding:0}.toc{break-after:page}table{white-space:normal;font-size:9pt}pre{white-space:pre-wrap}h2{break-after:avoid}}
+@media(max-width:720px){main{padding:18px 14px 60px}.toc ol{columns:1}table{font-size:.78rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>دراسة تحليلية لتاريخ مشروع Entity</h1>
+<div class="meta">
+<p><strong>المدى:</strong> 2025-12-26 → 2026-11-30 · <strong>الكوميتات الفريدة:</strong> 419 · <strong>المستودعات:</strong> 3 · <strong>الفروع:</strong> 7 · <strong>المؤلفون:</strong> 2</p>
+<p><strong>المجاميع الفريدة:</strong> +301,096 / −75,126 · <strong>صافي:</strong> +225,970 · <strong>churn:</strong> 376,222 · <strong>أحداث ملفات:</strong> 3,857 · <strong>مسارات موحّدة:</strong> 981</p>
+<p><strong>المصادر:</strong> <code>commits-all.json</code> · <code>raw/log-*.txt</code> · <code>branches.json</code> — كل الأرقام مشتقة آلياً، ولا رقم مكتوب يدوياً.</p>
+</div>
+<nav class='toc'><h2>الفهرس</h2><ol><li><a href="#sec1">كيف تقرأ هذه الدراسة</a></li><li><a href="#sec2">تنبيهات تحقق مبكرة</a></li><li><a href="#sec3">جرد المستودعات والتحقق من الأرقام المرجعية</a></li><li><a href="#sec4">1. ملخص تنفيذي</a></li><li><a href="#sec5">2. الإيقاع الزمني (Velocity)</a></li><li><a href="#sec6">3. المناطق الساخنة (Hotspots)</a></li><li><a href="#sec7">4. الاقتران التغييري (Co-change Coupling)</a></li><li><a href="#sec8">5. إعادة العمل (Rework)</a></li><li><a href="#sec9">6. الانحراف المعماري (Architectural Drift)</a></li><li><a href="#sec10">7. المخطط والمايجريشنات (Schema Evolution)</a></li><li><a href="#sec11">8. صحة الاختبارات (Test Health)</a></li><li><a href="#sec12">9. استراتيجية الفروع (Branching)</a></li><li><a href="#sec13">10. المساهمون وعامل الحافلة (Bus Factor)</a></li><li><a href="#sec14">11. جودة رسائل الكوميت</a></li><li><a href="#sec15">12. أثر الانقطاع التاريخي</a></li><li><a href="#sec16">13. عمر الملفات (File Lifecycle)</a></li><li><a href="#sec17">14. الخلاصة والتوصيات</a></li><li><a href="#sec18">ملحق أ — إعادة التوليد والتحقق</a></li><li><a href="#sec19">ملحق ب — القيود وحدود الثقة</a></li></ol></nav><h2 id="sec1">كيف تقرأ هذه الدراسة</h2>
+<ul>
+<li><strong>[حقيقة]</strong> = رقم أو حدث مستخرج مباشرة من الأرشيف (هاش، تاريخ، عدد، مسار).</li>
+<li><strong>[استنتاج]</strong> = قراءة تحليلية مترتبة على الحقائق، وليست رقماً خاماً.</li>
+<li>الاستشهاد بالصيغة: <code>hash8 — YYYY-MM-DD — الرسالة</code>.</li>
+<li>عند تعارض المستودعات لا تُجمع الأرقام؛ كل مستودع يُعرض منفصلاً، والمجموع الفريد هو 419 كوميتاً فقط.</li>
+<li><strong>حدود منهجية:</strong> <code>commits-all.json</code> يعطي insertions/deletions على مستوى الكوميت، لا على مستوى الملف. لذلك <code>churn</code> لكل ملف محسوب من عمود <code>git --stat</code> (مجموع التغييرات في السطر)، وقد تحققنا أن مجموعه لكل كوميت يساوي <code>insertions+deletions</code> بالضبط. لا يوجد توزيع دقيق لـ<code>+/−</code> لكل ملف، فلا ننسبه.</li>
+<li><strong>إعادة التسمية:</strong> دُمجت المسارات القديمة/الجديدة عبر خريطة <code>{old =&gt; new}</code>، لذا عدد المسارات الموحّدة 981 أقل من المسارات الخام.</li>
+<li><strong>الاقتران:</strong> استُبعدت الكوميتات الضخمة (&gt;40 ملفاً) والملفات المولّدة (lockfiles, build, .mongo, storage) من أزواج الاقتران ومن ترتيب المخاطر، لأنها تخلق اقتراناً زائفاً. أُبقي عليها في الإجماليات مع تمييزها.</li>
+</ul>
+<h2 id="sec2">تنبيهات تحقق مبكرة</h2>
+<ol>
+<li><strong>[حقيقة]</strong> الرقم المرجعي «231 ملفاً في أول كوميت» <strong>غير مدعوم</strong>: أول كوميت في <code>EntityPostgre</code> (<code>5563536a</code>) يضم <strong>552</strong> ملفاً و+84,972 سطراً. لا يوجد أي كوميت بعدد 231 ملفاً في الأرشيف (<code>reference_claim_231_files_supported = false</code>).</li>
+<li><strong>[حقيقة]</strong> عدد الملفات الجديدة بعد جذر <code>EntityPostgre</code> هو <strong>230</strong> بالمسارات الموحّدة (و269 بالمسارات الخام قبل دمج إعادة التسمية) — وهذا أقرب إلى الرقم 231 لكنه ليس مطابقاً.</li>
+<li><strong>[حقيقة]</strong> ترتيب «المرحلة 3ج — التثبيت والتحقق» متأخر زمنياً عن «3هـ — الذكاء الاصطناعي والمخطط»: 3ج كلها في 2026-11-30، بينما 3هـ في 2026-11-27→29. التصنيف المعطى موضوعي لا زمني؛ نعرضه كما هو ونشير إلى التعارض.</li>
+<li><strong>[حقيقة]</strong> مجاميع الأسطر على مستوى المستودعات تتقاطع: 299 كوميتاً مشتركة بين <code>zaidd-entity</code> و<code>hassan-entity</code> تُحسب في المستودعين. لذلك مجموع أسطر المستودعات (443,613 إضافة) <strong>لا يساوي</strong> المجموع الفريد (+301,096). لا تُجمع.</li>
+</ol>
+<h2 id="sec3">جرد المستودعات والتحقق من الأرقام المرجعية</h2>
+<table>
+<thead><tr>
+<th>المستودع</th>
+<th>كوميتات</th>
+<th>+</th>
+<th>−</th>
+<th>أول</th>
+<th>آخر</th>
+</tr></thead><tbody>
+<tr><td>zaidd-entity</td><td>299</td><td>142,517</td><td>46,991</td><td>2025-12-26</td><td>2026-04-05</td></tr>
+<tr><td>hassan-entity</td><td>318</td><td>149,122</td><td>50,493</td><td>2025-12-26</td><td>2026-10-02</td></tr>
+<tr><td>hassan-entitypostgre</td><td>101</td><td>151,974</td><td>24,633</td><td>2026-10-04</td><td>2026-11-30</td></tr>
+</tbody></table>
+<table>
+<thead><tr>
+<th>التقاطع</th>
+<th>هاشات مشتركة</th>
+</tr></thead><tbody>
+<tr><td>hassan-entity ∩ hassan-entitypostgre</td><td>0</td></tr>
+<tr><td>hassan-entity ∩ zaidd-entity</td><td>299</td></tr>
+<tr><td>hassan-entitypostgre ∩ zaidd-entity</td><td>0</td></tr>
+</tbody></table>
+<table>
+<thead><tr>
+<th>الفرع</th>
+<th>كوميتات</th>
+<th>ahead</th>
+<th>behind</th>
+</tr></thead><tbody>
+<tr><td>EntityAISDK</td><td>74</td><td>14</td><td>0</td></tr>
+<tr><td>EntityAdapter</td><td>101</td><td>41</td><td>0</td></tr>
+<tr><td>EntityAuth</td><td>16</td><td>0</td><td>44</td></tr>
+<tr><td>EntityFront</td><td>60</td><td>0</td><td>0</td></tr>
+<tr><td>EntityRefactor</td><td>73</td><td>13</td><td>0</td></tr>
+<tr><td>entity-storage</td><td>3</td><td>0</td><td>57</td></tr>
+<tr><td>main</td><td>60</td><td>0</td><td>0</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;repos&#x27;],m[&#x27;branches&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> <code>zaidd-entity</code> = 299، <code>hassan-entity</code> = 318 (299 مشترك + 19 خاص)، <code>hassan-entitypostgre</code> = 101. التقاطع <code>hassan-entity ↔ hassan-entitypostgre</code> = 0. <code>EntityAdapter</code> = 101 كوميتاً، +41/−0 عن <code>main</code>. المجموع الفريد 419، لا 299+318+101.</p>
+<p><strong>[تحذير]</strong> مجموع أسطر المستودعات يتقاطع (299 كوميتاً مشتركة). لا تُجمع أعمدة <code>+</code>/<code>−</code> عبر المستودعات؛ المجموع الفريد هو +301,096/−75,126 فقط.</p>
+<h2 id="sec4">1. ملخص تنفيذي</h2>
+<ol>
+<li><strong>[حقيقة] أين المشروع:</strong> ثلاثة مستودعات متعاقبة و7 فروع في الأخير؛ 419 كوميتاً فريداً، مؤلفان فقط، و981 مساراً موحّداً. المجموع الفريد +301,096/−75,126. الجذر الأول <code>4434edff</code> — 2025-12-26 — Initial commit.</li>
+<li><strong>[حقيقة] كيف تطوّر:</strong> المرحلة 1 استوعبت 299 كوميتاً (حتى 2026-04-05)، ثم توقف 177 يوماً، ثم فورك بـ19 كوميتاً، ثم إعادة تأسيس <code>EntityPostgre</code> بـ4 كوميتات في 2026-10-04 (<code>5563536a</code> — 2026-10-04 — نسخة عند آخر تعديل في entity-postgres ك أساس …). الانتقال الأخير قطع السلسلة: 0 هاشات مشتركة، و552 ملفاً بقيت «مولودة مكتملة» في كوميت واحد بلا نسب.</li>
+<li><strong>[حقيقة] الذروة:</strong> 2026-Q1 = 230 كوميتاً و140,344 churn؛ 2026-Q4 = 115 كوميتاً و179,454 churn، لكن 47.4% من churn الربع الأخير (22.6% من churn الكلي) يأتي من جذر واحد (<code>5563536a</code>). متوسط الكوميت 897.9 سطراً لكن الوسيط 141 فقط: التوزيع شديد الالتواء.</li>
+<li><strong>[حقيقة] تركّز الشيفرة:</strong> الواجهة 46.4% من churn و43.0% من اللمسات؛ أعلى خمسة ملفات خطراً هي <code>MediaPlayer.vue</code> (30 لمسة/3,145)، <code>AdminDashboard.vue</code> (22/19,491)، <code>StudioLayout.vue</code> (33/1,867)، <code>PlayerClient.vue</code> (31/1,819)، و<code>Reader/Index.vue</code> (19/2,108)؛ يليها <code>UnifiedEditorController.php</code> (29/1,793) (<code>f17a9b0c</code> — 2026-10-07 — feat(frontend): قمرة القيادة الحية (الدورة 1 …).</li>
+<li><strong>[حقيقة] الاختبارات:</strong> 103 كوميتاً تمس <code>tests/</code> (24.6%)، لكن 227 كوميت كود من أصل 314 لم يمس اختباراً. من 28 زوجاً كود↔اختبار، 18 وُلدت في كوميت ضخم، و5 فقط كُتبت مع الكود فعلياً، و5 بعد الكود (وسيط 16 يوماً/121 كوميتاً) (<code>f8d8d593</code> — 2026-11-30 — ترحيل اختبارات المصانع المؤقتة إلى اختبار دائم).</li>
+<li><strong>[حقيقة] الحافلة:</strong> ZaiddCloud = 77.3% من الكوميتات، Hassan-Razhei = 22.7%. عامل الحافلة الفعلي = 1 (الشخص الأول)، والعدد الفعّال للمساهمين = 1.54. 61 ملفاً (≥3 لمسات) يعتمد على مؤلف واحد، وchurnها 59,961 (<code>1d8e483c</code> — 2026-11-30 — تحديث ملف تسليم الجلسة وإدراج قفل التبعيات).</li>
+</ol>
+<p><strong>أخطر ثلاث نقاط:</strong></p>
+<ol>
+<li><strong>انقطاع التاريخ</strong> — 0 هاشات مشتركة بين <code>hassan-entity</code> و<code>hassan-entitypostgre</code>؛ جذر <code>5563536a</code> يضم 552 ملفاً و+84,972 سطراً (28.2% من كل الإضافات). النتيجة: <code>blame</code> قبل 2026-10-04 غير ممكن، ونسبة كبيرة من الشيفرة تُنسب إلى كوميت واحد.</li>
+<li><strong>فجوة الدستور/التنفيذ</strong> — الدستور 3.4 (<code>82d03e8c</code>) يقرّ <code>INodeContract</code> وURN و<code>treePath</code>، لكن الأرشيف لا يحتوي أي ملف أو كوميت لهذه المفاهيم (0/0/0)، والكود الحالي لا يعرّف <code>INodeContract</code>. الفجوة ليست تفسيرية بل بنيوية: عقد مكتوب بلا واجهة.</li>
+<li><strong>ملفات مركزية + اختبار ضعيف المرافقة + حافلة واحدة</strong> — الملفات الخمسة الأعلى خطراً تتراوح نسبة الكوميتات المرافقة لاختبار فيها بين 19.4% و48.3%، وأغلبها واجهة. هذا يجعل أي تغيير فيها عالي الاحتمال لكسر سلوك غير محمي، مع مؤلف واحد يملك 77.3% من التاريخ (<code>f17a9b0c</code> — 2026-10-07 — feat(frontend): قمرة القيادة الحية (الدورة 1 …).</li>
+</ol>
+<p><strong>أهم ثلاث توصيات:</strong></p>
+<ol>
+<li>**دمج <code>EntityAdapter</code> في <code>main</code> وتثبيت النسب:** الفرع متقدم 41 و0 خلف، ويحتوي كل الفروع الأخرى؛ الدمج + وسم <code>postgre-reset</code> + خريطة أصل لكل ملف يعيدان قابلية التتبع. <strong>فجوة العقد:</strong> نفّذ <code>INodeContract</code>/URN/<code>treePath</code> أو أعلنها مؤجلة صراحةً في ADR مع اختبارات عقد. <strong>تفكيك الخمسة الكبار:</strong> ابدأ بـ<code>MediaPlayer.vue</code> و<code>AdminDashboard</code>/<code>StudioLayout</code> و<code>UnifiedEditorController</code>، مع بوابة تفرض اختباراً مرافقاً أو استثناءً موثقاً (<code>1d8e483c</code> — 2026-11-30 — تحديث ملف تسليم الجلسة وإدراج قفل التبعيات).</li>
+</ol>
+<blockquote><p><strong>الحكم التحليلي [استنتاج]:</strong> المشروع ليس «فوضى تاريخية»؛ هو مشروع سريع التطور بمراحل واضحة، لكنه يدفع ثمن قرارين: إعادة تأسيس التاريخ بلا جسر نسب، وبناء طبقات واجهة/متحكمات أسرع من قدرة الاختبارات والعقد على اللحاق. الأرقام لا تدعم رواية «تدهور مستمر»؛ تدعم رواية «توسّع متقطع مع ديون مركزة».</p></blockquote>
+<h2 id="sec5">2. الإيقاع الزمني (Velocity)</h2>
+<h3>2.1 الكوميتات شهرياً</h3>
+<table>
+<thead><tr>
+<th>الشهر</th>
+<th>كوميت</th>
+<th>+</th>
+<th>−</th>
+<th>churn</th>
+<th>متوسط ملفات</th>
+<th>متوسط أسطر</th>
+<th>وسيط أسطر</th>
+<th>اختبارات</th>
+<th>%</th>
+<th>database</th>
+</tr></thead><tbody>
+<tr><td>2025-12</td><td>68</td><td>45,087</td><td>3,847</td><td>48,934</td><td>10.06</td><td>719.62</td><td>102.5</td><td>27</td><td>39.7%</td><td>12</td></tr>
+<tr><td>2026-01</td><td>154</td><td>72,991</td><td>36,481</td><td>109,472</td><td>8.48</td><td>710.86</td><td>86.0</td><td>15</td><td>9.7%</td><td>5</td></tr>
+<tr><td>2026-02</td><td>76</td><td>24,293</td><td>6,579</td><td>30,872</td><td>5.55</td><td>406.21</td><td>96.0</td><td>11</td><td>14.5%</td><td>6</td></tr>
+<tr><td>2026-03</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.0</td><td>0.0</td><td>0</td><td>0</td><td>0.0%</td><td>0</td></tr>
+<tr><td>2026-04</td><td>1</td><td>146</td><td>84</td><td>230</td><td>20.0</td><td>230.0</td><td>230</td><td>1</td><td>100.0%</td><td>1</td></tr>
+<tr><td>2026-05</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.0</td><td>0.0</td><td>0</td><td>0</td><td>0.0%</td><td>0</td></tr>
+<tr><td>2026-06</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.0</td><td>0.0</td><td>0</td><td>0</td><td>0.0%</td><td>0</td></tr>
+<tr><td>2026-07</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.0</td><td>0.0</td><td>0</td><td>0</td><td>0.0%</td><td>0</td></tr>
+<tr><td>2026-08</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.0</td><td>0.0</td><td>0</td><td>0</td><td>0.0%</td><td>0</td></tr>
+<tr><td>2026-09</td><td>5</td><td>3,981</td><td>3,279</td><td>7,260</td><td>17.6</td><td>1452.0</td><td>603</td><td>2</td><td>40.0%</td><td>2</td></tr>
+<tr><td>2026-10</td><td>87</td><td>133,766</td><td>23,133</td><td>156,899</td><td>12.41</td><td>1803.44</td><td>402</td><td>43</td><td>49.4%</td><td>9</td></tr>
+<tr><td>2026-11</td><td>28</td><td>20,832</td><td>1,723</td><td>22,555</td><td>9.18</td><td>805.54</td><td>187.0</td><td>4</td><td>14.3%</td><td>23</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 analyze.py &amp;&amp; python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;monthly&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> الشهر الأعلى كوميتات هو 2026-01 بـ154 كوميتاً، ثم 2026-10 بـ87، ثم 2026-02 بـ76. خمسة أشهر صفرية (2026-03، 05، 06، 07، 08) وشهر واحد شبه صفري (2026-04 = 1). الشهر الأعلى churn هو 2026-10 بـ156,899، لكنه مشبع بجذر <code>EntityPostgre</code> (+84,972). أعلى نسبة اختبارات شهرية: 2026-10 (49.4%)، وأدناها 2026-01 (9.7%) — أي أن أكثر شهور الإنتاجية كان أقلها مرافقة للاختبارات.</p>
+<h3>2.2 الكوميتات ربع سنوياً</h3>
+<table>
+<thead><tr>
+<th>الربع</th>
+<th>كوميت</th>
+<th>+</th>
+<th>−</th>
+<th>churn</th>
+<th>متوسط ملفات</th>
+<th>متوسط أسطر</th>
+</tr></thead><tbody>
+<tr><td>2025-Q4</td><td>68</td><td>45,087</td><td>3,847</td><td>48,934</td><td>10.06</td><td>719.62</td></tr>
+<tr><td>2026-Q1</td><td>230</td><td>97,284</td><td>43,060</td><td>140,344</td><td>7.51</td><td>610.19</td></tr>
+<tr><td>2026-Q2</td><td>1</td><td>146</td><td>84</td><td>230</td><td>20.0</td><td>230.0</td></tr>
+<tr><td>2026-Q3</td><td>5</td><td>3,981</td><td>3,279</td><td>7,260</td><td>17.6</td><td>1452.0</td></tr>
+<tr><td>2026-Q4</td><td>115</td><td>154,598</td><td>24,856</td><td>179,454</td><td>11.63</td><td>1560.47</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;quarterly&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 2026-Q1 يستحوذ على 230 كوميتاً (54.9% من الإجمالي) و140,344 churn. 2026-Q2 شبه معدوم (كوميت واحد في 2026-04-05). 2026-Q3 خمسة كوميتات فقط (فورك). 2026-Q4 يعود بقوة (115 كوميتاً) لكنه يبدأ بإعادة تأسيس، لا باستمرار.</p>
+<h3>2.3 متوسط حجم الكوميت لكل مرحلة</h3>
+<table>
+<thead><tr>
+<th>المرحلة</th>
+<th>كوميت</th>
+<th>+</th>
+<th>−</th>
+<th>نسبة +/−</th>
+<th>الطابع</th>
+<th>متوسط ملفات</th>
+<th>متوسط أسطر</th>
+<th>الفترة</th>
+</tr></thead><tbody>
+<tr><td>1 — المستودع الرئيسي</td><td>299</td><td>142,517</td><td>46,991</td><td>3.03</td><td>بناء</td><td>8.13</td><td>633.81</td><td>2025-12-26 → 2026-04-05</td></tr>
+<tr><td>2 — الفورك</td><td>19</td><td>6,605</td><td>3,502</td><td>1.89</td><td>متوازن</td><td>8.16</td><td>531.95</td><td>2026-09-30 → 2026-10-02</td></tr>
+<tr><td>3أ — تأسيس EntityPostgre</td><td>4</td><td>85,373</td><td>35</td><td>2439.23</td><td>بناء</td><td>142.5</td><td>21352.0</td><td>2026-10-04 → 2026-10-04</td></tr>
+<tr><td>3ب — الهوية والتنظيف</td><td>64</td><td>43,123</td><td>22,162</td><td>1.95</td><td>متوازن</td><td>6.3</td><td>1020.08</td><td>2026-10-05 → 2026-10-13</td></tr>
+<tr><td>3ج — التثبيت والتحقق</td><td>21</td><td>4,217</td><td>307</td><td>13.74</td><td>بناء</td><td>5.1</td><td>215.43</td><td>2026-11-30 → 2026-11-30</td></tr>
+<tr><td>3د — الدستور والاستدراكات</td><td>5</td><td>2,646</td><td>713</td><td>3.71</td><td>بناء</td><td>8.0</td><td>671.8</td><td>2026-10-14 → 2026-10-17</td></tr>
+<tr><td>3هـ — الذكاء الاصطناعي والمخطط</td><td>7</td><td>16,615</td><td>1,416</td><td>11.73</td><td>بناء</td><td>21.43</td><td>2575.86</td><td>2026-11-27 → 2026-11-29</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;phases&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> مجموع المراحل يعيد إنتاج الإجمالي الفريد بالضبط: 301,096 إضافة و75,126 حذفاً = +301,096/−75,126. هذا تحقق حسابي مستقل عن تجميع المستودعات (الذي يتقاطع). متوسط الكوميت الكلي 897.9 سطراً، والوسيط 141، ووسيط عدد الملفات 3. عند استبعاد الكوميتات الضخمة (&gt;100 ملف) ينخفض المتوسط إلى 554.84 والوسيط إلى 136.5. ثلاثة كوميتات فقط تتجاوز 100 ملف، لكنها تسحب المتوسط.</p>
+<p><strong>[استنتاج]</strong> «متوسط الحجم» مضلل في هذا الأرشيف؛ الكوميت النموذجي صغير (3 ملفات/136 سطراً)، بينما تعيش الشيفرة الكبيرة في هجرات جماعية نادرة. أي مقارنة بين المراحل يجب أن تستخدم الوسيط أو تستبعد الهجرات.</p>
+<h3>2.4 أعلى 5 أيام نشاطاً وأطول 5 فترات خمول</h3>
+<table>
+<thead><tr>
+<th>اليوم</th>
+<th>كوميت</th>
+<th>churn</th>
+<th>+</th>
+<th>−</th>
+</tr></thead><tbody>
+<tr><td>2026-11-30</td><td>21</td><td>4,524</td><td>4,217</td><td>307</td></tr>
+<tr><td>2025-12-28</td><td>18</td><td>12,300</td><td>9,990</td><td>2,310</td></tr>
+<tr><td>2026-02-08</td><td>16</td><td>7,870</td><td>6,641</td><td>1,229</td></tr>
+<tr><td>2025-12-27</td><td>16</td><td>3,428</td><td>2,663</td><td>765</td></tr>
+<tr><td>2026-01-30</td><td>15</td><td>578</td><td>429</td><td>149</td></tr>
+</tbody></table>
+<table>
+<thead><tr>
+<th>من</th>
+<th>إلى</th>
+<th>أيام خمول</th>
+<th>آخر كوميت</th>
+<th>أول كوميت بعدها</th>
+</tr></thead><tbody>
+<tr><td>2026-04-05</td><td>2026-09-30</td><td>178.0</td><td><code>609edf73</code></td><td><code>071fc196</code></td></tr>
+<tr><td>2026-02-18</td><td>2026-04-05</td><td>45.8</td><td><code>32482b48</code></td><td><code>609edf73</code></td></tr>
+<tr><td>2026-10-17</td><td>2026-11-27</td><td>41.1</td><td><code>82d03e8c</code></td><td><code>2f40a1df</code></td></tr>
+<tr><td>2026-01-21</td><td>2026-01-24</td><td>3.8</td><td><code>45f39662</code></td><td><code>5693b5ca</code></td></tr>
+<tr><td>2026-10-14</td><td>2026-10-17</td><td>3.7</td><td><code>dd3f6a5b</code></td><td><code>82d03e8c</code></td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;activity&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 67 يوماً نشطاً فقط من أصل 340 يوماً تقويمياً. أطول خمول 178 يوماً بين 2026-04-05 (<code>609edf73</code>) و2026-09-30 (<code>071fc196</code>) — وهو الخمول الذي يفصل المستودع القديم عن إعادة التأسيس. الخمول الثاني 45.8 يوماً داخل المرحلة 1، والثالث 41.1 يوماً بين ترقية الدستور (<code>82d03e8c</code>) وبدء الذكاء الاصطناعي (<code>2f40a1df</code>).</p>
+<p><strong>[استنتاج]</strong> الإيقاع ليس أسبوعياً بل «حملات»: حملة بناء (ديسمبر–فبراير)، توقف، حملة重构 (سبتمبر–أكتوبر)، توقف قصير، حملة AI/مخطط (نوفمبر). هذا يفسر لماذا تعمل الملفات المركزية في دفعات متتالية ثم تختفي.</p>
+<h3>2.5 نسبة الإضافات/الحذف: بناء مقابل تنظيف</h3>
+<table>
+<thead><tr>
+<th>المرحلة</th>
+<th>نسبة +/−</th>
+<th>الطابع</th>
+<th>صافي الأسطر</th>
+</tr></thead><tbody>
+<tr><td>1 — المستودع الرئيسي</td><td>3.03</td><td>بناء</td><td>+95,526</td></tr>
+<tr><td>2 — الفورك</td><td>1.89</td><td>متوازن</td><td>+3,103</td></tr>
+<tr><td>3أ — تأسيس EntityPostgre</td><td>2439.23</td><td>بناء</td><td>+85,338</td></tr>
+<tr><td>3ب — الهوية والتنظيف</td><td>1.95</td><td>متوازن</td><td>+20,961</td></tr>
+<tr><td>3ج — التثبيت والتحقق</td><td>13.74</td><td>بناء</td><td>+3,910</td></tr>
+<tr><td>3د — الدستور والاستدراكات</td><td>3.71</td><td>بناء</td><td>+1,933</td></tr>
+<tr><td>3هـ — الذكاء الاصطناعي والمخطط</td><td>11.73</td><td>بناء</td><td>+15,199</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print([(p[&#x27;short&#x27;],p[&#x27;add_del_ratio&#x27;],p[&#x27;net&#x27;]) for p in m[&#x27;phases&#x27;]])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> كل المراحل إضافية صافياً، لكن نسبتها تختلف: 3أ (إعادة التأسيس) 2,439:1 لأنها نسخ شجرة كاملة؛ 3ج (التثبيت) 13.74:1؛ 3ب (الهوية والتنظيف) 1.95:1 — وهي الأقرب إلى «تنظيف حقيقي» لأنها حذفت 22,162 سطراً. المرحلة 1 3.03:1.</p>
+<p><strong>[استنتاج]</strong> لا توجد مرحلة «تنظيف صافٍ» (نسبة &lt;1). حتى «دورات التطهير» رفعتها إضافات المصادقة والواجهات. الحذف يحدث داخل الكوميتات (إعادة كتابة) أكثر مما يحدث كحملة حذف مستقلة.</p>
+<h2 id="sec6">3. المناطق الساخنة (Hotspots)</h2>
+<h3>3.1 التصنيف بالطبقة</h3>
+<table>
+<thead><tr>
+<th>الطبقة</th>
+<th>ملفات</th>
+<th>churn</th>
+<th>% churn</th>
+<th>لمسات</th>
+<th>% لمسات</th>
+</tr></thead><tbody>
+<tr><td>واجهة</td><td>344</td><td>174,452</td><td>46.4</td><td>1580</td><td>43.0</td></tr>
+<tr><td>مولّد/تبعيات (مستبعد)</td><td>62</td><td>67,453</td><td>17.9</td><td>183</td><td>4.7</td></tr>
+<tr><td>اختبارات</td><td>137</td><td>31,891</td><td>8.5</td><td>457</td><td>12.4</td></tr>
+<tr><td>دستور/توثيق</td><td>51</td><td>27,357</td><td>7.3</td><td>211</td><td>5.7</td></tr>
+<tr><td>متحكمات/طلبات</td><td>99</td><td>22,044</td><td>5.9</td><td>466</td><td>12.7</td></tr>
+<tr><td>خدمات/سمات</td><td>42</td><td>12,318</td><td>3.3</td><td>153</td><td>4.2</td></tr>
+<tr><td>أوامر/أدوات</td><td>12</td><td>9,314</td><td>2.5</td><td>85</td><td>2.3</td></tr>
+<tr><td>نماذج</td><td>39</td><td>7,223</td><td>1.9</td><td>221</td><td>6.0</td></tr>
+<tr><td>مايجريشنات</td><td>70</td><td>6,833</td><td>1.8</td><td>198</td><td>5.4</td></tr>
+<tr><td>أخرى</td><td>15</td><td>5,389</td><td>1.4</td><td>32</td><td>0.9</td></tr>
+<tr><td>بذور/مصانع</td><td>58</td><td>5,269</td><td>1.4</td><td>142</td><td>3.9</td></tr>
+<tr><td>إعداد/بناء</td><td>26</td><td>4,054</td><td>1.1</td><td>86</td><td>2.3</td></tr>
+<tr><td>ذكاء اصطناعي</td><td>23</td><td>2,502</td><td>0.7</td><td>29</td><td>0.8</td></tr>
+<tr><td>أخرى/مولّد</td><td>3</td><td>123</td><td>0.0</td><td>14</td><td>0.4</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;hotspots&#x27;][&#x27;layers&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> الواجهة تتصدر: 344 ملفاً، 174,452 churn (46.4%)، و1,580 لمسة (43.0%). الاختبارات 8.5% من churn لكن 12.4% من اللمسات. المايجريشنات 1.8% فقط من churn — أي أن «أزمة المخطط» ليست في حجم الشيفرة بل في تواتر تعديلها. الملفات المولّدة/التبعيات (62 ملفاً) استُبعدت من النسب أعلاه لكنها 17.9% من churn الخام؛ لا تُقرأ كديون معمارية.</p>
+<p><strong>[استنتاج]</strong> المشروع «واجهة أمامية أكثر من كونه backend»: نصف churn تقريباً في <code>resources/js</code>. أي خطة جودة لا تبدأ من الواجهة ستعالج أقل من نصف المشكلة.</p>
+<h3>3.2 أعلى 30 ملفاً بـ churn</h3>
+<table>
+<thead><tr>
+<th>#</th>
+<th>الملف</th>
+<th>الطبقة</th>
+<th>churn</th>
+<th>لمسات</th>
+<th>اختبار مرافق %</th>
+</tr></thead><tbody>
+<tr><td>1</td><td><code>resources/js/Pages/AdminDashboard.vue</code></td><td>واجهة</td><td>19,491</td><td>22</td><td>54.5</td></tr>
+<tr><td>2</td><td><code>public/super_admin_dashboard_preview.html</code></td><td>واجهة</td><td>13,892</td><td>8</td><td>25.0</td></tr>
+<tr><td>3</td><td><code>phpstan-remaining.txt</code></td><td>أخرى</td><td>3,262</td><td>2</td><td>0.0</td></tr>
+<tr><td>4</td><td><code>resources/js/Pages/Books/Editor/Components/Viewers/MediaPlayer.vue</code></td><td>واجهة</td><td>3,145</td><td>30</td><td>26.7</td></tr>
+<tr><td>5</td><td><code>resources/js/Pages/Dashboard.vue</code></td><td>واجهة</td><td>2,831</td><td>14</td><td>50.0</td></tr>
+<tr><td>6</td><td><code>.agent/database/entity_database_content_blueprint_corrections.md</code></td><td>دستور/توثيق</td><td>2,755</td><td>4</td><td>0.0</td></tr>
+<tr><td>7</td><td><code>.agent/database/entity_database_content_blueprint_corrections_draft.md</code></td><td>دستور/توثيق</td><td>2,599</td><td>1</td><td>0.0</td></tr>
+<tr><td>8</td><td><code>app/Console/Commands/SeedRealisticData.php</code></td><td>أوامر/أدوات</td><td>2,512</td><td>34</td><td>47.1</td></tr>
+<tr><td>9</td><td><code>resources/js/Technologies/Manuscripter/Sandbox.vue</code></td><td>واجهة</td><td>2,122</td><td>6</td><td>50.0</td></tr>
+<tr><td>10</td><td><code>resources/js/Pages/Books/Reader/Index.vue</code></td><td>واجهة</td><td>2,108</td><td>19</td><td>36.8</td></tr>
+<tr><td>11</td><td><code>resources/js/Pages/Videos/Show.vue</code></td><td>واجهة</td><td>1,969</td><td>17</td><td>35.3</td></tr>
+<tr><td>12</td><td><code>resources/js/Pages/Audio/Show.vue</code></td><td>واجهة</td><td>1,909</td><td>19</td><td>42.1</td></tr>
+<tr><td>13</td><td><code>.agent/sync-milestones.md</code></td><td>دستور/توثيق</td><td>1,883</td><td>24</td><td>4.2</td></tr>
+<tr><td>14</td><td><code>resources/js/Pages/Manuscripts/Show.vue</code></td><td>واجهة</td><td>1,880</td><td>18</td><td>38.9</td></tr>
+<tr><td>15</td><td><code>resources/js/Technologies/Studio/StudioLayout.vue</code></td><td>واجهة</td><td>1,867</td><td>33</td><td>36.4</td></tr>
+<tr><td>16</td><td><code>resources/js/Technologies/Player/PlayerClient.vue</code></td><td>واجهة</td><td>1,819</td><td>31</td><td>19.4</td></tr>
+<tr><td>17</td><td><code>README.md</code></td><td>أخرى</td><td>1,794</td><td>8</td><td>25.0</td></tr>
+<tr><td>18</td><td><code>app/Http/Controllers/UnifiedEditorController.php</code></td><td>متحكمات/طلبات</td><td>1,793</td><td>29</td><td>48.3</td></tr>
+<tr><td>19</td><td><code>resources/js/Pages/Books/Show.vue</code></td><td>واجهة</td><td>1,782</td><td>17</td><td>35.3</td></tr>
+<tr><td>20</td><td><code>resources/js/Components/Table/AssetTableView.vue</code></td><td>واجهة</td><td>1,781</td><td>7</td><td>57.1</td></tr>
+<tr><td>21</td><td><code>app/Services/EntityContentService.php</code></td><td>خدمات/سمات</td><td>1,654</td><td>25</td><td>52.0</td></tr>
+<tr><td>22</td><td><code>app/Console/Commands/StorageSync.php</code></td><td>أوامر/أدوات</td><td>1,612</td><td>12</td><td>50.0</td></tr>
+<tr><td>23</td><td><code>docs/initial_implementation_plan.md</code></td><td>دستور/توثيق</td><td>1,600</td><td>2</td><td>50.0</td></tr>
+<tr><td>24</td><td><code>resources/js/Pages/Manuscripts/Edit.vue</code></td><td>واجهة</td><td>1,592</td><td>11</td><td>54.5</td></tr>
+<tr><td>25</td><td><code>resources/js/Pages/Manuscripts/Create.vue</code></td><td>واجهة</td><td>1,580</td><td>10</td><td>70.0</td></tr>
+<tr><td>26</td><td><code>.agent/database/entity_database_content_blueprint.md</code></td><td>دستور/توثيق</td><td>1,561</td><td>1</td><td>0.0</td></tr>
+<tr><td>27</td><td><code>resources/js/Pages/Books/Editor/Components/Toolbar/EditorToolbar.vue</code></td><td>واجهة</td><td>1,551</td><td>14</td><td>35.7</td></tr>
+<tr><td>28</td><td><code>app/Services/EntityRelationService.php</code></td><td>خدمات/سمات</td><td>1,476</td><td>6</td><td>83.3</td></tr>
+<tr><td>29</td><td><code>.agent/breaking_changes_report.md</code></td><td>دستور/توثيق</td><td>1,459</td><td>2</td><td>50.0</td></tr>
+<tr><td>30</td><td><code>resources/js/Technologies/Manuscripter/ManuscriptClient.vue</code></td><td>واجهة</td><td>1,393</td><td>10</td><td>10.0</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;hotspots&#x27;][&#x27;top_churn&#x27;])&quot;</code> · الملف الكامل: <code>hotspots.csv</code></p></blockquote>
+<p><strong>[حقيقة]</strong> ثلاثة من أعلى عشرة ليست شيفرة تشغيل: <code>public/super_admin_dashboard_preview.html</code> (13,892)، <code>phpstan-remaining.txt</code> (3,262)، وملفا الدستور <code>.agent/database/...corrections*.md</code> (2,755 و2,599). <code>AdminDashboard.vue</code> وحده 19,491 churn في 22 لمسة، ثم اختفى من HEAD (فُكّك إلى مكونات). <code>MediaPlayer.vue</code> 3,145 churn في 30 لمسة.</p>
+<p><strong>[استنتاج]</strong> قمة churn ليست «ملفاً مهماً» بالضرورة؛ إنها مزيج من: (أ) وحش واجهة أُعيد بناؤه ثم فُكّك، (ب) معاينات HTML مولّدة، (ج) وثائق دستورية ضخمة تُكتب دفعة واحدة، (د) مكوّنات وسائط مركزية. التصنيف بالطبقة ضروري وإلا اختلط الدَّين بالتوثيق.</p>
+<h3>3.3 أعلى 30 ملفاً بعدد اللمسات</h3>
+<table>
+<thead><tr>
+<th>#</th>
+<th>الملف</th>
+<th>الطبقة</th>
+<th>لمسات</th>
+<th>churn</th>
+<th>اختبار مرافق %</th>
+</tr></thead><tbody>
+<tr><td>1</td><td><code>routes/web.php</code></td><td>متحكمات/طلبات</td><td>42</td><td>805</td><td>40.5</td></tr>
+<tr><td>2</td><td><code>app/Console/Commands/SeedRealisticData.php</code></td><td>أوامر/أدوات</td><td>34</td><td>2,512</td><td>47.1</td></tr>
+<tr><td>3</td><td><code>resources/js/Technologies/Studio/StudioLayout.vue</code></td><td>واجهة</td><td>33</td><td>1,867</td><td>36.4</td></tr>
+<tr><td>4</td><td><code>resources/js/Technologies/Player/PlayerClient.vue</code></td><td>واجهة</td><td>31</td><td>1,819</td><td>19.4</td></tr>
+<tr><td>5</td><td><code>resources/js/Pages/Books/Editor/Components/Viewers/MediaPlayer.vue</code></td><td>واجهة</td><td>30</td><td>3,145</td><td>26.7</td></tr>
+<tr><td>6</td><td><code>.agent/frontend/frontend_cycles_log.md</code></td><td>دستور/توثيق</td><td>30</td><td>1,317</td><td>46.7</td></tr>
+<tr><td>7</td><td><code>app/Http/Controllers/UnifiedEditorController.php</code></td><td>متحكمات/طلبات</td><td>29</td><td>1,793</td><td>48.3</td></tr>
+<tr><td>8</td><td><code>resources/js/Editor/Store/editorStore.js</code></td><td>واجهة</td><td>26</td><td>1,032</td><td>23.1</td></tr>
+<tr><td>9</td><td><code>app/Services/EntityContentService.php</code></td><td>خدمات/سمات</td><td>25</td><td>1,654</td><td>52.0</td></tr>
+<tr><td>10</td><td><code>.agent/sync-milestones.md</code></td><td>دستور/توثيق</td><td>24</td><td>1,883</td><td>4.2</td></tr>
+<tr><td>11</td><td><code>resources/js/Pages/AdminDashboard.vue</code></td><td>واجهة</td><td>22</td><td>19,491</td><td>54.5</td></tr>
+<tr><td>12</td><td><code>resources/js/Editor/Components/Content/TiptapEditor.vue</code></td><td>واجهة</td><td>22</td><td>1,354</td><td>45.5</td></tr>
+<tr><td>13</td><td><code>resources/js/Technologies/Editor/EditorClient.vue</code></td><td>واجهة</td><td>21</td><td>340</td><td>23.8</td></tr>
+<tr><td>14</td><td><code>package.json</code></td><td>إعداد/بناء</td><td>21</td><td>274</td><td>33.3</td></tr>
+<tr><td>15</td><td><code>resources/js/Pages/Books/Reader/Index.vue</code></td><td>واجهة</td><td>19</td><td>2,108</td><td>36.8</td></tr>
+<tr><td>16</td><td><code>resources/js/Pages/Audio/Show.vue</code></td><td>واجهة</td><td>19</td><td>1,909</td><td>42.1</td></tr>
+<tr><td>17</td><td><code>app/Http/Controllers/ManuscriptController.php</code></td><td>متحكمات/طلبات</td><td>19</td><td>646</td><td>78.9</td></tr>
+<tr><td>18</td><td><code>resources/js/Editor/EditorPage.vue</code></td><td>واجهة</td><td>19</td><td>462</td><td>21.1</td></tr>
+<tr><td>19</td><td><code>resources/js/Pages/Manuscripts/Show.vue</code></td><td>واجهة</td><td>18</td><td>1,880</td><td>38.9</td></tr>
+<tr><td>20</td><td><code>resources/js/Pages/Videos/Show.vue</code></td><td>واجهة</td><td>17</td><td>1,969</td><td>35.3</td></tr>
+<tr><td>21</td><td><code>resources/js/Pages/Books/Show.vue</code></td><td>واجهة</td><td>17</td><td>1,782</td><td>35.3</td></tr>
+<tr><td>22</td><td><code>resources/js/Technologies/Store/MediaStore.js</code></td><td>واجهة</td><td>17</td><td>864</td><td>11.8</td></tr>
+<tr><td>23</td><td><code>database/seeders/DatabaseSeeder.php</code></td><td>بذور/مصانع</td><td>17</td><td>144</td><td>23.5</td></tr>
+<tr><td>24</td><td><code>app/Providers/AppServiceProvider.php</code></td><td>خدمات/سمات</td><td>16</td><td>470</td><td>75.0</td></tr>
+<tr><td>25</td><td><code>app/Models/Manuscript.php</code></td><td>نماذج</td><td>16</td><td>440</td><td>75.0</td></tr>
+<tr><td>26</td><td><code>app/Http/Controllers/BookController.php</code></td><td>متحكمات/طلبات</td><td>15</td><td>600</td><td>86.7</td></tr>
+<tr><td>27</td><td><code>app/Http/Controllers/AudioController.php</code></td><td>متحكمات/طلبات</td><td>15</td><td>514</td><td>73.3</td></tr>
+<tr><td>28</td><td><code>.agent/studio-milestones.md</code></td><td>دستور/توثيق</td><td>15</td><td>178</td><td>0.0</td></tr>
+<tr><td>29</td><td><code>resources/js/Pages/Dashboard.vue</code></td><td>واجهة</td><td>14</td><td>2,831</td><td>50.0</td></tr>
+<tr><td>30</td><td><code>resources/js/Pages/Books/Editor/Components/Toolbar/EditorToolbar.vue</code></td><td>واجهة</td><td>14</td><td>1,551</td><td>35.7</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;hotspots&#x27;][&#x27;top_touches&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> <code>routes/web.php</code> هو الأكثر لمساً (42)، يليه <code>SeedRealisticData.php</code> (34)، ثم <code>StudioLayout.vue</code> (33)، <code>PlayerClient.vue</code> (31)، <code>MediaPlayer.vue</code> (30). ثلاثة من الثلاثين وثائق/سجلات (<code>.agent/...</code>)، و<code>package.json</code> (21) ضمن القائمة.</p>
+<p><strong>[استنتاج]</strong> اللمسات العالية في <code>routes/web.php</code> طبيعية لمشروع Laravel، لكنها تصبح خطراً عندما تقترن بـchurn منخفض نسبياً (805) — أي أن الملف يعاد كتابته سطرياً كثيراً دون أن يتضخم: علامة على إعادة تنظيم مستمرة، لا على تعقيد حجم. أما <code>SeedRealisticData.php</code> (2,512 churn/34 لمسة) فهو hotspot حقيقي: أداة بذر تتراكم فيها قواعد الأعمال.</p>
+<h3>3.4 مصفوفة الخطر: لمسات عالية × churn عالٍ</h3>
+<table>
+<thead><tr>
+<th>#</th>
+<th>الملف</th>
+<th>الطبقة</th>
+<th>churn</th>
+<th>لمسات</th>
+<th>اختبار %</th>
+<th>درجة الخطر</th>
+</tr></thead><tbody>
+<tr><td>1</td><td><code>resources/js/Pages/Books/Editor/Components/Viewers/MediaPlayer.vue</code></td><td>واجهة</td><td>3,145</td><td>30</td><td>26.7</td><td>0.99</td></tr>
+<tr><td>2</td><td><code>resources/js/Pages/AdminDashboard.vue</code></td><td>واجهة</td><td>19,491</td><td>22</td><td>54.5</td><td>0.986</td></tr>
+<tr><td>3</td><td><code>resources/js/Technologies/Studio/StudioLayout.vue</code></td><td>واجهة</td><td>1,867</td><td>33</td><td>36.4</td><td>0.979</td></tr>
+<tr><td>4</td><td><code>resources/js/Technologies/Player/PlayerClient.vue</code></td><td>واجهة</td><td>1,819</td><td>31</td><td>19.4</td><td>0.976</td></tr>
+<tr><td>5</td><td><code>resources/js/Pages/Books/Reader/Index.vue</code></td><td>واجهة</td><td>2,108</td><td>19</td><td>36.8</td><td>0.97</td></tr>
+<tr><td>6</td><td><code>app/Http/Controllers/UnifiedEditorController.php</code></td><td>متحكمات/طلبات</td><td>1,793</td><td>29</td><td>48.3</td><td>0.97</td></tr>
+<tr><td>7</td><td><code>resources/js/Pages/Audio/Show.vue</code></td><td>واجهة</td><td>1,909</td><td>19</td><td>42.1</td><td>0.967</td></tr>
+<tr><td>8</td><td><code>app/Services/EntityContentService.php</code></td><td>خدمات/سمات</td><td>1,654</td><td>25</td><td>52.0</td><td>0.963</td></tr>
+<tr><td>9</td><td><code>resources/js/Pages/Videos/Show.vue</code></td><td>واجهة</td><td>1,969</td><td>17</td><td>35.3</td><td>0.961</td></tr>
+<tr><td>10</td><td><code>resources/js/Pages/Manuscripts/Show.vue</code></td><td>واجهة</td><td>1,880</td><td>18</td><td>38.9</td><td>0.959</td></tr>
+<tr><td>11</td><td><code>resources/js/Pages/Dashboard.vue</code></td><td>واجهة</td><td>2,831</td><td>14</td><td>50.0</td><td>0.956</td></tr>
+<tr><td>12</td><td><code>resources/js/Pages/Books/Show.vue</code></td><td>واجهة</td><td>1,782</td><td>17</td><td>35.3</td><td>0.95</td></tr>
+<tr><td>13</td><td><code>resources/js/Editor/Components/Content/TiptapEditor.vue</code></td><td>واجهة</td><td>1,354</td><td>22</td><td>45.5</td><td>0.943</td></tr>
+<tr><td>14</td><td><code>resources/js/Pages/Books/Editor/Components/Toolbar/EditorToolbar.vue</code></td><td>واجهة</td><td>1,551</td><td>14</td><td>35.7</td><td>0.929</td></tr>
+<tr><td>15</td><td><code>resources/js/Pages/Manuscripts/Edit.vue</code></td><td>واجهة</td><td>1,592</td><td>11</td><td>54.5</td><td>0.914</td></tr>
+<tr><td>16</td><td><code>resources/js/Pages/Books/Index.vue</code></td><td>واجهة</td><td>1,372</td><td>12</td><td>41.7</td><td>0.912</td></tr>
+<tr><td>17</td><td><code>resources/js/Editor/Store/editorStore.js</code></td><td>واجهة</td><td>1,032</td><td>26</td><td>23.1</td><td>0.909</td></tr>
+<tr><td>18</td><td><code>resources/js/Pages/Manuscripts/Create.vue</code></td><td>واجهة</td><td>1,580</td><td>10</td><td>70.0</td><td>0.902</td></tr>
+<tr><td>19</td><td><code>resources/js/Pages/Audio/Edit.vue</code></td><td>واجهة</td><td>1,342</td><td>11</td><td>63.6</td><td>0.9</td></tr>
+<tr><td>20</td><td><code>resources/js/Technologies/Manuscripter/ManuscriptClient.vue</code></td><td>واجهة</td><td>1,393</td><td>10</td><td>10.0</td><td>0.897</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;hotspots&#x27;][&#x27;risk_files&#x27;][:20])&quot;</code> · <code>risk-matrix.csv</code></p></blockquote>
+<p><strong>[حقيقة]</strong> درجة الخطر = حاصل رتبة اللمسات × رتبة churn بين الملفات التي لُمست مرتين على الأقل، بعد استبعاد الوثائق والملفات المولّدة. الأعلى: <code>MediaPlayer.vue</code> (0.990)، <code>AdminDashboard.vue</code> (0.986)، <code>StudioLayout.vue</code> (0.979)، <code>PlayerClient.vue</code> (0.976)، <code>Reader/Index.vue</code> (0.970)، <code>UnifiedEditorController.php</code> (0.970).</p>
+<p><strong>[استنتاج]</strong> المرشحون للتفكيك ليسوا «الأكبر حجماً» بل «الأكثر تعلّقاً بكل شيء»: مشغّل الوسائط، تخطيط الاستوديو، عميل المشغّل، محرر موحّد، وقارئ. هذه الخمسة تشكل العمود الفقري لتجربة الاستوديو؛ أي كسر فيها يظهر في عدة مسارات. <code>AdminDashboard.vue</code> حالة خاصة: خطرُه تحقق فعلاً (فُكّك)، لذا الأولوية تنتقل إلى الخمسة الباقين.</p>
+<h2 id="sec7">4. الاقتران التغييري (Co-change Coupling)</h2>
+<h3>4.1 أعلى 20 زوجاً يتغيّر معاً</h3>
+<table>
+<thead><tr>
+<th>#</th>
+<th>الملف A</th>
+<th>الملف B</th>
+<th>معاً</th>
+<th>P(B|A) %</th>
+<th>P(A|B) %</th>
+</tr></thead><tbody>
+<tr><td>1</td><td><code>.agent/frontend/frontend_cycles_log.md</code></td><td><code>resources/js/Pages/AdminDashboard.vue</code></td><td>18</td><td>60.0</td><td>81.8</td></tr>
+<tr><td>2</td><td><code>app/Http/Controllers/UnifiedEditorController.php</code></td><td><code>resources/js/Technologies/Studio/StudioLayout.vue</code></td><td>17</td><td>58.6</td><td>51.5</td></tr>
+<tr><td>3</td><td><code>app/Http/Controllers/UnifiedEditorController.php</code></td><td><code>app/Services/EntityContentService.php</code></td><td>16</td><td>55.2</td><td>64.0</td></tr>
+<tr><td>4</td><td><code>resources/js/Pages/Audio/Show.vue</code></td><td><code>resources/js/Pages/Manuscripts/Show.vue</code></td><td>13</td><td>68.4</td><td>72.2</td></tr>
+<tr><td>5</td><td><code>resources/js/Pages/Audio/Show.vue</code></td><td><code>resources/js/Pages/Videos/Show.vue</code></td><td>13</td><td>68.4</td><td>76.5</td></tr>
+<tr><td>6</td><td><code>resources/js/Pages/Manuscripts/Show.vue</code></td><td><code>resources/js/Pages/Videos/Show.vue</code></td><td>12</td><td>66.7</td><td>70.6</td></tr>
+<tr><td>7</td><td><code>resources/js/Technologies/Editor/EditorClient.vue</code></td><td><code>resources/js/Technologies/Studio/StudioLayout.vue</code></td><td>12</td><td>57.1</td><td>36.4</td></tr>
+<tr><td>8</td><td><code>resources/js/Technologies/Player/PlayerClient.vue</code></td><td><code>resources/js/Technologies/Studio/StudioLayout.vue</code></td><td>12</td><td>38.7</td><td>36.4</td></tr>
+<tr><td>9</td><td><code>app/Http/Controllers/UnifiedEditorController.php</code></td><td><code>resources/js/Technologies/Player/PlayerClient.vue</code></td><td>11</td><td>37.9</td><td>35.5</td></tr>
+<tr><td>10</td><td><code>resources/js/Pages/AdminDashboard.vue</code></td><td><code>resources/js/__tests__/AdminDashboard.test.js</code></td><td>11</td><td>50.0</td><td>100.0</td></tr>
+<tr><td>11</td><td><code>app/Http/Controllers/AudioController.php</code></td><td><code>app/Http/Controllers/ManuscriptController.php</code></td><td>10</td><td>66.7</td><td>52.6</td></tr>
+<tr><td>12</td><td><code>app/Http/Controllers/AudioController.php</code></td><td><code>app/Http/Controllers/VideoController.php</code></td><td>10</td><td>66.7</td><td>71.4</td></tr>
+<tr><td>13</td><td><code>app/Http/Controllers/ManuscriptController.php</code></td><td><code>app/Http/Controllers/VideoController.php</code></td><td>10</td><td>52.6</td><td>71.4</td></tr>
+<tr><td>14</td><td><code>app/Console/Commands/SeedRealisticData.php</code></td><td><code>app/Http/Controllers/UnifiedEditorController.php</code></td><td>10</td><td>29.4</td><td>34.5</td></tr>
+<tr><td>15</td><td><code>.agent/frontend/frontend_cycles_log.md</code></td><td><code>resources/js/__tests__/AdminDashboard.test.js</code></td><td>10</td><td>33.3</td><td>90.9</td></tr>
+<tr><td>16</td><td><code>app/Http/Controllers/UnifiedEditorController.php</code></td><td><code>resources/js/Editor/Store/editorStore.js</code></td><td>9</td><td>31.0</td><td>34.6</td></tr>
+<tr><td>17</td><td><code>app/Http/Controllers/UnifiedEditorController.php</code></td><td><code>routes/web.php</code></td><td>9</td><td>31.0</td><td>21.4</td></tr>
+<tr><td>18</td><td><code>resources/js/Technologies/Player/PlayerClient.vue</code></td><td><code>routes/web.php</code></td><td>9</td><td>29.0</td><td>21.4</td></tr>
+<tr><td>19</td><td><code>.agent/system.prompt</code></td><td><code>.agent/the_atomic_encyclopedia_of_master.md</code></td><td>9</td><td>81.8</td><td>90.0</td></tr>
+<tr><td>20</td><td><code>resources/js/Pages/AdminDashboard.vue</code></td><td><code>tests/Feature/SuperAdminDashboardTest.php</code></td><td>9</td><td>40.9</td><td>90.0</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;coupling&#x27;][&#x27;top_pairs&#x27;])&quot;</code> · <code>coupling.csv</code><br><strong>المنهج:</strong> زوج واحد لكل كوميت، باستثناء الكوميتات &gt;40 ملفاً (استُبعد 12) والملفات المولّدة. إجمالي الأزواج المرصودة: 12,049.</p></blockquote>
+<p><strong>[حقيقة]</strong> الزوج الأول هو سجل دورات الواجهة <code>.agent/frontend/frontend_cycles_log.md</code> مع <code>AdminDashboard.vue</code> (18 مرة، 60% من كوميتات السجل). الثاني <code>UnifiedEditorController.php</code> مع <code>StudioLayout.vue</code> (17، 58.6%)، والثالث مع <code>EntityContentService.php</code> (16، 55.2%). ثم ثلاثية صفحات العرض: Audio/Manuscripts/Videos (13/13/12). ويظهر <code>AdminDashboard.vue</code> مع اختباره JS 11 مرة (50% من كوميتاته).</p>
+<p><strong>[استنتاج]</strong> الاقتران يكشف ثلاثة أنماط:</p>
+<ol>
+<li><strong>توثيق ملتصق بالتنفيذ:</strong> سجل الدورات يُحدَّث مع كل تعديل لوحة، وهذا جيد للتوثيق لكنه يضخّم churn الوثائق.</li>
+<li><strong>عقد API/UI:</strong> تغيير <code>UnifiedEditorController</code> يستدعي تغيير <code>StudioLayout</code> و<code>EntityContentService</code> معاً — أي أن الواجهة والمتحكم والخدمة تتحرك ككتلة واحدة، لا كطبقات مستقلة.</li>
+<li><strong>تكرار ثلاثي:</strong> Audio/Video/Manuscripts Show تتغير معاً بنسبة 66–68%، ما يدل على نسخ/لصق بنيوي وليس مصادفة. هذا مرشح مباشر للتوحيد في مكوّن واحد.</li>
+</ol>
+<h3>4.2 أزواج «كود ↔ اختباره»: معاً أم منفصلين؟</h3>
+<table>
+<thead><tr>
+<th>المؤشر</th>
+<th>القيمة</th>
+</tr></thead><tbody>
+<tr><td>كوميتات تمس كوداً (app/resources/database)</td><td>314</td></tr>
+<tr><td>كوميتات تمس اختبارات</td><td>103</td></tr>
+<tr><td>كوميتات تمس الاثنين معاً</td><td>87</td></tr>
+<tr><td>نسبة الاثنين من كوميتات الكود</td><td>27.7%</td></tr>
+<tr><td>كوميتات كود بلا اختبار</td><td>227</td></tr>
+<tr><td>كوميتات اختبار بلا كود</td><td>16</td></tr>
+<tr><td>أزواج PHP متطابقة بالاسم</td><td>28</td></tr>
+<tr><td>مولودة في كوميت ضخم (وليس TDD)</td><td>18</td></tr>
+<tr><td>كُتبت مع الكود فعلياً</td><td>5</td></tr>
+<tr><td>كُتبت بعد الكود</td><td>5</td></tr>
+<tr><td>وسيط التأخر (أيام / كوميتات)</td><td>16 / 121</td></tr>
+<tr><td>أقصى تأخر (أيام)</td><td>283</td></tr>
+<tr><td>اختبارات لُمست أكثر من كودها</td><td>7</td></tr>
+</tbody></table>
+<table>
+<thead><tr>
+<th>الكود</th>
+<th>الاختبار</th>
+<th>تغيّرا معاً</th>
+<th>فارق أيام</th>
+<th>فارق كوميتات</th>
+<th>التصنيف</th>
+</tr></thead><tbody>
+<tr><td><code>app/Models/BookChild.php</code></td><td><code>tests/Feature/BookChildTest.php</code></td><td>4</td><td>0</td><td>0</td><td>مع الكود</td></tr>
+<tr><td><code>app/Services/Book/MarkdownStructureParser.php</code></td><td><code>tests/Feature/MarkdownStructureParserTest.php</code></td><td>3</td><td>0</td><td>0</td><td>مع الكود</td></tr>
+<tr><td><code>app/Services/EntityQueryService.php</code></td><td><code>tests/Unit/Services/EntityQueryServiceTest.php</code></td><td>2</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Models/Category.php</code></td><td><code>tests/Unit/Models/CategoryTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Models/Manuscript.php</code></td><td><code>tests/Unit/Models/ManuscriptTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Observers/EntityAuditObserver.php</code></td><td><code>tests/Unit/Observers/EntityAuditObserverTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Repositories/EntityBaseRepository.php</code></td><td><code>tests/Unit/Repositories/EntityBaseRepositoryTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Services/EntityRelationService.php</code></td><td><code>tests/Unit/Services/EntityRelationServiceTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Traits/HasPolymorphicRelations.php</code></td><td><code>tests/Unit/Traits/HasPolymorphicRelationsTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Services/BookManagerService.php</code></td><td><code>tests/Unit/Services/BookManagerServiceTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;tests&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 87 من 314 كوميت كود فقط (27.7%) رافقها تغيير اختبار في نفس الكوميت. من 28 زوجاً متطابقاً بالاسم، 18 وُلدت في كوميت ضخم (الجذر أو هجرة جماعية) وليست دليلاً على TDD؛ 5 فقط وُلدت مع الكود في كوميت عادي، و5 بعد الكود. الأمثلة الصريحة: <code>StorageSync.php</code> (2025-12-27) مقابل اختباره (2026-01-07) بفارق 11 يوماً/96 كوميتاً؛ <code>EntityPolicy.php</code> (2025-12-26) مقابل اختباره (2026-10-05) بفارق 283 يوماً/325 كوميتاً. في JS، اختبار <code>AdminDashboard</code> رافق الكود 11 مرة من 22 (50%)، لكن <code>PlayerClient</code> 6/31 (19.4%) و<code>MediaPlayer</code> 8/30 (26.7%).</p>
+<p><strong>[استنتاج]</strong> الإجابة ليست «معاً» ولا «منفصلين» بل <strong>«معاً في الملفات الصغيرة، بعدياً في الملفات المركزية»</strong>. الملفات التي كُتبت مع اختباراتها هي خدمات/نماذج صغيرة؛ الواجهات الضخمة تُكتب أولاً ثم تُختبر لاحقاً أو عبر اختبارات شاملة (Dusk) لا ترافق الملف نفسه. هذا يفسر لماذا ترتفع نسبة الاختبارات في أكتوبر (49.4%) بينما تبقى الملفات الخمسة الأعلى خطراً بين 19% و48%.</p>
+<h3>4.3 أزواج «كود ↔ وثيقة دستورية»: يواكب أم يلحق؟</h3>
+<table>
+<thead><tr>
+<th>المؤشر</th>
+<th>القيمة</th>
+</tr></thead><tbody>
+<tr><td>كوميتات كود</td><td>314</td></tr>
+<tr><td>كوميتات دستور/توثيق</td><td>136</td></tr>
+<tr><td>نفس الكوميت</td><td>77</td></tr>
+<tr><td>كود + دستور في نفس الكوميت</td><td>24.5%</td></tr>
+<tr><td>كود + دستور خلال 3 كوميتات</td><td>143 (45.5%)</td></tr>
+<tr><td>كود + دستور خلال 7 كوميتات</td><td>185 (58.9%)</td></tr>
+<tr><td>دستور يلحق كوداً خلال 3 كوميتات</td><td>92.6%</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;coupling&#x27;][&#x27;code_constitution&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 92.6% من كوميتات الدستور/التوثيق توجد خلال 3 كوميتات <strong>بعد</strong> كود، بينما 24.5% فقط من كوميتات الكود رافقها تغيير دستوري في نفس الكوميت. أي أن التوثيق في الغالب <strong>يلحق</strong> التنفيذ لا يسبقه.</p>
+<p><strong>[استنتاج]</strong> هذا ليس بالضرورة عيباً: الدستور وثيقة حاكمة تُحدَّث بعد اكتشاف الحاجة، لكنه يعني أن «الدستور» ليس بوابة سابقة للتنفيذ. الأدلة النوعية تؤكد ذلك: <code>82d03e8c</code> (ترقية 3.4) جاء في 2026-10-17، ثم لم تُترجم بنوده إلى مايجريشنات إلا في 2026-11-29 (<code>310b7dec</code>, <code>14195f6d</code>, <code>13a379ea</code>) — أي بعد 43 يوماً. وفي الاتجاه المعاكس، <code>59de18f2</code> (2026-11-30) يصلح مخالفة دستورية كانت الوثيقة أصلاً تمنعها، أي أن الكود لحق الدستور متأخراً.</p>
+<h2 id="sec8">5. إعادة العمل (Rework)</h2>
+<h3>5.1 نسبة الإصلاحات والتراجعات</h3>
+<table>
+<thead><tr>
+<th>المؤشر</th>
+<th>القيمة</th>
+</tr></thead><tbody>
+<tr><td>كوميتات تحمل دلالة إصلاح/تراجع</td><td>95</td></tr>
+<tr><td>نسبتها من الإجمالي</td><td>22.7%</td></tr>
+<tr><td>منها تراجعات صريحة (revert/rollback)</td><td>4</td></tr>
+<tr><td>نسبة التراجعات</td><td>1.0%</td></tr>
+<tr><td>إصلاح مخالفة دستورية صريح</td><td>1</td></tr>
+<tr><td>إصلاح عطل/خطأ (بلا دلالة دستورية)</td><td>94</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;rework&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 95 كوميتاً (22.7%) تحمل <code>fix/fixed/إصلاح/عطل/خطأ/revert/…</code>؛ منها 4 تراجعات صريحة فقط (1.0%). التوزيع على المراحل: 78 في المرحلة 1، 7 في الفورك، 5 في 3ب، 3 في 3ج، 2 في 3د، 1 في 3هـ.</p>
+<p><strong>[استنتاج]</strong> نسبة 22.7% ليست كارثية لمشروع بهذا الحجم، لكنها مرتفعة بما يكفي لتدل على أن بوابات الجودة (اختبار/مراجعة) كانت تُطبَّق بعد الدفع لا قبله. لاحظ أن المرحلة 3ب (الهوية والتنظيف) خفضت الإصلاحات إلى 5 من 64 (7.8%)، بينما المرحلة 1 كانت 78 من 299 (26.1%) — تحسّن نسبي مع الانتقال إلى TDD.</p>
+<h3>5.2 التراجعات وأثرها</h3>
+<table>
+<thead><tr>
+<th>الهاش</th>
+<th>التاريخ</th>
+<th>الرسالة</th>
+<th>ملفات</th>
+<th>+</th>
+<th>−</th>
+</tr></thead><tbody>
+<tr><td><code>6fb4d46f</code></td><td>2025-12-31</td><td>chore: remove serve.sh and revert to default server settings</td><td>1</td><td>0</td><td>5</td></tr>
+<tr><td><code>83ddfb8e</code></td><td>2025-12-31</td><td>fix(env): revert APP_URL to default and fix UI directives</td><td>3</td><td>5</td><td>2</td></tr>
+<tr><td><code>51607281</code></td><td>2026-01-09</td><td>Fix Tiptap editor crash, revert Table extension, and implement custom Link/Image prompts</td><td>20</td><td>917</td><td>477</td></tr>
+<tr><td><code>2d07a407</code></td><td>2026-01-27</td><td>Revert "Feat: Restore Player Waveform & Transcript Sync"</td><td>10</td><td>12</td><td>196</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;rework&#x27;][&#x27;reverts&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> التراجعات الأربعة:</p>
+<ul>
+<li><code>6fb4d46f</code> (2025-12-31): حذف <code>serve.sh</code> والعودة لإعدادات الخادم الافتراضية — 1 ملف/−5.</li>
+<li><code>83ddfb8e</code> (2025-12-31): إرجاع <code>APP_URL</code> وإصلاح توجيهات الواجهة — 3 ملفات/+5/−2.</li>
+<li><code>51607281</code> (2026-01-09): إصلاح انهيار Tiptap وإرجاع إضافة Table — 20 ملفاً/+917/−477.</li>
+<li><code>2d07a407</code> (2026-01-27): تراجع صريح عن <code>45b8da68</code> «استعادة Waveform ومزامنة النص» — 10 ملفات/+12/−196.</li>
+</ul>
+<p><strong>[استنتاج]</strong> الأثر الصافي للتراجعات شبه معدوم (إعادة كتابة)، لكن كلفتها في churn ليست معدومة: <code>51607281</code> وحده أضاف 917 وحذف 477 داخل كوميت «إصلاح»، وهو نمط «إصلاح شامل يعيد بناء الميزة» لا «تراجع جراحي». التراجع الوحيد النظيف (<code>2d07a407</code>) عكس 196 سطراً بـ12 سطراً، أي أنه نجح في إزالة الميزة دون جرّ بقية الملفات.</p>
+<h3>5.3 ملفات عادت في كوميتين متتاليين (أعلى 15)</h3>
+<table>
+<thead><tr>
+<th>#</th>
+<th>الملف</th>
+<th>مرات العودة في كوميتين متتاليين</th>
+</tr></thead><tbody>
+<tr><td>1</td><td><code>.agent/frontend/frontend_cycles_log.md</code></td><td>24</td></tr>
+<tr><td>2</td><td><code>.agent/sync-milestones.md</code></td><td>18</td></tr>
+<tr><td>3</td><td><code>resources/js/Pages/AdminDashboard.vue</code></td><td>13</td></tr>
+<tr><td>4</td><td><code>resources/js/Technologies/Studio/StudioLayout.vue</code></td><td>10</td></tr>
+<tr><td>5</td><td><code>.agent/refactor/refactor_cycles_log.md</code></td><td>9</td></tr>
+<tr><td>6</td><td><code>resources/js/Pages/Books/Editor/Components/Viewers/MediaPlayer.vue</code></td><td>8</td></tr>
+<tr><td>7</td><td><code>.agent/studio-milestones.md</code></td><td>8</td></tr>
+<tr><td>8</td><td><code>.agent/auth/tdd_cycles_log.md</code></td><td>8</td></tr>
+<tr><td>9</td><td><code>database/seeders/DatabaseSeeder.php</code></td><td>8</td></tr>
+<tr><td>10</td><td><code>routes/web.php</code></td><td>7</td></tr>
+<tr><td>11</td><td><code>app/Services/EntityContentService.php</code></td><td>7</td></tr>
+<tr><td>12</td><td><code>resources/js/Pages/Books/Reader/Index.vue</code></td><td>6</td></tr>
+<tr><td>13</td><td><code>resources/js/Technologies/Player/PlayerClient.vue</code></td><td>6</td></tr>
+<tr><td>14</td><td><code>resources/js/Technologies/Editor/EditorClient.vue</code></td><td>6</td></tr>
+<tr><td>15</td><td><code>app/Http/Controllers/UnifiedEditorController.php</code></td><td>6</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;rework&#x27;][&#x27;consecutive_top&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> سجلات الدورات تتصدر (24 و18 و9)، ثم <code>AdminDashboard.vue</code> (13)، <code>StudioLayout.vue</code> (10)، <code>MediaPlayer.vue</code> (8)، <code>DatabaseSeeder.php</code> (8)، <code>routes/web.php</code> (7)، <code>EntityContentService.php</code> (7).</p>
+<p><strong>[استنتاج]</strong> العودة في كوميتين متتاليين ليست بالضرورة عيباً؛ في السجلات هي تحديث مقصود. لكنها في <code>AdminDashboard</code> و<code>StudioLayout</code> و<code>MediaPlayer</code> تعني «لم يُحسم التغيير من أول مرة» — إما لأن المتطلب غامض أو لأن الملف يحمل مسؤوليات متعددة. هذه الملفات هي نفسها المرشحة للتفكيك في §3.</p>
+<h3>5.4 تصنيف الإصلاح: عطل مقابل مخالفة دستورية</h3>
+<table>
+<thead><tr>
+<th>النوع</th>
+<th>الهاش — التاريخ — الرسالة</th>
+<th>الدليل</th>
+</tr></thead><tbody>
+<tr><td>مخالفة دستورية صريحة</td><td><code>59de18f2</code> — 2026-11-30 — إزالة مخالفة الدستور: حذف الحذف الناعم من جدول الخزائن</td><td>يحذف SoftDeletes من Shelf ويعيد المايجريشن 000050؛ الرسالة تنص: الوثيقة الحاكمة 3.3 سطر 580–591 تعرّف shelves بلا deleted_at</td></tr>
+<tr><td>تطبيق استدراكات المخطط</td><td><code>310b7dec</code> — 2026-11-29 — تحديث مايجريشنات قاعدة البيانات وفق استدراكات المخطط</td><td>تحديث مايجريشنات وفق استدراكات</td></tr>
+<tr><td>تطبيق البنود السبعة</td><td><code>13a379ea</code> — 2026-11-29 — تطبيق البنود السبعة كمايجريشنات وتثبيت حسم تعارضات content_nodes</td><td>تطبيق البنود كمايجريشنات وحسم تعارضات content_nodes</td></tr>
+<tr><td>تثبيت البنود في الوثيقة</td><td><code>14195f6d</code> — 2026-11-29 — تثبيت البنود السبعة مصححة في الوثيقة الحاكمة وإصلاح ترتيب مفاتيح المايجريشنات</td><td>تثبيت البنود السبعة مصححة وإصلاح ترتيب المفاتيح</td></tr>
+<tr><td>تطهير نماذج توافقية</td><td><code>85f84fe7</code> — 2026-10-13 — refactor(models): تطهير آخر نماذج التوافقية الصورية (BookChild, AudioSegment,…</td><td>إزالة BookChild/AudioSegment/VideoSegment وتوحيد الشجرة</td></tr>
+<tr><td>تطهير طبقة Repositories</td><td><code>8659439f</code> — 2026-10-13 — refactor(dead-code): تطهير طبقة Repositories والكود الميت وإغلاق المحور الأول…</td><td>إغلاق المحور الأول من التنظيف</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;rework&#x27;][&#x27;explicit_constitutional_violation&#x27;],m[&#x27;rework&#x27;][&#x27;clause_application&#x27;])&quot;</code></p></blockquote>
+<p><strong>[استنتاج]</strong> الغالبية الساحقة من الإصلاحات هي أعطال/سلوك (94/95)، وواحدة فقط تُعلن نفسها «مخالفة دستورية». هذا لا يعني أن المخالفات الدستورية نادرة؛ يعني أن معظمها لا يُسمّى بذلك في الرسالة. التصنيف من الرسالة وحده يقلل التقدير، ويحتاج مراجعة الكود/الوثيقة لا الاعتماد على الكلمات.</p>
+<h2 id="sec9">6. الانحراف المعماري (Architectural Drift)</h2>
+<h3>6.1 خط تطور المفهوم</h3>
+<table>
+<thead><tr>
+<th>المفهوم</th>
+<th>أول ظهور</th>
+<th>أول كوميت</th>
+<th>كوميتات</th>
+<th>الحالة</th>
+</tr></thead><tbody>
+<tr><td>ContentNode (مفهوم)</td><td>2026-01-26</td><td><code>1a0aefa0</code></td><td>20</td><td>موجود</td></tr>
+<tr><td>HasNodeMetadata</td><td>2026-10-13</td><td><code>d8fd4aee</code></td><td>1</td><td>موجود</td></tr>
+<tr><td>BookChild</td><td>2025-12-29</td><td><code>abc9c550</code></td><td>16</td><td>أُزيل</td></tr>
+<tr><td>AudioSegment</td><td>2026-01-04</td><td><code>7595e174</code></td><td>13</td><td>أُزيل</td></tr>
+<tr><td>VideoSegment</td><td>2026-01-07</td><td><code>3ccc288b</code></td><td>9</td><td>أُزيل</td></tr>
+<tr><td>INodeContract</td><td>غير متاح</td><td>غير متاح</td><td>0</td><td>غير موجود</td></tr>
+<tr><td>URN</td><td>غير متاح</td><td>غير متاح</td><td>0</td><td>غير موجود</td></tr>
+<tr><td>treePath</td><td>غير متاح</td><td>غير متاح</td><td>0</td><td>غير موجود</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;architecture&#x27;][&#x27;concept_first_mentions&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> التسلسل الزمني:</p>
+<ol>
+<li><strong>2025-12-29</strong> — <code>abc9c550</code>: تأسيس الهجين و<code>BookChild</code> (MongoDB) + <code>BookContentService</code> (<code>1df7060b</code>). النموذج «الصوري» يبدأ هنا.</li>
+<li><strong>2026-01-04 → 01-07</strong> — <code>7595e174</code> ثم <code>3ccc288b</code>: ظهور <code>AudioSegment</code>/<code>VideoSegment</code> و<code>EntityContentService</code>؛ ثلاث شجرات محتوى متوازية.</li>
+<li><strong>2026-01-26</strong> — <code>1a0aefa0</code>: <code>ContentNodeType</code> enum يُدخل مفهوم «نوع العقدة» قبل وجود نموذج <code>ContentNode</code> بثمانية أشهر.</li>
+<li><strong>2026-02-14</strong> — <code>71bedd06</code>: <code>ContentNodeController</code> يوحد مسار المحتوى بينما النماذج ما تزال <code>BookChild</code>/<code>AudioSegment</code>/<code>VideoSegment</code>. أي أن <strong>المتحكم وُحّد قبل النموذج</strong>.</li>
+<li><strong>2026-09-30</strong> — <code>071fc196</code> و<code>f495c3fd</code>: إعادة بناء PostgreSQL و<code>content_nodes</code> و<code>ContentNode</code>؛ التوحيد الفعلي يصل متأخراً.</li>
+<li><strong>2026-10-13</strong> — <code>d8fd4aee</code> (<code>HasNodeMetadata</code>) و<code>85f84fe7</code> (إزالة النماذج الصورية) في اليوم نفسه: استخراج السمة وإزالة الطبقات القديمة معاً.</li>
+<li><strong>2026-10-17 → 11-29</strong> — <code>82d03e8c</code> دستور 3.4، ثم <code>310b7dec</code>/<code>14195f6d</code>/<code>13a379ea</code> ترجمة البنود إلى مايجريشنات.</li>
+<li><strong>2026-11-30</strong> — <code>59de18f2</code>: إزالة مخالفة دستورية (SoftDeletes في shelves) بعد أن كان المخطط قد استقر.</li>
+</ol>
+<p><strong>[استنتاج]</strong> الانحراف ليس «نسيان التوحيد» بل <strong>ترتيب معكوس</strong>: وُحّد المتحكم ثم النوع ثم النموذج ثم الجدول ثم السمة. كل طبقة سبقت التي تحتها، فتراكمت طبقات توافقية (BookChild/AudioSegment/VideoSegment) عمرها 9–10 أشهر. إزالتها في 2026-10-13 كلّفت 201 سطر حذف فقط لأنها كانت أغلفة رقيقة، لا لأنها كانت بلا أثر.</p>
+<h3>6.2 متى ظهرت/اختفت النماذج الصورية وأثرها</h3>
+<table>
+<thead><tr>
+<th>الملف</th>
+<th>أول ظهور</th>
+<th>آخر ظهور</th>
+<th>لمسات</th>
+<th>churn</th>
+<th>أول كوميت</th>
+<th>آخر كوميت</th>
+</tr></thead><tbody>
+<tr><td><code>app/Models/BookChild.php</code></td><td>2025-12-29</td><td>2026-10-13</td><td>13</td><td>255</td><td><code>abc9c550</code></td><td><code>85f84fe7</code></td></tr>
+<tr><td><code>app/Models/AudioSegment.php</code></td><td>2026-01-07</td><td>2026-10-13</td><td>9</td><td>197</td><td><code>3ccc288b</code></td><td><code>85f84fe7</code></td></tr>
+<tr><td><code>app/Models/VideoSegment.php</code></td><td>2026-01-07</td><td>2026-10-13</td><td>9</td><td>197</td><td><code>3ccc288b</code></td><td><code>85f84fe7</code></td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print([x for x in m[&#x27;architecture&#x27;][&#x27;key_files&#x27;] if &#x27;Segment&#x27; in x[&#x27;file&#x27;] or &#x27;BookChild&#x27; in x[&#x27;file&#x27;]])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> <code>BookChild</code> عاش 2025-12-29 → 2026-10-13 (288 يوماً، 13 لمسة، 255 churn). <code>AudioSegment</code> و<code>VideoSegment</code> عاشا 2026-01-07 → 2026-10-13 (279 يوماً، 9 لمسات، 197 churn لكل منهما). آخر كوميت للثلاثة هو <code>85f84fe7</code> الذي يقول صراحةً «تطهير آخر نماذج التوافقية الصورية … وتوحيد الشجرة في ContentNode».</p>
+<p><strong>[استنتاج]</strong> أثرها على الحجم ليس ضخماً (churn تراكمي 649)، لكن أثرها على <strong>التعقيد الذهني</strong> أكبر: كل مسار محتوى كان عليه أن يعرف أي نموذج يستخدم. إزالتها لم تحذف كثيراً من الشيفرة لأنها كانت thin wrappers؛ القيمة كانت في إزالة فروع <code>if</code> من الخدمات والمتحكمات، لا في عدد الأسطر.</p>
+<h3>6.3 فجوة التنفيذ: ما أقره الدستور مقابل ما نُفّذ</h3>
+<table>
+<thead><tr>
+<th>المفهوم</th>
+<th>الحالة</th>
+<th>الملف</th>
+<th>أول ظهور</th>
+<th>لمسات</th>
+</tr></thead><tbody>
+<tr><td>ContentNode (نموذج)</td><td>نُفّذ</td><td><code>app/Models/ContentNode.php</code></td><td>2026-09-30</td><td>9</td></tr>
+<tr><td>HasNodeMetadata (سمة)</td><td>نُفّذ</td><td><code>app/Traits/HasNodeMetadata.php</code></td><td>2026-10-13</td><td>1</td></tr>
+<tr><td>content_nodes (جدول)</td><td>نُفّذ</td><td><code>database/migrations/2026_01_01_000030_create_content_nodes_table.php</code></td><td>2026-09-30</td><td>5</td></tr>
+<tr><td>BookChild (توافقية صورية)</td><td>أُزيل</td><td><code>app/Models/BookChild.php</code></td><td>2025-12-29</td><td>13</td></tr>
+<tr><td>AudioSegment (توافقية صورية)</td><td>أُزيل</td><td><code>app/Models/AudioSegment.php</code></td><td>2026-01-07</td><td>9</td></tr>
+<tr><td>VideoSegment (توافقية صورية)</td><td>أُزيل</td><td><code>app/Models/VideoSegment.php</code></td><td>2026-01-07</td><td>9</td></tr>
+<tr><td>INodeContract (عقد برمجي)</td><td>غير موجود</td><td>غير متاح</td><td>غير متاح</td><td>غير متاح</td></tr>
+<tr><td>URN (عنونة كونية)</td><td>غير موجود</td><td>غير متاح</td><td>غير متاح</td><td>غير متاح</td></tr>
+<tr><td>treePath (مسار الشجرة)</td><td>غير موجود</td><td>غير متاح</td><td>غير متاح</td><td>غير متاح</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;architecture&#x27;][&#x27;implementation_gap&#x27;])&quot;</code> · للتحقق من الكود: <code>grep -rn &quot;INodeContract\|treePath\|tree_path&quot; app database --include=*.php</code></p></blockquote>
+<p><strong>[حقيقة]</strong> <code>ContentNode</code> و<code>HasNodeMetadata</code> و<code>content_nodes</code> موجودة. <code>BookChild</code>/<code>AudioSegment</code>/<code>VideoSegment</code> أُزيلت. لكن <code>INodeContract</code> وURN و<code>treePath</code> <strong>لا تظهر كملفات في أي كوميت</strong> (0/0/0)، و<code>ContentNode</code> لا يعلن <code>implements INodeContract</code>، ولا يوجد عمود <code>tree_path</code> في المايجريشنات الحالية. الدستور 3.4 (<code>82d03e8c</code>) يقرّها نصاً، وملف التصحيحات (<code>.agent/database/entity_database_content_blueprint_corrections.md</code>) يصفها كإلزام.</p>
+<p><strong>[استنتاج]</strong> هذه فجوة <strong>تنفيذ</strong> لا فجوة <strong>توثيق</strong>: الوثيقة موجودة ومفصلة، والواجهة البرمجية غائبة. النتيجة العملية أن «العقد الموحد» مفهوم في المستندات لا في type system؛ أي خدمة جديدة قد تتجاوزه دون أن يفشل build أو test. هذا أخطر من عدم وجود دستور، لأنه يخلق ثقة زائفة.</p>
+<h3>6.4 هل عالجت الكوميتات اللاحقة الديون أم أضافت طبقات؟</h3>
+<table>
+<thead><tr>
+<th>الدليل</th>
+<th>الرقم</th>
+<th>القراءة</th>
+</tr></thead><tbody>
+<tr><td>صافي المرحلة 3ب (الهوية والتنظيف)</td><td>+20,961</td><td>تنظيف مع بناء مصادقة/واجهات؛ ليس حذفاً صافياً</td></tr>
+<tr><td><code>8659439f</code> تطهير Repositories</td><td>−686</td><td>حذف صافٍ</td></tr>
+<tr><td><code>25bac1ec</code> تطهير CSS مكرر</td><td>−1,159</td><td>حذف صافٍ</td></tr>
+<tr><td><code>4ff99a78</code> تفكيك جداول Dashboard</td><td>−962</td><td>حذف صافٍ</td></tr>
+<tr><td><code>6227a029</code> تنظيف AdminDashboard</td><td>−278</td><td>حذف صافٍ</td></tr>
+<tr><td><code>85f84fe7</code> إزالة النماذج الصورية</td><td>−58</td><td>حذف صافٍ لكن صغير</td></tr>
+<tr><td>صافي ما بعد إعادة التأسيس (101 كوميتاً)</td><td>+127,341</td><td>النمو الصافي يفوق كل الحذف</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print([(p[&#x27;short&#x27;],p[&#x27;net&#x27;]) for p in m[&#x27;phases&#x27;]])&quot;</code></p></blockquote>
+<p><strong>[استنتاج]</strong> الإجابة: <strong>كلاهما، لكن الغلبة للبناء</strong>. دورات التنظيف حذفت مئات إلى آلاف الأسطر في كوميتات محددة، لكن المرحلة 3ب صافية +20,961، وكل ما بعد التأسيس +127,341 صافياً. الطبقات الجديدة (AI SDK، adapters، schema corrections، seeders) أضافت أكثر مما حذف التنظيف. هذا ليس فشلاً؛ إنه نمط «توسّع ثم تنظيف موضعي» — لكنه يعني أن الدَّين لا يُسدد، بل يُعاد توزيعه.</p>
+<h2 id="sec10">7. المخطط والمايجريشنات (Schema Evolution)</h2>
+<h3>7.1 عدد المايجريشنات على الزمن</h3>
+<table>
+<thead><tr>
+<th>شهر الميلاد</th>
+<th>مايجريشنات جديدة</th>
+</tr></thead><tbody>
+<tr><td>2025-12</td><td>27</td></tr>
+<tr><td>2026-01</td><td>3</td></tr>
+<tr><td>2026-02</td><td>1</td></tr>
+<tr><td>2026-09</td><td>11</td></tr>
+<tr><td>2026-11</td><td>28</td></tr>
+</tbody></table>
+<p><strong>[حقيقة]</strong> 70 مايجريشن فريداً، لُمست 198 مرة. الميلاد موزع على خمس دفعات: 27 في 2025-12 (التأسيس)، 3 في 2026-01، 1 في 2026-02، 11 في 2026-09 (إعادة بناء PostgreSQL)، و28 في 2026-11 (استدراكات + جداول AI). الدفعة الأخيرة وحدها 40% من كل المايجريشنات.</p>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;schema&#x27;][&#x27;migrations_by_birth_month&#x27;])&quot;</code></p></blockquote>
+<p><strong>[استنتاج]</strong> المخطط لا يتطور تدريجياً؛ يُعاد بناؤه في دفعات. هذا يطابق نمط «الحملات» في §2، ويفسر لماذا تظهر 28 مايجريشناً في شهر واحد: ليست إضافات صغيرة، بل ترجمة دستور مخطط كامل.</p>
+<h3>7.2 أكبر قفزات المايجريشنات</h3>
+<table>
+<thead><tr>
+<th>الهاش</th>
+<th>التاريخ</th>
+<th>ملفات مايجريشن</th>
+<th>+</th>
+<th>−</th>
+<th>الرسالة</th>
+</tr></thead><tbody>
+<tr><td><code>5563536a</code></td><td>2026-10-04</td><td>23</td><td>84,972</td><td>0</td><td>نسخة عند آخر تعديل في entity-postgres ك أساس جديد</td></tr>
+<tr><td><code>4434edff</code></td><td>2025-12-26</td><td>19</td><td>27,307</td><td>0</td><td>Initial commit</td></tr>
+<tr><td><code>2f40a1df</code></td><td>2026-11-27</td><td>5</td><td>6,382</td><td>5</td><td>feat(ai): implement 15-stage Laravel AI SDK architecture with verified Apache SSE support</td></tr>
+<tr><td><code>91af14fa</code></td><td>2026-10-13</td><td>4</td><td>3,379</td><td>6,417</td><td>feat(dashboard): إضافة حالات دورة الحياة وترقيم الخادم وتحديث البذور</td></tr>
+<tr><td><code>14195f6d</code></td><td>2026-11-29</td><td>9</td><td>2,768</td><td>18</td><td>تثبيت البنود السبعة مصححة في الوثيقة الحاكمة وإصلاح ترتيب مفاتيح المايجريشنات</td></tr>
+<tr><td><code>e137d64d</code></td><td>2026-01-11</td><td>1</td><td>2,430</td><td>1,328</td><td>Refactor: Unified Hook-Based Controller Architecture</td></tr>
+<tr><td><code>071fc196</code></td><td>2026-09-30</td><td>34</td><td>1,982</td><td>1,791</td><td>feat(database): rebuild clean PostgreSQL schema with unified content_nodes table</td></tr>
+<tr><td><code>78ed7f08</code></td><td>2026-02-07</td><td>1</td><td>1,752</td><td>194</td><td>feat(pwa): Implement Full Offline PWA Mastery (Phase 13)</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;schema&#x27;][&#x27;biggest_migration_commits&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> أكبر قفزة هي جذر <code>EntityPostgre</code> (<code>5563536a</code>): 23 ملف مايجريشن و+84,972 سطراً في كوميت واحد. ثم الجذر الأول (<code>4434edff</code>): 19 ملفاً و+27,307. ثم <code>2f40a1df</code> (AI SDK): 5 ملفات و+6,382. ثم <code>91af14fa</code>: 4 ملفات لكن +3,379/−6,417 (إعادة كتابة صافية سالبة). <code>071fc196</code> يلمس 34 ملف مايجريشن (+1,982/−1,791) — أي أنه أعاد ترتيب المخطط لا توسيعه فقط.</p>
+<h3>7.3 مايجريشنات عُدّلت بعد إنشائها</h3>
+<table>
+<thead><tr>
+<th>المايجريشن</th>
+<th>أول</th>
+<th>آخر</th>
+<th>لمسات</th>
+<th>churn</th>
+</tr></thead><tbody>
+<tr><td><code>2025_12_28_152000_create_authors_table.php</code></td><td>2025-12-28</td><td>2026-11-29</td><td>9</td><td>189</td></tr>
+<tr><td><code>2025_12_22_225756_create_videos_table.php</code></td><td>2025-12-26</td><td>2026-11-29</td><td>8</td><td>201</td></tr>
+<tr><td><code>2025_12_22_222951_create_books_table.php</code></td><td>2025-12-26</td><td>2026-11-29</td><td>8</td><td>179</td></tr>
+<tr><td><code>2025_12_22_232104_create_manuscripts_table.php</code></td><td>2025-12-26</td><td>2026-09-30</td><td>7</td><td>202</td></tr>
+<tr><td><code>0001_01_01_000000_create_users_table.php</code></td><td>2025-12-26</td><td>2026-11-29</td><td>7</td><td>138</td></tr>
+<tr><td><code>2026_01_01_000030_create_content_nodes_table.php</code></td><td>2026-09-30</td><td>2026-11-29</td><td>5</td><td>284</td></tr>
+<tr><td><code>2026_01_01_000021_create_manuscripts_table.php</code></td><td>2026-09-30</td><td>2026-11-29</td><td>5</td><td>253</td></tr>
+<tr><td><code>2025_12_28_152001_create_versions_table.php</code></td><td>2025-12-28</td><td>2026-11-29</td><td>5</td><td>184</td></tr>
+<tr><td><code>2025_12_23_145637_create_categories_table.php</code></td><td>2025-12-26</td><td>2026-09-30</td><td>5</td><td>116</td></tr>
+<tr><td><code>2025_12_28_152000_create_publishers_table.php</code></td><td>2025-12-28</td><td>2026-11-29</td><td>5</td><td>111</td></tr>
+<tr><td><code>2025_12_22_232028_create_audio_table.php</code></td><td>2025-12-26</td><td>2026-09-30</td><td>5</td><td>96</td></tr>
+<tr><td><code>2026_01_01_000013_create_series_table.php</code></td><td>2026-09-30</td><td>2026-11-29</td><td>5</td><td>95</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;schema&#x27;][&#x27;migration_modified_top&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 46 من 70 مايجريشن (65.7%) لُمست بعد أول ظهور. الأعلى: <code>create_authors_table</code> (9 لمسات، 189 churn)، <code>create_videos_table</code> (8)، <code>create_books_table</code> (8)، <code>create_manuscripts_table</code> (7). المايجريشن <code>2026_01_01_000050_add_soft_deletes_to_shelves_table.php</code> وُلد ومات في 2026-11-30: أُضيف في <code>651b24e2</code> ثم حُذف في <code>59de18f2</code> في اليوم نفسه، بعد اعتباره مخالفة دستورية.</p>
+<p><strong>[استنتاج]</strong> تعديل مايجريشن بعد تطبيقه يجعل <code>migrate</code> غير حتمي عبر البيئات، ويكسر قابلية إعادة الإنتاج. النسبة 65.7% مرتفعة جداً؛ لكن جزءاً منها ناتج عن إعادة التسمية وإعادة الترتيب (<code>071fc196</code>, <code>14195f6d</code>) لا عن تعديل منطق الجدول. الفصل بين «إعادة تسمية» و«تعديل بنيوي» غير متاح من <code>--stat</code> وحده، لذا النسبة سقف لا تقدير دقيق. حتى بأقل تقدير، حالة <code>000050</code> وحدها تثبت المشكلة.</p>
+<h3>7.4 نسبة كوميتات <code>database/</code> وأثر إعادة التأسيس</h3>
+<table>
+<thead><tr>
+<th>المؤشر</th>
+<th>القيمة</th>
+</tr></thead><tbody>
+<tr><td>كوميتات تمس database/</td><td>58</td></tr>
+<tr><td>نسبتها من الإجمالي</td><td>13.8%</td></tr>
+<tr><td>إضافاتها</td><td>153,712</td></tr>
+<tr><td>حذوفاتها</td><td>16,524</td></tr>
+<tr><td>مايجريشنات فريدة</td><td>70</td></tr>
+<tr><td>مايجريشنات لُمست بعد الإنشاء</td><td>46</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;schema&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 58 كوميتاً (13.8%) تمس <code>database/</code>، لكنها تحمل 153,712 إضافة و16,524 حذفاً — أي أن الكوميتات التي تمس <code>database/</code> تحمل 153,712 إضافة (51.1% من إجمالي الإضافات)، معظمها من الجذر. إعادة التأسيس (<code>5563536a</code>) تجعل «متى أُضيف الجدول؟» سؤالاً بلا جواب قبل 2026-10-04: الملفات نفسها موجودة بالاسم، لكن تاريخها انقطع. أثر ذلك على التتبع: لا يمكن ربط مايجريشن بكوميت أصلي، ولا معرفة من عدّله قبل الجذر؛ كل ما قبل الجذر يصبح «تراثاً» لا «تاريخاً».</p>
+<h2 id="sec11">8. صحة الاختبارات (Test Health)</h2>
+<h3>8.1 نسبة كوميتات <code>tests/</code> شهرياً وبالمرحلة</h3>
+<table>
+<thead><tr>
+<th>المرحلة</th>
+<th>كوميت</th>
+<th>كوميتات اختبار</th>
+<th>%</th>
+</tr></thead><tbody>
+<tr><td>1 — المستودع الرئيسي</td><td>299</td><td>54</td><td>18.1%</td></tr>
+<tr><td>2 — الفورك</td><td>19</td><td>10</td><td>52.6%</td></tr>
+<tr><td>3أ — تأسيس EntityPostgre</td><td>4</td><td>2</td><td>50.0%</td></tr>
+<tr><td>3ب — الهوية والتنظيف</td><td>64</td><td>31</td><td>48.4%</td></tr>
+<tr><td>3ج — التثبيت والتحقق</td><td>21</td><td>2</td><td>9.5%</td></tr>
+<tr><td>3د — الدستور والاستدراكات</td><td>5</td><td>2</td><td>40.0%</td></tr>
+<tr><td>3هـ — الذكاء الاصطناعي والمخطط</td><td>7</td><td>2</td><td>28.6%</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;tests&#x27;][&#x27;test_ratio_by_phase&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> النسبة الكلية 24.6% (103/419). تتصاعد من 18.1% في المرحلة 1 إلى 52.6% في الفورك و48.4% في 3ب، ثم تهبط إلى 9.5% في 3ج (يوم التثبيت النهائي: 2 من 21 كوميتاً فقط تمس اختبارات) و28.6% في 3هـ.</p>
+<p><strong>[استنتاج]</strong> «TDD» في 3ب حقيقي نسبياً (نصف الكوميتات تمس اختبارات)، لكنه ينكسر في 3ج: يوم كامل من البذر والمواءمة (21 كوميتاً) يمس الاختبارات مرتين فقط. هذا طبيعي في يوم تسليم، لكنه يعني أن آخر 21 كوميتاً — وهي التي تُعرّف الحالة النهائية — لا تحمل شبكة أمان مرافقة.</p>
+<h3>8.2 تطور عدد ملفات الاختبار</h3>
+<table>
+<thead><tr>
+<th>الشهر</th>
+<th>اختبارات جديدة</th>
+<th>تراكمي</th>
+</tr></thead><tbody>
+<tr><td>2025-12</td><td>49</td><td>49</td></tr>
+<tr><td>2026-01</td><td>16</td><td>65</td></tr>
+<tr><td>2026-02</td><td>16</td><td>81</td></tr>
+<tr><td>2026-03</td><td>0</td><td>81</td></tr>
+<tr><td>2026-04</td><td>1</td><td>82</td></tr>
+<tr><td>2026-05</td><td>0</td><td>82</td></tr>
+<tr><td>2026-06</td><td>0</td><td>82</td></tr>
+<tr><td>2026-07</td><td>0</td><td>82</td></tr>
+<tr><td>2026-08</td><td>0</td><td>82</td></tr>
+<tr><td>2026-09</td><td>2</td><td>84</td></tr>
+<tr><td>2026-10</td><td>33</td><td>117</td></tr>
+<tr><td>2026-11</td><td>16</td><td>133</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;tests&#x27;][&#x27;test_evolution&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 49 ملف اختبار PHP في ديسمبر، 65 في يناير، 81 في فبراير، ثم ركود حتى سبتمبر (84)، ثم 117 في أكتوبر و133 في نوفمبر. إجمالي 133 ملف PHP + 23 ملف JS. النمو يحدث في دفعات مرتبطة بإعادة الهيكلة، لا بشكل خطي مع الكود.</p>
+<h3>8.3 هل يُكتب الاختبار مع الميزة أم بعدها؟</h3>
+<table>
+<thead><tr>
+<th>المؤشر</th>
+<th>القيمة</th>
+</tr></thead><tbody>
+<tr><td>أزواج متطابقة بالاسم</td><td>28</td></tr>
+<tr><td>وُلدت مع الكود في كوميت ضخم</td><td>18</td></tr>
+<tr><td>وُلدت مع الكود في كوميت عادي</td><td>5</td></tr>
+<tr><td>كُتبت بعد الكود</td><td>5</td></tr>
+<tr><td>وسيط التأخر بعد الكود (أيام)</td><td>16</td></tr>
+<tr><td>وسيط التأخر بعد الكود (كوميتات)</td><td>121</td></tr>
+<tr><td>أقصى تأخر (أيام)</td><td>283</td></tr>
+<tr><td>اختبارات لُمست أكثر من كودها</td><td>7</td></tr>
+</tbody></table>
+<table>
+<thead><tr>
+<th>الكود</th>
+<th>الاختبار</th>
+<th>تغيّرا معاً</th>
+<th>فارق أيام</th>
+<th>فارق كوميتات</th>
+<th>التصنيف</th>
+</tr></thead><tbody>
+<tr><td><code>app/Models/BookChild.php</code></td><td><code>tests/Feature/BookChildTest.php</code></td><td>4</td><td>0</td><td>0</td><td>مع الكود</td></tr>
+<tr><td><code>app/Services/Book/MarkdownStructureParser.php</code></td><td><code>tests/Feature/MarkdownStructureParserTest.php</code></td><td>3</td><td>0</td><td>0</td><td>مع الكود</td></tr>
+<tr><td><code>app/Services/EntityQueryService.php</code></td><td><code>tests/Unit/Services/EntityQueryServiceTest.php</code></td><td>2</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Models/Category.php</code></td><td><code>tests/Unit/Models/CategoryTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Models/Manuscript.php</code></td><td><code>tests/Unit/Models/ManuscriptTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Observers/EntityAuditObserver.php</code></td><td><code>tests/Unit/Observers/EntityAuditObserverTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Repositories/EntityBaseRepository.php</code></td><td><code>tests/Unit/Repositories/EntityBaseRepositoryTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Services/EntityRelationService.php</code></td><td><code>tests/Unit/Services/EntityRelationServiceTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Traits/HasPolymorphicRelations.php</code></td><td><code>tests/Unit/Traits/HasPolymorphicRelationsTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+<tr><td><code>app/Services/BookManagerService.php</code></td><td><code>tests/Unit/Services/BookManagerServiceTest.php</code></td><td>1</td><td>0</td><td>0</td><td>ولادة جماعية</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;tests&#x27;][&#x27;pairs&#x27;][:15])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> المثالان الأوضح: <code>StorageSync.php</code> (2025-12-27) → <code>StorageSyncTest.php</code> (2026-01-07) بفارق 11 يوماً و96 كوميتاً؛ <code>EntityPolicy.php</code> (2025-12-26) → <code>EntityPolicyTest.php</code> (2026-10-05) بفارق 283 يوماً و325 كوميتاً. في JS، <code>Navbar.vue</code>/<code>Sidebar.vue</code> (2026-01-06) حصلا على اختبار في 2026-10-07، أي بعد 274 يوماً.</p>
+<p><strong>[استنتاج]</strong> «الاختبار مع الميزة» صحيح فقط في الملفات الصغيرة/الخدمات (BookChild, MarkdownStructureParser, HasNodeMetadata). في الملفات المركزية، الاختبار يأتي بعد الاكتمال أو عبر اختبار متصفح شامل لا يلمس الملف. هذا يترك الفجوة بين «اختبار موجود» و«سلوك الملف محمي».</p>
+<h3>8.4 اختبارات تُعدَّل أكثر من الكود الذي تختبره</h3>
+<table>
+<thead><tr>
+<th>الاختبار</th>
+<th>الكود</th>
+<th>لمسات الاختبار</th>
+<th>لمسات الكود</th>
+</tr></thead><tbody>
+<tr><td><code>tests/Unit/Services/BookManagerServiceTest.php</code></td><td><code>app/Services/BookManagerService.php</code></td><td>5</td><td>2</td></tr>
+<tr><td><code>tests/Feature/BookEditorControllerTest.php</code></td><td><code>app/Http/Controllers/Api/BookEditorController.php</code></td><td>5</td><td>2</td></tr>
+<tr><td><code>tests/Feature/MarkdownStructureParserTest.php</code></td><td><code>app/Services/Book/MarkdownStructureParser.php</code></td><td>5</td><td>4</td></tr>
+<tr><td><code>tests/Unit/Models/ActivityTest.php</code></td><td><code>app/Models/Activity.php</code></td><td>6</td><td>5</td></tr>
+<tr><td><code>tests/Unit/Observers/EntityCacheObserverTest.php</code></td><td><code>app/Observers/EntityCacheObserver.php</code></td><td>4</td><td>3</td></tr>
+<tr><td><code>tests/Unit/Traits/HasCommonScopesTest.php</code></td><td><code>app/Traits/HasCommonScopes.php</code></td><td>3</td><td>2</td></tr>
+<tr><td><code>tests/Feature/BookControllerTest.php</code></td><td><code>app/Http/Controllers/Api/BookController.php</code></td><td>5</td><td>4</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;tests&#x27;][&#x27;test_heavier_examples&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 7 أزواج فقط من هذا النوع. أغلاها: <code>BookManagerServiceTest</code> 5 مقابل 2، <code>BookEditorControllerTest</code> 5 مقابل 2، <code>MarkdownStructureParserTest</code> 5 مقابل 4، <code>ActivityTest</code> 6 مقابل 5.</p>
+<p><strong>[استنتاج]</strong> ليست ظاهرة واسعة، لكنها مؤشر على «اختبارات تتغير مع كل إعادة تسمية/توقيع» أكثر من تغيّر السلوك. هذا يضيف كلفة صيانة بلا مكسب تغطية. الأفضل تثبيت الواجهة (contract tests) بدل تعديل الاختبار مع كل تغيير داخلي.</p>
+<h2 id="sec12">9. استراتيجية الفروع (Branching)</h2>
+<h3>9.1 جرد الفروع</h3>
+<table>
+<thead><tr>
+<th>الفرع</th>
+<th>head</th>
+<th>كوميتات</th>
+<th>ahead</th>
+<th>behind</th>
+<th>آخر كوميت</th>
+<th>العمر الكلي (يوم)</th>
+<th>مدى النشاط (يوم)</th>
+<th>خمول (يوم)</th>
+<th>حصري عن main</th>
+<th>فريد كلياً</th>
+<th>ضمن</th>
+</tr></thead><tbody>
+<tr><td>EntityAISDK</td><td><code>2f40a1df</code></td><td>74</td><td>14</td><td>0</td><td>2026-11-27</td><td>57</td><td>54</td><td>3</td><td>14</td><td>0</td><td>EntityAdapter</td></tr>
+<tr><td>EntityAdapter</td><td><code>1d8e483c</code></td><td>101</td><td>41</td><td>0</td><td>2026-11-30</td><td>57</td><td>57</td><td>0</td><td>41</td><td>27</td><td>—</td></tr>
+<tr><td>EntityAuth</td><td><code>84f20b73</code></td><td>16</td><td>0</td><td>44</td><td>2026-10-06</td><td>57</td><td>2</td><td>55</td><td>0</td><td>0</td><td>EntityAISDK, EntityAdapter, EntityFront, EntityRefactor, main</td></tr>
+<tr><td>EntityFront</td><td><code>7e5639e3</code></td><td>60</td><td>0</td><td>0</td><td>2026-10-13</td><td>57</td><td>9</td><td>48</td><td>0</td><td>0</td><td>EntityAISDK, EntityAdapter, EntityRefactor, main</td></tr>
+<tr><td>EntityRefactor</td><td><code>82d03e8c</code></td><td>73</td><td>13</td><td>0</td><td>2026-10-17</td><td>57</td><td>13</td><td>44</td><td>13</td><td>0</td><td>EntityAISDK, EntityAdapter</td></tr>
+<tr><td>entity-storage</td><td><code>f15fd888</code></td><td>3</td><td>0</td><td>57</td><td>2026-10-04</td><td>57</td><td>0</td><td>57</td><td>0</td><td>0</td><td>EntityAISDK, EntityAdapter, EntityAuth, EntityFront, EntityRefactor, main</td></tr>
+<tr><td>main</td><td><code>7e5639e3</code></td><td>60</td><td>0</td><td>0</td><td>2026-10-13</td><td>57</td><td>9</td><td>48</td><td>0</td><td>0</td><td>EntityAISDK, EntityAdapter, EntityFront, EntityRefactor</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;branches&#x27;])&quot;</code> · المصدر: <code>branches.json</code> + <code>branches_by_repo</code></p></blockquote>
+<p><strong>[حقيقة]</strong> سبعة فروع، كلها انطلقت من الجذر نفسه في 2026-10-04، لذا العمر الكلي 57 يوماً للجميع؛ ما يختلف هو مدى النشاط والخمول. المهجور فعلياً: <code>EntityFront</code>/<code>main</code> (48 يوماً خمول)، <code>EntityAuth</code> (55)، <code>entity-storage</code> (57)، <code>EntityRefactor</code> (44). النشط وحده <code>EntityAdapter</code> (0 خمول). <code>EntityAdapter</code> (101 كوميتاً، +41/−0 عن main) هو الفرع النشط والوحيد الذي يحتوي كل ما قبله. <code>main</code> و<code>EntityFront</code> لهما نفس الرأس <code>7e5639e3</code> (متطابقان، 60 كوميتاً، خاملان 48 يوماً). <code>EntityAuth</code> (16، متأخر 44) و<code>entity-storage</code> (3، متأخر 57) مدموجان فعلاً في main لكن مؤشراهما قديمان. <code>EntityRefactor</code> (73، +13) و<code>EntityAISDK</code> (74، +14) <strong>مجموعتان فرعيتان</strong> من <code>EntityAdapter</code> وليستا خطين مستقلين.</p>
+<h3>9.2 Git Flow أم trunk-based؟</h3>
+<p><strong>[استنتاج]</strong> ليس Git Flow ولا trunk-based نقيين. الأدلة:</p>
+<ul>
+<li>3 كوميتات دمج فقط (كلها merge commits بلا تغييرات)، أي أن الدمج ليس الآلية السائدة.</li>
+<li><code>EntityAdapter</code> متقدم 41 و0 خلف main: علاقة <strong>احتواء خطي</strong> (superset) لا diverging branches.</li>
+<li><code>EntityAISDK</code> و<code>EntityRefactor</code> مجموعهما الفرعي من <code>EntityAdapter</code> يعني أن العمل تدفق إلى فرع تكامل واحد، ثم تُرك الفرعان كعناوين قديمة.</li>
+<li>فرعا التكامل (<code>EntityAdapter</code> و<code>EntityAISDK</code>) نشطان 54–57 يوماً، وليست feature branches قصيرة.</li>
+</ul>
+<p>الأقرب هو <strong>GitHub-flow / integration branch</strong>: فرع تكامل واحد (<code>EntityAdapter</code>) يستقبل العمل، وmain يتخلف. هذا جيد للاستكشاف السريع، سيئ للاكتشاف (discoverability): من ينظر إلى main يرى 60 كوميتاً فقط من 101.</p>
+<h3>9.3 توزيع العمل على الفروع</h3>
+<table>
+<thead><tr>
+<th>الفرع</th>
+<th>حصري عن main</th>
+<th>+</th>
+<th>−</th>
+<th>فريد كلياً</th>
+<th>الحالة</th>
+</tr></thead><tbody>
+<tr><td>EntityAdapter</td><td>41</td><td>24,896</td><td>4,372</td><td>27</td><td>نشط — دمج</td></tr>
+<tr><td>EntityAISDK</td><td>14</td><td>10,446</td><td>2,654</td><td>0</td><td>ضمن Adapter — أرشفة</td></tr>
+<tr><td>EntityRefactor</td><td>13</td><td>4,064</td><td>2,649</td><td>0</td><td>ضمن Adapter — أرشفة</td></tr>
+<tr><td>EntityAuth</td><td>0</td><td>0</td><td>0</td><td>0</td><td>مدموج — أرشفة</td></tr>
+<tr><td>entity-storage</td><td>0</td><td>0</td><td>0</td><td>0</td><td>مدموج — أرشفة</td></tr>
+<tr><td>EntityFront</td><td>0</td><td>0</td><td>0</td><td>0</td><td>نسخة main — حذف</td></tr>
+<tr><td>main</td><td>0</td><td>0</td><td>0</td><td>0</td><td>متأخر — دمج</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print([(b[&#x27;branch&#x27;],b[&#x27;exclusive_commits&#x27;],b[&#x27;exclusive_ins&#x27;],b[&#x27;exclusive_del&#x27;],b.get(&#x27;only_this_branch&#x27;)) for b in m[&#x27;branches&#x27;]])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> العمل الحصري الحقيقي 27 كوميتاً فقط (فريدة لـ<code>EntityAdapter</code>)، بينما 41 كوميتاً هي «حصري عن main» لأنها تشمل AISDK/Refactor. <code>EntityAdapter</code> يضيف +24,896/−4,372 عن main. الفروع الأخرى لا تضيف شيئاً غير موجود فيه.</p>
+<p><strong>[استنتاج]</strong> الأولوية ليست «أي فرع ندمج» بل «لماذا main ليس رأس التكامل». دمج <code>EntityAdapter</code> في main سريع (0 خلف، 41 ahead)، ويحوّل 41 كوميتاً من «مخفي» إلى «مرئي». الفروع الأخرى أرشيفية؛ لا قيمة دمجها منفصلة.</p>
+<h3>9.4 توصية الفروع</h3>
+<ul>
+<li><strong>يُدمج:</strong> <code>EntityAdapter</code> → <code>main</code> (fast-forward إن أمكن)، ثم وسم <code>v1-postgre</code>.</li>
+<li><strong>يُؤرشف:</strong> <code>EntityAISDK</code>, <code>EntityRefactor</code>, <code>EntityAuth</code>, <code>entity-storage</code> بعد توثيق رؤوسها.</li>
+<li><strong>يُحذف:</strong> <code>EntityFront</code> (مرآة main) لتقليل الالتباس.</li>
+<li><strong>يُثبَّت:</strong> سياسة «main هو رأس التكامل»؛ لا فرع عمره &gt;14 يوماً بلا خطة دمج.</li>
+</ul>
+<h2 id="sec13">10. المساهمون وعامل الحافلة (Bus Factor)</h2>
+<h3>10.1 توزيع الكوميتات والأسطر</h3>
+<table>
+<thead><tr>
+<th>المؤلف</th>
+<th>كوميت</th>
+<th>%</th>
+<th>+</th>
+<th>−</th>
+<th>churn</th>
+<th>أول</th>
+<th>آخر</th>
+</tr></thead><tbody>
+<tr><td>ZaiddCloud</td><td>324</td><td>77.3</td><td>156,629</td><td>47,349</td><td>203,978</td><td>2025-12-26</td><td>2026-11-30</td></tr>
+<tr><td>Hassan-Razhei</td><td>95</td><td>22.7</td><td>144,467</td><td>27,777</td><td>172,244</td><td>2026-09-30</td><td>2026-11-29</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;authors&#x27;][&#x27;overall&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> ZaiddCloud: 324 كوميتاً (77.3%)، +156,629/−47,349. Hassan-Razhei: 95 كوميتاً (22.7%)، +144,467/−27,777. لاحظ أن Hassan كتب 47.9% من الإضافات بـ22.7% فقط من الكوميتات — لأن جذر <code>EntityPostgre</code> (+84,972) يقع في فترة عمله.</p>
+<p><strong>[استنتاج]</strong> التوزيع «77/23» في الكوميتات يخفي أن الإنتاج البرمجي أقرب إلى 52/48 في الأسطر. لكن «من يفهم ماذا» يقاس بالكوميتات والملفات، لا بالأسطر: 77.3% تعني أن أي شخص آخر سيواجه صعوبة في تتبع القرارات.</p>
+<h3>10.2 التوزيع على المراحل</h3>
+<table>
+<thead><tr>
+<th>المرحلة</th>
+<th>التوزيع</th>
+</tr></thead><tbody>
+<tr><td>1 — المستودع الرئيسي</td><td>ZaiddCloud: 299</td></tr>
+<tr><td>2 — الفورك</td><td>Hassan-Razhei: 19</td></tr>
+<tr><td>3أ — تأسيس EntityPostgre</td><td>Hassan-Razhei: 4</td></tr>
+<tr><td>3ب — الهوية والتنظيف</td><td>Hassan-Razhei: 64</td></tr>
+<tr><td>3ج — التثبيت والتحقق</td><td>ZaiddCloud: 21</td></tr>
+<tr><td>3د — الدستور والاستدراكات</td><td>Hassan-Razhei: 5</td></tr>
+<tr><td>3هـ — الذكاء الاصطناعي والمخطط</td><td>ZaiddCloud: 4 · Hassan-Razhei: 3</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;authors&#x27;][&#x27;by_phase&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> المرحلة 1 كلها ZaiddCloud (299). الفورك كله Hassan (19). 3أ و3ب و3د كلها Hassan (4+64+5). 3ج كلها ZaiddCloud (21). 3هـ مختلطة (Zaidd 4، Hassan 3).</p>
+<p><strong>[استنتاج]</strong> تبديل المؤلف ليس تدريجياً بل <strong>قفزات ملكية</strong>: كل مرحلة يملكها شخص واحد تقريباً. هذا يفسر اختلاف الأساليب (رسائل إنجليزية في 1، عربية في 3) واختلاف الأنماط (BookChild في 1، ContentNode في 3). كما يعني أن المعرفة السياقية لكل مرحلة محبوسة في مؤلفها.</p>
+<h3>10.3 المناطق التي تعتمد على مساهم واحد</h3>
+<table>
+<thead><tr>
+<th>المؤشر</th>
+<th>القيمة</th>
+</tr></thead><tbody>
+<tr><td>ملفات بلمسات ≥3 ومؤلف واحد</td><td>61</td></tr>
+<tr><td>churn هذه الملفات</td><td>59,961</td></tr>
+<tr><td>نسبتها من churn الكلي</td><td>15.9%</td></tr>
+<tr><td>عامل الحافلة (أكبر مؤلف)</td><td>1 (77.3%)</td></tr>
+<tr><td>العدد الفعّال للمساهمين</td><td>1.54</td></tr>
+</tbody></table>
+<table>
+<thead><tr>
+<th>الملف</th>
+<th>المؤلف</th>
+<th>لمسات</th>
+<th>churn</th>
+</tr></thead><tbody>
+<tr><td><code>resources/js/Pages/AdminDashboard.vue</code></td><td>Hassan-Razhei</td><td>22</td><td>19,491</td></tr>
+<tr><td><code>public/super_admin_dashboard_preview.html</code></td><td>Hassan-Razhei</td><td>8</td><td>13,892</td></tr>
+<tr><td><code>.agent/sync-milestones.md</code></td><td>ZaiddCloud</td><td>24</td><td>1,883</td></tr>
+<tr><td><code>resources/js/Components/Table/AssetTableView.vue</code></td><td>Hassan-Razhei</td><td>7</td><td>1,781</td></tr>
+<tr><td><code>app/Console/Commands/StorageSync.php</code></td><td>ZaiddCloud</td><td>12</td><td>1,612</td></tr>
+<tr><td><code>.agent/frontend/frontend_cycles_log.md</code></td><td>Hassan-Razhei</td><td>30</td><td>1,317</td></tr>
+<tr><td><code>resources/js/Editor/Components/Toolbar/EditorToolbar.vue</code></td><td>ZaiddCloud</td><td>4</td><td>1,258</td></tr>
+<tr><td><code>resources/js/Pages/Books/Editor/Components/Viewers/ManuscriptViewer.vue</code></td><td>ZaiddCloud</td><td>12</td><td>1,180</td></tr>
+<tr><td><code>tests/Feature/Studio/ComprehensiveStudioSaveAndReloadTest.php</code></td><td>Hassan-Razhei</td><td>3</td><td>1,178</td></tr>
+<tr><td><code>resources/js/Components/Table/AssetHeaderBanner.vue</code></td><td>Hassan-Razhei</td><td>5</td><td>1,044</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;authors&#x27;][&#x27;single_author_files_touched3&#x27;],m[&#x27;authors&#x27;][&#x27;single_author_top&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 61 ملفاً بلمسات ≥3 ومؤلف واحد، وchurnها 59,961 (15.9% من الإجمالي). أعلاها: <code>AdminDashboard.vue</code> (Hassan، 19,491)، <code>AssetTableView.vue</code> (Hassan، 1,781)، <code>StorageSync.php</code> (Zaidd، 1,612)، <code>EditorToolbar.vue</code> (Zaidd، 1,258).</p>
+<p><strong>[استنتاج]</strong> الخطر ليس «شخص واحد يكتب كل شيء» بل «كل منطقة يكتبها شخص واحد». لو غادر ZaiddCloud، تفقد المرحلة 1 (299 كوميتاً) وStorageSync/Bootstrap/الأوامر؛ ولو غادر Hassan، تفقد لوحة التحكم/الاستوديو/الوسائط. الحافلة = 1 لأي منهما، والعدد الفعّال 1.54 يبدو أعلى مما هو لأن الصيغة تحسب التوزيع لا التغطية المعرفية.</p>
+<h2 id="sec14">11. جودة رسائل الكوميت</h2>
+<h3>11.1 المؤشرات الكلية</h3>
+<table>
+<thead><tr>
+<th>المؤشر</th>
+<th>القيمة</th>
+</tr></thead><tbody>
+<tr><td>متوسط الكلمات</td><td>10.29</td></tr>
+<tr><td>رسائل وصفية (≥6 كلمات)</td><td>399 (95.2%)</td></tr>
+<tr><td>رسائل قصيرة (≤3 كلمات)</td><td>3 (0.7%)</td></tr>
+<tr><td>نمط type(scope):</td><td>258 (61.6%)</td></tr>
+<tr><td>رسائل عربية (>30% حروف عربية)</td><td>129 (30.8%)</td></tr>
+<tr><td>متوسط نسبة العربية</td><td>0.25</td></tr>
+</tbody></table>
+<table>
+<thead><tr>
+<th>النطاق</th>
+<th>كوميت</th>
+<th>متوسط كلمات</th>
+<th>وصفية ≥6 %</th>
+<th>نمط type(scope) %</th>
+<th>عربية %</th>
+</tr></thead><tbody>
+<tr><td>الإجمالي</td><td>419</td><td>10.29</td><td>95.2</td><td>61.6</td><td>30.8</td></tr>
+<tr><td>1 — المستودع الرئيسي</td><td>299</td><td>9.42</td><td>93.6</td><td>66.2</td><td>6.7</td></tr>
+<tr><td>2 — الفورك</td><td>19</td><td>11.21</td><td>100.0</td><td>36.8</td><td>63.2</td></tr>
+<tr><td>3أ — تأسيس EntityPostgre</td><td>4</td><td>9.75</td><td>100.0</td><td>0.0</td><td>75.0</td></tr>
+<tr><td>3ب — الهوية والتنظيف</td><td>64</td><td>14.77</td><td>100.0</td><td>70.3</td><td>98.4</td></tr>
+<tr><td>3ج — التثبيت والتحقق</td><td>21</td><td>8.43</td><td>95.2</td><td>0.0</td><td>100.0</td></tr>
+<tr><td>3د — الدستور والاستدراكات</td><td>5</td><td>11.6</td><td>100.0</td><td>100.0</td><td>100.0</td></tr>
+<tr><td>3هـ — الذكاء الاصطناعي والمخطط</td><td>7</td><td>9.29</td><td>100.0</td><td>42.9</td><td>71.4</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;message_quality&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 95.2% من الرسائل وصفية (≥6 كلمات)، لكن 61.6% فقط تتبع <code>type(scope):</code>، و30.8% عربية. التوزيع بالمرحلة يكشف انقلاباً: المرحلة 1 66.2% نمط و6.7% عربية؛ 3ب 70.3% نمط و98.4% عربية؛ 3ج 0% نمط و100% عربية؛ 3د 100%/100%.</p>
+<p><strong>[استنتاج]</strong> الرسائل ليست قصيرة أو غامضة، لكنها <strong>غير قابلة للتصفية آلياً</strong> في ثلث الحالات. غياب النمط في 3ج (21 كوميتاً) يعني أن يوم التسليم لا يمكن توليد changelog منه. ازدواج اللغة (إنجليزية ثم عربية) ليس عيباً بحد ذاته، لكنه يمنع أدوات <code>conventional commits</code> من العمل بدون معجم مزدوج.</p>
+<h3>11.2 أمثلة على القصور</h3>
+<table>
+<thead><tr>
+<th>الهاش</th>
+<th>التاريخ</th>
+<th>الرسالة</th>
+<th>المشكلة</th>
+</tr></thead><tbody>
+<tr><td><code>4434edff</code></td><td>2025-12-26</td><td>Initial commit</td><td>≤3 كلمات</td></tr>
+<tr><td><code>207bb966</code></td><td>2025-12-30</td><td>Update env.testing</td><td>≤3 كلمات</td></tr>
+<tr><td><code>e19469ef</code></td><td>2026-01-05</td><td>add AnalyzeArchitecture</td><td>≤3 كلمات</td></tr>
+<tr><td><code>4434edff</code></td><td>2025-12-26</td><td>Initial commit</td><td>بلا نمط</td></tr>
+<tr><td><code>d3117441</code></td><td>2025-12-26</td><td>Implement full file workflow for all Entities (Book, Video, Audio, Manuscript)…</td><td>بلا نمط</td></tr>
+<tr><td><code>65ba1b53</code></td><td>2025-12-26</td><td>Implement authentication system (Login/Register) with premium glassmorphism de…</td><td>بلا نمط</td></tr>
+<tr><td><code>cd87654a</code></td><td>2025-12-26</td><td>Implement Unified Dashboard with library stats and updated navigation</td><td>بلا نمط</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;message_quality&#x27;][&#x27;short_examples&#x27;],m[&#x27;message_quality&#x27;][&#x27;nonconventional_examples&#x27;][:5])&quot;</code></p></blockquote>
+<p><strong>[استنتاج]</strong> الرسائل القصيرة الثلاث (<code>Initial commit</code>, <code>Update env.testing</code>, <code>add AnalyzeArchitecture</code>) كلها إعداد/أدوات، لا ميزات. المشكلة الأكبر هي الرسائل الطويلة بلا نمط (<code>Implement full file workflow...</code>, <code>Implement authentication system...</code>): وصفية لكنها لا تحمل نوعاً/نطاقاً، فتفشل في التصنيف الآلي. التوصية ليست «اكتب أطول» بل «ابدأ بنمط ثم اشرح».</p>
+<h3>11.3 الأثر على قابلية التتبع</h3>
+<p><strong>[استنتاج]</strong> مع 38.4% بلا نمط، يصعب الإجابة آلياً على «كم ميزة/إصلاح/توثيق في كل مرحلة؟». التصنيف اليدوي في هذه الدراسة (fix/revert) كشف 95 إصلاحاً، لكنه لا يفرق بين إصلاح عطل وإصلاح دستوري إلا بقراءة النص. هذا يضيف كلفة تحليلية لكل تحقيق تاريخي، ويجعل metrics المستقبلية هشة.</p>
+<h2 id="sec15">12. أثر الانقطاع التاريخي</h2>
+<h3>12.1 ماذا فُقد عند الانتقال إلى EntityPostgre؟</h3>
+<table>
+<thead><tr>
+<th>المؤشر</th>
+<th>القيمة</th>
+</tr></thead><tbody>
+<tr><td>كوميتات EntityPostgre</td><td>101</td></tr>
+<tr><td>جذر EntityPostgre</td><td><code>5563536a</code> — 2026-10-04</td></tr>
+<tr><td>ملفات الجذر</td><td>552</td></tr>
+<tr><td>إضافات الجذر</td><td>84,972</td></tr>
+<tr><td>حذوفات الجذر</td><td>0</td></tr>
+<tr><td>هاشات مشتركة مع ما قبله</td><td>0</td></tr>
+<tr><td>مسارات فريدة في EntityPostgre</td><td>782</td></tr>
+<tr><td>ملفات جديدة بعد الجذر (موحّدة)</td><td>230</td></tr>
+<tr><td>مسارات الجذر الموجودة سابقاً بالاسم</td><td>552</td></tr>
+<tr><td>مسارات جديدة عالمياً</td><td>0</td></tr>
+<tr><td>نسبة churn المنسوبة للجذر</td><td>22.6%</td></tr>
+<tr><td>نسبة الإضافات المنسوبة للجذر</td><td>28.2%</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;discontinuity&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 0 هاشات مشتركة بين <code>hassan-entity</code> و<code>hassan-entitypostgre</code>، و0 بين <code>zaidd-entity</code> و<code>EntityPostgre</code>. جذر <code>5563536a</code> (2026-10-04) يضم 552 ملفاً و+84,972 سطراً بلا أي أب. كل الملفات الـ552 موجودة بالاسم في التاريخ السابق (<code>files_with_path_history=552</code>)، لكن لا يوجد أي رابط محتوى: 552 ملفاً «وُلدت مكتملة» في السلالة الجديدة.</p>
+<p><strong>[استنتاج]</strong> هذا ليس fork عادياً؛ إنه <strong>إعادة تأسيس (re-root)</strong>. ما فُقد:</p>
+<ol>
+<li><strong>blame:</strong> لا يمكن معرفة من كتب سطراً قبل 2026-10-04 داخل EntityPostgre.</li>
+<li><strong>التسلسل الزمني للمخطط:</strong> تاريخ المايجريشن يبدأ من الجذر، لا من ديسمبر.</li>
+<li><strong>الملكية:</strong> 552 ملفاً تُنسب إلى Hassan-Razhei في كوميت واحد، بغض النظر عن مؤلفها الأصلي.</li>
+<li><strong>التراجع السببي:</strong> لا يمكن ربط خطأ اليوم بتغيير قبل الجذر عبر <code>git bisect</code>.</li>
+</ol>
+<h3>12.2 هل هناك ملفات «وُلدت مكتملة» بدل تاريخ تدريجي؟</h3>
+<p><strong>[حقيقة]</strong> نعم: كل الـ552 ملفاً في الجذر بلا نسب. لكن <strong>لا</strong> بالمعنى الذي يفترضه الرقم المرجعي 231:</p>
+<ul>
+<li>أول كوميت يضم <strong>552</strong> ملفاً، وليس 231.</li>
+<li>الملفات الجديدة بعد الجذر = <strong>230</strong> بالمسارات الموحّدة (269 بالخام).</li>
+<li>لا يوجد كوميت واحد بعدد 231 ملفاً في الأرشيف؛ <code>commits_with_231_files = []</code>.</li>
+</ul>
+<p><strong>[استنتاج]</strong> الرقم 231 قد يشير إلى «ملفات جديدة بعد الجذر» قبل دمج إعادة التسمية (269) أو إلى تصنيف فرعي (مثلاً app فقط). لا نتبناه؛ نستخدم 552 للجذر و230 لما بعده، ونعلن التعارض.</p>
+<h3>12.3 أثر ذلك على «من كتب ماذا ومتى»</h3>
+<table>
+<thead><tr>
+<th>السؤال</th>
+<th>قبل الانقطاع</th>
+<th>بعد الانقطاع</th>
+</tr></thead><tbody>
+<tr><td>من كتب هذا السطر؟</td><td>متاح عبر blame</td><td>غير متاح قبل 2026-10-04</td></tr>
+<tr><td>متى أُضيف الجدول؟</td><td>متاح عبر log</td><td>يبدأ من الجذر</td></tr>
+<tr><td>من عدّل الملف؟</td><td>مؤلف الكوميت</td><td>مؤلف الجذر لـ552 ملفاً</td></tr>
+<tr><td>هل هذا السلوك قديم؟</td><td>قابل للتتبع</td><td>يحتاج خريطة أصل خارجية</td></tr>
+<tr><td>bisect</td><td>ممكن</td><td>محدود بما بعد الجذر</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;discontinuity&#x27;])&quot;</code></p></blockquote>
+<p><strong>[استنتاج]</strong> التحليل «من كتب ماذا» ممكن فقط داخل نوافذ: المرحلة 1 (Zaidd)، الفورك (Hassan)، وما بعد الجذر (مختلط). لا توجد نافذة واحدة تغطي 419 كوميتاً. أي تقرير يزعم «هذا الملف كتبه X» قبل الجذر يحتاج إثباتاً من مستودع آخر، لا من EntityPostgre.</p>
+<h2 id="sec16">13. عمر الملفات (File Lifecycle)</h2>
+<h3>13.1 ملفات وُلدت في كوميت واحد ولم تُلمس بعدها (dead-by-neglect)</h3>
+<table>
+<thead><tr>
+<th>المؤشر</th>
+<th>القيمة</th>
+</tr></thead><tbody>
+<tr><td>ملفات بلمسة واحدة</td><td>201</td></tr>
+<tr><td>نسبتها من الملفات غير المولّدة</td><td>21.9%</td></tr>
+<tr><td>ملفات حالية في HEAD</td><td>759</td></tr>
+<tr><td>ملفات غائبة عن HEAD (مرشحة للحذف/الاستبدال)</td><td>244</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;lifecycle&#x27;][&#x27;single_touch_files&#x27;],m[&#x27;lifecycle&#x27;][&#x27;deleted_files&#x27;],m[&#x27;lifecycle&#x27;][&#x27;head_files&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 201 ملفاً (21.9%) لُمست مرة واحدة فقط. أبرزها ملفات دستورية ضخمة (<code>entity_database_content_blueprint_corrections_draft.md</code> 2,599 churn في لمسة واحدة، <code>entity_database_content_blueprint.md</code> 1,561)، واختبارات/مكونات وُلدت في كوميت واحد (<code>StatusCardsPipeline.test.js</code> 503، <code>DashboardStatsView.vue</code> 465).</p>
+<p><strong>[استنتاج]</strong> «لمسة واحدة» لا تعني «ميت»؛ قد تعني «اكتمل من أول مرة» (وثيقة، مكوّن ذري). لكنها تعني <strong>صفر صيانة تاريخية</strong>: لا نعرف إن كان ما يزال صالحاً، ولا يوجد اختبار تطوره. الملفات الدستورية ذات اللمسة الواحدة أخطر: وثيقة 2,599 سطراً لم تُراجع بعد كتابتها.</p>
+<h3>13.2 ملفات وُلدت وماتت داخل الأرشيف</h3>
+<table>
+<thead><tr>
+<th>الملف</th>
+<th>أول</th>
+<th>آخر</th>
+<th>لمسات</th>
+<th>churn</th>
+</tr></thead><tbody>
+<tr><td><code>resources/js/Pages/AdminDashboard.vue</code></td><td>2026-10-07</td><td>2026-10-13</td><td>22</td><td>19,491</td></tr>
+<tr><td><code>public/super_admin_dashboard_preview.html</code></td><td>2026-10-06</td><td>2026-10-13</td><td>8</td><td>13,892</td></tr>
+<tr><td><code>phpstan-remaining.txt</code></td><td>2026-01-12</td><td>2026-02-11</td><td>2</td><td>3,262</td></tr>
+<tr><td><code>resources/js/Pages/Books/Editor/Components/Viewers/MediaPlayer.vue</code></td><td>2026-01-03</td><td>2026-10-04</td><td>30</td><td>3,145</td></tr>
+<tr><td><code>resources/js/Pages/Dashboard.vue</code></td><td>2025-12-26</td><td>2026-10-08</td><td>14</td><td>2,831</td></tr>
+<tr><td><code>resources/js/Pages/Audio/Show.vue</code></td><td>2025-12-26</td><td>2026-10-05</td><td>19</td><td>1,909</td></tr>
+<tr><td><code>.agent/sync-milestones.md</code></td><td>2026-02-03</td><td>2026-02-08</td><td>24</td><td>1,883</td></tr>
+<tr><td><code>app/Console/Commands/StorageSync.php</code></td><td>2025-12-27</td><td>2026-01-15</td><td>12</td><td>1,612</td></tr>
+<tr><td><code>resources/js/Pages/Books/Editor/Components/Toolbar/EditorToolbar.vue</code></td><td>2026-01-03</td><td>2026-10-04</td><td>14</td><td>1,551</td></tr>
+<tr><td><code>app/Services/EntityRelationService.php</code></td><td>2025-12-26</td><td>2026-10-13</td><td>6</td><td>1,476</td></tr>
+<tr><td><code>.agent/breaking_changes_report.md</code></td><td>2026-02-08</td><td>2026-02-11</td><td>2</td><td>1,459</td></tr>
+<tr><td><code>resources/js/Editor/Components/Content/TiptapEditor.vue</code></td><td>2026-01-02</td><td>2026-10-04</td><td>22</td><td>1,354</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;lifecycle&#x27;][&#x27;deleted_top&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> 244 ملفاً غائب عن HEAD بعد آخر لمسة (منها 131 واجهة، 38 اختباراً، 30 مايجريشن). الأعلى churn: <code>AdminDashboard.vue</code> (19,491/22 لمسة، 6 أيام فقط ثم فُكّك)، <code>super_admin_dashboard_preview.html</code> (13,892/8، معاينة مولّدة)، <code>MediaPlayer.vue</code> (3,145/30، 274 يوماً ثم استُبدل)، <code>Dashboard.vue</code> (2,831/14، 286 يوماً ثم استُبدل).</p>
+<p><strong>[استنتاج]</strong> أعلى churn يرتبط بأقصر العمر: <code>AdminDashboard.vue</code> عاش 6 أيام وكتب 19,491 سطر تغيير — نموذج «النموذج الأولي الذي يُبنى ثم يُفكّك». هذا ليس هدراً بالضرورة (التعلم حدث)، لكنه يفسر لماذا لا يستقر الملف: كان يُعاد بناؤه لا يُصان.</p>
+<h3>13.3 أطول الملفات عمراً</h3>
+<table>
+<thead><tr>
+<th>الملف</th>
+<th>أول</th>
+<th>آخر</th>
+<th>عمر (يوم)</th>
+<th>لمسات</th>
+<th>churn</th>
+</tr></thead><tbody>
+<tr><td><code>package.json</code></td><td>2025-12-26</td><td>2026-11-30</td><td>339</td><td>21</td><td>274</td></tr>
+<tr><td><code>app/Http/Controllers/ManuscriptController.php</code></td><td>2025-12-26</td><td>2026-11-30</td><td>339</td><td>19</td><td>646</td></tr>
+<tr><td><code>database/seeders/DatabaseSeeder.php</code></td><td>2025-12-26</td><td>2026-11-30</td><td>339</td><td>17</td><td>144</td></tr>
+<tr><td><code>app/Models/Manuscript.php</code></td><td>2025-12-26</td><td>2026-11-30</td><td>339</td><td>16</td><td>440</td></tr>
+<tr><td><code>app/Providers/AppServiceProvider.php</code></td><td>2025-12-26</td><td>2026-11-30</td><td>339</td><td>16</td><td>470</td></tr>
+<tr><td><code>app/Http/Controllers/AudioController.php</code></td><td>2025-12-26</td><td>2026-11-30</td><td>339</td><td>15</td><td>514</td></tr>
+<tr><td><code>app/Http/Controllers/BookController.php</code></td><td>2025-12-26</td><td>2026-11-30</td><td>339</td><td>15</td><td>600</td></tr>
+<tr><td><code>app/Http/Controllers/VideoController.php</code></td><td>2025-12-26</td><td>2026-11-30</td><td>339</td><td>14</td><td>518</td></tr>
+<tr><td><code>app/Models/Audio.php</code></td><td>2025-12-26</td><td>2026-11-30</td><td>339</td><td>13</td><td>258</td></tr>
+<tr><td><code>app/Models/Entity.php</code></td><td>2025-12-26</td><td>2026-11-30</td><td>339</td><td>12</td><td>355</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;lifecycle&#x27;][&#x27;longest_lived&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> عشرة ملفات عاشت 339 يوماً (كامل الأرشيف): <code>package.json</code>، <code>ManuscriptController.php</code>، <code>DatabaseSeeder.php</code>، <code>Manuscript.php</code>، <code>AppServiceProvider.php</code>، <code>AudioController.php</code>، <code>BookController.php</code>، <code>VideoController.php</code>، <code>Audio.php</code>، <code>Entity.php</code>.</p>
+<p><strong>[استنتاج]</strong> الاستقرار هنا ليس «قلة تغيير» بل «بقاء مع تغيير منتظم»: <code>ManuscriptController</code> 19 لمسة/646 churn، <code>BookController</code> 15/600. هذه هي العمود الفقري للنطاق (manuscripts/books/audio/video)؛ أي إعادة كتابة لها تكسر كل المسارات.</p>
+<h3>13.4 أكثر الملفات استقراراً</h3>
+<table>
+<thead><tr>
+<th>الملف</th>
+<th>أول</th>
+<th>آخر</th>
+<th>عمر (يوم)</th>
+<th>لمسات</th>
+<th>churn</th>
+</tr></thead><tbody>
+<tr><td><code>resources/js/Technologies/Editor/Toolbar/Components/ToolbarDivider.vue</code></td><td>2026-01-09</td><td>2026-10-04</td><td>268</td><td>4</td><td>8</td></tr>
+<tr><td><code>resources/js/bootstrap.js</code></td><td>2025-12-26</td><td>2026-10-04</td><td>282</td><td>3</td><td>12</td></tr>
+<tr><td><code>tests/Unit/ExampleTest.php</code></td><td>2025-12-26</td><td>2026-10-08</td><td>286</td><td>3</td><td>15</td></tr>
+<tr><td><code>resources/js/Components/Card.vue</code></td><td>2026-01-06</td><td>2026-10-04</td><td>271</td><td>3</td><td>16</td></tr>
+<tr><td><code>resources/js/Components/Table/TableBody.vue</code></td><td>2026-01-06</td><td>2026-10-04</td><td>271</td><td>3</td><td>16</td></tr>
+<tr><td><code>resources/js/Components/Table/TableRow.vue</code></td><td>2026-01-06</td><td>2026-10-04</td><td>271</td><td>3</td><td>16</td></tr>
+<tr><td><code>resources/js/Components/Table/TableHead.vue</code></td><td>2026-01-06</td><td>2026-10-04</td><td>271</td><td>4</td><td>22</td></tr>
+<tr><td><code>.gitignore</code></td><td>2025-12-26</td><td>2026-11-30</td><td>339</td><td>10</td><td>65</td></tr>
+<tr><td><code>tests/Feature/ExampleTest.php</code></td><td>2025-12-26</td><td>2026-10-08</td><td>286</td><td>3</td><td>21</td></tr>
+<tr><td><code>tests/Feature/Feature/PolymorphicRelationsIntegrationTest.php</code></td><td>2025-12-26</td><td>2026-10-08</td><td>286</td><td>3</td><td>21</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;lifecycle&#x27;][&#x27;most_stable&#x27;])&quot;</code></p></blockquote>
+<p><strong>[حقيقة]</strong> <code>ToolbarDivider.vue</code> (4 لمسات/8 churn/268 يوماً)، <code>bootstrap.js</code> (3/12/282)، <code>ExampleTest.php</code> (3/15/286)، ومكونات <code>Card</code>/<code>TableBody</code>/<code>TableRow</code> (3/16/271).</p>
+<p><strong>[استنتاج]</strong> الاستقرار الحقيقي في <strong>الذرات</strong>: مكونات UI صغيرة، إعداد bootstrap، اختبار مثال. هذه ليست «مهمة» لكنها تعمل كمرساة: لا تتغير لأن واجهتها ضيقة. أي تفكيك للكبار يجب أن يستهدف إنتاج ذرات بهذا الشكل.</p>
+<h2 id="sec17">14. الخلاصة والتوصيات</h2>
+<h3>14.1 مصفوفة التوصيات (مرتبة بالأثر/الجهد)</h3>
+<table>
+<thead><tr>
+<th>الأولوية</th>
+<th>المشكلة</th>
+<th>الدليل</th>
+<th>الإجراء</th>
+<th>معيار النجاح</th>
+</tr></thead><tbody>
+<tr><td>P1</td><td>دمج EntityAdapter في main وتثبيت رأس التكامل</td><td>41 ahead/0 behind؛ 27 كوميتاً فريداً؛ AISDK/Refactor ضمنه؛ main وEntityFront متطابقان</td><td>Fast-forward/merge إلى main، وسم <code>v1-postgre</code>، حذف EntityFront، أرشفة الباقي</td><td>main يحتوي 1d8e483c؛ 0 ahead/behind؛ وسم منشور</td></tr>
+<tr><td>P1</td><td>جسر النسب بعد إعادة التأسيس</td><td>0 هاشات مشتركة؛ 552 ملفاً و84,972 سطراً في جذر واحد؛ blame مستحيل قبل 2026-10-04</td><td>ملف <code>lineage-map.csv</code> يربط كل مسار بأصله؛ وسم <code>postgre-reset</code>؛ trailer <code>Origin-Commit:</code> في أول كوميت</td><td>كل ملف بعد الجذر له أصل موثق؛ تقرير blame يعرض ما قبل الجذر</td></tr>
+<tr><td>P1</td><td>تنفيذ عقد INodeContract/URN/treePath أو تأجيله صراحةً</td><td>0 ملفات/كوميتات للمفاهيم الثلاثة؛ دستور 3.4 يقرّها؛ لا <code>implements</code> في الكود</td><td>إنشاء الواجهة + URN service + عمود tree_path + اختبارات عقد، أو ADR تأجيلملزم</td><td>اختبار عقد يمر؛ أو ADR معتمد وتاريخ تنفيذ</td></tr>
+<tr><td>P1</td><td>تفكيك الملفات الخمسة الأعلى خطراً</td><td>MediaPlayer 30/3,145؛ AdminDashboard 22/19,491؛ StudioLayout 33/1,867؛ PlayerClient 31/1,819؛ Reader/Index 19/2,108؛ UnifiedEditor 29/1,793</td><td>تقسيم إلى مكونات/خدمات <500 سطر، عقد واضح، اختبارات عقد قبل النقل</td><td>لا ملف >500 سطر في القائمة؛ انخفاض churn الربعي 30%</td></tr>
+<tr><td>P2</td><td>توحيد صفحات Audio/Video/Manuscripts Show</td><td>تغيّرت معاً 13/13/12؛ churn 1,909/1,969/1,880؛ بنية متشابهة</td><td>مكوّن عرض واحد + ثلاثة أغلفة رقيقة + اختبارات سلوك</td><td>حذف تكرار ≥1,000 سطر؛ اختبار واحد يغطي الثلاثة</td></tr>
+<tr><td>P1</td><td>بوابة اختبار مرافقة ومنع الدمج بلا اختبار</td><td>27.7% فقط من كوميتات الكود تمس اختباراً؛ 5 أزواج TDD حقيقية؛ 227 كوميت كود بلا اختبار</td><td>CI يرفض كوميت كود بلا اختبار أو waiver موثق؛ contract tests للملفات المركزية</td><td>≥70% من كوميتات الكود مع اختبار؛ زمن تأخر وسيط = 0</td></tr>
+<tr><td>P1</td><td>تجميد المايجريشنات المطبقة وإضافة schema diff</td><td>46/70 (65.7%) لُمست بعد الإنشاء؛ 000050 وُلد ومات في يوم؛ 28 مايجريشن في نوفمبر</td><td>منع تعديل مايجريشن مطبق؛ أي تصحيح بمايجريشن جديد؛ CI diff ضد قاعدة نظيفة</td><td>0 تعديل على مايجريشن مطبق؛ migrate:fresh ناجح في CI</td></tr>
+<tr><td>P2</td><td>توحيد رسائل الكوميت وقواعد changelog</td><td>38.4% بلا نمط؛ 3ج 0% نمط؛ 30.8% عربية</td><td>قالب <code>type(scope): موضوع</code> مع دعم عربي؛ lint على الرسائل؛ changelog آلي</td><td>≥90% نمط أو بادئة مزدوجة؛ changelog لكل وسم</td></tr>
+<tr><td>P1</td><td>كسر حافلة المعرفة في المناطق الحرجة</td><td>77.3% مؤلف واحد؛ 61 ملفاً أحادي المؤلف؛ 59,961 churn أحادي</td><td>مراجعة إلزامية لكل hotspot؛ تدوير ملكية؛ ADRs للمناطق</td><td>كل hotspot له ≥2 مؤلفين؛ عامل حافلة ≥2</td></tr>
+<tr><td>P2</td><td>فصل سجلات الدورات عن الكود</td><td>سجلات .agent تتصدر اللمسات المتتالية (24/18/9)؛ 7.3% من churn وثائق</td><td>نقل السجلات إلى docs/archive أو توليدها من git؛ لا تُعدّل مع كل كوميت</td><td>انخفاض churn الوثائق 50%؛ لا سجل يتغير في >10 كوميتات متتالية</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> الأرقام من <code>metrics.json</code>؛ الجدول يدوي التركيب لكن كل خلية دليلها مشتق في الأقسام 2–13.</p></blockquote>
+<h3>14.2 خريطة الطريق على 3 مراحل</h3>
+<table>
+<thead><tr>
+<th>المرحلة</th>
+<th>المدة</th>
+<th>الإجراءات</th>
+<th>مخرج ملموس</th>
+</tr></thead><tbody>
+<tr><td>الأولى: تثبيت التاريخ</td><td>0–2 أسبوع</td><td>دمج EntityAdapter → main؛ وسم v1-postgre؛ خريطة نسب؛ تجميد المايجريشنات؛ lint الرسائل</td><td>main نظيف + lineage-map + 0 تعديل مايجريشن</td></tr>
+<tr><td>الثانية: إغلاق الفجوات</td><td>2–6 أسابيع</td><td>INodeContract/URN/treePath أو ADR تأجيل؛ تفكيك MediaPlayer/StudioLayout/UnifiedEditor؛ توحيد Show؛ بوابة الاختبار</td><td>عقد منفذ/مؤجل + 3 ملفات مفككة + CI اختبار</td></tr>
+<tr><td>الثالثة: منع الارتداد</td><td>6–12 أسبوع</td><td>تدوير الملكية؛ schema diff؛ changelog آلي؛ إعادة تشغيل هذه الدراسة؛ مراجعة ربعية</td><td>bus factor ≥2؛ 0 مايجريشن معدل؛ تقرير ربعي</td></tr>
+</tbody></table>
+<blockquote><p><strong>ملاحظة:</strong> جدول تخطيطي وليس جدولاً إحصائياً؛ مدده وأهدافه مشتقة من التوصيات أعلاه، وليست من <code>metrics.json</code>.</p></blockquote>
+<h3>14.3 سجل المخاطر المنظومية</h3>
+<table>
+<thead><tr>
+<th>المعرف</th>
+<th>المجال</th>
+<th>الخطر</th>
+<th>الدليل</th>
+<th>الاحتمال</th>
+<th>الأثر</th>
+<th>الأولوية</th>
+</tr></thead><tbody>
+<tr><td>R01</td><td>التاريخ</td><td>انقطاع سلسلة النسب يمنع blame قبل 2026-10-04</td><td>0 هاشات مشتركة بين hassan-entity وhassan-entitypostgre؛ جذر 5563536 يضم 552 ملفاً و84,972 سطر في كوميت واحد</td><td>مؤكد</td><td>مرتفع</td><td>P1</td></tr>
+<tr><td>R02</td><td>الاختبارات</td><td>الاختبارات تُكتب بعد الميزة أو لا تُواكبها</td><td>5 أزواج TDD حقيقية فقط؛ 5 بعد الكود؛ 227/314 كوميت كود بلا اختبار</td><td>مرتفع</td><td>مرتفع</td><td>P1</td></tr>
+<tr><td>R03</td><td>التنفيذ</td><td>فجوة بين الدستور والكود: عقد INodeContract وURN وtreePath غير منفذة</td><td>0 ملفات/كوميتات لهذه المفاهيم؛ الدستور 3.4 (82d03e8c) يقرّها نصاً</td><td>مؤكد</td><td>مرتفع</td><td>P1</td></tr>
+<tr><td>R04</td><td>الاقتران</td><td>ملفات مركزية عالية اللمس والتغيير (God files) تربط طبقات متباعدة</td><td>أعلى ملف: resources/js/Pages/AdminDashboard.vue churn=19,491 touches=22</td><td>مرتفع</td><td>متوسط</td><td>P2</td></tr>
+<tr><td>R05</td><td>الفروع</td><td>فروع منشقة غير مدمجة وتاريخ مزدوج (EntityFront = main)</td><td>EntityRefactor +13 وEntityAISDK +14 أمام main؛ EntityAuth متأخر 44؛ EntityFront وmain بنفس الرأس</td><td>مؤكد</td><td>متوسط</td><td>P2</td></tr>
+<tr><td>R06</td><td>الحافلة</td><td>اعتماد على مؤلف واحد: 77% من الكوميتات</td><td>ZaiddCloud 77.3%؛ عامل الحافلة 1</td><td>مؤكد</td><td>مرتفع</td><td>P1</td></tr>
+<tr><td>R07</td><td>الجودة</td><td>رسائل كوميت عربية/طويلة بلا نمط موحد في فترات</td><td>النمط الاصطلاحي 61.6% فقط؛ العربية 30.8%</td><td>مرتفع</td><td>متوسط</td><td>P2</td></tr>
+<tr><td>R08</td><td>المخطط</td><td>مايجريشنات عُدّلت بعد إنشائها وأعيد تأسيس التاريخ</td><td>46 مايجريشن لُمست أكثر من مرة؛ 13.8% من الكوميتات تمس database/</td><td>مرتفع</td><td>مرتفع</td><td>P1</td></tr>
+<tr><td>R09</td><td>إعادة العمل</td><td>نسبة إصلاحات مرتفعة تشير إلى ضعف بوابات الجودة قبل الدفع</td><td>95 كوميت إصلاح (22.7%) منها 1 دستوري</td><td>مرتفع</td><td>متوسط</td><td>P2</td></tr>
+<tr><td>R10</td><td>الوثائق</td><td>التوثيق الدستوري يلحق الكود ولا يسبقه</td><td>24.5% فقط من كوميتات الكود رافقها تغيير دستوري في نفس الكوميت</td><td>مرتفع</td><td>متوسط</td><td>P2</td></tr>
+</tbody></table>
+<blockquote><p><strong>إعادة التوليد:</strong> <code>python3 -c &quot;import json;m=json.load(open(&#x27;metrics.json&#x27;));print(m[&#x27;risks&#x27;])&quot;</code> · <code>risk-matrix.csv</code></p></blockquote>
+<h3>14.4 الحكم النهائي [استنتاج]</h3>
+<p>المشروع أقوى مما توحي به أرقام churn وحدها: لديه دورة تنظيف حقيقية، ووثيقة حاكمة، واختبارات تتجاوز 130 ملفاً، وقدرة على إعادة بناء المخطط في يومين. لكنه يدفع ثمن <strong>ثلاث فواصل</strong>: فاصل تاريخي (0 هاشات)، وفاصل تنفيذي (عقد بلا كود)، وفاصل معرفي (مؤلف واحد لكل منطقة). معالجتها ليست تحسيناً تجميلياً؛ هي شرط لجعل أي تحليل مستقبلي — ومنه هذه الدراسة — قابلاً للاعتماد.</p>
+<h2 id="sec18">ملحق أ — إعادة التوليد والتحقق</h2>
+<pre><code>cd &quot;/home/z/Documents/0-project/EntityAdapter/docs/دراسة-تحليلية&quot;
+python3 analyze.py          # يقرأ الأرشيف ويكتب metrics.json + CSV
+python3 build_report.py     # يبني الدراسة MD + HTML + recommendations.md
+python3 - &lt;&lt;&#x27;PY&#x27;
+import json
+m=json.load(open(&#x27;metrics.json&#x27;))
+assert m[&#x27;totals&#x27;][&#x27;commits&#x27;]==419
+assert m[&#x27;totals&#x27;][&#x27;insertions&#x27;]==301096
+assert m[&#x27;totals&#x27;][&#x27;deletions&#x27;]==75126
+assert m[&#x27;repos&#x27;][&#x27;pairwise_shared_hashes&#x27;][&#x27;hassan-entity ∩ hassan-entitypostgre&#x27;]==0
+assert sum(x[&#x27;commits&#x27;] for x in m[&#x27;monthly&#x27;])==419
+print(&#x27;ALL CHECKS PASSED&#x27;)
+PY</code></pre>
+<p><strong>تحقق سريع من الأرشيف نفسه:</strong></p>
+<pre><code>cd &quot;/home/z/Documents/0-project/EntityAdapter/docs/تاريخية المشروع&quot;
+python3 -c &quot;import json;d=json.load(open(&#x27;commits-all.json&#x27;));print(len(d),sum(c[&#x27;insertions&#x27;] for c in d),sum(c[&#x27;deletions&#x27;] for c in d))&quot;
+# 419 301096 75126
+grep -c &#x27;^commit &#x27; raw/log-hassan-entitypostgre.txt   # 101
+grep -c &#x27;^commit &#x27; raw/log-zaidd-entity.txt            # 299
+grep -c &#x27;^commit &#x27; raw/log-hassan-entity.txt           # 318</code></pre>
+<p><strong>تحقق HTML:</strong></p>
+<pre><code>grep -E &#x27;&lt;script[^&gt;]+src=|&lt;link[^&gt;]+rel=[&quot;&#x27;&quot;&#x27;]?stylesheet&#x27; &quot;الدراسة-التحليلية.html&quot; || echo &quot;NO EXTERNAL RESOURCES&quot;</code></pre>
+<h2 id="sec19">ملحق ب — القيود وحدود الثقة</h2>
+<ol>
+<li><strong>churn لكل ملف</strong> دقيق كمجموع (insertions+deletions) من <code>--stat</code>، لكن تقسيمه إلى +/− لكل ملف غير متاح. لا تُستخدم نسب +/− لكل ملف.</li>
+<li><strong>الاقتران</strong> يستبعد الكوميتات &gt;40 ملفاً؛ هذا يقلل اقتران الجذور الجماعية لكنه يمنع تضخماً زائفاً. الأزواج المتبقية قابلة للتفسير.</li>
+<li><strong>مطابقة كود↔اختبار</strong> تعتمد على تطابق الاسم (basename)؛ لا تغطي الاختبارات المتكاملة التي تختبر عدة ملفات. لذلك 28 زوجاً حد أدنى، لا إحصاء كامل.</li>
+<li><strong>الحذف/الموت</strong> مستنتج من غياب المسار عن HEAD ومن آخر لمسة، وليس من <code>--diff-filter=D</code> لكل مستودع. بعض «الميت» قد يكون منقولاً/مستبدلاً.</li>
+<li><strong>الفروع</strong> من <code>branches.json</code> (لقطة 2026-11-30)؛ ahead/behind قد تتغير بعد اللقطة.</li>
+<li><strong>المرحلة 3ج</strong> متأخرة زمنياً عن 3هـ؛ التصنيف المعطى موضوعي، وقد أثر على ترتيب الجداول الزمنية.</li>
+<li><strong>الرقم 231</strong> غير مدعوم؛ كل ما يتعلق به مُعلَّم كتعارض.</li>
+</ol>
+</main>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كشف Entity المجرد — الكشف الشامل</title>
+<style>
+:root{--bg:#f7f7f5;--fg:#1f2933;--muted:#52606d;--line:#d9e2ec;--accent:#1f6feb;--code:#f0f3f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.9}
+main{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+h1,h2,h3,h4{line-height:1.4;color:#102a43;margin:1.6em 0 .6em}
+h1{font-size:2rem;border-bottom:3px solid var(--accent);padding-bottom:.3em}
+h2{font-size:1.5rem;border-bottom:1px solid var(--line);padding-bottom:.2em}
+h3{font-size:1.2rem}
+p,li{font-size:1.02rem}
+a{color:var(--accent)}
+code{background:var(--code);padding:.1em .35em;border-radius:4px;font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:.9em;direction:ltr;unicode-bidi:embed}
+pre{background:#0f172a;color:#e2e8f0;padding:16px;border-radius:10px;overflow:auto;direction:ltr;text-align:left}
+pre code{background:transparent;color:inherit;padding:0}
+table{width:100%;border-collapse:collapse;margin:16px 0;background:#fff;font-size:.92rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+th{background:#e8eef7;color:#102a43;font-weight:700}
+tr:nth-child(even) td{background:#fbfcfe}
+blockquote{margin:16px 0;padding:10px 16px;border-right:4px solid var(--accent);background:#eef4ff;color:#243b53}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+ul,ol{padding-right:1.4em}
+@media print{body{background:#fff}main{max-width:none}}
+</style>
+</head>
+<body><main>
+<h1>الكشف الشامل لتاريخ <code>app/Models/Entity.php</code> المجرد</h1>
+<blockquote><p><strong>النطاق:</strong> الصنف المجرد <code>App\Models\Entity</code> فقط، وسماته المباشرة. لم يُفتح أي وارث (<code>Book</code> / <code>Manuscript</code> / <code>Audio</code> / <code>Video</code>) ولم يُحلَّل أي مستهلك.  <strong>المصادر:</strong> <code>ZaiddCloud/Entity</code> · <code>Hassan-Razhei/Entity</code> · <code>Hassan-Razhei/EntityPostgre</code> بكل مراجعها.  <strong>تاريخ التوليد:</strong> 2026-11-30.</p></blockquote>
+<p>---</p>
+<h2>1. الهوية التاريخية</h2>
+<table><thead><tr><th>البند</th><th>القيمة</th><th>الدليل</th></tr></thead><tbody>
+<tr><td>المسار</td><td><code>app/Models/Entity.php</code></td><td>ثابت في 34 مرجعاً</td></tr>
+<tr><td>الصنف</td><td><code>abstract class Entity extends Model</code></td><td>كل النسخ</td></tr>
+<tr><td>النطاق</td><td><code>App\Models</code></td><td>كل النسخ</td></tr>
+<tr><td>أول ظهور</td><td><strong>2025-12-26 18:01:47 +0300</strong></td><td>commit <code>4434edff5abdf9225e409dcb59f201699fb7f884</code> — «Initial commit» — ZaiddCloud</td></tr>
+<tr><td>آخر ظهور</td><td><strong>2026-11-30 00:28:39 +0300</strong></td><td>commit <code>651b24e291274e0cf07ebb4aef2a527e25776812</code> — «مواءمة المصانع والنماذج…» — ZaiddCloud</td></tr>
+<tr><td>مدى التاريخ</td><td>339 يوماً</td><td>من أول commit إلى آخره</td></tr>
+<tr><td>عدد النسخ الفريدة</td><td><strong>11 blob</strong></td><td><code>git rev-list --all --objects</code> + عزل blobs</td></tr>
+<tr><td>عدد المراجع</td><td><strong>34</strong></td><td>13 في zaidd، 14 في hassan، 7 في postgre</td></tr>
+<tr><td>مراجع بلا الملف</td><td><strong>0</strong></td><td><code>git cat-file -e &lt;ref&gt;:app/Models/Entity.php</code></td></tr>
+<tr><td>إعادة تسمية/حذف</td><td><strong>لا يوجد</strong></td><td><code>git log --all --follow --diff-filter=AR --summary</code></td></tr>
+<tr><td>مسارات بديلة</td><td><strong>لا يوجد</strong></td><td><code>git ls-tree -r --name-only</code> على كل ref</td></tr>
+</tbody></table>
+<h3>العلاقة بين المستودعات</h3>
+<ul>
+<li><code>zaidd.git</code> و<code>hassan.git</code> يشتركان في السلسلة نفسها حتى <strong>V08</strong> (2026-01-26)، بنفس commit hashes.</li>
+<li><code>hassan.git</code> يضيف فرع <code>EntityPostgre</code> الذي يحمل <strong>V09</strong> (2026-09-30).</li>
+<li><code>postgre.git</code> يبدأ تاريخه في 2026-10-04 بنسخة أساس هي <strong>V09</strong> نفسها، ثم ينتج <strong>V10</strong> (2026-10-04) و<strong>V11</strong> (2026-11-30).</li>
+<li>لذلك أول ظهور <strong>عالمي</strong> لـV09 هو 2026-09-30 في <code>hassan</code>، وليس 2026-10-04 في <code>postgre</code>.</li>
+</ul>
+<h3>الوسوم</h3>
+<p>كل الوسوم في <code>zaidd</code> و<code>hassan</code>:</p>
+<table><thead><tr><th>الوسم</th><th>commit بعد الفكّ</th><th>النسخة</th></tr></thead><tbody>
+<tr><td><code>v1.0.0</code></td><td><code>99296e9a…</code></td><td>V01</td></tr>
+<tr><td><code>v1.0.1</code></td><td><code>73fd6461…</code></td><td>V01</td></tr>
+<tr><td><code>v1.0.2</code></td><td><code>99f74244…</code></td><td>V01</td></tr>
+<tr><td><code>v1.0.3</code></td><td><code>fa85dec7…</code></td><td>V01</td></tr>
+<tr><td><code>Basics</code></td><td><code>686e7cae…</code></td><td>V04</td></tr>
+</tbody></table>
+<blockquote><p>الوسوم لا تضيف نسخة؛ جميعها تشير إلى V01 أو V04. <code>v1.0.0</code> وسم annotated، والبقية commits مباشرة.</p></blockquote>
+<p>---</p>
+<h2>2. جدول النسخ</h2>
+<p>الترتيب بأول ظهور عالمي. <code>المراجع عند الرأس</code> = المراجع التي طرفها الحالي هذه النسخة (وليست كل من مرّت عليها).</p>
+<table><thead><tr><th>#</th><th>blob</th><th>التاريخ</th><th>المستودع</th><th>LOC</th><th>bytes</th><th>+/−</th><th>المراجع عند الرأس</th><th>التغيير</th></tr></thead><tbody>
+<tr><td>V01</td><td><code>597eb2993a31</code></td><td>2025-12-26</td><td>zaidd</td><td>92</td><td>2796</td><td>—</td><td>8 (وسوم v1.0.0–v1.0.3 في المستودعين)</td><td>إنشاء</td></tr>
+<tr><td>V02</td><td><code>a5678fe0ab91</code></td><td>2025-12-27</td><td>zaidd</td><td>94</td><td>2765</td><td>+9/−7</td><td>0</td><td>hooks + routing</td></tr>
+<tr><td>V03</td><td><code>a669731ce7f8</code></td><td>2025-12-27</td><td>zaidd</td><td>92</td><td>2740</td><td>+3/−5</td><td>0</td><td>hooks</td></tr>
+<tr><td>V04</td><td><code>e45a828b145b</code></td><td>2025-12-28</td><td>zaidd</td><td>99</td><td>2954</td><td>+7/−0</td><td>4 (<code>editor</code> + <code>Basics</code> في المستودعين)</td><td>accessors + appends</td></tr>
+<tr><td>V05</td><td><code>622f0d369324</code></td><td>2026-01-12</td><td>zaidd</td><td>110</td><td>3332</td><td>+14/−3</td><td>0</td><td>توثيق + إحصاءات</td></tr>
+<tr><td>V06</td><td><code>475ee36438ea</code></td><td>2026-01-12</td><td>zaidd</td><td>112</td><td>3425</td><td>+2/−0</td><td>0</td><td>توثيق</td></tr>
+<tr><td>V07</td><td><code>730ca9bf2688</code></td><td>2026-01-12</td><td>zaidd</td><td>114</td><td>3493</td><td>+2/−0</td><td>6 (<code>BookContents</code>، <code>BookEditor</code>، <code>technologies</code>)</td><td>توثيق</td></tr>
+<tr><td>V08</td><td><code>f39cd9d9d042</code></td><td>2026-01-26</td><td>zaidd</td><td>114</td><td>3517</td><td>+1/−1</td><td>8 (<code>IndexedDB</code>، <code>Reader</code>، <code>TechEnhance</code>، <code>master</code>)</td><td>slug</td></tr>
+<tr><td>V09</td><td><code>1f191704e335</code></td><td>2026-09-30</td><td>hassan</td><td>138</td><td>4222</td><td>+24/−0</td><td>1 (<code>EntityPostgre</code>)</td><td>علاقات + hooks</td></tr>
+<tr><td>V10</td><td><code>4c1d893d4911</code></td><td>2026-10-04</td><td>postgre</td><td>166</td><td>4979</td><td>+29/−1</td><td>6 (كل فروع postgre عدا <code>EntityAdapter</code>)</td><td>accessors</td></tr>
+<tr><td>V11</td><td><code>0ad16f6200d8</code></td><td>2026-11-30</td><td>postgre</td><td>179</td><td>5545</td><td>+15/−2</td><td>1 (<code>EntityAdapter</code>)</td><td>slug</td></tr>
+</tbody></table>
+<blockquote><p>الأرقام الكاملة (sha256، المراجع التاريخية، الفرق الحرفي) في <code>versions.json</code> و<code>evolution.csv</code>. النسخ الحرفية في <code>النسخ/&lt;blob&gt;.php</code>.</p></blockquote>
+<h3>توزيع المراجع</h3>
+<table><thead><tr><th>المستودع</th><th>الفروع</th><th>الوسوم</th><th>الإجمالي</th><th>بلا الملف</th></tr></thead><tbody>
+<tr><td><code>ZaiddCloud/Entity</code></td><td>8</td><td>5</td><td>13</td><td>0</td></tr>
+<tr><td><code>Hassan-Razhei/Entity</code></td><td>9</td><td>5</td><td>14</td><td>0</td></tr>
+<tr><td><code>Hassan-Razhei/EntityPostgre</code></td><td>7</td><td>0</td><td>7</td><td>0</td></tr>
+<tr><td><strong>الإجمالي</strong></td><td><strong>24</strong></td><td><strong>10</strong></td><td><strong>34</strong></td><td><strong>0</strong></td></tr>
+</tbody></table>
+<blockquote><p>إضافة إلى <code>refs/pull/1/head</code> على خادم postgre: commit <code>30d8412b…</code>، ويحتوي <code>1f191704…</code> نفسها؛ لا يضيف نسخة.</p></blockquote>
+<p>---</p>
+<h2>3. درجات الاكتمال والنسخة الأساس</h2>
+<h3>وحدة القياس</h3>
+<p>بُنيت مصفوفة من <strong>61 مفتاح عضوية</strong> ظهرت في نسخة واحدة على الأقل: imports، أسطر PHPDoc، السمات، الخصائص، الدوال، hooks، مفاتيح الإحصاءات، وصيغ السلوك (slug/stats/boot). كل صف له عمود لكل نسخة.</p>
+<p><strong>استُبعد 6 مفاتيح</strong> لأنها إمّا محذوفة أو مستبدلة بصيغة أحدث:</p>
+<table><thead><tr><th>المفتاح</th><th>السبب</th><th>البديل</th></tr></thead><tbody>
+<tr><td><code>stat(active):views_count</code></td><td>عُطّل في V05 واستُبدل بمفتاح معطّل</td><td><code>stat(disabled):views_count</code></td></tr>
+<tr><td><code>stat(active):favourites_count</code></td><td>عُطّل في V05 واستُبدل بمفتاح معطّل</td><td><code>stat(disabled):favourites_count</code></td></tr>
+<tr><td><code>stat(active):average_rating</code></td><td>عُطّل في V05 واستُبدل بمفتاح معطّل</td><td><code>stat(disabled):average_rating</code></td></tr>
+<tr><td><code>method:boot</code></td><td>استُبدل بـ<code>booted()</code> في V03</td><td><code>booted</code></td></tr>
+<tr><td><code>behavior:saving-empty-only</code></td><td>استُبدل بشرط <code>isDirty('title')</code> في V11</td><td><code>saving-empty-or-dirty</code></td></tr>
+<tr><td><code>behavior:str-slug</code></td><td>استُبدل بـ<code>SlugHelper</code> في V08</td><td><code>slughelper</code></td></tr>
+</tbody></table>
+<p>النتيجة: <strong>55 عضواً صالحاً</strong> من أصل 61 مفتاحاً مكتشفاً.</p>
+<h3>الجدول</h3>
+<table><thead><tr><th>النسخة</th><th>blob</th><th>حاضر خام</th><th>حاضر صالح</th><th>نسبة الاكتمال الصالحة</th></tr></thead><tbody>
+<tr><td>V01</td><td><code>597eb2993a31</code></td><td>28/61</td><td>24/55</td><td>43.6%</td></tr>
+<tr><td>V02</td><td><code>a5678fe0ab91</code></td><td>32/61</td><td>27/55</td><td>49.1%</td></tr>
+<tr><td>V03</td><td><code>a669731ce7f8</code></td><td>33/61</td><td>28/55</td><td>50.9%</td></tr>
+<tr><td>V04</td><td><code>e45a828b145b</code></td><td>35/61</td><td>30/55</td><td>54.5%</td></tr>
+<tr><td>V05</td><td><code>622f0d369324</code></td><td>44/61</td><td>42/55</td><td>76.4%</td></tr>
+<tr><td>V06</td><td><code>475ee36438ea</code></td><td>46/61</td><td>44/55</td><td>80.0%</td></tr>
+<tr><td>V07</td><td><code>730ca9bf2688</code></td><td>48/61</td><td>46/55</td><td>83.6%</td></tr>
+<tr><td>V08</td><td><code>f39cd9d9d042</code></td><td>48/61</td><td>47/55</td><td>85.5%</td></tr>
+<tr><td>V09</td><td><code>1f191704e335</code></td><td>52/61</td><td>51/55</td><td>92.7%</td></tr>
+<tr><td>V10</td><td><code>4c1d893d4911</code></td><td>54/61</td><td>53/55</td><td>96.4%</td></tr>
+<tr><td><strong>V11</strong></td><td><code>0ad16f6200d8</code></td><td><strong>55/61</strong></td><td><strong>55/55</strong></td><td><strong>100%</strong></td></tr>
+</tbody></table>
+<h3>النسخة الأساس</h3>
+<p><strong>V11 (<code>0ad16f62…</code>) هي النسخة الأساس</strong>، بنسبة <strong>100% من الأعضاء الصالحة (55/55)</strong>، و<strong>90.2% خاماً (55/61)</strong> لأن الـ6 الباقية محذوفة/مستبدلة.</p>
+<p>V11 ليست الأساس لأنها «الأحدث» فقط، بل لأنها:</p>
+<ul>
+<li>تجمع سلوك V02 (<code>isDirty('title')</code>) مع سلوك V03 (<code>booted</code> + UUID fallback) مع سلوك V08 (<code>SlugHelper</code>) مع سلوك V11 (حلقة التفرّد).</li>
+<li>تحوي علاقات V09 (<code>nodes</code>/<code>children</code>/<code>deleting</code>) وaccessors V10 (<code>cover_url</code>/<code>file_url</code>).</li>
+<li>تحوي كامل PHPDoc المتراكم من V05–V07.</li>
+</ul>
+<p>النسخة التالية الأقرب هي V10 بنسبة <strong>96.4% (53/55)</strong>، وتنقصها عضويتان صالحتان فقط: إعادة توليد الـslug عند تغيّر العنوان، وحلقة ضمان التفرّد.</p>
+<p>---</p>
+<h2>4. العقد الحالي (V11)</h2>
+<p>هذه أعضاء النسخة <code>0ad16f6200d89b4ccbc8568e76e48fc9e90103de</code>، وهي نسخة <code>EntityAdapter</code> الحالية.</p>
+<h3>الرأس والسمات</h3>
+<table><thead><tr><th>العضو</th><th>القيمة</th><th>ملاحظة</th></tr></thead><tbody>
+<tr><td><code>namespace</code></td><td><code>App\Models</code></td><td>ثابت</td></tr>
+<tr><td><code>class</code></td><td><code>abstract class Entity extends Model</code></td><td>مجرد</td></tr>
+<tr><td><code>use</code></td><td><code>HasFactory, SoftDeletes, HasPolymorphicRelations, HasCommonScopes, HasUuids</code></td><td>بهذا الترتيب</td></tr>
+<tr><td><code>$fillable</code></td><td><code>['title', 'slug']</code></td><td><code>serial_number</code> ليس قابلاً للتعبئة</td></tr>
+<tr><td><code>$dates</code></td><td><code>['deleted_at']</code></td><td>خاصية قديمة؛ SoftDeletes يضبط الـcast فعلياً</td></tr>
+<tr><td><code>$appends</code></td><td><code>['type', 'formatted_serial_number', 'cover_url', 'file_url']</code></td><td>تُضاف إلى JSON</td></tr>
+</tbody></table>
+<h3>Hooks</h3>
+<table><thead><tr><th>العضو</th><th>السلوك</th><th>مصدره</th></tr></thead><tbody>
+<tr><td><code>booted()</code></td><td>يسجّل <code>saving</code> و<code>deleting</code></td><td>V03+</td></tr>
+<tr><td><code>saving</code></td><td>إذا كان <code>slug</code> فارغاً <strong>أو</strong> تغيّر <code>title</code>: يولّد slug عبر <code>SlugHelper::generate</code>، وإلا <code>Str::uuid()</code>، ثم يضمن التفرّد بلاحقة <code>-2</code>، <code>-3</code>… مع استثناء السجل الحالي عبر <code>whereKeyNot</code></td><td>V11 (الجمع بين V02 وV03 وV08)</td></tr>
+<tr><td><code>deleting</code></td><td>إن كان حذفاً نهائياً (<code>isForceDeleting</code>) ينفّذ <code>nodes()-&gt;forceDelete()</code>، وإلا <code>nodes()-&gt;delete()</code></td><td>V09+</td></tr>
+</tbody></table>
+<h3>العلاقات</h3>
+<table><thead><tr><th>العضو</th><th>التعريف</th><th>مصدره</th></tr></thead><tbody>
+<tr><td><code>nodes()</code></td><td><code>morphMany(ContentNode::class, 'entity')-&gt;orderBy('order')</code></td><td>V09+</td></tr>
+<tr><td><code>children()</code></td><td>alias يعيد <code>$this-&gt;nodes()</code></td><td>V09+</td></tr>
+</tbody></table>
+<h3>التوجيه والتمثيل</h3>
+<table><thead><tr><th>العضو</th><th>السلوك</th><th>مصدره</th></tr></thead><tbody>
+<tr><td><code>getRouteKeyName(): string</code></td><td>يعيد <code>'slug'</code></td><td>V02+</td></tr>
+<tr><td><code>getTypeAttribute(): string</code></td><td><code>class_basename($this)</code></td><td>V01+</td></tr>
+<tr><td><code>getFormattedSerialNumberAttribute(): string</code></td><td><code>'#' . str_pad($this-&gt;serial_number, 5, '0', STR_PAD_LEFT)</code></td><td>V04+</td></tr>
+<tr><td><code>getCoverUrlAttribute(): ?string</code></td><td>يقرأ <code>cover_path</code>؛ يمرّر http/https؛ وإلا <code>Storage::disk('media')-&gt;url()</code></td><td>V10+</td></tr>
+<tr><td><code>getFileUrlAttribute(): ?string</code></td><td>يقرأ <code>file_path</code> بالمنطق نفسه</td><td>V10+</td></tr>
+</tbody></table>
+<h3>الكاش</h3>
+<table><thead><tr><th>العضو</th><th>المفتاح</th><th>TTL</th><th>المحتوى</th><th>مصدره</th></tr></thead><tbody>
+<tr><td><code>getCached($id)</code></td><td><code>entity.{class}.{id}</code></td><td>ساعة</td><td><code>static::find($id)</code></td><td>V01+</td></tr>
+<tr><td><code>getCachedWithRelations()</code></td><td><code>entity.{morphClass}.{key}.with_relations</code></td><td>ساعة</td><td><code>load(['tags','categories','activities','comments','reviews'])</code></td><td>V01+</td></tr>
+<tr><td><code>getCachedStats()</code></td><td><code>entity.{morphClass}.{key}.stats</code></td><td>30 دقيقة</td><td><code>comments_count</code>، <code>reviews_count</code>، <code>tags_count</code>، <code>categories_count</code>، <code>last_activity</code></td><td>V01+؛ <code>views_count</code>/<code>favourites_count</code>/<code>average_rating</code> معطّلة من V05</td></tr>
+</tbody></table>
+<h3>PHPDoc</h3>
+<pre><code>@property string $id
+@property string $title
+@property string $slug
+@property int $serial_number
+@property \Illuminate\Support\Carbon|null $created_at
+@property \Illuminate\Support\Carbon|null $updated_at
+@property \Illuminate\Support\Carbon|null $deleted_at
+@property string|null $file_path
+@property int|null $duration
+@property-read string $type
+@property-read string $formatted_serial_number
+@mixin \Illuminate\Database\Eloquent\Builder
+@mixin \Illuminate\Database\Query\Builder</code></pre>
+<p><strong>فجوة توثيق:</strong> <code>cover_path</code> (يستخدمه accessor) و<code>cover_url</code>/<code>file_url</code> (مضافتان إلى <code>$appends</code>) غير موثّقة في PHPDoc في أي نسخة.</p>
+<p>---</p>
+<h2>5. السمات وما تضيفه وتطورها</h2>
+<h3>جدول السمات الخمس</h3>
+<table><thead><tr><th>السمة</th><th>النوع</th><th>المسار</th><th>ما تضيفه</th><th>النسخ التاريخية</th></tr></thead><tbody>
+<tr><td><code>App\Traits\HasPolymorphicRelations</code></td><td>محلية</td><td><code>app/Traits/HasPolymorphicRelations.php</code></td><td>12 علاقة polymorphic + 13 دالة مساعدة</td><td><strong>9 blobs</strong> (zaidd 5، hassan 6، postgre 4 = 15 صفاً)</td></tr>
+<tr><td><code>App\Traits\HasCommonScopes</code></td><td>محلية</td><td><code>app/Traits/HasCommonScopes.php</code></td><td>3 scopes: <code>active</code>، <code>recent</code>، <code>popular</code> (no-op)</td><td><strong>blob واحد</strong> <code>0e28b1d9…</code> في المستودعات الثلاثة</td></tr>
+<tr><td><code>Illuminate\...\HasFactory</code></td><td>إطار</td><td><code>vendor/.../Factories/HasFactory.php</code></td><td><code>factory()</code>، <code>newFactory()</code>، دعم <code>#[UseFactory]</code></td><td>Laravel v12.74.0</td></tr>
+<tr><td><code>Illuminate\...\SoftDeletes</code></td><td>إطار</td><td><code>vendor/.../SoftDeletes.php</code></td><td><code>deleted_at</code> + global scope + <code>forceDelete/restore/trashed</code></td><td>Laravel v12.74.0</td></tr>
+<tr><td><code>Illuminate\...\HasUuids</code></td><td>إطار</td><td><code>vendor/.../Concerns/HasUuids.php</code></td><td>UUIDv7 + <code>uniqueIds()</code> + مفتاح string غير متزايد</td><td>Laravel v12.74.0</td></tr>
+</tbody></table>
+<blockquote><p>إصدار Laravel من <code>composer.lock</code>: <strong>v12.74.0</strong>. سمات الإطار غير متعقّبة في git المشروع، لذا وُثّقت النسخة المثبّتة فقط.</p></blockquote>
+<h3><code>HasPolymorphicRelations</code> — التطور</h3>
+<table><thead><tr><th>#</th><th>الانتقال</th><th>التاريخ</th><th>التغيير</th></tr></thead><tbody>
+<tr><td>1</td><td><code>b00ddf26</code> → <code>604f067e</code></td><td>2025-12-28</td><td>إضافة <code>versions()</code>، <code>authors()</code>، <code>bookers()</code> واستيراداتها</td></tr>
+<tr><td>2</td><td><code>604f067e</code> → <code>3255b5df</code></td><td>2026-01-04</td><td>إضافة <code>contents()</code> بنمط MongoDB (<code>hasMany(EntityContent)</code>)</td></tr>
+<tr><td>3</td><td><code>3255b5df</code> → <code>0168c8e6</code></td><td>2026-01-12</td><td><strong>تعطيل</strong> <code>reviews()</code>، <code>favourites()</code>، <code>searchTerms()</code>، <code>views()</code> بالتعليق</td></tr>
+<tr><td>4</td><td><code>0168c8e6</code> → <code>60b9e2e4</code></td><td>2026-02-07</td><td>إضافة <code>assignments()</code> على فرع <code>IndexedDB</code> فقط</td></tr>
+<tr><td>5</td><td><code>60b9e2e4</code> → <code>065f19b3</code></td><td>2026-09-30</td><td><code>contents()</code> صارت <code>return $this-&gt;nodes();</code> (PostgreSQL)؛ <code>assignments()</code> غابت عن mainline</td></tr>
+<tr><td>6</td><td><code>065f19b3</code> → <code>c6ca7734</code></td><td>2026-10-13</td><td>إضافة <code>attachTagsByName</code>، <code>attachCategoriesByName</code>، <code>copyTagsFrom</code>، <code>getCommonTagsWith</code></td></tr>
+<tr><td>7</td><td><code>c6ca7734</code> → <code>80741be8</code></td><td>2026-10-13</td><td>حذف كتل التعليق الأربع + <code>use App\Models\Review;</code></td></tr>
+<tr><td>8</td><td><code>80741be8</code> → <code>8621b566</code></td><td>2026-11-30</td><td><code>tags()</code>/<code>categories()</code>: <code>withTimestamps()</code> → <code>withPivot('created_at')</code></td></tr>
+</tbody></table>
+<p><strong>الأعضاء الحالية:</strong> 12 علاقة (<code>versions</code>, <code>authors</code>, <code>bookers</code>, <code>activities</code>, <code>comments</code>, <code>notes</code>, <code>deletions</code>, <code>tags</code>, <code>categories</code>, <code>collections</code>, <code>series</code>, <code>contents</code>) + 13 دالة مساعدة.</p>
+<h3><code>HasCommonScopes</code> — بلا تطور</h3>
+<table><thead><tr><th>العضو</th><th>السلوك</th></tr></thead><tbody>
+<tr><td><code>scopeActive($query)</code></td><td><code>whereNull('deleted_at')</code> — يكرّر global scope الخاص بـ<code>SoftDeletes</code></td></tr>
+<tr><td><code>scopeRecent($query, $days = 7)</code></td><td><code>created_at &gt;= now()-&gt;subDays($days)</code></td></tr>
+<tr><td><code>scopePopular($query)</code></td><td>لا يفعل شيئاً (<code>return $query;</code>)</td></tr>
+</tbody></table>
+<h3>اعتماد <code>Entity</code> على السمات</h3>
+<table><thead><tr><th>السمة</th><th>ما يعتمد عليه <code>Entity</code> فعلياً</th><th>الحالة</th></tr></thead><tbody>
+<tr><td><code>HasPolymorphicRelations</code></td><td><code>comments()</code>، <code>tags()</code>، <code>categories()</code>، <code>activities()</code> في الكاش</td><td>سليم</td></tr>
+<tr><td><code>HasPolymorphicRelations</code></td><td><code>reviews()</code> في <code>getCachedWithRelations()</code> و<code>getCachedStats()</code></td><td><strong>مفقود</strong> من السمة؛ قد يعرّفه الوارث (لم يُفتح)</td></tr>
+<tr><td><code>HasPolymorphicRelations</code></td><td><code>contents()</code> تنادي <code>$this-&gt;nodes()</code></td><td><strong>اعتماد عكسي</strong>: السمة تعتمد على عضو في <code>Entity</code> (V09+)</td></tr>
+<tr><td><code>HasCommonScopes</code></td><td>لا استدعاء مباشر داخل <code>Entity</code></td><td>ساكنة</td></tr>
+<tr><td><code>HasFactory</code></td><td><code>use</code> فقط</td><td>موروثة للأبناء</td></tr>
+<tr><td><code>SoftDeletes</code></td><td><code>isForceDeleting()</code>، <code>forceDelete()</code>، <code>delete()</code>، <code>deleted_at</code></td><td>فعّال</td></tr>
+<tr><td><code>HasUuids</code></td><td><code>id</code> كـstring، <code>find($id)</code></td><td>فعّال</td></tr>
+</tbody></table>
+<p><strong>نتيجة مهمة:</strong> تعطيل <code>reviews/favourites/searchTerms/views</code> في السمة (2026-01-12) يفسّر تعطيل <code>views_count</code>/<code>favourites_count</code>/<code>average_rating</code> في <code>Entity</code> في V05. لكن <code>reviews()</code> نفسها لم تعد معرّفة، بينما <code>Entity</code> ما زال يناديها. هذا اعتماد مكسور محتمل، ولا يمكن الجزم بسلوكه دون فتح الوارث.</p>
+<blockquote><p><strong>حدود الفحص:</strong> R4 لم يفتح أي وارث. أُجريت لقطة <code>grep</code> على تصريح <code>ContentNode</code> فقط للتأكد من أنه <code>extends Model</code> وليس وارثاً لـ<code>Entity</code>، ولم يُحلَّل محتواه.</p></blockquote>
+<p>---</p>
+<h2>6. الثوابت وأين تُفرض فعلاً</h2>
+<p><strong>لا يوجد أي <code>const</code> داخل <code>Entity.php</code> في أي نسخة.</strong> الثوابت التالية عقدية (اصطلاحية) وليست تعريفات PHP:</p>
+<table><thead><tr><th>الثابت</th><th>القيمة</th><th>أين تُفرض فعلاً</th><th>التحقق</th></tr></thead><tbody>
+<tr><td>اسم الجدول</td><td><code>entities</code> (اشتقاق Eloquent)</td><td>لا يوجد <code>$table</code></td><td>ضمني</td></tr>
+<tr><td>المفتاح الأساسي</td><td><code>id</code> من نوع UUID</td><td><code>HasUuids</code> → <code>HasUniqueStringIds</code></td><td><code>uniqueIds()</code> في vendor</td></tr>
+<tr><td>مفتاح التوجيه</td><td><code>slug</code></td><td><code>getRouteKeyName()</code></td><td>V02+</td></tr>
+<tr><td>الحقول القابلة للتعبئة</td><td><code>title</code>, <code>slug</code></td><td><code>$fillable</code></td><td>V01+</td></tr>
+<tr><td>الحذف الناعم</td><td><code>deleted_at</code></td><td><code>SoftDeletes</code> + <code>$dates</code> (الأخير غير مقروء في Laravel 12)</td><td>vendor <code>getDates()</code></td></tr>
+<tr><td>رقم تسلسلي معروض</td><td><code>#00000</code></td><td>accessor + <code>$appends</code></td><td>V04+</td></tr>
+<tr><td>بادئة مفاتيح الكاش</td><td><code>entity.</code></td><td>الدوال الثلاث</td><td>V01+</td></tr>
+<tr><td>مدة كاش الكيان/العلاقات</td><td>3600 ثانية</td><td><code>now()-&gt;addHours(1)</code></td><td>V01+</td></tr>
+<tr><td>مدة كاش الإحصاءات</td><td>1800 ثانية</td><td><code>now()-&gt;addMinutes(30)</code></td><td>V01+</td></tr>
+<tr><td>ربط العقد</td><td>morph <code>entity</code></td><td><code>nodes()</code></td><td>V09+</td></tr>
+<tr><td>تفرّد الـslug</td><td>لاحقة <code>-2</code>، <code>-3</code>…</td><td>حلقة <code>while</code> داخل <code>saving</code></td><td>V11؛ لا يثبت وجود فهرس DB فريد</td></tr>
+</tbody></table>
+<h3>ملاحظة على <code>$dates</code></h3>
+<p>في Laravel <strong>12.74.0</strong> (المثبت في المشروع)، <code>HasAttributes::getDates()</code> يعيد <code>created_at</code> و<code>updated_at</code> فقط، ولا يقرأ خاصية <code>$dates</code>. لذلك <code>protected $dates = ['deleted_at'];</code> <strong>عديم الأثر</strong> في الإصدار الحالي، لكنه محفوظ في كل النسخ و<code>SoftDeletes::initializeSoftDeletes()</code> يضبط cast <code>deleted_at</code> تلقائياً. لا يُحذف من النسخة المثالية لأنه لم تُحذف في أي نسخة تاريخية.</p>
+<p>---</p>
+<h2>7. خط التطور الزمني</h2>
+<table><thead><tr><th>المحطة</th><th>التاريخ</th><th>الحدث</th><th>الأثر</th></tr></thead><tbody>
+<tr><td>V01</td><td>2025-12-26</td><td>إنشاء الصنف</td><td><code>title</code>/<code>slug</code>، خمس سمات، كاش، <code>getTypeAttribute</code>، hooks slug <strong>معلّقة</strong></td></tr>
+<tr><td>V02</td><td>2025-12-27</td><td>توجيه بالـslug</td><td>تفعيل <code>saving</code> مع <code>isDirty('title')</code>، <code>getRouteKeyName</code></td></tr>
+<tr><td>V03</td><td>2025-12-27</td><td><code>booted()</code> + UUID fallback</td><td>إزالة <code>isDirty</code> (انحدار)، إضافة <code>Str::uuid()</code></td></tr>
+<tr><td>V04</td><td>2025-12-28</td><td>الترقيم التسلسلي</td><td><code>$appends</code> + <code>formatted_serial_number</code></td></tr>
+<tr><td>V05</td><td>2026-01-12</td><td>توثيق + تعطيل إحصاءات</td><td>PHPDoc، تعطيل <code>views_count</code>/<code>favourites_count</code>/<code>average_rating</code></td></tr>
+<tr><td>V06</td><td>2026-01-12</td><td><code>@mixin</code></td><td>توثيق Builder/Query Builder</td></tr>
+<tr><td>V07</td><td>2026-01-12</td><td>توثيق الوسائط</td><td><code>file_path</code>، <code>duration</code></td></tr>
+<tr><td>V08</td><td>2026-01-26</td><td><code>SlugHelper</code></td><td>دعم العربية/cross-db بدل <code>Str::slug</code>؛ نهاية <code>zaidd/master</code></td></tr>
+<tr><td>V09</td><td>2026-09-30</td><td>ContentNode</td><td><code>nodes()</code>، <code>children()</code>، <code>deleting</code> cascade</td></tr>
+<tr><td>V10</td><td>2026-10-04</td><td>روابط الوسائط</td><td><code>cover_url</code>، <code>file_url</code>، توسيع <code>$appends</code></td></tr>
+<tr><td>V11</td><td>2026-11-30</td><td>تفرّد الـslug</td><td>إعادة <code>isDirty</code>، حلقة <code>-2</code>/<code>-3</code>، <code>whereKeyNot</code></td></tr>
+</tbody></table>
+<h3>قراءة الخط</h3>
+<ul>
+<li><strong>V01→V04</strong> بناء العقد الأساسي: توجيه، ترقيم، تمثيل.</li>
+<li><strong>V05→V08</strong> نضج التوثيق ودعم العربية، مع تعطيل صامت لثلاثة عدّادات.</li>
+<li><strong>V09→V10</strong> تحوّل PostgreSQL/الوسائط: العقد صارت مرتبطة بـ<code>ContentNode</code>، والملفات صارت روابط.</li>
+<li><strong>V11</strong> إصلاح انحدار الـslug الذي استمر من V03 إلى V10: عاد التحديث عند تغيّر العنوان، وأُضيف ضمان التفرّد.</li>
+</ul>
+<p>---</p>
+<h2>8. النسخة المثالية: مكوّناتها ومصدر كل عضو</h2>
+<h3>التعريف والمنهج</h3>
+<p>«المثالي» هنا = <strong>اتحاد مدقَّق للأعضاء الصالحة</strong> (55 عضواً) بعد استبعاد 6 مفاتيح محذوفة/مستبدلة. النسخة الأساس هي <strong>V11</strong> لأنها تحوي 55/55 (100%)، وليست لأنها الأحدث فقط.</p>
+<p><strong>النتيجة: لم يُضف أي عضو صالح مفقود (0 مضاف).</strong> V11 جامعة لكل ما بقي صالحاً من V01–V10. الأعضاء الستة غير الموجودة فيها كلها <strong>مستبدلة</strong> بصيغة أحدث أو معطّلة؛ لا يوجد محذوف بلا بديل، ولا توجد في الوثيقة الحاكمة إشارة إلى إعادة أي منها.</p>
+<h3>المكوّنات (55 عضواً)</h3>
+<table><thead><tr><th>المكوّن</th><th>العدد</th><th>مصدره</th></tr></thead><tbody>
+<tr><td>Imports</td><td>8</td><td>V01+</td></tr>
+<tr><td>أسطر PHPDoc</td><td>13 (11 <code>@property</code> + 2 <code>@mixin</code>)</td><td>V05–V07</td></tr>
+<tr><td>السمات</td><td>5</td><td>V01+</td></tr>
+<tr><td>الخصائص</td><td>3 (<code>$fillable</code>, <code>$dates</code>, <code>$appends</code>)</td><td>V01/V04/V10</td></tr>
+<tr><td>الدوال</td><td>11</td><td>V01+</td></tr>
+<tr><td>Hooks</td><td>2 (<code>saving</code>, <code>deleting</code>)</td><td>V02+/V09+</td></tr>
+<tr><td>صيغ السلوك</td><td>5 (empty-or-dirty، uniqueness، uuid-fallback، slughelper، cascade-nodes)</td><td>V03–V11</td></tr>
+<tr><td>مفاتيح الإحصاءات</td><td>8 (5 نشطة + 3 معطّلة)</td><td>V01+/V05+</td></tr>
+<tr><td><strong>الإجمالي</strong></td><td><strong>55</strong></td><td>—</td></tr>
+</tbody></table>
+<h3>قرارات التعارض</h3>
+<table><thead><tr><th>التعارض</th><th>الصيغتان</th><th>المختار</th><th>التبرير</th></tr></thead><tbody>
+<tr><td>دورة حياة النموذج</td><td><code>boot()</code> + <code>parent::boot()</code> (V01–V02) مقابل <code>booted()</code> (V03–V11)</td><td><strong><code>booted()</code></strong></td><td>الأحدث، وأسلوب Laravel الصحيح؛ <code>boot()</code> مع <code>parent::boot()</code> لا يضيف قيمة هنا. الوثيقة الحاكمة لا تفرض أياً منهما.</td></tr>
+<tr><td>شرط توليد slug</td><td>الفراغ فقط (V03–V10) مقابل `empty slug</td><td></td><td>isDirty('title')` (V02، V11)</td><td>**`empty slug</td><td></td><td>isDirty('title')`**</td><td>يعيد سلوك V02 المفقود، ويصلح انحدار V03–V10؛ الأحدث V11.</td></tr>
+<tr><td>مولّد slug</td><td><code>Str::slug</code> (V01–V07) مقابل <code>SlugHelper::generate</code> (V08–V11)</td><td><strong><code>SlugHelper::generate</code></strong></td><td>الأحدث، ويدعم العربية/cross-db؛ الاستبدال موثّق في V08.</td></tr>
+<tr><td>الإحصاءات</td><td><code>views_count</code>/<code>favourites_count</code>/<code>average_rating</code> نشطة (V01–V04) مقابل معطّلة (V05–V11)</td><td><strong>معطّلة</strong></td><td><code>views/favourites/reviews</code> عُطّلت ثم حُذفت من السمة؛ إعادة العدّادات تخلق اعتماداً مكسوراً. الوثيقة لا تفرضها.</td></tr>
+<tr><td><code>$appends</code></td><td>عضوان (V04–V09) مقابل أربعة (V10–V11)</td><td><strong>أربعة</strong></td><td>الأحدث، ويشمل <code>cover_url</code>/<code>file_url</code> مع accessorsهما.</td></tr>
+<tr><td><code>$dates</code></td><td>موجود في كل النسخ</td><td><strong>يبقى</strong></td><td>لم تُحذف في أي نسخة؛ حتى لو كان عديم الأثر في Laravel 12 فلا يجوز حذفه بلا سابقة تاريخية.</td></tr>
+</tbody></table>
+<h3>المحذوف/المستبدل (6)</h3>
+<table><thead><tr><th>العضو</th><th>آخر ظهور</th><th>الحالة</th><th>السبب</th></tr></thead><tbody>
+<tr><td><code>method:boot</code></td><td>V02</td><td>مستبدل</td><td><code>booted()</code> في V03+</td></tr>
+<tr><td><code>behavior:saving-empty-only</code></td><td>V10</td><td>مستبدل</td><td>شرط <code>isDirty('title')</code> في V11</td></tr>
+<tr><td><code>behavior:str-slug</code></td><td>V07</td><td>مستبدل</td><td><code>SlugHelper</code> في V08+</td></tr>
+<tr><td><code>stat(active):views_count</code></td><td>V04</td><td>مستبدل</td><td>عُطّل في V05، والعلاقة <code>views()</code> أُزيلت من السمة</td></tr>
+<tr><td><code>stat(active):favourites_count</code></td><td>V04</td><td>مستبدل</td><td>عُطّل في V05، والعلاقة <code>favourites()</code> أُزيلت من السمة</td></tr>
+<tr><td><code>stat(active):average_rating</code></td><td>V04</td><td>مستبدل</td><td>عُطّل في V05، ويعتمد <code>reviews()</code> المفقودة</td></tr>
+</tbody></table>
+<p>كما لا تُعدّ <code>creating</code>/<code>updating</code> المعلّقتان في V01 أعضاءً فعّالة؛ لم تُفعّلا في أي نسخة.</p>
+<h3>لماذا لم تُضف <code>cover_path</code> أو <code>cover_url</code>/<code>file_url</code> إلى PHPDoc؟</h3>
+<p>لأنها لم تظهر في أي نسخة تاريخية. إضافتها «تحسين» لا يجيزه قانون «لا اختراع». تبقى فجوة موثّقة في §9.</p>
+<h3>جدول المصادر</h3>
+<p>الجدول الكامل (55 صفاً) في <code>تركيب-مثالي.md</code>، ويشمل لكل عضو: السطر في الملف المثالي، الحالة، النسخة/blob المصدر، والدليل. لا يوجد عضو في <code>Entity-المثالي.php</code> بلا صف.</p>
+<h3>التحقق</h3>
+<ul>
+<li><code>php -l</code> ينجح.</li>
+<li>الملف الناتج مطابق حرفياً لنسخة V11 (<code>0ad16f62…</code>)، وعدد أسطره 179.</li>
+<li>sha256 المتوقع: <code>450f0960f55f82513e6c2c07caa034e9179987e26e549e8ff80dc3cb128a9d77</code>.</li>
+<li>لا كود خاص بأي وارث، ولا أعضاء من <code>Book</code>/<code>Manuscript</code>/<code>Audio</code>/<code>Video</code>.</li>
+</ul>
+<p>---</p>
+<h2>9. الفجوات والأدلة</h2>
+<h3>الفجوات</h3>
+<ol>
+<li><strong><code>reviews()</code> غير معرّفة في <code>Entity</code> ولا في <code>HasPolymorphicRelations</code></strong> (المفحوصة)، لكن <code>getCachedWithRelations()</code> و<code>getCachedStats()</code> تناديانها. قد يعرّفها وارث؛ لم يُفتح. الاعتماد مكسور في المستوى المجرد.</li>
+<li><strong><code>cover_path</code> غير موثّق</strong> في PHPDoc رغم استخدامه في <code>getCoverUrlAttribute()</code>.</li>
+<li><strong>سبب تعطيل <code>views_count</code>/<code>favourites_count</code>/<code>average_rating</code></strong> في V05 أصبح واضحاً جزئياً: السمة عطّلت <code>views/favourites/reviews</code> في 2026-01-12 ثم حذفتها في 2026-10-13. لكن قرار تعطيل الحقول في <code>Entity</code> لم يُوثّق صراحةً.</li>
+<li><strong><code>$dates</code> عديم الأثر</strong> في Laravel 12، لكنه باقٍ في كل النسخ.</li>
+<li><strong>تفرّد الـslug</strong> مضمون على مستوى التطبيق (حلقة <code>while</code>)؛ لم يُتحقق من فهرس <code>UNIQUE</code> في قاعدة البيانات (خارج نطاق الملف).</li>
+<li><strong>انحدار V03→V10:</strong> إزالة <code>isDirty('title')</code> جعلت الـslug لا يتحدّث مع تغيّر العنوان؛ عاد في V11. لا توثيق للنية.</li>
+<li><strong><code>serial_number</code> غير قابل للتعبئة</strong> (<code>$fillable</code> لا يضمه) ولا يوجد له cast؛ مصدر قيمته خارج الملف.</li>
+<li><strong>V01 يحوي hooks معلّقة</strong> (<code>creating</code>/<code>updating</code>) لم تُفعّل؛ ليست أعضاء فعّالة.</li>
+<li><strong>وسوم v1.0.1–v1.0.3</strong> تواريخها أحدث من V02/V03 لكنها تشير إلى V01؛ لا تصلح كمؤشر تطور.</li>
+<li>*<em><code>refs/remotes/</em></code> غير موجودة** في النسخ bare بعد <code>fetch</code>؛ جميع الفروع المحلية هي 24 فرعاً، وتم التحقق منها.</li>
+<li><strong>اعتماد عكسي:</strong> <code>HasPolymorphicRelations::contents()</code> تنادي <code>$this-&gt;nodes()</code> المعرّفة في <code>Entity</code> منذ V09 فقط؛ في V01–V08 لا يوجد <code>nodes()</code>.</li>
+<li><strong><code>Favourite</code>/<code>SearchTerm</code>/<code>View</code></strong> تُستخدم في بعض نسخ السمة بلا <code>use</code>، فتُحلّ نظرياً إلى <code>App\Traits\*</code>؛ لم يُتحقق من alias/autoload.</li>
+<li><strong><code>HasCommonScopes::scopePopular</code></strong> لا يفعل شيئاً، و<code>scopeActive</code> يكرّر global scope الخاص بـ<code>SoftDeletes</code>.</li>
+<li><strong><code>withPivot('created_at')</code></strong> بدل <code>withTimestamps()</code>: لم يُتحقق من أن قاعدة البيانات تضبط الطابع الزمني عند <code>attach</code>.</li>
+</ol>
+<h3>الأدلة</h3>
+<ul>
+<li><strong>G1:</strong> <code>refs.md</code> — 34 مرجعاً، كلها <code>نعم</code>؛ لا <code>لا</code>.</li>
+<li><strong>G2:</strong> <code>versions.json</code> — <code>unique_blobs: 11</code>، وكل blob له LOC/bytes/sha256/first_seen.</li>
+<li><strong>G3:</strong> <code>members-matrix.csv</code> — كل عضو مكتشف له صف.</li>
+<li><strong>G4:</strong> <code>Entity-المثالي.php</code> + <code>php -l</code> + <code>تركيب-مثالي.md</code>.</li>
+<li><strong>G5:</strong> لم يُفتح أي ملف وارث؛ جميع أوامر <code>cat-file</code>/<code>show</code> اقتصرت على <code>app/Models/Entity.php</code> وملفات السمات.</li>
+</ul>
+<h3>ما لم يُفهم</h3>
+<ul>
+<li>هل تعطيل العدّادات الثلاثة في V05 كان بسبب تعطيل <code>views/favourites/reviews</code> في السمة، أم قراراً مستقلاً؛ ولماذا لم تعُد.</li>
+<li>هل إزالة <code>isDirty</code> في V03 كانت قراراً لتثبيت الروابط أم سهواً.</li>
+<li>هل <code>reviews()</code> موجودة في كل وارث أم في بعضها فقط.</li>
+<li>هل تفرّد الـslug مفروض بفهرس DB أم بالكود فقط.</li>
+<li>هل توجد آلية alias/autoload تحلّ <code>Favourite</code>/<code>SearchTerm</code>/<code>View</code> إلى <code>App\Models\*</code>.</li>
+<li>هل <code>withPivot('created_at')</code> يُغني فعلاً عن <code>withTimestamps()</code> في قواعد البيانات المستهدفة.</li>
+<li>ما نية <code>scopePopular</code> النهائية؛ فهي no-op معلّقة.</li>
+</ul>
+</main></body></html>
