@@ -20,8 +20,14 @@ return new class extends AiMigration
             $table->uuid('participant_id')->nullable();
             $table->string('title');
             $table->timestamps();
+            $table->nullableUuidMorphs('entity');
+            $table->string('node_slug')->nullable()->index();
 
             $table->index(['participant_type', 'participant_id', 'updated_at'], 'participant_updated_at_index');
+            $table->index(
+                ['participant_type', 'participant_id', 'entity_type', 'entity_id', 'updated_at'],
+                'agent_conversations_participant_entity_idx'
+            );
         });
 
         Schema::create($messagesTable, function (Blueprint $table) {

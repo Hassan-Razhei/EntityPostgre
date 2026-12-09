@@ -2,10 +2,11 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * تشغيل المايجريشن لجدول سجل المراجعات والإصدارات التاريخية (node_revisions).
      */
@@ -39,6 +40,7 @@ return new class extends Migration {
             $table->unique(['node_id', 'version_number'], 'uq_node_version');
             $table->index('created_by', 'idx_revisions_author');
             $table->index(['node_id', 'content_hash'], 'idx_revisions_hash');
+            $table->index(['node_type', 'node_id', 'content_hash'], 'idx_node_revisions_hash');
         });
 
         if (Schema::getConnection()->getDriverName() === 'pgsql') {

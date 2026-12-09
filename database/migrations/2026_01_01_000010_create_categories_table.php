@@ -2,16 +2,23 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * تشغيل المايجريشن لشجرة التصنيفات (categories) - CORR:1349-1399.
      */
     public function up(): void
     {
         $isPgsql = Schema::getConnection()->getDriverName() === 'pgsql';
+
+        if ($isPgsql) {
+            // امتدادات Postgres المشتركة: ltree لمسارات الشجرة و pg_trgm لفهارس البحث النصي.
+            DB::statement('CREATE EXTENSION IF NOT EXISTS ltree;');
+            DB::statement('CREATE EXTENSION IF NOT EXISTS pg_trgm;');
+        }
 
         Schema::create('categories', function (Blueprint $table) use ($isPgsql) {
             $table->comment('شجرة التصنيف');
@@ -25,7 +32,7 @@ return new class extends Migration {
             // الوصف والمحتوى
             $table->text('description')->nullable()->comment('الوصف');
             $table->uuid('parent_id')->nullable()->comment('التصنيف الأب');
-            if (!$isPgsql) {
+            if (! $isPgsql) {
                 $table->text('path')->nullable()->comment('المسار الطوبولوجي');
             }
             $table->smallInteger('depth')->default(0)->comment('عمق التصنيف');

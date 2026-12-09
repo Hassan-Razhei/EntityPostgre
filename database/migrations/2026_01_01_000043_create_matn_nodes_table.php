@@ -2,10 +2,11 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * تشغيل المايجريشن لجدول عقد المتون التأسيسية (matn_nodes) - الوثيقة الحاكمة (3.4 والميثاق).
      * التثبيت: ارتباط بوليمورفي matn_entity_type/id حصراً ولا عمود book_id، والشروح في commentaries JSONB (ADR-016).
@@ -24,7 +25,7 @@ return new class extends Migration {
             $table->uuid('matn_entity_id')->comment('معرف الأصل');
             $table->foreignUuid('author_id')->nullable()->constrained('authors')->nullOnDelete()->comment('الناظم');
             $table->uuid('parent_id')->nullable()->comment('العقدة الأب');
-            if (!$isPgsql) {
+            if (! $isPgsql) {
                 $table->text('path')->nullable()->comment('المسار الهرمي');
             }
             $table->string('type', 50)->comment('نوع العقدة');
@@ -68,6 +69,7 @@ return new class extends Migration {
                     ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED
                 SQL,
                 "ALTER TABLE matn_nodes ADD CONSTRAINT chk_matn_entity_type CHECK (matn_entity_type IN ('book', 'manuscript'));",
+                "ALTER TABLE matn_nodes ADD CONSTRAINT chk_matn_node_type CHECK (type IN ('sub-book', 'bab', 'fasl', 'matn_sentence', 'matn_bayt'));",
                 "ALTER TABLE matn_nodes ADD CONSTRAINT chk_matn_style CHECK (matn_style IN ('prose', 'verse'));",
                 'CREATE INDEX IF NOT EXISTS idx_matn_nodes_path_gist ON matn_nodes USING GIST (path);',
                 'CREATE INDEX IF NOT EXISTS idx_matn_nodes_commentaries_gin ON matn_nodes USING GIN (commentaries);',

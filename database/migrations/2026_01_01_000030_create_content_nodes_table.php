@@ -2,10 +2,11 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * تشغيل المايجريشن لجدول عقد المحتوى العام (content_nodes).
      */
@@ -28,7 +29,7 @@ return new class extends Migration {
             $table->string('entity_type', 50)->comment('نوع الأصل');
             $table->uuid('entity_id')->comment('معرف الأصل');
             $table->uuid('parent_id')->nullable()->comment('العقدة الأب');
-            if (!$isPgsql) {
+            if (! $isPgsql) {
                 $table->text('path')->nullable()->comment('المسار الهرمي');
             }
             $table->integer('depth')->default(0)->comment('عمق العقدة');
@@ -87,9 +88,21 @@ return new class extends Migration {
                 "ALTER TABLE content_nodes ADD CONSTRAINT chk_folio_side CHECK (folio_side IS NULL OR folio_side IN ('a', 'b', 'recto', 'verso'));",
                 'ALTER TABLE content_nodes ADD CONSTRAINT chk_time_range CHECK (start_ms IS NULL OR end_ms IS NULL OR start_ms <= end_ms);',
                 "ALTER TABLE content_nodes ADD CONSTRAINT chk_entity_type CHECK (entity_type IN ('book', 'manuscript', 'audio', 'video'));",
+                <<<'SQL'
+                ALTER TABLE content_nodes
+                    ADD CONSTRAINT chk_content_node_type CHECK (
+                        (entity_type = 'book' AND type IN ('sub-book', 'volume', 'part', 'bab', 'chapter'))
+                        OR (entity_type = 'manuscript' AND type IN ('folio', 'page'))
+                        OR (entity_type = 'audio' AND type = 'segment')
+                        OR (entity_type = 'video' AND type IN ('segment', 'scene'))
+                    )
+                SQL,
                 "ALTER TABLE content_nodes ADD CONSTRAINT chk_book_no_page_row CHECK (NOT (entity_type = 'book' AND type = 'page'));",
                 "ALTER TABLE content_nodes ADD CONSTRAINT chk_no_section_row CHECK (type NOT IN ('section', 'qism'));",
                 "ALTER TABLE content_nodes ADD CONSTRAINT chk_transcription_status CHECK (transcription_status IN ('draft', 'in_progress', 'transcribed', 'verified', 'published'));",
+                'ALTER TABLE content_nodes ALTER COLUMN path SET NOT NULL;',
+                'ALTER TABLE content_nodes ADD CONSTRAINT chk_content_nodes_path_depth CHECK (depth = nlevel(path) - 1);',
+                'ALTER TABLE content_nodes ADD CONSTRAINT chk_content_nodes_depth_non_negative CHECK (depth >= 0);',
                 'CREATE INDEX IF NOT EXISTS idx_content_nodes_path_gist ON content_nodes USING GIST (path);',
                 'CREATE INDEX IF NOT EXISTS idx_content_nodes_time ON content_nodes(entity_id, start_ms) WHERE start_ms IS NOT NULL;',
                 'CREATE INDEX IF NOT EXISTS idx_content_nodes_folio ON content_nodes(entity_id, folio_number, folio_side) WHERE folio_number IS NOT NULL;',
