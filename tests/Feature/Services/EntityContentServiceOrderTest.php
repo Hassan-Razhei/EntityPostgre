@@ -4,14 +4,14 @@ namespace Tests\Feature\Services;
 
 use App\Models\Book;
 use App\Models\ContentNode;
-use App\Services\BookContentService;
+use App\Services\EntityContentService;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
-class BookContentServiceOrderTest extends TestCase
+class EntityContentServiceOrderTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -49,7 +49,7 @@ class BookContentServiceOrderTest extends TestCase
         $firstBefore = DB::table('content_nodes')->where('id', $first->id)->first();
         $secondBefore = DB::table('content_nodes')->where('id', $second->id)->first();
 
-        (new BookContentService)->updateOrder($book, [
+        (new EntityContentService)->updateOrder($book, [
             ['id' => $first->id, 'parent_id' => $parent->id, 'order' => 5],
             ['id' => $second->id, 'parent_id' => $parent->id, 'order' => 0],
         ]);
@@ -99,7 +99,7 @@ class BookContentServiceOrderTest extends TestCase
             'slug' => 'order-move-descendant',
         ]);
 
-        (new BookContentService)->updateOrder($book, [
+        (new EntityContentService)->updateOrder($book, [
             ['id' => $node->id, 'parent_id' => $target->id, 'order' => 4],
         ]);
 
@@ -161,7 +161,7 @@ class BookContentServiceOrderTest extends TestCase
         $exception = null;
 
         try {
-            (new BookContentService)->updateOrder($book, [
+            (new EntityContentService)->updateOrder($book, [
                 ['id' => $chapter->id, 'parent_id' => $part->id, 'order' => 7],
                 ['id' => $part->id, 'parent_id' => $grandchild->id, 'order' => 0],
             ]);
@@ -208,7 +208,7 @@ class BookContentServiceOrderTest extends TestCase
 
         $before = DB::table('content_nodes')->where('id', $node->id)->first();
 
-        (new BookContentService)->updateOrder($book, [
+        (new EntityContentService)->updateOrder($book, [
             ['id' => $node->id, 'order' => 9],
         ]);
 
@@ -239,7 +239,7 @@ class BookContentServiceOrderTest extends TestCase
 
         $before = DB::table('content_nodes')->where('id', $node->id)->first();
 
-        (new BookContentService)->updateOrder($book, [
+        (new EntityContentService)->updateOrder($book, [
             ['id' => $node->id, 'parent_id' => $parent->id],
         ]);
 
@@ -278,7 +278,7 @@ class BookContentServiceOrderTest extends TestCase
         DB::enableQueryLog();
 
         try {
-            (new BookContentService)->updateOrder($book, [
+            (new EntityContentService)->updateOrder($book, [
                 ['id' => $node->id, 'parent_id' => $target->id, 'order' => 3],
             ]);
         } finally {

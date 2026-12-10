@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Entities\Books;
 
+use App\Enums\EditorNodeType;
 use App\Models\Audio;
 use App\Models\Book;
 use App\Models\ContentNode;
 use App\Models\Video;
-use App\Services\BookContentService;
+use App\Services\EntityContentService;
+use Database\Seeders\BookContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -89,64 +91,108 @@ class BookChildTest extends TestCase
     }
 
     #[Test]
-    public function book_content_service_can_manage_hierarchy(): void
+    public function entity_content_service_can_manage_hierarchy(): void
     {
-        $service = new BookContentService;
+        $service = new EntityContentService;
         $book = Book::factory()->create();
 
-        // Add a Part
-        $part = $service->addChild($book, [
+        $part = $service->createNode($book, [
             'type' => 'part',
             'title' => 'Part One',
             'order' => 1,
         ]);
 
-        // Add a Chapter under that Part
-        $chapter = $service->addChild($book, [
+        $chapter = $service->createNode($book, [
             'parent_id' => $part->id,
             'type' => 'chapter',
             'title' => 'Chapter One',
             'order' => 1,
         ]);
 
-        $hierarchy = $service->getHierarchy($book);
+        $hierarchy = $service->getHierarchyForTree($book);
+        $chapterPayload = $hierarchy->firstWhere('title', 'Chapter One');
 
         $this->assertCount(2, $hierarchy);
-        $this->assertEquals('chapter', $hierarchy->where('title', 'Chapter One')->first()->type);
-        $this->assertEquals($part->id, $hierarchy->where('title', 'Chapter One')->first()->parent_id);
+        $this->assertNotNull($chapterPayload);
+        $this->assertEquals($chapter->id, $chapterPayload->id);
+        $this->assertEquals('chapter', $chapterPayload->type);
+        $this->assertEquals($part->id, $chapterPayload->parent_id);
     }
 
     #[Test]
-    public function it_can_add_annotated_blocks_via_service(): void
+    public function book_content_seeder_preserves_hierarchy_and_chapter_blocks(): void
     {
-        $service = new BookContentService;
-        $book = Book::factory()->create();
-        $child = $book->nodes()->create([
-            'type' => 'chapter',
-            'title' => 'Chapter 1',
-        ]);
+        // This is the db:seed path for demo book content.
+        (new BookContentSeeder)->run();
 
-        $service->addBlock($child, [
-            'type' => 'paragraph',
-            'content' => [
-                [
-                    'type' => 'text',
-                    'text' => 'Main text content',
-                    'marks' => [
-                        [
-                            'type' => 'scholarlyFootnote',
-                            'attrs' => ['content' => 'Footnote 1', 'marker' => '*'],
-                        ],
-                    ],
-                ],
-            ],
-        ]);
+        $book = Book::query()
+            ->where('slug', 'fath-al-bari')
+            ->orWhere('title', 'فتح الباري شرح صحيح البخاري')
+            ->firstOrFail();
 
-        $updatedChild = ContentNode::find($child->id);
-        $this->assertCount(1, $updatedChild->content_json);
-        $this->assertEquals('Main text content', $updatedChild->content_json[0]['content'][0]['text']);
-        $this->assertEquals('scholarlyFootnote', $updatedChild->content_json[0]['content'][0]['marks'][0]['type']);
-        $this->assertEquals('Footnote 1', $updatedChild->content_json[0]['content'][0]['marks'][0]['attrs']['content']);
+        $subBook = $book->nodes()
+            ->where('type', 'sub-book')
+            ->whereNull('parent_id')
+            ->orderBy('order')
+            ->firstOrFail();
+
+        $this->assertSame(1, (int) $subBook->order);
+        $this->assertNull($subBook->parent_id);
+
+        $subBookBlocks = $subBook->content_json;
+        $this->assertCount(1, $subBookBlocks);
+        $this->assertSame(EditorNodeType::PARAGRAPH->value, $subBookBlocks[0]['type']);
+
+        $expectedSubBookBody = 'كتاب «كتاب العلم» من «فتح الباري شرح صحيح البخاري»: مدخل عام يبيّن موضوع الكتاب وأبوابه ومكانته بين أبواب المصنف.';
+        $this->assertSame($expectedSubBookBody, $subBookBlocks[0]['content'][0]['text']);
+        $this->assertStringStartsWith('<p>', $subBook->content_html);
+        $this->assertSame($expectedSubBookBody, $subBook->plain_text);
+
+        $part = $book->nodes()
+            ->where('parent_id', $subBook->id)
+            ->where('type', 'part')
+            ->orderBy('order')
+            ->firstOrFail();
+
+        $this->assertSame(1, (int) $part->order);
+
+        $chapter = $book->nodes()
+            ->where('parent_id', $part->id)
+            ->where('type', 'chapter')
+            ->orderBy('order')
+            ->firstOrFail();
+
+        $this->assertSame(1, (int) $chapter->order);
+
+        $blocks = $chapter->content_json;
+
+        $this->assertCount(9, $blocks);
+
+        $types = array_column($blocks, 'type');
+        foreach ([
+            EditorNodeType::PARAGRAPH->value,
+            'verse',
+            EditorNodeType::QURANIC_VERSE->value,
+            EditorNodeType::HADITH->value,
+            EditorNodeType::BLOCKQUOTE->value,
+            EditorNodeType::PAGE_BREAK_ANCHOR->value,
+        ] as $expectedType) {
+            $this->assertContains($expectedType, $types);
+        }
+
+        // The helper appends `body`-based blocks as plain paragraphs (legacy behavior),
+        // so the sibling `annotations` stay on the raw verse block only.
+        $firstParagraph = $blocks[0];
+        $this->assertSame(EditorNodeType::PARAGRAPH->value, $firstParagraph['type']);
+        $this->assertStringContainsString('[1]', $firstParagraph['content'][0]['text']);
+        $this->assertStringContainsString('[2]', $firstParagraph['content'][0]['text']);
+
+        $verse = collect($blocks)->firstWhere('type', 'verse');
+        $this->assertNotNull($verse);
+        $this->assertCount(1, $verse['annotations']);
+
+        $this->assertSame(4, substr_count($chapter->content_html, '<p>'));
+        $this->assertStringNotContainsString($verse['first_part'], $chapter->plain_text);
     }
 
     #[Test]

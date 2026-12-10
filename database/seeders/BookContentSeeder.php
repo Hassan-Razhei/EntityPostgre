@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Enums\EditorNodeType;
 use App\Models\Book;
 use App\Models\ContentNode;
-use App\Services\BookContentService;
+use App\Services\EntityContentService;
 use Illuminate\Database\Seeder;
 
 /**
@@ -16,7 +16,7 @@ class BookContentSeeder extends Seeder
 {
     public function run(): void
     {
-        $service = new BookContentService;
+        $service = new EntityContentService;
 
         foreach ($this->books() as $definition) {
             $book = Book::firstOrCreate(
@@ -32,32 +32,32 @@ class BookContentSeeder extends Seeder
             $book->nodes()->forceDelete();
 
             foreach ($definition['structure'] as $subBookIndex => $subBookData) {
-                $subBook = $service->addChild($book, [
+                $subBook = $service->createNode($book, [
                     'type' => 'sub-book',
                     'title' => $subBookData['title'],
                     'order' => $subBookIndex + 1,
                 ]);
 
-                $service->addBlock($subBook, [
+                $this->addBlock($subBook, [
                     'type' => 'paragraph',
                     'body' => sprintf('كتاب «%s» من «%s»: مدخل عام يبيّن موضوع الكتاب وأبوابه ومكانته بين أبواب المصنف.', $subBookData['title'], $definition['title']),
                 ]);
 
                 foreach ($subBookData['parts'] as $partIndex => $partData) {
-                    $part = $service->addChild($book, [
+                    $part = $service->createNode($book, [
                         'parent_id' => $subBook->id,
                         'type' => 'part',
                         'title' => $partData['title'],
                         'order' => $partIndex + 1,
                     ]);
 
-                    $service->addBlock($part, [
+                    $this->addBlock($part, [
                         'type' => 'paragraph',
                         'body' => sprintf('باب «%s»: يعرض مسائله المختصرة، ويقدّم لها بتعريف مختصر ثم يفصّل الأدلة والآثار.', $partData['title']),
                     ]);
 
                     foreach ($partData['chapters'] as $chapterIndex => $chapterData) {
-                        $chapter = $service->addChild($book, [
+                        $chapter = $service->createNode($book, [
                             'parent_id' => $part->id,
                             'type' => 'chapter',
                             'title' => $chapterData['title'],
@@ -65,7 +65,7 @@ class BookContentSeeder extends Seeder
                         ]);
 
                         foreach ($chapterData['blocks'] as $block) {
-                            $service->addBlock($chapter, $block);
+                            $this->addBlock($chapter, $block);
                         }
 
                         // إثراء النص: فقرات تحليلية تُنمّي المتن وتُغني فهرس RAG
@@ -74,7 +74,7 @@ class BookContentSeeder extends Seeder
                             $chapterData['title'],
                             $chapterIndex
                         ) as $paragraph) {
-                            $service->addBlock($chapter, [
+                            $this->addBlock($chapter, [
                                 'type' => 'paragraph',
                                 'body' => $paragraph,
                             ]);
@@ -82,7 +82,7 @@ class BookContentSeeder extends Seeder
 
                         // أنواع الكُتل الخاصة: تُبذر مرة واحدة في أول فصل من كل كتاب
                         if ($subBookIndex === 0 && $partIndex === 0 && $chapterIndex === 0) {
-                            $this->seedTypedNodes($service, $chapter, $definition['title']);
+                            $this->seedTypedNodes($chapter, $definition['title']);
                         }
                     }
                 }
@@ -90,6 +90,37 @@ class BookContentSeeder extends Seeder
 
             $this->command?->info("Seeded studio content for: {$book->title}");
         }
+    }
+
+    /**
+     * إلحاق كتلة محتوى بعقدة (نفس سلوك الخدمة السابقة) مع تحديث HTML والنص المجرد.
+     */
+    private function addBlock(ContentNode $child, array $block): ContentNode
+    {
+        $blocks = $child->content_json ?? [];
+
+        if (isset($block['body'])) {
+            $blocks[] = [
+                'type' => 'paragraph',
+                'content' => [
+                    [
+                        'type' => 'text',
+                        'text' => $block['body'],
+                    ],
+                ],
+            ];
+
+            $currentContent = $child->content_html ?? '';
+            $child->content_html = $currentContent.'<p>'.htmlspecialchars($block['body']).'</p>';
+            $child->plain_text = strip_tags($child->content_html);
+        } else {
+            $blocks[] = $block;
+        }
+
+        $child->content_json = $blocks;
+        $child->save();
+
+        return $child;
     }
 
     /**
@@ -420,9 +451,9 @@ class BookContentSeeder extends Seeder
      * بذر الكُتل النصية الخاصة داخل content_json لأول فصل من الكتاب:
      * اقتباس آية (مرجع فقط بلا نص مختلق)، حديث، اقتباس تراثي، وعلامة كسر صفحة.
      */
-    private function seedTypedNodes(BookContentService $service, ContentNode $chapter, string $bookTitle): void
+    private function seedTypedNodes(ContentNode $chapter, string $bookTitle): void
     {
-        $service->addBlock($chapter, [
+        $this->addBlock($chapter, [
             'type' => EditorNodeType::QURANIC_VERSE->value,
             'attrs' => [
                 'reference' => 'urn:entity:quran:ayah:غير محدد',
@@ -436,7 +467,7 @@ class BookContentSeeder extends Seeder
             ],
         ]);
 
-        $service->addBlock($chapter, [
+        $this->addBlock($chapter, [
             'type' => EditorNodeType::HADITH->value,
             'attrs' => [
                 'reference' => 'حديث «إنما الأعمال بالنيات»',
@@ -449,7 +480,7 @@ class BookContentSeeder extends Seeder
             ],
         ]);
 
-        $service->addBlock($chapter, [
+        $this->addBlock($chapter, [
             'type' => EditorNodeType::BLOCKQUOTE->value,
             'attrs' => [
                 'source' => 'مصدر تراثي (نص وصفي للعرض)',
@@ -462,7 +493,7 @@ class BookContentSeeder extends Seeder
             ],
         ]);
 
-        $service->addBlock($chapter, [
+        $this->addBlock($chapter, [
             'type' => EditorNodeType::PAGE_BREAK_ANCHOR->value,
             'attrs' => [
                 'page_number' => 12,

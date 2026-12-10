@@ -2,9 +2,8 @@
 
 namespace Tests\Feature\Services;
 
-use App\Enums\ContentNodeType;
 use App\Models\Book;
-use App\Services\BookContentService;
+use App\Services\EntityContentService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -12,7 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
-class BookContentServiceTest extends TestCase
+class EntityContentServiceTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -50,9 +49,9 @@ class BookContentServiceTest extends TestCase
     public function it_creates_a_book_child_with_an_allowed_type(string $type): void
     {
         $book = Book::factory()->create();
-        $service = new BookContentService;
+        $service = new EntityContentService;
 
-        $node = $service->addChild($book, [
+        $node = $service->createNode($book, [
             'type' => $type,
             'title' => "Allowed {$type}",
         ]);
@@ -73,13 +72,13 @@ class BookContentServiceTest extends TestCase
     public function it_rejects_a_disallowed_type_before_any_database_query(string $type): void
     {
         $book = Book::factory()->create();
-        $service = new BookContentService;
+        $service = new EntityContentService;
 
         DB::flushQueryLog();
         DB::enableQueryLog();
 
         try {
-            $service->addChild($book, [
+            $service->createNode($book, [
                 'type' => $type,
                 'title' => "Rejected {$type}",
             ]);
@@ -100,19 +99,28 @@ class BookContentServiceTest extends TestCase
     }
 
     #[Test]
-    public function it_defaults_to_chapter_when_type_is_missing(): void
+    public function it_requires_a_type_instead_of_defaulting_to_chapter(): void
     {
         $book = Book::factory()->create();
-        $service = new BookContentService;
+        $service = new EntityContentService;
 
-        $node = $service->addChild($book, [
+        $exception = null;
+
+        try {
+            $service->createNode($book, [
+                'title' => 'Default child',
+            ]);
+        } catch (ValidationException $caught) {
+            $exception = $caught;
+        }
+
+        $this->assertNotNull($exception);
+        $this->assertArrayHasKey('type', $exception->errors());
+
+        $this->assertSame(0, $book->nodes()->count());
+        $this->assertDatabaseMissing('content_nodes', [
+            'entity_id' => $book->id,
             'title' => 'Default child',
-        ]);
-
-        $this->assertSame(ContentNodeType::CHAPTER->value, $node->type);
-        $this->assertDatabaseHas('content_nodes', [
-            'id' => $node->id,
-            'type' => ContentNodeType::CHAPTER->value,
         ]);
     }
 
@@ -120,14 +128,14 @@ class BookContentServiceTest extends TestCase
     public function it_persists_parent_id_and_explicit_order_for_allowed_types(): void
     {
         $book = Book::factory()->create();
-        $service = new BookContentService;
+        $service = new EntityContentService;
 
-        $volume = $service->addChild($book, [
+        $volume = $service->createNode($book, [
             'type' => 'volume',
             'title' => 'Volume One',
         ]);
 
-        $chapter = $service->addChild($book, [
+        $chapter = $service->createNode($book, [
             'parent_id' => $volume->id,
             'type' => 'chapter',
             'title' => 'Chapter One',

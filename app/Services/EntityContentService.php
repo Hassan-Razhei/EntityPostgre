@@ -9,6 +9,7 @@ use App\Models\Entity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -181,6 +182,55 @@ class EntityContentService
         }
 
         return $query->get();
+    }
+
+    /**
+     * جلب إسقاط خفيف لهيكل الشجرة (فهرس القارئ/الشريط الجانبي).
+     *
+     * لا يجلب content_html أو metadata الثقيلين.
+     */
+    public function getHierarchyForTree(Entity $entity): Collection
+    {
+        return $entity->nodes()
+            ->orderBy('order')
+            ->get(['id', 'parent_id', 'type', 'title', 'order', 'depth', 'is_leaf', 'path']);
+    }
+
+    /**
+     * Batch reorder and move content items through the atomic tree function.
+     *
+     * يحافظ على الأب الحالي إذا غاب parent_id، وعلى الترتيب الحالي إذا غاب order.
+     *
+     * @param  array<int, array{id?: string, order?: int|string|null, parent_id?: string|null}>  $items
+     *
+     * @throws ValidationException
+     */
+    public function updateOrder(Entity $entity, array $items): void
+    {
+        DB::transaction(function () use ($entity, $items): void {
+            foreach ($items as $index => $item) {
+                $node = $entity->nodes()->whereKey($item['id'] ?? null)->first();
+
+                if ($node === null) {
+                    throw ValidationException::withMessages([
+                        "items.{$index}.id" => 'The content node does not belong to this entity.',
+                    ]);
+                }
+
+                $parentId = array_key_exists('parent_id', $item)
+                    ? $item['parent_id']
+                    : $node->parent_id;
+
+                $order = array_key_exists('order', $item) && $item['order'] !== null
+                    ? (int) $item['order']
+                    : (int) $node->order;
+
+                DB::select(
+                    'SELECT move_content_node(?::uuid, ?::uuid, ?::integer)',
+                    [$node->id, $parentId, $order],
+                );
+            }
+        });
     }
 
     /**

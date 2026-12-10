@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\StudioLockConflictException;
 use App\Models\Book;
 use App\Models\ContentNode;
-use App\Services\BookContentService;
+use App\Services\EntityContentService;
 use App\Services\Studio\NodeSaveService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,7 +16,7 @@ use Inertia\Response;
 class BookContentController extends Controller
 {
     public function __construct(
-        private BookContentService $contentService,
+        private EntityContentService $contentService,
         private NodeSaveService $nodeSaveService,
     ) {}
 
@@ -41,7 +41,7 @@ class BookContentController extends Controller
 
         return Inertia::render('Books/Reader/Index', [
             'book' => $book->only(['id', 'title', 'slug', 'author']),
-            'initialHierarchy' => $this->contentService->getHierarchy($book)->map(fn ($item) => [
+            'initialHierarchy' => $this->contentService->getHierarchyForTree($book)->map(fn ($item) => [
                 'id' => (string) $item->id,
                 'parent_id' => $item->parent_id ? (string) $item->parent_id : null,
                 'type' => $item->type,

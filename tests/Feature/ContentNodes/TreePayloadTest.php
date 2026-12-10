@@ -7,6 +7,7 @@ use App\Models\ContentNode;
 use App\Models\User;
 use App\Services\EntityContentService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -119,5 +120,53 @@ class TreePayloadTest extends TestCase
 
         $this->assertIsString($childPayload->path);
         $this->assertSame($childPath, $childPayload->path);
+    }
+
+    /**
+     * إسقاط الشجرة لا يجلب الأعمدة الثقيلة ويحصر السمات الثمانية الخفيفة.
+     */
+    public function test_entity_content_hierarchy_for_tree_uses_light_projection(): void
+    {
+        $book = Book::factory()->create();
+
+        $volume = ContentNode::factory()->forEntity($book)->create([
+            'type' => 'volume',
+            'title' => 'المجلد الأول',
+            'slug' => 'payload-light-volume',
+            'order' => 1,
+        ]);
+
+        ContentNode::factory()->childOf($volume)->create([
+            'type' => 'chapter',
+            'title' => 'الفصل الأول',
+            'slug' => 'payload-light-chapter',
+            'order' => 2,
+        ]);
+
+        $queries = [];
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            $hierarchy = (new EntityContentService)->getHierarchyForTree($book);
+        } finally {
+            $queries = DB::getQueryLog();
+            DB::disableQueryLog();
+        }
+
+        $contentNodeSelect = collect($queries)->first(
+            fn (array $entry): bool => str_contains($entry['query'], 'from "content_nodes"'),
+        );
+
+        $this->assertNotNull($contentNodeSelect, 'Expected a content_nodes SELECT to be logged.');
+        $this->assertStringNotContainsString('content_html', $contentNodeSelect['query']);
+        $this->assertStringNotContainsString('metadata', $contentNodeSelect['query']);
+
+        $this->assertCount(2, $hierarchy);
+        $this->assertSame(
+            ['id', 'parent_id', 'type', 'title', 'order', 'depth', 'is_leaf', 'path'],
+            array_keys($hierarchy->first()->getAttributes()),
+        );
     }
 }
