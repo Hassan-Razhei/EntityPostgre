@@ -28,6 +28,7 @@ use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\ReaderController;
 use App\Http\Controllers\SeriesController;
 use App\Http\Controllers\ShelfController;
+use App\Http\Controllers\StudioUploadController;
 use App\Http\Controllers\SystemController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TopicController;
@@ -93,6 +94,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware(['role:transcriber,editor,chief_editor,super_admin'])->group(function () {
         Route::prefix('studio')->name('studio.')->group(function () {
             Route::get('resume', [UnifiedEditorController::class, 'resume'])->name('resume');
+            Route::post('uploads', [StudioUploadController::class, 'store'])->name('uploads.store');
             Route::get('{type}/{slug}/{childId?}', [UnifiedEditorController::class, 'show'])->name('show');
             Route::post('{type}/{slug}/{childId?}/save', [UnifiedEditorController::class, 'save'])->name('save');
             Route::get('{type}/{slug}/{childId}/versions', [UnifiedEditorController::class, 'indexVersions'])
@@ -243,23 +245,25 @@ Route::middleware(['auth', 'active'])->group(function () {
 Route::get('/reader/{type}/{slug}/{childId?}', [ReaderController::class, 'show'])
     ->name('reader.show');
 
-Route::get('/dev/editor', function () {
-    return Inertia\Inertia::render('Technologies/Editor/Sandbox');
-})->name('dev.editor');
+Route::middleware(['auth', 'active', 'role:transcriber,editor,chief_editor,super_admin'])->group(function () {
+    Route::get('/dev/editor', function () {
+        return Inertia\Inertia::render('Technologies/Editor/Sandbox');
+    })->name('dev.editor');
 
-Route::get('/dev/player/{type}/{slug}', function ($type, $slug) {
-    $modelClass = match ($type) {
-        'audio' => Audio::class,
-        'video' => Video::class,
-        default => abort(404, 'Media type not found'),
-    };
+    Route::get('/dev/player/{type}/{slug}', function ($type, $slug) {
+        $modelClass = match ($type) {
+            'audio' => Audio::class,
+            'video' => Video::class,
+            default => abort(404, 'Media type not found'),
+        };
 
-    $media = $modelClass::where('slug', $slug)->with(['authors', 'versions.publisher'])->firstOrFail();
+        $media = $modelClass::where('slug', $slug)->with(['authors', 'versions.publisher'])->firstOrFail();
 
-    return Inertia\Inertia::render('Technologies/Player/Sandbox', [
-        'media' => $media,
-        'type' => $type,
-    ]);
-})->name('dev.player');
+        return Inertia\Inertia::render('Technologies/Player/Sandbox', [
+            'media' => $media,
+            'type' => $type,
+        ]);
+    })->name('dev.player');
 
-Route::get('/dev/manuscripter/{manuscript:slug}', [ManuscriptController::class, 'sandbox'])->name('dev.manuscripter');
+    Route::get('/dev/manuscripter/{manuscript:slug}', [ManuscriptController::class, 'sandbox'])->name('dev.manuscripter');
+});

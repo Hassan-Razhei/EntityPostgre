@@ -22,6 +22,19 @@ const store = useEditorStore()
 const mediaStore = useMediaStore()
 const { save } = useEditorSave()
 const studioLock = useStudioLock()
+const uploadError = ref('')
+
+const handleUploadError = (event) => {
+    uploadError.value = event.detail?.message || 'تعذر رفع الملف.'
+}
+
+onMounted(() => {
+    window.addEventListener('editor:upload-error', handleUploadError)
+})
+
+onBeforeUnmount(() => {
+    window.removeEventListener('editor:upload-error', handleUploadError)
+})
 
 const isUuid = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value || '')
 
@@ -84,6 +97,11 @@ const handleTitleClick = () => {
 
 <template>
   <div class="flex-1 flex flex-col bg-white overflow-hidden relative h-full w-full">
+    <div v-if="uploadError" class="absolute left-4 top-16 z-[60] max-w-sm rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 shadow-lg" role="alert">
+      {{ uploadError }}
+      <button type="button" class="ml-3 font-bold" aria-label="إغلاق تنبيه الرفع" @click="uploadError = ''">×</button>
+    </div>
+
     <!-- Toolbar -->
     <EditorToolbar @command="handleCommand" />
           
