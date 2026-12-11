@@ -3,23 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Enums\EntityType;
-use App\Models\Book;
-use App\Models\Audio;
-use App\Models\Video;
-use App\Models\Manuscript;
-use App\Models\Entity;
 use App\Models\ContentNode;
+use App\Models\Entity;
 use App\Services\EntityContentService;
 use App\Services\ReadingPositionService;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class ReaderController extends Controller
 {
     protected $contentService;
+
     protected $positionService;
 
     public function __construct(EntityContentService $contentService, ReadingPositionService $positionService)
@@ -37,16 +34,20 @@ class ReaderController extends Controller
         // 1. Resolve Parent Entity
         $parentEntity = $this->resolveParentEntity($type, $slug);
 
-        if (!$parentEntity) {
+        if (! $parentEntity) {
             $childNode = $this->resolveEntityNode($type, $slug);
             if ($childNode && $childNode->entity) {
-                 return redirect()->route('reader.show', ['type' => $type, 'slug' => $childNode->entity->slug, 'childId' => $childNode->id]);
+                return redirect()->route('reader.show', ['type' => $type, 'slug' => $childNode->entity->slug, 'childId' => $childNode->id]);
             }
             abort(404, 'المصدر غير موجود');
         }
 
         $entity = $parentEntity;
         $entity->load(['authors', 'categories', 'tags', 'children']);
+
+        if (Gate::denies('view', $entity)) {
+            abort(404);
+        }
 
         // 2. Resolve Content
         $node = null;
@@ -59,11 +60,11 @@ class ReaderController extends Controller
             if (Str::isUuid($childId)) {
                 $node = $entity->nodes()->where('id', $childId)->first();
             }
-            if (!$node) {
+            if (! $node) {
                 $node = $entity->nodes()->where('slug', $childId)->first();
             }
 
-            if (!$node) {
+            if (! $node) {
                 abort(404, 'المقطع المحدد غير موجود');
             }
 
@@ -79,7 +80,7 @@ class ReaderController extends Controller
 
         // 3. Prepare Content Data
         $data = $this->contentService->prepareEditorData($entity, $currentNodeSlug);
-        
+
         // 4. Get Reading Position for the User
         $savedPosition = null;
         if (auth()->check()) {
@@ -89,7 +90,7 @@ class ReaderController extends Controller
         // 5. Special Handling for Manuscripts (Vertical Scroll)
         $siblingsContent = [];
         if (EntityType::tryFrom($type) === EntityType::MANUSCRIPT) {
-            $siblingsContent = $entity->children->map(function($child) {
+            $siblingsContent = $entity->children->map(function ($child) {
                 return [
                     'id' => $child->id,
                     'slug' => $child->slug,
@@ -109,10 +110,10 @@ class ReaderController extends Controller
             'isFullView' => $isFullView,
             'activeChildId' => $isFullView ? null : $node?->id,
             'activeSlug' => $currentNodeSlug,
-            'hierarchy' => $entity->children, 
+            'hierarchy' => $entity->children,
             'readingPosition' => $savedPosition,
-            'title' => $entity->title . ' | القارئ',
-            'siblings_content' => $siblingsContent, 
+            'title' => $entity->title.' | القارئ',
+            'siblings_content' => $siblingsContent,
         ]);
     }
 
@@ -130,7 +131,7 @@ class ReaderController extends Controller
         ]);
 
         $user = auth()->user();
-        $entityClass = \Illuminate\Database\Eloquent\Relations\Relation::getMorphedModel($request->entity_type) ?? $request->entity_type;
+        $entityClass = Relation::getMorphedModel($request->entity_type) ?? $request->entity_type;
         $entity = $entityClass::findOrFail($request->entity_id);
 
         $this->positionService->savePosition($user, $entity, $request->only(['node_slug', 'scroll_offset', 'timestamp']));
@@ -149,37 +150,47 @@ class ReaderController extends Controller
         }
 
         $entityType = EntityType::tryFrom($type);
-        if (!$entityType) abort(404, "Unknown entity type");
+        if (! $entityType) {
+            abort(404, 'Unknown entity type');
+        }
 
         $entity = $this->resolveParentEntity($type, $slug);
-        
-        if (!$entity) {
-             $entity = $this->resolveEntity($type, $slug);
+
+        if (! $entity) {
+            $entity = $this->resolveEntity($type, $slug);
+        }
+
+        if (Gate::denies('view', $entity)) {
+            abort(404);
         }
 
         // Query Content Nodes on PostgreSQL
         $results = $entity->nodes()
-            ->where(function($q) use ($query) {
+            ->where(function ($q) use ($query) {
                 $q->where('plain_text', 'ILIKE', "%{$query}%")
-                  ->orWhere('title', 'ILIKE', "%{$query}%");
+                    ->orWhere('title', 'ILIKE', "%{$query}%");
             })
             ->orderBy('order', 'asc')
-            ->get(); 
+            ->get();
 
-        $formattedResults = $results->map(function($node) use ($query) {
+        $formattedResults = $results->map(function ($node) use ($query) {
             $snippet = '';
             $plainText = $node->plain_text ?? '';
-            
+
             if ($plainText) {
                 $pos = mb_stripos($plainText, $query);
                 if ($pos !== false) {
                     $start = max(0, $pos - 40);
                     $length = mb_strlen($query) + 80;
                     $snippet = mb_substr($plainText, $start, $length);
-                    if ($start > 0) $snippet = '...' . $snippet;
-                    if (mb_strlen($plainText) > $start + $length) $snippet .= '...';
+                    if ($start > 0) {
+                        $snippet = '...'.$snippet;
+                    }
+                    if (mb_strlen($plainText) > $start + $length) {
+                        $snippet .= '...';
+                    }
                 } else {
-                    $snippet = mb_substr($plainText, 0, 100) . '...';
+                    $snippet = mb_substr($plainText, 0, 100).'...';
                 }
             }
 
@@ -196,14 +207,16 @@ class ReaderController extends Controller
         return response()->json([
             'results' => $formattedResults,
             'count' => $formattedResults->count(),
-            'query' => $query
+            'query' => $query,
         ]);
     }
 
     protected function resolveEntity(string $type, string $slug): Entity
     {
         $entityType = EntityType::tryFrom($type);
-        if (!$entityType) abort(404, "Unknown entity type");
+        if (! $entityType) {
+            abort(404, 'Unknown entity type');
+        }
 
         $entityModel = $entityType->modelClass();
         $node = ContentNode::where('slug', $slug)->firstOrFail();
@@ -222,9 +235,12 @@ class ReaderController extends Controller
     protected function resolveParentEntity(string $type, string $slug): ?Entity
     {
         $entityType = EntityType::tryFrom($type);
-        if (!$entityType) return null;
+        if (! $entityType) {
+            return null;
+        }
 
         $modelClass = $entityType->modelClass();
+
         return $modelClass::where('slug', $slug)->first();
     }
 }

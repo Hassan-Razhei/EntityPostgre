@@ -32,20 +32,45 @@ class MediaStreamController extends Controller
         string $fallbackPrefix,
         string $defaultMimeType
     ): StreamedResponse {
-        $fullPath = storage_path('app/public/' . $path);
+        $basePath = realpath(storage_path('app/public'));
 
-        // Fallback: If not found, try prepending the fallback directory prefix
-        if (!file_exists($fullPath) && !str_starts_with($path, $fallbackPrefix)) {
-            $fullPath = storage_path('app/public/' . $fallbackPrefix . $path);
-        }
-
-        if (!file_exists($fullPath) || is_dir($fullPath)) {
+        if ($basePath === false) {
             abort(404);
         }
 
+        $relativePath = str_replace('\\', '/', $path);
+
+        if (
+            $relativePath === ''
+            || str_contains($relativePath, "\0")
+            || str_starts_with($relativePath, '/')
+            || preg_match('#(^|/)\.\.(/|$)#', $relativePath)
+        ) {
+            abort(404);
+        }
+
+        $fullPath = storage_path('app/public/'.$relativePath);
+
+        // Fallback: If not found, try prepending the fallback directory prefix
+        if (! file_exists($fullPath) && ! str_starts_with($relativePath, $fallbackPrefix)) {
+            $fullPath = storage_path('app/public/'.$fallbackPrefix.$relativePath);
+        }
+
+        $realPath = realpath($fullPath);
+
+        if (
+            $realPath === false
+            || ! is_file($realPath)
+            || ! str_starts_with($realPath, $basePath.DIRECTORY_SEPARATOR)
+        ) {
+            abort(404);
+        }
+
+        $fullPath = $realPath;
+
         $size = filesize($fullPath);
         $detectedMime = @mime_content_type($fullPath);
-        $mimeType = ($detectedMime && !in_array($detectedMime, ['text/plain', 'application/octet-stream']))
+        $mimeType = ($detectedMime && ! in_array($detectedMime, ['text/plain', 'application/octet-stream']))
             ? $detectedMime
             : $defaultMimeType;
 
@@ -71,7 +96,7 @@ class MediaStreamController extends Controller
             $chunkSize = 8192; // 8KB chunks
             $bytesRead = 0;
 
-            while (!feof($stream) && $bytesRead < $length) {
+            while (! feof($stream) && $bytesRead < $length) {
                 $bytesToRead = min($chunkSize, $length - $bytesRead);
                 echo fread($stream, $bytesToRead);
                 $bytesRead += $bytesToRead;
