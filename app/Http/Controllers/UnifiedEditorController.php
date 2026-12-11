@@ -352,12 +352,19 @@ class UnifiedEditorController extends Controller
             }
         }
 
-        $markerRegex = '/<h[1-6][^>]*class="[^"]*structure-marker[^"]*"[^>]*>.*?<\/h[1-6]>/siu';
+        $markerRegex = '/<(h[1-6]|p)[^>]*class="[^"]*structure-marker(?:-text)?[^"]*"[^>]*>.*?<\/\1>/siu';
         preg_match_all($markerRegex, $html, $matches, PREG_OFFSET_CAPTURE);
 
         $htmlDataMap = [];
         $fullHtmlDataMap = [];
         $headerCount = count($matches[0]);
+
+        if ($headerCount === 0 && count($children) > 1) {
+            return response()->json([
+                'message' => 'تعذر العثور على علامات المقاطع في المحتوى. أعد تحميل الصفحة وحاول مرة أخرى.',
+                'code' => 'no_segments',
+            ], 422);
+        }
 
         for ($i = 0; $i < $headerCount; $i++) {
             $headerHtml = $matches[0][$i][0];
@@ -365,7 +372,7 @@ class UnifiedEditorController extends Controller
             $headerEnd = $headerStart + strlen($headerHtml);
 
             preg_match('/data-id="(?P<id>[^"]+)"/i', $headerHtml, $idMatch);
-            preg_match('/<h[1-6][^>]*>(?P<title>.*?)<\/h[1-6]>/siu', $headerHtml, $titleMatch);
+            preg_match('/<(h[1-6]|p)[^>]*>(?P<title>.*?)<\/\1>/siu', $headerHtml, $titleMatch);
 
             $id = $idMatch['id'] ?? null;
             $title = $titleMatch['title'] ?? null;
@@ -442,8 +449,18 @@ class UnifiedEditorController extends Controller
                         $payload['content_json'] = $contentJson;
                     }
 
+                    $titleChanged = $title !== null && $title !== (string) $child->title;
+
                     if ($title !== null) {
                         $child->update(['title' => $title]);
+                    }
+
+                    $hasChanges = $contentToSave !== null
+                        || $contentJson !== null
+                        || $titleChanged;
+
+                    if (! $hasChanges) {
+                        continue;
                     }
 
                     $nodeLockToken = $lockToken !== null
@@ -479,6 +496,13 @@ class UnifiedEditorController extends Controller
             'last_saved' => now()->toIso8601String(),
             'full_content' => $this->contentService->aggregateFullContent($parent),
         ];
+
+        if ($updatedCount === 0) {
+            return response()->json([
+                'message' => 'لم يتم العثور على تغييرات قابلة للحفظ.',
+                'code' => 'no_changes',
+            ], 422);
+        }
 
         if ($revisions !== []) {
             $response['revisions'] = $revisions;
