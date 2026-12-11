@@ -9,7 +9,8 @@ const props = defineProps({
     isPlaying: Boolean,
     title: String,
     currentTime: Number,
-    duration: Number
+    duration: Number,
+    captionsSrc: { type: String, default: '' }
 });
 
 const emit = defineEmits(['click']);
@@ -31,7 +32,12 @@ defineExpose({ mediaRef });
 <template>
     <div 
         class="stage bg-black flex-1 relative flex items-center justify-center overflow-hidden cursor-pointer min-h-0"
+        role="button"
+        tabindex="0"
+        :aria-label="isPlaying ? 'إيقاف مؤقت' : 'تشغيل'"
         @click="$emit('click')"
+        @keydown.enter.prevent="$emit('click')"
+        @keydown.space.prevent="$emit('click')"
     >
         <!-- VIDEO ELEMENT -->
         <video 
@@ -39,14 +45,23 @@ defineExpose({ mediaRef });
             ref="mediaRef"
             :src="src"
             :poster="poster"
+            :aria-label="title || 'مشغّل الفيديو'"
             class="absolute inset-0 w-full h-full object-contain"
             style="z-index: 1;"
-        ></video>
+        >
+            <track
+                v-if="captionsSrc"
+                kind="captions"
+                :src="captionsSrc"
+                default
+            >
+        </video>
         
         <audio 
             v-else
             ref="mediaRef"
             :src="src"
+            :aria-label="title || 'مشغّل الصوت'"
             class="hidden"
         ></audio>
 

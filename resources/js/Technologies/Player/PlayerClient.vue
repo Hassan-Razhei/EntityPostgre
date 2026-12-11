@@ -151,6 +151,7 @@ const handleDeleteSegment = async (segment) => {
 };
 
 const updateSegment = async (segment) => {
+    errorMessage.value = '';
     try {
         const id = segment.id || segment._id || segment.slug;
         const payload = {
@@ -194,7 +195,7 @@ const updateSegment = async (segment) => {
         });
     } catch (error) {
          console.error('[PlayerClient] Error updating segment:', error);
-         alert('حدث خطأ أثناء تحديث المقطع');
+         errorMessage.value = 'حدث خطأ أثناء تحديث المقطع. حاول مرة أخرى.';
     }
 };
 
@@ -204,6 +205,7 @@ const closePlayer = () => {
 };
 
 const playerRef = ref(null);
+const errorMessage = ref('');
 const seek = (time) => playerRef.value?.seek(time);
 
 defineExpose({
@@ -212,28 +214,39 @@ defineExpose({
 </script>
 
 <template>
-    <!-- 
-        The Draggable Player is mounted here.
-        Since it uses 'fixed' positioning, it will float above everything.
-        This container should not have visible dimensions that block the UI.
-    -->
-    <DraggableMediaPlayer
-        ref="playerRef"
-        :src="currentSource"
-        :title="media?.title || 'Unknown Media'"
-        :type="type || 'video'"
-        :poster="currentPoster"
-        :segments="segments"
-        :is-docked="isPlayerDocked.value"
-        :is-integrated="isIntegrated || isEmbedded"
-        :is-studio-context="isStudioContext"
-        @close="closePlayer"
-        @toggle-dock="() => { toggleDock(); $emit('toggle-dock'); }"
-        @segment-change="(seg) => { emit('segment-change', seg); handleSegmentChange(seg); }"
-        @timeupdate="(data) => { emit('timeupdate', data); mediaStore.setCurrentTime(data); }"
-        @add-segment="handleAddSegment"
-        @delete-segment="handleDeleteSegment"
-        @update-segment="updateSegment"
-        @navigate-full="$emit('navigate-full')"
-    />
+    <div class="contents">
+        <div
+            v-if="errorMessage"
+            class="fixed bottom-4 left-1/2 z-[100000] -translate-x-1/2 rounded-lg border border-red-500/30 bg-red-950/90 px-4 py-2 text-sm text-red-200 shadow-xl"
+            role="alert"
+        >
+            {{ errorMessage }}
+            <button type="button" class="ml-3 font-bold text-red-100" aria-label="إغلاق التنبيه" @click="errorMessage = ''">×</button>
+        </div>
+
+        <!--
+            The Draggable Player is mounted here.
+            Since it uses 'fixed' positioning, it will float above everything.
+            This container should not have visible dimensions that block the UI.
+        -->
+        <DraggableMediaPlayer
+            ref="playerRef"
+            :src="currentSource"
+            :title="media?.title || 'Unknown Media'"
+            :type="type || 'video'"
+            :poster="currentPoster"
+            :segments="segments"
+            :is-docked="isPlayerDocked.value"
+            :is-integrated="isIntegrated || isEmbedded"
+            :is-studio-context="isStudioContext"
+            @close="closePlayer"
+            @toggle-dock="() => { toggleDock(); $emit('toggle-dock'); }"
+            @segment-change="(seg) => { emit('segment-change', seg); handleSegmentChange(seg); }"
+            @timeupdate="(data) => { emit('timeupdate', data); mediaStore.setCurrentTime(data); }"
+            @add-segment="handleAddSegment"
+            @delete-segment="handleDeleteSegment"
+            @update-segment="updateSegment"
+            @navigate-full="$emit('navigate-full')"
+        />
+    </div>
 </template>

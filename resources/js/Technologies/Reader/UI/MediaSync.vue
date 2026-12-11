@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, inject, onMounted, computed } from 'vue';
+import { ref, watch, inject, onMounted, computed, nextTick } from 'vue';
 
 const props = defineProps({
     currentTime: {
@@ -17,6 +17,17 @@ const emit = defineEmits(['seek', 'scroll']);
 
 const store = inject('readerStore');
 const themeClasses = inject('themeClasses');
+
+const syncRoot = ref(null);
+
+const applyImageAltFallback = () => {
+    syncRoot.value?.querySelectorAll('img:not([alt])').forEach((image) => {
+        image.setAttribute('alt', '');
+    });
+};
+
+onMounted(() => nextTick(applyImageAltFallback));
+watch(() => props.hierarchy, () => nextTick(applyImageAltFallback), { deep: true });
 
 // Find active segment in hierarchy based on current playback time
 const activeSegmentIndex = computed(() => {
@@ -75,6 +86,7 @@ const handleScroll = (e) => {
         <div 
             class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6"
             id="media-sync-viewport"
+            ref="syncRoot"
             @scroll="handleScroll"
         >
             <div 

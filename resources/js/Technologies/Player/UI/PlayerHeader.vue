@@ -134,6 +134,11 @@ const toggleMenu = () => isMenuOpen.value = !isMenuOpen.value;
 </template>
 
 <style scoped>
+[role="button"]:focus-visible {
+    outline: 2px solid #eab308;
+    outline-offset: -2px;
+}
+
 .animate-marquee {
     display: flex;
     animation: marquee 10s linear infinite;

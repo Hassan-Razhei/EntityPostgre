@@ -18,16 +18,16 @@ const handleReset = () => {
 <template>
     <div v-if="isOpen" class="player-menu-container absolute left-0 top-[30px] z-[200]">
         <!-- Backdrop -->
-        <div class="fixed inset-0 z-[-1]" @click="$emit('close')"></div>
+        <div class="fixed inset-0 z-[-1]" aria-hidden="true" @click="$emit('close')"></div>
 
         <!-- Menu Card -->
-        <div class="menu-card bg-[#1a1a1a] border border-white/5 rounded-lg shadow-2xl py-2 min-w-[200px] overflow-hidden">
+        <div class="menu-card bg-[#1a1a1a] border border-white/5 rounded-lg shadow-2xl py-2 min-w-[200px] overflow-hidden" role="menu" aria-label="قائمة المشغّل">
             <!-- Section: System -->
             <div class="px-3 py-1.5 text-[10px] text-gray-500 font-bold uppercase tracking-wider flex items-center gap-2">
                 <Monitor class="w-3 h-3" /> أدوات التحكم
             </div>
             
-            <button @click="handleReset" class="menu-item transition-all active:scale-95">
+            <button @click="handleReset" class="menu-item transition-all active:scale-95" role="menuitem">
                 <RotateCcw class="w-3.5 h-3.5 text-yellow-500" />
                 <span class="flex-1 text-right">إعادة ضبط الموضع</span>
                 <span class="text-[9px] text-gray-500 font-mono">CMD+R</span>
@@ -39,7 +39,7 @@ const handleReset = () => {
                 <Layers class="w-3 h-3" /> المساعدة والمعلومات
             </div>
 
-            <button @click="$emit('show-shortcuts')" class="menu-item transition-all">
+            <button @click="$emit('show-shortcuts')" class="menu-item transition-all" role="menuitem">
                 <Keyboard class="w-3.5 h-3.5 text-blue-400" />
                 <span class="flex-1 text-right">دليل الاختصارات</span>
             </button>

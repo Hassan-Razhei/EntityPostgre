@@ -15,6 +15,8 @@ const emit = defineEmits(['update:segments', 'seek', 'save-final']);
 
 const localSegments = ref([...props.initialSegments]);
 const editingIndex = ref(null);
+const errorMessage = ref('');
+const pendingDeleteIndex = ref(null);
 
 const colorPalette = [
     { name: 'أزرق', hex: '#3b82f6' },
@@ -34,19 +36,31 @@ const draft = reactive({
 });
 
 const captureTime = (field) => {
+    errorMessage.value = '';
     const time = parseFloat(props.currentTime.toFixed(2));
     if (field === 'start') {
         draft.start = time;
         if (draft.end <= draft.start) draft.end = Math.min(time + 5, props.duration);
     } else {
         if (time > draft.start) draft.end = time;
-        else alert('وقت النهاية يجب أن يكون بعد وقت البداية');
+        else errorMessage.value = 'وقت النهاية يجب أن يكون بعد وقت البداية';
     }
 };
 
 const saveDraft = () => {
-    if (!draft.label) return alert('يرجى كتابة عنوان للمقطع');
-    if (draft.end <= draft.start) return alert('تأكد من صحة التوقيت');
+    errorMessage.value = '';
+
+    if (!draft.label) {
+        errorMessage.value = 'يرجى كتابة عنوان للمقطع';
+
+        return;
+    }
+
+    if (draft.end <= draft.start) {
+        errorMessage.value = 'تأكد من صحة التوقيت';
+
+        return;
+    }
 
     const payload = { ...draft };
 
@@ -73,14 +87,32 @@ const editItem = (index) => {
 };
 
 const deleteItem = (index) => {
-    if (confirm('هل أنت متأكد من حذف هذا المقطع؟')) {
-        localSegments.value.splice(index, 1);
-        emit('update:segments', localSegments.value);
-        if (editingIndex.value === index) resetDraft();
+    pendingDeleteIndex.value = index;
+};
+
+const confirmDelete = () => {
+    const index = pendingDeleteIndex.value;
+
+    if (index === null) {
+        return;
     }
+
+    localSegments.value.splice(index, 1);
+    emit('update:segments', localSegments.value);
+
+    if (editingIndex.value === index) {
+        resetDraft();
+    }
+
+    pendingDeleteIndex.value = null;
+};
+
+const cancelDelete = () => {
+    pendingDeleteIndex.value = null;
 };
 
 const resetDraft = () => {
+    errorMessage.value = '';
     draft.start = 0;
     draft.end = 0;
     draft.label = '';
@@ -112,10 +144,23 @@ watch(() => props.initialSegments, (newVal) => {
       </h2>
       <button
         class="text-xs bg-primary-600 hover:bg-primary-500 text-white px-3 py-1.5 rounded-lg flex items-center gap-1 transition-all shadow-lg hover:shadow-primary-500/20"
+        aria-label="حفظ العمل"
         @click="$emit('save-final', localSegments)"
       >
         <ArrowDownOnSquareIcon class="w-4 h-4" />حفظ العمل
       </button>
+    </div>
+
+    <div v-if="errorMessage" class="mx-4 mt-2 rounded-lg border border-red-500/30 bg-red-950/40 px-3 py-2 text-xs text-red-300" role="alert">
+      {{ errorMessage }}
+    </div>
+
+    <div v-if="pendingDeleteIndex !== null" class="mx-4 mt-2 flex items-center justify-between gap-2 rounded-lg border border-red-500/30 bg-red-950/40 px-3 py-2 text-xs text-red-200" role="alertdialog" aria-label="تأكيد حذف المقطع">
+      <span>هل تريد حذف هذا المقطع؟</span>
+      <div class="flex items-center gap-2">
+        <button type="button" class="rounded bg-red-600 px-2 py-1 text-white" @click="confirmDelete">حذف</button>
+        <button type="button" class="rounded bg-gray-700 px-2 py-1 text-gray-200" @click="cancelDelete">إلغاء</button>
+      </div>
     </div>
 
     <div class="p-4 border-b border-gray-800 bg-gray-800/30 space-y-4">
@@ -124,6 +169,7 @@ watch(() => props.initialSegments, (newVal) => {
           <div class="flex justify-between items-center">
             <label class="text-xs text-gray-400">البداية</label><button
               class="text-[10px] bg-gray-700 hover:bg-white hover:text-black px-1.5 py-0.5 rounded transition-colors flex items-center gap-1"
+              aria-label="التقاط وقت البداية"
               @click="captureTime('start')"
             >
               <ClockIcon class="w-3 h-3" />التقاط
@@ -133,6 +179,7 @@ watch(() => props.initialSegments, (newVal) => {
             v-model.number="draft.start"
             type="number"
             step="0.1"
+            aria-label="بداية المقطع"
             class="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1.5 text-sm text-left font-mono focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
           >
         </div>
@@ -140,6 +187,7 @@ watch(() => props.initialSegments, (newVal) => {
           <div class="flex justify-between items-center">
             <label class="text-xs text-gray-400">النهاية</label><button
               class="text-[10px] bg-gray-700 hover:bg-white hover:text-black px-1.5 py-0.5 rounded transition-colors flex items-center gap-1"
+              aria-label="التقاط وقت النهاية"
               @click="captureTime('end')"
             >
               <ClockIcon class="w-3 h-3" />التقاط
@@ -149,6 +197,7 @@ watch(() => props.initialSegments, (newVal) => {
             v-model.number="draft.end"
             type="number"
             step="0.1"
+            aria-label="نهاية المقطع"
             class="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1.5 text-sm text-left font-mono focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none"
           >
         </div>
@@ -159,6 +208,7 @@ watch(() => props.initialSegments, (newVal) => {
           v-model="draft.label"
           type="text"
           placeholder="مثال: المقدمة، شرح الحديث..."
+          aria-label="عنوان المقطع"
           class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none placeholder-gray-600"
           @keyup.enter="saveDraft"
         >
@@ -171,12 +221,15 @@ watch(() => props.initialSegments, (newVal) => {
           :class="draft.color === color.hex ? 'border-white scale-110 shadow-lg' : 'border-transparent opacity-60 hover:opacity-100'"
           :style="{ backgroundColor: color.hex }"
           :title="color.name"
+          :aria-label="color.name"
+          :aria-pressed="draft.color === color.hex"
           @click="draft.color = color.hex"
         />
       </div>
       <div class="flex gap-2 pt-2">
         <button
           class="flex-1 bg-primary-600 hover:bg-primary-500 text-white py-2 rounded-lg text-sm font-medium transition-colors flex justify-center items-center gap-2"
+          :aria-label="editingIndex !== null ? 'تحديث المقطع' : 'إضافة مقطع'"
           @click="saveDraft"
         >
           <component
@@ -188,6 +241,7 @@ watch(() => props.initialSegments, (newVal) => {
           v-if="editingIndex !== null"
           class="px-3 bg-gray-700 hover:bg-gray-600 rounded-lg text-gray-300 transition-colors"
           title="إلغاء التعديل"
+          aria-label="إلغاء التعديل"
           @click="resetDraft"
         >
           <XMarkIcon class="w-5 h-5" />
@@ -222,6 +276,7 @@ watch(() => props.initialSegments, (newVal) => {
             <button
               class="p-1 text-gray-400 hover:text-blue-400 hover:bg-blue-400/10 rounded transition-colors"
               title="تعديل"
+              aria-label="تعديل المقطع"
               @click.stop="editItem(idx)"
             >
               <PencilSquareIcon class="w-4 h-4" />
@@ -229,6 +284,7 @@ watch(() => props.initialSegments, (newVal) => {
             <button
               class="p-1 text-gray-400 hover:text-red-400 hover:bg-red-400/10 rounded transition-colors"
               title="حذف"
+              aria-label="حذف المقطع"
               @click.stop="deleteItem(idx)"
             >
               <TrashIcon class="w-4 h-4" />

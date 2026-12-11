@@ -237,12 +237,13 @@ const handleAddClick = () => {
         <div class="pl-header h-[20px] flex items-center justify-between px-2 shrink-0 mt-1">
             <!-- Left: Segment Controls (Touch #25) -->
             <div class="flex items-center gap-1 transition-opacity duration-300" :class="{ 'opacity-30 pointer-events-none': isAdding }">
-                <button class="text-lime-400 hover:text-lime-300 transition-transform active:scale-95" title="Add Segment" @click="handleAddClick">
+                <button class="text-lime-400 hover:text-lime-300 transition-transform active:scale-95" title="Add Segment" aria-label="إضافة مقطع" @click="handleAddClick">
                     <Plus class="w-3 h-3" stroke-width="2.5" />
                 </button>
                 <button 
                     class="text-yellow-400 hover:text-yellow-300 disabled:text-gray-600 transition-transform active:scale-95 disabled:cursor-not-allowed" 
                     title="Edit Segment Title" 
+                    aria-label="تعديل عنوان المقطع"
                     :disabled="!activeSlug"
                     @click="startEditingActive"
                 >
@@ -251,6 +252,7 @@ const handleAddClick = () => {
                 <button 
                     class="text-red-400 hover:text-red-300 disabled:text-gray-600 transition-transform active:scale-95 disabled:cursor-not-allowed" 
                     title="Delete Segment" 
+                    aria-label="حذف المقطع"
                     :disabled="!activeSlug"
                     @click="$emit('delete', { slug: activeSlug })"
                 >
@@ -260,8 +262,10 @@ const handleAddClick = () => {
 
             <!-- Right: Window Controls -->
             <div class="flex items-center gap-2">
-                <Minus class="w-3 h-3 cursor-pointer text-gray-400 hover:text-white transition-colors" stroke-width="2.5" />
-                <X class="w-3 h-3 cursor-pointer text-red-500 hover:text-red-400 transition-colors" stroke-width="2.5" @click="$emit('close')" />
+                <Minus class="w-3 h-3 cursor-pointer text-gray-400 hover:text-white transition-colors" stroke-width="2.5" aria-hidden="true" />
+                <button type="button" class="text-red-500 hover:text-red-400 transition-colors" aria-label="إغلاق قائمة الفصول" @click="$emit('close')">
+                    <X class="w-3 h-3" stroke-width="2.5" />
+                </button>
             </div>
         </div>
 
@@ -274,6 +278,7 @@ const handleAddClick = () => {
                         ref="manualInputRef"
                         v-model="newTitle"
                         placeholder="عنوان.."
+                        aria-label="عنوان المقطع"
                         class="flex-1 min-w-0 text-[10px] bg-transparent border-b border-white/10 pb-0.5 text-white placeholder-gray-600 focus:outline-none focus:border-lime-400/50 transition-colors"
                         @keyup.enter="saveManual"
                     />
@@ -281,6 +286,7 @@ const handleAddClick = () => {
                     <input 
                         v-model="newTime"
                         placeholder="00:00"
+                        aria-label="وقت المقطع"
                         class="w-9 text-[8px] bg-transparent border-b border-white/10 pb-0.5 text-lime-400 placeholder-lime-400/40 text-center font-mono focus:outline-none focus:border-lime-400/50 transition-colors"
                         @keyup.enter="saveManual"
                     />
@@ -289,6 +295,7 @@ const handleAddClick = () => {
                         class="text-lime-400 hover:text-lime-300 transition-colors shrink-0"
                         @click="saveManual"
                         title="حفظ"
+                        aria-label="حفظ المقطع"
                     >
                         <Check class="w-2.5 h-2.5 stroke-[3]" />
                     </button>
@@ -297,13 +304,14 @@ const handleAddClick = () => {
                         class="text-red-400 hover:text-red-300 transition-colors shrink-0"
                         @click="cancelAdd"
                         title="إلغاء"
+                        aria-label="إلغاء إضافة المقطع"
                     >
                         <X class="w-2.5 h-2.5 stroke-[3]" />
                     </button>
                 </div>
                 <!-- Error Message (Smart Alert - Touch #25) -->
                 <transition name="error-fade">
-                    <div v-if="errorMsg" class="mt-1 px-2 py-1 rounded-md bg-red-950/50 border border-red-500/30">
+                    <div v-if="errorMsg" class="mt-1 px-2 py-1 rounded-md bg-red-950/50 border border-red-500/30" role="alert">
                         <div class="text-[9px] text-red-400 text-center font-bold tracking-wide animate-pulse" 
                              style="text-shadow: 0 0 8px rgba(239, 68, 68, 0.8), 0 0 12px rgba(239, 68, 68, 0.5);">
                             ⚠️ {{ errorMsg }}

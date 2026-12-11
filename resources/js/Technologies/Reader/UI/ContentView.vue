@@ -1,11 +1,23 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 const props = defineProps({
     content: Object,
     html: String,
     fontSize: Number,
 });
+
+const contentRoot = ref(null);
+
+const applyImageAltFallback = () => {
+    contentRoot.value?.querySelectorAll('img:not([alt])').forEach((image) => {
+        image.setAttribute('alt', '');
+    });
+};
+
+onMounted(() => nextTick(applyImageAltFallback));
+
+watch(() => props.html, () => nextTick(applyImageAltFallback));
 
 const contentStyle = computed(() => ({
     fontSize: `${props.fontSize}px`,
@@ -18,6 +30,7 @@ const contentStyle = computed(() => ({
     <div class="max-w-4xl mx-auto px-6 py-12 md:py-20 animate-fade-in">
         <!-- Tiptap Render Area -->
         <article 
+            ref="contentRoot"
             class="prose prose-lg dark:prose-invert max-w-none reader-content"
             :style="contentStyle"
             v-html="html"
