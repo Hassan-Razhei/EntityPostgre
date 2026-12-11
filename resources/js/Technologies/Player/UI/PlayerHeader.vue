@@ -29,7 +29,12 @@ const toggleMenu = () => isMenuOpen.value = !isMenuOpen.value;
             <!-- Close Button (First/Rightmost) -->
             <div 
                 class="win-btn close w-7 h-full flex items-center justify-center hover:bg-[#d00] hover:text-white cursor-pointer group" 
+                role="button"
+                tabindex="0"
+                aria-label="إغلاق المشغّل"
                 @click.stop="$emit('close')" 
+                @keydown.enter.prevent="$emit('close')"
+                @keydown.space.prevent="$emit('close')"
                 title="Close"
             >
                 <X class="w-3 h-3 text-[#aaaaaa] group-hover:text-white" />
@@ -38,8 +43,13 @@ const toggleMenu = () => isMenuOpen.value = !isMenuOpen.value;
             <!-- Maximize/Size Toggle -->
             <div 
                 class="win-btn w-7 h-full flex items-center justify-center hover:bg-[#333] cursor-pointer" 
+                role="button"
+                tabindex="0"
+                aria-label="تغيير حجم المشغّل"
                 :title="sizeMode === 'mini' ? 'الحجم الصغير' : (sizeMode === 'standard' ? 'الحجم القياسي' : (sizeMode === 'theater' ? 'حجم المسرح' : 'الملء الكامل'))"
                 @click.stop="$emit('cycle-size')"
+                @keydown.enter.prevent="$emit('cycle-size')"
+                @keydown.space.prevent="$emit('cycle-size')"
             >
                 <component 
                     :is="sizeMode === 'mini' ? Minimize2 : (sizeMode === 'standard' ? Square : (sizeMode === 'theater' ? StretchHorizontal : Maximize2))" 
@@ -51,8 +61,14 @@ const toggleMenu = () => isMenuOpen.value = !isMenuOpen.value;
             <!-- Minimize/Collapse -->
             <div 
                 class="win-btn w-7 h-full flex items-center justify-center hover:bg-[#333] cursor-pointer" 
+                role="button"
+                tabindex="0"
+                aria-label="تصغير المشغّل"
+                :aria-pressed="isCollapsed"
                 :title="isCollapsed ? 'توسيع' : 'تصغير'"
                 @click.stop="$emit('toggle-collapse')"
+                @keydown.enter.prevent="$emit('toggle-collapse')"
+                @keydown.space.prevent="$emit('toggle-collapse')"
             >
                 <Minus class="w-3 h-3 text-[#aaaaaa]" />
             </div>
@@ -60,8 +76,14 @@ const toggleMenu = () => isMenuOpen.value = !isMenuOpen.value;
             <!-- Pin/Dock Toggle (Last/Leftmost) -->
             <div 
                 class="win-btn w-7 h-full flex items-center justify-center hover:bg-[#333] cursor-pointer transition-colors" 
+                role="button"
+                tabindex="0"
+                aria-label="تثبيت أو تعويم المشغّل"
+                :aria-pressed="isDocked || isIntegrated"
                 :title="(isDocked || isIntegrated) ? 'إلغاء التثبيت (تعويم)' : 'تثبيت'" 
                 @click.stop="$emit('toggle-dock')"
+                @keydown.enter.prevent="$emit('toggle-dock')"
+                @keydown.space.prevent="$emit('toggle-dock')"
             >
                 <PinOff 
                     v-if="!isDocked && !isIntegrated"
@@ -87,8 +109,15 @@ const toggleMenu = () => isMenuOpen.value = !isMenuOpen.value;
         <div class="flex items-center relative" dir="ltr">
             <div 
                 class="pot-logo ml-2 text-[#aaa] hover:text-white transition-all cursor-pointer flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded hover:bg-white/5 active:scale-95"
+                role="button"
+                tabindex="0"
+                aria-label="قائمة المشغّل"
+                aria-haspopup="menu"
+                :aria-expanded="isMenuOpen"
                 :class="{'text-white bg-white/10 shadow-[0_0_10px_rgba(255,255,255,0.1)]': isMenuOpen}"
                 @click.stop="toggleMenu"
+                @keydown.enter.prevent="toggleMenu"
+                @keydown.space.prevent="toggleMenu"
             >
                 EntPlayer <ChevronDown class="w-3 h-3 transition-transform duration-300" :class="{'rotate-180': isMenuOpen}" />
             </div>

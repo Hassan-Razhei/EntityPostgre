@@ -23,6 +23,11 @@ const handleProgressClick = (e) => {
 <template>
     <div 
         class="h-1 w-full bg-black/5 dark:bg-white/5 cursor-pointer relative group transition-all hover:h-2"
+        role="progressbar"
+        aria-label="تقدم القراءة"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        :aria-valuenow="Math.round(store.scrollProgress)"
         @click="handleProgressClick"
     >
         <div 

@@ -149,7 +149,7 @@ const emit = defineEmits(['close']);
                     <span class="text-xl">📜</span>
                     <h3 class="font-bold text-xl italic tracking-tight">فهرس المحتوى</h3>
                 </div>
-                <button @click="emit('close')" class="p-2 hover:bg-black/5 rounded-full transition-colors lg:hidden">
+                <button @click="emit('close')" class="p-2 hover:bg-black/5 rounded-full transition-colors lg:hidden" aria-label="إغلاق الفهرس">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -163,6 +163,7 @@ const emit = defineEmits(['close']);
                         v-model="searchQuery"
                         type="text" 
                         placeholder="ابحث..."
+                        aria-label="البحث في الفهرس"
                         class="w-full pr-10 pl-4 py-2.5 bg-black/5 border-transparent focus:bg-white focus:ring-2 focus:ring-blue-500/20 rounded-2xl text-xs transition-all"
                     >
                     <svg
@@ -178,6 +179,7 @@ const emit = defineEmits(['close']);
                         @click="expandAll"
                         class="p-2.5 rounded-xl bg-black/5 hover:bg-black/10 text-slate-600 transition-all"
                         title="توسيع الكل"
+                        aria-label="توسيع الكل"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -187,6 +189,7 @@ const emit = defineEmits(['close']);
                         @click="collapseAll"
                         class="p-2.5 rounded-xl bg-black/5 hover:bg-black/10 text-slate-600 transition-all"
                         title="طي الكل"
+                        aria-label="طي الكل"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />

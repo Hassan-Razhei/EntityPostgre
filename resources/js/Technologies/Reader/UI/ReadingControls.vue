@@ -1,5 +1,5 @@
 <script setup>
-import { inject } from 'vue';
+import { inject, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useTheme } from '../Core/useTheme';
 
 const store = inject('readerStore');
@@ -14,15 +14,84 @@ const props = defineProps({
 
 const emit = defineEmits(['close']);
 
+const dialogRef = ref(null);
+let previouslyFocused = null;
+
+const focusableSelector = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const getFocusable = () => Array.from(dialogRef.value?.querySelectorAll(focusableSelector) || []);
+
+const focusFirst = async () => {
+    await nextTick();
+    const items = getFocusable();
+    (items[0] || dialogRef.value)?.focus();
+};
+
+const close = () => emit('close');
+
+const handleKeydown = (event) => {
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+
+        return;
+    }
+
+    if (event.key !== 'Tab') {
+        return;
+    }
+
+    const items = getFocusable();
+
+    if (items.length === 0) {
+        event.preventDefault();
+        dialogRef.value?.focus();
+
+        return;
+    }
+
+    const first = items[0];
+    const last = items[items.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+    }
+};
+
+watch(() => props.isOpen, async (isOpen) => {
+    if (isOpen) {
+        previouslyFocused = document.activeElement;
+        document.addEventListener('keydown', handleKeydown);
+        await focusFirst();
+    } else {
+        document.removeEventListener('keydown', handleKeydown);
+        previouslyFocused?.focus?.();
+        previouslyFocused = null;
+    }
+}, { immediate: true });
+
+onMounted(() => {
+    if (props.isOpen) {
+        focusFirst();
+    }
+});
+
+onUnmounted(() => {
+    document.removeEventListener('keydown', handleKeydown);
+});
 </script>
 
 <template>
-    <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" @click.self="emit('close')">
-        <div :class="['w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden animate-slide-up', themeClasses.bg, themeClasses.text]">
+    <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" @click.self="close">
+        <div ref="dialogRef" role="dialog" aria-modal="true" aria-labelledby="reading-controls-title" tabindex="-1" :class="['w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden animate-slide-up', themeClasses.bg, themeClasses.text]">
             <div class="p-6">
                 <div class="flex items-center justify-between mb-6">
-                    <h3 class="font-bold text-lg italic">إعدادات القراءة</h3>
-                    <button @click="emit('close')" class="p-2 hover:bg-black/5 rounded-full transition-colors">
+                    <h3 id="reading-controls-title" class="font-bold text-lg italic">إعدادات القراءة</h3>
+                    <button @click="close" class="p-2 hover:bg-black/5 rounded-full transition-colors" aria-label="إغلاق إعدادات القراءة">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>

@@ -75,7 +75,7 @@ watch(() => store.activeChildId, (newId) => {
         <div :class="['p-6 border-b', themeClasses.border]">
             <div class="flex items-center justify-between mb-6">
                 <h3 class="font-bold text-xl italic tracking-tight">البحث في الكيان</h3>
-                <button @click="emit('close')" class="p-2 hover:bg-black/5 rounded-full transition-colors">
+                <button @click="emit('close')" class="p-2 hover:bg-black/5 rounded-full transition-colors" aria-label="إغلاق البحث">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -88,6 +88,7 @@ watch(() => store.activeChildId, (newId) => {
                     v-model="searchQuery"
                     type="text" 
                     placeholder="ابحث عن نص أو عنوان..."
+                    aria-label="البحث في الكيان"
                     class="w-full pr-10 pl-4 py-3 bg-black/5 border-transparent focus:bg-white focus:ring-2 focus:ring-blue-500/20 rounded-2xl text-sm transition-all"
                     autofocus
                 >
