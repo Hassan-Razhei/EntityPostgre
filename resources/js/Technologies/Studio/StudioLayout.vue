@@ -9,6 +9,7 @@ import VersionHistoryPanel from './Components/VersionHistoryPanel.vue'
 import { useStudioContentProcess } from './Composables/useStudioContentProcess'
 import { useStudioLock, resolveStudioLockNodeId } from './Composables/useStudioLock'
 import { useVersionSummaries } from './Composables/useVersionSummaries'
+import { STUDIO_VISIT_OPTIONS, studioVisitParams } from './Composables/studioNavigation'
 import { useEditorSave } from '../Editor/Composables/useEditorSave'
 import { useEditorStore } from '../Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
@@ -46,6 +47,25 @@ const localFullView = ref(props.isFullView)
 
 watch(() => props.isFullView, (value) => {
     localFullView.value = value
+
+    if (store.hasUnsavedChanges) {
+        return
+    }
+
+    if (value) {
+        store.loadDocument(props.entity, { id: 'full', title: 'كامل المحتوى', content: props.editorContent }, [], {})
+        store.fullContent = props.fullContent
+        store.setBaseContentHashes(props.fullContent)
+
+        return
+    }
+
+    if (props.contentNode) {
+        const nodeContent = props.contentNode.content ?? props.contentNode.content_html ?? props.editorContent ?? ''
+        store.loadDocument(props.entity, { ...props.contentNode, content: nodeContent }, [], {})
+        store.fullContent = props.fullContent
+        store.setBaseContentHashes(props.fullContent)
+    }
 })
 
 // Follows the loaded document, so local navigation switches the lock too.
@@ -341,27 +361,11 @@ const navigateToFull = async () => {
         return
     }
 
-    // OPTIMIZATION: Client-Side Switch to Full View
-    // We now use props.fullContent which is always the full aggregation source!
-    console.log('[StudioLayout] Client-side switch to Full View');
-
-    localFullView.value = true
-
-    // 1. Load Full Document from the freshest source available
-    const fullSource = store.fullContent || props.fullContent
-    store.loadDocument(props.entity, { id: 'full', title: 'كامل المحتوى', content: fullSource }, [], {});
-    store.fullContent = fullSource
-    store.setBaseContentHashes(fullSource)
-    
-    // 2. Clear Active Segment
-    mediaStore.setActiveSegment(null);
-
-    // 3. Update URL without reload
-    const newUrl = route('studio.show', { type: props.type, slug: props.entity.slug });
-    window.history.pushState({}, '', newUrl);
-
-    // 4. Reset Scroll
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    router.get(
+        route('studio.show', studioVisitParams(props.type, props.entity.slug)),
+        {},
+        STUDIO_VISIT_OPTIONS,
+    )
 }
 
 const navigateToSpecific = () => {
@@ -467,46 +471,37 @@ const navigateToNode = async (node) => {
     if (!(await flushBeforeNavigation())) {
         return
     }
-    
-    // OPTIMIZATION: Client-Side Switching vs Server Round-Trip
-    // If the node has content available, we switch locally!
-    if (node.content !== undefined || node.html_content !== undefined) {
-        console.log('[StudioLayout] Client-side switch to node:', node.title);
 
-        // Leaving full view locally lets the selected node own the lock.
+    // Ephemeral MediaStore segments have no server route; switch locally.
+    if (node.isEphemeral || (node.content !== undefined && !node.id)) {
         localFullView.value = false
-        
-        // 1. Load into Store
+
         const content = node.content !== undefined ? node.content : (node.html_content || '');
-        store.loadDocument(props.entity, { 
-            id: node.id, 
+        store.loadDocument(props.entity, {
+            id: node.id || node.slug,
             slug: node.slug,
-            title: node.title, 
-            content: content, 
+            title: node.title,
+            content: content,
             start_time: node.start
         }, [], {});
 
-        // 2. Seek Player (if has start time)
         if (node.start !== undefined || node.start_time !== undefined) {
-             const time = node.start !== undefined ? node.start : node.start_time;
-             mediaStore.requestSeek(time);
+            const time = node.start !== undefined ? node.start : node.start_time;
+            mediaStore.requestSeek(time);
         }
 
-        // 3. Update active segment in MediaStore
         if (node.slug) {
             mediaStore.setActiveSegment(node.slug);
         }
 
-        // 4. Update URL
-        const newUrl = route('studio.show', { type: props.type, slug: props.entity.slug, childId: node._id || node.id || node.slug });
-        window.history.pushState({}, '', newUrl);
-
-        // 5. Reset Scroll
-        window.scrollTo({ top: 0, behavior: 'instant' });
-    } else {  
-        // Fallback: Server Round-Trip
-        router.visit(route('studio.show', { type: props.type, slug: props.entity.slug, childId: node.id || node.slug }))
+        return
     }
+
+    router.get(
+        route('studio.show', studioVisitParams(props.type, props.entity.slug, node._id || node.id || node.slug)),
+        {},
+        STUDIO_VISIT_OPTIONS,
+    )
 }
 
 const specificNodeTitle = computed(() => {
