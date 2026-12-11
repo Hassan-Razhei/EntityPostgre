@@ -45,6 +45,7 @@ export function useStudioContentProcess() {
         }
 
         const parentId = findParentIdFromEditor()
+        let optimisticSegment = null
 
         try {
             // 1. Optimistic UI: REMOVED (Step 29 Requirement)
@@ -53,7 +54,7 @@ export function useStudioContentProcess() {
             // 2. Media Store Update (Step 2 Requirement)
             if (time !== null && (editorStore.editorMode === 'audio' || editorStore.editorMode === 'video')) {
                 // Feature Refinement: Do NOT activate segment automatically when adding structural nodes
-                mediaStore.addSegment && mediaStore.addSegment({
+                optimisticSegment = mediaStore.addSegment && mediaStore.addSegment({
                     title: title,
                     start: time
                 }, { setActive: false })
@@ -82,7 +83,14 @@ export function useStudioContentProcess() {
 
         } catch (error) {
             console.error('[useStudioContentProcess] Integration failed:', error)
-            // Rollback/Notification logic would go here in a production app
+
+            // Roll back the optimistic playlist entry so the UI does not show
+            // a segment that was never persisted.
+            if (optimisticSegment?.slug && mediaStore.removeSegment) {
+                mediaStore.removeSegment(optimisticSegment.slug)
+            }
+
+            editorStore.lastSaveMessage = 'فشل إضافة العقدة: ' + (error.response?.data?.message || error.message)
         }
     }
 

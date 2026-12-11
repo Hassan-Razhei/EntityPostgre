@@ -35,7 +35,6 @@ const mediaStore = useMediaStore()
 
 // الحفظ التلقائي يبدأ من صفحة الاستوديو فقط، لا من محرر Sandbox أو صفحات الاختبار.
 useEditorSave({ autoStart: true })
-
 const {
     acquire: acquireStudioLock,
     release: releaseStudioLock,
@@ -172,7 +171,7 @@ const closeHistory = () => {
 const handleVersionRestored = () => {
     isHistoryOpen.value = false
     router.reload({
-        only: ['contentNode', 'editorContent', 'contentVersions', 'contentVersionsCount', '_legacy'],
+        only: ['contentNode', 'editorContent', 'fullContent', 'contentVersions', 'contentVersionsCount', '_legacy'],
     })
 }
 
@@ -201,9 +200,11 @@ onMounted(() => {
     // Step 2: Load document state (Rule: Prefer top-level props over _legacy)
     if (props.isFullView) {
         store.loadDocument(props.entity, { id: 'full', title: 'كامل المحتوى', content: props.editorContent }, [], {})
+        store.fullContent = props.fullContent
     } else if (props.contentNode) {
         const nodeContent = props.contentNode.content ?? props.contentNode.content_html ?? props.editorContent ?? '';
         store.loadDocument(props.entity, { ...props.contentNode, content: nodeContent }, [], {})
+        store.fullContent = props.fullContent
         
         // Seek player if applicable
         if (props.contentNode.start_time !== undefined) {
@@ -213,6 +214,7 @@ onMounted(() => {
         // Fallback for safety during transition
         const nodeContent = props._legacy.contentNode.content ?? props._legacy.contentNode.content_html ?? props.editorContent ?? '';
         store.loadDocument(props.entity, { ...props._legacy.contentNode, content: nodeContent }, [], {})
+        store.fullContent = props.fullContent
         if (props._legacy.contentNode.start_time !== undefined) {
             mediaStore.requestSeek(props._legacy.contentNode.start_time);
         }
@@ -249,10 +251,15 @@ const handleGlobalKeydown = (e) => {
 // Watch for content node changes (when navigating between segments/pages)
 watch(() => props.activeChildId, (newId, oldId) => {
     if (newId !== oldId && !props.isFullView) {
+        if (store.hasUnsavedChanges) {
+            console.warn('[StudioLayout] Ignoring server node sync while local edits are unsaved')
+            return
+        }
         const nodeToLoad = props.contentNode || props._legacy?.contentNode;
         if (nodeToLoad) {
             const nodeContent = nodeToLoad.content ?? nodeToLoad.content_html ?? props.editorContent ?? '';
             store.loadDocument(props.entity, { ...nodeToLoad, content: nodeContent }, [], {})
+            store.fullContent = props.fullContent
             
             if (nodeToLoad.start_time !== undefined) {
                 mediaStore.requestSeek(nodeToLoad.start_time);
@@ -271,11 +278,16 @@ watch(() => props._legacy?.contentNode?.title, (newTitle) => {
 
 watch(() => props.editorContent, (newContent) => {
     if (newContent !== undefined && store.content !== newContent) {
+        if (store.hasUnsavedChanges) {
+            console.warn('[StudioLayout] Ignoring server content sync while local edits are unsaved')
+            return
+        }
         console.log('[StudioLayout] Syncing content from props (Server Update)');
         store.updateContent(newContent);
         if (store.currentContentNode) {
             store.currentContentNode.content = newContent;
         }
+        store.savedContentSnapshot = newContent;
     }
 });
 
@@ -290,15 +302,35 @@ const saveStatusText = computed(() => {
     return store.lastSaveMessage || 'محفوظ'
 })
 
-const navigateToFull = () => {
+const flushBeforeNavigation = async () => {
+    if (!store.hasUnsavedChanges) {
+        return true
+    }
+
+    const saved = await store.save({ mode: 'autosave', silent: true })
+
+    if (saved) {
+        return true
+    }
+
+    return window.confirm('تعذر حفظ التعديلات الحالية. هل تريد المتابعة وفقدانها؟')
+}
+
+const navigateToFull = async () => {
+    if (!(await flushBeforeNavigation())) {
+        return
+    }
+
     // OPTIMIZATION: Client-Side Switch to Full View
     // We now use props.fullContent which is always the full aggregation source!
     console.log('[StudioLayout] Client-side switch to Full View');
 
     localFullView.value = true
 
-    // 1. Load Full Document from the stable source
-    store.loadDocument(props.entity, { id: 'full', title: 'كامل المحتوى', content: props.fullContent }, [], {});
+    // 1. Load Full Document from the freshest source available
+    const fullSource = store.fullContent || props.fullContent
+    store.loadDocument(props.entity, { id: 'full', title: 'كامل المحتوى', content: fullSource }, [], {});
+    store.fullContent = fullSource
     
     // 2. Clear Active Segment
     mediaStore.setActiveSegment(null);
@@ -408,8 +440,12 @@ const navigateToChild = (id) => {
     navigateToNode(node);
 }
 
-const navigateToNode = (node) => {
+const navigateToNode = async (node) => {
     isDropdownOpen.value = false
+
+    if (!(await flushBeforeNavigation())) {
+        return
+    }
     
     // OPTIMIZATION: Client-Side Switching vs Server Round-Trip
     // If the node has content available, we switch locally!

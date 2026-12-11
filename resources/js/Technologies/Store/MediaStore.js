@@ -275,6 +275,18 @@ export const useMediaStore = defineStore('media-global', () => {
         if (options.setActive) {
             activeSegmentSlug.value = newSeg.slug;
         }
+
+        return newSeg;
+    };
+
+    const removeSegment = (identifier) => {
+        if (!identifier) {
+            return;
+        }
+
+        segments.value = segments.value.filter(
+            (segment) => (segment.id || segment.slug) !== identifier && segment.slug !== identifier
+        );
     };
 
     const updateSegment = (updatedSeg) => {
@@ -332,6 +344,7 @@ export const useMediaStore = defineStore('media-global', () => {
         resetLayout,
         requestSeek,
         addSegment,
+        removeSegment,
         updateSegment,
         currentTime,
         mediaDuration,

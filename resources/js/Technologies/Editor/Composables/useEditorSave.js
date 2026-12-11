@@ -30,6 +30,14 @@ export function useEditorSave({ autoStart = false } = {}) {
         }
     }
 
+    const flush = async () => {
+        if (!store.hasUnsavedChanges || store.isSaving) {
+            return false
+        }
+
+        return await save({ mode: 'autosave', silent: true })
+    }
+
     if (autoStart) {
         onMounted(() => {
             startAutoSave()
@@ -37,11 +45,15 @@ export function useEditorSave({ autoStart = false } = {}) {
     }
 
     onUnmounted(() => {
+        // Best-effort flush before the editor is destroyed. The store's mutex
+        // makes this a no-op when another save is already in flight.
+        void flush()
         stopAutoSave()
     })
 
     return {
         save,
+        flush,
         startAutoSave,
         stopAutoSave
     }

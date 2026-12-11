@@ -23,12 +23,16 @@ export const useEditorStore = defineStore('editor', () => {
     const hierarchy = ref([])
     const navigation = ref({ prev: null, next: null })
     const contentVersion = ref(0)
+    const savedContentSnapshot = ref('')
+    const fullContent = ref('')
+    const saveGeneration = ref(0)
+    const inFlightSave = ref(null)
 
     // Getters
     const documentTitle = computed(() => currentContentNode.value?.title || 'مستند جديد')
 
     const hasUnsavedChanges = computed(() => {
-        return content.value !== (currentContentNode.value?.content || '')
+        return content.value !== savedContentSnapshot.value
     })
 
     // Actions
@@ -37,6 +41,7 @@ export const useEditorStore = defineStore('editor', () => {
     }
 
     const loadDocument = (entity, contentNode, hierarchyData = [], navigationData = {}) => {
+        saveGeneration.value++
         currentEntity.value = entity
         const nodeContent = contentNode?.content !== undefined 
             ? contentNode.content 
@@ -46,6 +51,10 @@ export const useEditorStore = defineStore('editor', () => {
             content: nodeContent
         } : null
         content.value = nodeContent
+        savedContentSnapshot.value = nodeContent
+        if (contentNode?.id === 'full') {
+            fullContent.value = nodeContent
+        }
         hierarchy.value = hierarchyData
         navigation.value = navigationData
         contentVersion.value = 0
@@ -138,12 +147,14 @@ export const useEditorStore = defineStore('editor', () => {
         return editor.value.isActive(name, attributes)
     }
 
-    const save = async (options = {}) => {
+    const performSave = async (options = {}) => {
         if (!currentContentNode.value || !currentEntity.value) {
             console.error('[EditorStore] Cannot save: missing entity or content node')
             return false
         }
 
+        const generation = saveGeneration.value
+        const nodeSnapshot = currentContentNode.value
         const childId = currentContentNode.value.id === 'full' ? 'full' : (currentContentNode.value._id || currentContentNode.value.id)
         const saveMode = options.mode === 'milestone' ? 'milestone' : 'autosave'
         const lockToken = lockState.lockToken.value
@@ -234,6 +245,18 @@ export const useEditorStore = defineStore('editor', () => {
 
             const revision = response.data.revision ?? response.data.revisions?.[0] ?? null
             const revisions = response.data.revisions ?? (revision ? [revision] : [])
+
+            // A node switch or reload happened while this request was in flight.
+            // Never apply the old response to the newly loaded document.
+            if (generation !== saveGeneration.value || currentContentNode.value !== nodeSnapshot) {
+                lastSaveMessage.value = 'تم تجاهل استجابة حفظ قديمة بعد تغيير العقدة.'
+                return false
+            }
+
+            if (response.data.full_content !== undefined) {
+                fullContent.value = response.data.full_content
+            }
+
             lastRevision.value = revision
             lastRevisions.value = revisions
             lastSaved.value = new Date(response.data.last_saved || new Date())
@@ -252,6 +275,7 @@ export const useEditorStore = defineStore('editor', () => {
                 currentContentNode.value.content_html = content.value
                 currentContentNode.value.html_content = content.value
             }
+            savedContentSnapshot.value = content.value
 
             // Also update node in currentEntity.children
             if (currentEntity.value?.children && childId !== 'full') {
@@ -286,6 +310,23 @@ export const useEditorStore = defineStore('editor', () => {
         } finally {
             isSaving.value = false
         }
+    }
+
+    const save = (options = {}) => {
+        if (inFlightSave.value) {
+            return inFlightSave.value
+        }
+
+        const request = performSave(options)
+        inFlightSave.value = request
+
+        request.finally(() => {
+            if (inFlightSave.value === request) {
+                inFlightSave.value = null
+            }
+        })
+
+        return request
     }
 
     const insertNode = (type, title, metadata = {}) => {
@@ -327,6 +368,7 @@ export const useEditorStore = defineStore('editor', () => {
         editorMode, resourceData, isSaving, lastSaved, lastRevision, lastRevisions, lastSaveMessage, editor,
         hierarchy, navigation,
         documentTitle, hasUnsavedChanges,
+        savedContentSnapshot, fullContent,
         setEditor, loadDocument, updateContent, togglePin,
         executeCommand, isActive,
         setEditorMode, setResourceData, setTitle,

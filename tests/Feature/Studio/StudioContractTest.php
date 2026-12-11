@@ -231,7 +231,7 @@ class StudioContractTest extends TestCase
         $keys = array_keys($payload);
         sort($keys);
 
-        $this->assertSame(['last_saved', 'message', 'revision'], $keys);
+        $this->assertSame(['full_content', 'last_saved', 'message', 'revision'], $keys);
         $this->assertInstanceOf(Carbon::class, Carbon::parse($payload['last_saved']));
 
         $revision = $payload['revision'];
@@ -284,7 +284,7 @@ class StudioContractTest extends TestCase
         $keys = array_keys($payload);
         sort($keys);
 
-        $this->assertSame(['last_saved', 'message'], $keys);
+        $this->assertSame(['full_content', 'last_saved', 'message'], $keys);
         $this->assertArrayNotHasKey('revision', $payload);
         $this->assertDatabaseMissing('node_revisions', ['node_id' => $node->id]);
     }
@@ -510,7 +510,7 @@ class StudioContractTest extends TestCase
         $keys = array_keys($payload);
         sort($keys);
 
-        $this->assertSame(['last_saved', 'message', 'revisions', 'updated_count'], $keys);
+        $this->assertSame(['full_content', 'last_saved', 'message', 'revisions', 'updated_count'], $keys);
         $this->assertInstanceOf(Carbon::class, Carbon::parse($payload['last_saved']));
         $this->assertCount(2, $payload['revisions']);
         $this->assertSame(

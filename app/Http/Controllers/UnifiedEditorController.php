@@ -257,6 +257,7 @@ class UnifiedEditorController extends Controller
         $response = [
             'message' => 'تم الحفظ بنجاح',
             'last_saved' => now()->toIso8601String(),
+            'full_content' => $this->contentService->aggregateFullContent($parent),
         ];
 
         if ($result['revision'] !== null) {
@@ -452,6 +453,7 @@ class UnifiedEditorController extends Controller
             'message' => 'تم الحفظ بنجاح',
             'updated_count' => $updatedCount,
             'last_saved' => now()->toIso8601String(),
+            'full_content' => $this->contentService->aggregateFullContent($parent),
         ];
 
         if ($revisions !== []) {
