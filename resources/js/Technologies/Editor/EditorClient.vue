@@ -37,6 +37,8 @@ watch(() => props.initialContent, (newVal) => {
 const handleCommand = ({ command, value }) => {
     if (command === 'save') {
         save({ mode: 'milestone' })
+    } else if (command === 'togglePin') {
+        store.togglePin()
     } else {
         store.executeCommand(command, value)
     }

@@ -36,7 +36,7 @@ const createLink = () => {
 const saveState = ref('idle') // idle, saving, saved
 const handleSave = () => {
     saveState.value = 'saving'
-    executeCommand('save')
+    emit('command', { command: 'save' })
     setTimeout(() => {
         saveState.value = 'saved'
         setTimeout(() => {
@@ -86,6 +86,32 @@ const closeWindow = () => {
             
       <HeritageGroup />
             
+      <div class="w-px h-6 bg-gray-200 mx-2" />
+
+      <button
+        type="button"
+        data-test="toolbar-save"
+        class="inline-flex h-8 items-center gap-1.5 rounded-md bg-blue-600 px-3 text-xs font-bold text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+        :disabled="saveState === 'saving'"
+        title="حفظ نقطة مراجعة"
+        @click="handleSave"
+      >
+        <span v-if="saveState === 'saving'">...</span>
+        <span v-else>حفظ</span>
+      </button>
+
+      <button
+        type="button"
+        data-test="toolbar-pin"
+        class="inline-flex h-8 items-center rounded-md border px-3 text-xs font-bold transition-colors"
+        :class="isPinned ? 'border-amber-400 bg-amber-50 text-amber-700' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'"
+        :aria-pressed="isPinned"
+        title="تثبيت شريط الأدوات"
+        @click="togglePin"
+      >
+        تثبيت
+      </button>
+
     </div>
         
     <!-- Legacy Toolbar (disabled to prevent crashes during refactoring) -->
