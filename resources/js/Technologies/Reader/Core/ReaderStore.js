@@ -111,12 +111,16 @@ export const useReaderStore = defineStore('reader', {
         },
 
         async savePosition(nodeSlug, scrollOffset, timestamp = null) {
+            if (!this.entity?.id) {
+                return;
+            }
+
             try {
                 await axios.post(route('reader.save-position'), {
                     entity_id: this.entity.id,
-                    entity_type: this.entity.type || this.entity.get_morph_class, // depends on what's passed
-                    node_slug: nodeSlug,
-                    scroll_offset: scrollOffset,
+                    entity_type: this.type,
+                    node_slug: nodeSlug || this.currentNode?.slug || '',
+                    scroll_offset: Math.max(0, Math.round(Number(scrollOffset) || 0)),
                     timestamp: timestamp
                 });
             } catch (error) {

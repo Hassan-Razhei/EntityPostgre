@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, inject } from 'vue';
+import { ref, watch, inject, onUnmounted } from 'vue';
 import axios from 'axios';
 import { useReaderStore } from '../Core/ReaderStore';
 
@@ -10,6 +10,7 @@ const searchQuery = ref('');
 const results = ref([]);
 const isSearching = ref(false);
 const hasSearched = ref(false);
+let requestSequence = 0;
 
 const emit = defineEmits(['close', 'select']);
 
@@ -20,6 +21,7 @@ const handleSearch = async () => {
         return;
     }
 
+    const requestId = ++requestSequence;
     isSearching.value = true;
     hasSearched.value = true;
 
@@ -30,14 +32,26 @@ const handleSearch = async () => {
         }), {
             params: { q: searchQuery.value }
         });
-        results.value = response.data.results;
-        store.setSearchResults(response.data.results); // Update store for navigation
+
+        if (requestId !== requestSequence) {
+            return;
+        }
+
+        const nextResults = Array.isArray(response.data?.results) ? response.data.results : [];
+        results.value = nextResults;
+        store.setSearchResults(nextResults);
     } catch (error) {
+        if (requestId !== requestSequence) {
+            return;
+        }
+
         console.error('Search failed:', error);
         results.value = [];
         store.setSearchResults([]);
     } finally {
-        isSearching.value = false;
+        if (requestId === requestSequence) {
+            isSearching.value = false;
+        }
     }
 };
 
@@ -46,6 +60,11 @@ let searchTimeout;
 watch(searchQuery, () => {
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(handleSearch, 500);
+});
+
+onUnmounted(() => {
+    clearTimeout(searchTimeout);
+    requestSequence++;
 });
 
 const handleResultClick = (result) => {

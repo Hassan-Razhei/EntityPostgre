@@ -1,8 +1,10 @@
 <script setup>
 import { ref, onMounted, onUnmounted, provide, computed, watch, nextTick } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import { useReaderStore } from './Core/ReaderStore';
 import { normalizeTimeUpdate } from './readerContract';
 import { getReaderShortcut } from './readerShortcuts';
+import { canUseReaderSearch } from './readerAuth';
 import { useTheme } from './Core/useTheme';
 import ContentView from './UI/ContentView.vue';
 import TableOfContents from './UI/TableOfContents.vue';
@@ -30,11 +32,25 @@ const props = defineProps({
 });
 
 const store = useReaderStore();
+const page = usePage();
+const isAuthenticated = computed(() => canUseReaderSearch(page.props.auth?.user));
 const { currentThemeClasses } = useTheme();
 const isSettingsOpen = ref(false);
 const currentTime = ref(0);
 const playerRef = ref(null);
 const pendingSeek = ref(null);
+let positionTimer = null;
+
+const persistReadingPosition = (scrollTop) => {
+    if (!isAuthenticated.value) {
+        return;
+    }
+
+    clearTimeout(positionTimer);
+    positionTimer = setTimeout(() => {
+        store.savePosition(store.currentNode?.slug || props.activeSlug, scrollTop);
+    }, 600);
+};
 
 // Initialize Store
 onMounted(() => {
@@ -51,6 +67,7 @@ onMounted(() => {
 
 onUnmounted(() => {
     window.removeEventListener('keydown', handleKeydown);
+    clearTimeout(positionTimer);
 });
 
 const handleKeydown = (e) => {
@@ -78,6 +95,9 @@ const handleKeydown = (e) => {
             store.toggleToc();
             break;
         case 'toggle-search':
+            if (!isAuthenticated.value) {
+                break;
+            }
             e.preventDefault();
             store.toggleSearch();
             break;
@@ -143,14 +163,30 @@ onMounted(async () => {
         playerRef.value.seek(pendingSeek.value);
         pendingSeek.value = null;
     }
+
+    if (isAuthenticated.value && props.readingPosition?.scroll_offset) {
+        const viewport = document.getElementById('reader-viewport');
+        const offset = Number(props.readingPosition.scroll_offset);
+
+        if (viewport && Number.isFinite(offset) && offset > 0) {
+            viewport.scrollTop = offset;
+        }
+    }
 });
 
 // Back to Top Logic
 const showScrollTop = ref(false);
 
 const handleScroll = (e) => {
-    // Show button if scrolled more than 300px
-    showScrollTop.value = e.target.scrollTop > 300;
+    const target = e.target;
+    const scrollable = Math.max(0, target.scrollHeight - target.clientHeight);
+
+    showScrollTop.value = target.scrollTop > 300;
+    store.scrollProgress = scrollable > 0
+        ? Math.min(100, Math.max(0, (target.scrollTop / scrollable) * 100))
+        : 0;
+
+    persistReadingPosition(Math.round(target.scrollTop));
 };
 
 const scrollToTop = () => {
@@ -222,7 +258,7 @@ watch(() => props.activeSlug, (newSlug) => {
 
             <div class="flex items-center gap-2">
                 <!-- Search Toggle -->
-                <button @click="store.toggleSearch" :class="['p-2 rounded-lg transition-colors', store.isSearchOpen ? 'bg-blue-500 text-white' : 'hover:bg-black/5']" aria-label="البحث في الكيان" :aria-pressed="store.isSearchOpen">
+                <button v-if="isAuthenticated" @click="store.toggleSearch" :class="['p-2 rounded-lg transition-colors', store.isSearchOpen ? 'bg-blue-500 text-white' : 'hover:bg-black/5']" aria-label="البحث في الكيان" :aria-pressed="store.isSearchOpen">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
@@ -278,7 +314,7 @@ watch(() => props.activeSlug, (newSlug) => {
             </aside>
 
             <aside 
-                v-else-if="store.isSearchOpen" 
+                v-else-if="isAuthenticated && store.isSearchOpen"
                 class="w-80 flex-shrink-0 z-20 h-full transition-all duration-300"
             >
                <SearchPanel @close="store.toggleSearch" @select="handleSearchResult" />
