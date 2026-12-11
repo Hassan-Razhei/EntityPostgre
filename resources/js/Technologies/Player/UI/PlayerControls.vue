@@ -1,6 +1,7 @@
 <script setup>
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Maximize2, List, Repeat, Menu, Plus, X, PanelRightOpen, PanelRightClose } from 'lucide-vue-next';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { getPlayerVolumeShortcut } from '../playerShortcuts';
 
 const props = defineProps({
     isPlaying: Boolean,
@@ -11,7 +12,9 @@ const props = defineProps({
     loopRange: { type: Object, default: () => ({ start: null, end: null, active: false }) },
     isPlaylistOpen: Boolean,
     segments: { type: Array, default: () => [] },
-    activeSegmentSlug: String
+    activeSegmentSlug: String,
+    isOpen: { type: Boolean, default: false },
+    isCollapsed: { type: Boolean, default: false }
 });
 
 const emit = defineEmits([
@@ -123,16 +126,18 @@ const handleVolumeWheel = (e) => {
 
 // Global Keyboard Shortcuts
 const handleKeydown = (e) => {
-    if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
-        // Ignore if user is typing in an input
-        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-        
-        e.preventDefault();
-        const step = 0.05;
-        const direction = e.key === 'ArrowUp' ? 1 : -1;
-        const newVol = props.volume + (step * direction);
-        emit('update:volume', Math.max(0, Math.min(newVol, 1)));
-    }
+    const action = getPlayerVolumeShortcut(e, {
+        isOpen: props.isOpen,
+        isCollapsed: props.isCollapsed,
+    });
+
+    if (!action) return;
+
+    e.preventDefault();
+    const step = 0.05;
+    const direction = action === 'volume-up' ? 1 : -1;
+    const newVol = props.volume + (step * direction);
+    emit('update:volume', Math.max(0, Math.min(newVol, 1)));
 };
 
 onMounted(() => {
@@ -196,6 +201,8 @@ onUnmounted(() => {
                         @click="toggleMute" 
                         class="text-gray-500 hover:text-white transition-colors p-0.5"
                         :title="volume === 0 ? 'Unmute' : 'Mute'"
+                        :aria-label="volume === 0 ? 'إلغاء كتم الصوت' : 'كتم الصوت'"
+                        :aria-pressed="volume === 0"
                      >
                         <component :is="volume === 0 ? Volume2 : VolumeX" class="w-3 h-3" />
                      </button>
@@ -203,7 +210,7 @@ onUnmounted(() => {
                      <!-- Center Overlay Dynamic Volume -->
                      <div ref="volumeRef" class="relative group/vol flex items-center justify-center w-5 h-full" @wheel.prevent="handleVolumeWheel">
                         <!-- Icon (Visible, fades slightly on hover or when locked) -->
-                        <button @click="toggleVolumeLock($event)" class="z-10 transition-opacity duration-300" :class="{'opacity-25': isVolumeLocked, 'group-hover/vol:opacity-25': !isVolumeLocked}">
+                        <button @click="toggleVolumeLock($event)" class="z-10 transition-opacity duration-300" :class="{'opacity-25': isVolumeLocked, 'group-hover/vol:opacity-25': !isVolumeLocked}" aria-label="تثبيت مستوى الصوت" :aria-expanded="isVolumeLocked">
                             <component :is="volume === 0 ? VolumeX : Volume2" class="w-3 h-3 text-gray-500 group-hover/vol:text-white" :class="{'text-white': isVolumeLocked}" />
                         </button>
                         
@@ -235,13 +242,13 @@ onUnmounted(() => {
 
             <!-- CENTER: Minimal Playback Controls -->
             <div class="flex items-center justify-center gap-3">
-                 <button class="hover:text-white transition-transform active:scale-90" title="Previous 10s" @click="$emit('seek', currentTime - 10)">
+                 <button class="hover:text-white transition-transform active:scale-90" title="Previous 10s" aria-label="الرجوع 10 ثوانٍ" @click="$emit('seek', currentTime - 10)">
                     <SkipBack class="w-2.5 h-2.5" />
                 </button>
-                <button class="hover:text-white p-1 transition-transform active:scale-95" title="Play/Pause" @click="$emit('toggle-play')">
+                <button class="hover:text-white p-1 transition-transform active:scale-95" :title="isPlaying ? 'Pause' : 'Play'" :aria-label="isPlaying ? 'إيقاف مؤقت' : 'تشغيل'" @click="$emit('toggle-play')">
                      <component :is="isPlaying ? Pause : Play" class="w-3 h-3 fill-current text-gray-200" />
                 </button>
-                <button class="hover:text-white transition-transform active:scale-90" title="Next 10s" @click="$emit('seek', currentTime + 10)">
+                <button class="hover:text-white transition-transform active:scale-90" title="Next 10s" aria-label="التقدم 10 ثوانٍ" @click="$emit('seek', currentTime + 10)">
                     <SkipForward class="w-2.5 h-2.5" />
                 </button>
             </div>
@@ -249,7 +256,7 @@ onUnmounted(() => {
             <!-- RIGHT: Utils -->
             <div class="flex items-center gap-2 justify-end relative">
                 <!-- Speed -->
-                <button class="text-[9px] font-bold text-gray-500 hover:text-white w-auto px-1 transition-colors" @click="showSpeedMenu = !showSpeedMenu">
+                <button class="text-[9px] font-bold text-gray-500 hover:text-white w-auto px-1 transition-colors" aria-label="سرعة التشغيل" aria-haspopup="menu" :aria-expanded="showSpeedMenu" @click="showSpeedMenu = !showSpeedMenu">
                     {{ playbackRate }}x
                 </button>
                 
@@ -265,13 +272,13 @@ onUnmounted(() => {
                         </button>
                     </div>
 
-                <button class="hover:text-white transition-transform active:scale-95" title="Repeat" @click="$emit('toggle-loop')">
+                <button class="hover:text-white transition-transform active:scale-95" title="Repeat" aria-label="تكرار مقطع" :aria-pressed="loopRange.start !== null" @click="$emit('toggle-loop')">
                     <Repeat class="w-2.5 h-2.5" :class="{'text-yellow-500': loopRange.start !== null}" />
                 </button>
-                <button class="hover:text-white transition-all active:scale-95 flex items-center gap-1" :title="isPlaylistOpen ? 'Hide Chapters' : 'Show Chapters'" @click="$emit('toggle-playlist')">
+                <button class="hover:text-white transition-all active:scale-95 flex items-center gap-1" :title="isPlaylistOpen ? 'Hide Chapters' : 'Show Chapters'" :aria-label="isPlaylistOpen ? 'إخفاء الفصول' : 'إظهار الفصول'" :aria-pressed="isPlaylistOpen" @click="$emit('toggle-playlist')">
                      <component :is="isPlaylistOpen ? PanelRightClose : PanelRightOpen" class="w-2.5 h-2.5" :class="{'text-white': isPlaylistOpen}" />
                 </button>
-                <button class="hover:text-white transition-transform active:scale-95" title="Fullscreen" @click="$emit('toggle-fullscreen')">
+                <button class="hover:text-white transition-transform active:scale-95" title="Fullscreen" aria-label="ملء الشاشة" @click="$emit('toggle-fullscreen')">
                     <Maximize2 class="w-2.5 h-2.5" />
                 </button>
             </div>

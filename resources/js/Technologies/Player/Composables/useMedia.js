@@ -19,6 +19,7 @@ export function useMedia(mediaRef, emit = null) {
     const volume = ref(1);
     const playbackRate = ref(1);
     const buffered = ref(0);
+    const lastAudibleVolume = ref(1);
 
     // Loop State
     const loopRange = ref({ start: null, end: null, active: false });
@@ -120,8 +121,24 @@ export function useMedia(mediaRef, emit = null) {
         if (!el) return;
         const v = Math.max(0, Math.min(val, 1));
         el.volume = v;
+        el.muted = v === 0;
         volume.value = v;
         isMuted.value = v === 0;
+        if (v > 0) {
+            lastAudibleVolume.value = v;
+        }
+    };
+
+    const toggleMute = () => {
+        const el = getMediaEl();
+        if (!el) return;
+
+        if (el.muted || el.volume === 0) {
+            setVolume(lastAudibleVolume.value || 1);
+        } else {
+            lastAudibleVolume.value = el.volume;
+            setVolume(0);
+        }
     };
 
     const setPlaybackRate = (rate) => {
@@ -229,6 +246,6 @@ export function useMedia(mediaRef, emit = null) {
 
     return {
         isPlaying, isMuted, isWaiting, currentTime, duration, volume, playbackRate, buffered, loopRange,
-        togglePlay, play, pause, seek, skip, setVolume, setPlaybackRate, toggleLoopPoint, formatTime
+        togglePlay, play, pause, seek, skip, setVolume, toggleMute, setPlaybackRate, toggleLoopPoint, formatTime
     };
 }

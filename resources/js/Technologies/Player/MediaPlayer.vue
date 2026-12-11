@@ -4,6 +4,7 @@ import { Check, X } from 'lucide-vue-next';
 import { useMediaStore } from '@/Technologies/Store/MediaStore';
 import { useEditorStore } from '@/Technologies/Store/EditorStore';
 import { useMedia } from '@/Technologies/Player/Composables/useMedia';
+import { getPlayerShortcut } from '@/Technologies/Player/playerShortcuts';
 
 // UI Components
 import PlayerHeader from './UI/PlayerHeader.vue';
@@ -55,6 +56,7 @@ const {
     pause,
     seek,
     setVolume,
+    toggleMute,
     setPlaybackRate,
     toggleLoopPoint,
     formatTime
@@ -195,26 +197,30 @@ const handleClose = () => {
 
 // --- Keyboard Shortcuts ---
 const handleKeyDown = (e) => {
-    // Ignore if typing in an input or contenteditable (Tiptap)
-    if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
+    const action = getPlayerShortcut(e, {
+        isOpen: store.isOpen,
+        isCollapsed: store.isCollapsed,
+    });
 
-    switch (e.key.toLowerCase()) {
-        case ' ':
+    if (!action) return;
+
+    switch (action) {
+        case 'toggle-play':
             e.preventDefault();
             handleTogglePlay();
             break;
-        case 'arrowright':
+        case 'seek-forward':
             e.preventDefault();
             handleSeek(currentTime.value + 10);
             break;
-        case 'arrowleft':
+        case 'seek-backward':
             e.preventDefault();
             handleSeek(currentTime.value - 10);
             break;
-        case 'm':
-            volume.value = volume.value === 0 ? 1 : 0;
+        case 'toggle-mute':
+            toggleMute();
             break;
-        case 'f':
+        case 'toggle-fullscreen':
             handleToggleFullscreen();
             break;
     }
@@ -318,6 +324,8 @@ defineExpose({
                             :segments="store.segments"
                             :active-segment-slug="store.activeSegmentSlug"
                             :is-playlist-open="store.isPlaylistOpen"
+                            :is-open="store.isOpen"
+                            :is-collapsed="store.isCollapsed"
                             @toggle-play="handleTogglePlay"
                             @seek="handleSeek"
                             @update:volume="setVolume"
