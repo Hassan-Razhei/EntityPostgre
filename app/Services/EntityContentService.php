@@ -384,6 +384,7 @@ class EntityContentService
                 $marker = "<{$level} class=\"structure-marker\" ";
                 $marker .= 'data-segment-link="true" ';
                 $marker .= "data-id=\"{$node->id}\" ";
+                $marker .= "data-content-hash=\"{$node->content_hash}\" ";
                 $marker .= "data-type=\"{$node->type}\" ";
                 if ($node->start_time !== null) {
                     $marker .= "data-start-time=\"{$node->start_time}\" ";
@@ -412,6 +413,7 @@ class EntityContentService
 
         $marker = "<{$level} class=\"{$tagClass}\" ";
         $marker .= "data-id=\"{$node->id}\" ";
+        $marker .= "data-content-hash=\"{$node->content_hash}\" ";
         $marker .= "data-type=\"{$node->type}\" ";
         $marker .= '>';
         $marker .= $title;
@@ -510,6 +512,7 @@ class EntityContentService
             $marker = "<{$level} class=\"{$tagClass}\" ";
             $marker .= 'data-segment-link="true" ';
             $marker .= "data-id=\"{$node->id}\" ";
+            $marker .= "data-content-hash=\"{$node->content_hash}\" ";
             $marker .= "data-type=\"{$node->type}\" ";
             if ($node->start_time !== null) {
                 $marker .= "data-start-time=\"{$node->start_time}\" ";

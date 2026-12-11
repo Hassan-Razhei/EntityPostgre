@@ -160,6 +160,8 @@ class UnifiedEditorController extends Controller
             'summary' => 'nullable|string|max:1000',
             'change_summary' => 'nullable|string|max:1000',
             'lock_node_id' => 'nullable|string|max:100',
+            'base_content_hashes' => 'nullable|array',
+            'base_content_hashes.*' => 'nullable|string',
         ]);
 
         $childToSave = $childId ?: $request->input('child_id');
@@ -316,6 +318,28 @@ class UnifiedEditorController extends Controller
 
         if ($children->isEmpty()) {
             return response()->json(['message' => 'No segments found to update'], 200);
+        }
+
+        $baseContentHashes = $request->input('base_content_hashes');
+
+        if (is_array($baseContentHashes) && $baseContentHashes !== []) {
+            $staleNodes = [];
+
+            foreach ($children as $child) {
+                $expectedHash = $baseContentHashes[(string) $child->id] ?? null;
+
+                if (is_string($expectedHash) && $expectedHash !== '' && (string) $child->content_hash !== $expectedHash) {
+                    $staleNodes[] = (string) $child->id;
+                }
+            }
+
+            if ($staleNodes !== []) {
+                return response()->json([
+                    'message' => 'تم تعديل المحتوى من جلسة أخرى. أعد تحميل الصفحة قبل الحفظ.',
+                    'code' => 'stale_content',
+                    'stale_nodes' => $staleNodes,
+                ], 409);
+            }
         }
 
         $segmentsData = $request->input('segments');

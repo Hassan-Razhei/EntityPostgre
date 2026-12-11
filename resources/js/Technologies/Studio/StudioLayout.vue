@@ -201,10 +201,12 @@ onMounted(() => {
     if (props.isFullView) {
         store.loadDocument(props.entity, { id: 'full', title: 'كامل المحتوى', content: props.editorContent }, [], {})
         store.fullContent = props.fullContent
+        store.setBaseContentHashes(props.fullContent)
     } else if (props.contentNode) {
         const nodeContent = props.contentNode.content ?? props.contentNode.content_html ?? props.editorContent ?? '';
         store.loadDocument(props.entity, { ...props.contentNode, content: nodeContent }, [], {})
         store.fullContent = props.fullContent
+        store.setBaseContentHashes(props.fullContent)
         
         // Seek player if applicable
         if (props.contentNode.start_time !== undefined) {
@@ -215,6 +217,7 @@ onMounted(() => {
         const nodeContent = props._legacy.contentNode.content ?? props._legacy.contentNode.content_html ?? props.editorContent ?? '';
         store.loadDocument(props.entity, { ...props._legacy.contentNode, content: nodeContent }, [], {})
         store.fullContent = props.fullContent
+        store.setBaseContentHashes(props.fullContent)
         if (props._legacy.contentNode.start_time !== undefined) {
             mediaStore.requestSeek(props._legacy.contentNode.start_time);
         }
@@ -260,6 +263,7 @@ watch(() => props.activeChildId, (newId, oldId) => {
             const nodeContent = nodeToLoad.content ?? nodeToLoad.content_html ?? props.editorContent ?? '';
             store.loadDocument(props.entity, { ...nodeToLoad, content: nodeContent }, [], {})
             store.fullContent = props.fullContent
+            store.setBaseContentHashes(props.fullContent)
             
             if (nodeToLoad.start_time !== undefined) {
                 mediaStore.requestSeek(nodeToLoad.start_time);
@@ -290,6 +294,15 @@ watch(() => props.editorContent, (newContent) => {
         store.savedContentSnapshot = newContent;
     }
 });
+
+watch(() => props.fullContent, (newFullContent) => {
+    if (newFullContent === undefined) {
+        return
+    }
+
+    store.fullContent = newFullContent
+    store.setBaseContentHashes(newFullContent)
+})
 
 // Auto-save is now handled by the Page/Composable, not the layout
 const saveStatusColor = computed(() => {
@@ -331,6 +344,7 @@ const navigateToFull = async () => {
     const fullSource = store.fullContent || props.fullContent
     store.loadDocument(props.entity, { id: 'full', title: 'كامل المحتوى', content: fullSource }, [], {});
     store.fullContent = fullSource
+    store.setBaseContentHashes(fullSource)
     
     // 2. Clear Active Segment
     mediaStore.setActiveSegment(null);

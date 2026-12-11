@@ -25,6 +25,7 @@ export const useEditorStore = defineStore('editor', () => {
     const contentVersion = ref(0)
     const savedContentSnapshot = ref('')
     const fullContent = ref('')
+    const baseContentHashes = ref({})
     const saveGeneration = ref(0)
     const inFlightSave = ref(null)
 
@@ -54,10 +55,30 @@ export const useEditorStore = defineStore('editor', () => {
         savedContentSnapshot.value = nodeContent
         if (contentNode?.id === 'full') {
             fullContent.value = nodeContent
+            setBaseContentHashes(nodeContent)
         }
         hierarchy.value = hierarchyData
         navigation.value = navigationData
         contentVersion.value = 0
+    }
+
+    const setBaseContentHashes = (html) => {
+        const hashes = {}
+
+        if (typeof html === 'string' && html !== '') {
+            const markers = html.match(/<h[1-6][^>]*class="[^"]*structure-marker[^"]*"[^>]*>/gi) || []
+
+            for (const marker of markers) {
+                const id = marker.match(/data-id="([^"]+)"/)?.[1]
+                const hash = marker.match(/data-content-hash="([^"]*)"/)?.[1]
+
+                if (id && hash) {
+                    hashes[id] = hash
+                }
+            }
+        }
+
+        baseContentHashes.value = hashes
     }
 
     const updateContent = (newContent) => {
@@ -221,6 +242,7 @@ export const useEditorStore = defineStore('editor', () => {
                     // Send as a proper Tiptap/ProseMirror content array
                     json: seg.nodes.map(node => node.toJSON())
                 }))
+                payload.base_content_hashes = baseContentHashes.value
             }
 
             if (childId === 'full') {
@@ -255,6 +277,7 @@ export const useEditorStore = defineStore('editor', () => {
 
             if (response.data.full_content !== undefined) {
                 fullContent.value = response.data.full_content
+                setBaseContentHashes(response.data.full_content)
             }
 
             lastRevision.value = revision
@@ -368,8 +391,8 @@ export const useEditorStore = defineStore('editor', () => {
         editorMode, resourceData, isSaving, lastSaved, lastRevision, lastRevisions, lastSaveMessage, editor,
         hierarchy, navigation,
         documentTitle, hasUnsavedChanges,
-        savedContentSnapshot, fullContent,
-        setEditor, loadDocument, updateContent, togglePin,
+        savedContentSnapshot, fullContent, baseContentHashes,
+        setEditor, loadDocument, updateContent, setBaseContentHashes, togglePin,
         executeCommand, isActive,
         setEditorMode, setResourceData, setTitle,
         addMediaNode, removeMediaNode,
