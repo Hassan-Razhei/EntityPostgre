@@ -6,6 +6,7 @@ import FootnoteEditor from './Extensions/Footnotes/FootnoteEditor.vue'
 import ReferencePane from '../Studio/Panes/ReferencePane.vue' // Added ReferencePane
 import { useEditorStore } from '@/Technologies/Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
+import { useStudioLock } from '@/Technologies/Studio/Composables/useStudioLock'
 
 const props = defineProps({
     initialContent: { type: [String, Object, Array], default: '' },
@@ -20,6 +21,32 @@ import { useEditorSave } from './Composables/useEditorSave'
 const store = useEditorStore()
 const mediaStore = useMediaStore()
 const { save } = useEditorSave()
+const studioLock = useStudioLock()
+
+const isUuid = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value || '')
+
+const handleSave = async () => {
+    const nodeId = store.currentContentNode?._id || store.currentContentNode?.id
+
+    if (nodeId && nodeId !== 'full' && isUuid(nodeId) && studioLock.nodeId.value !== nodeId) {
+        try {
+            await studioLock.acquire(nodeId)
+        } catch (error) {
+            store.lastSaveMessage = error.response?.data?.message || 'تعذر الحصول على قفل التحرير للحفظ.'
+            window.alert(store.lastSaveMessage)
+
+            return false
+        }
+    }
+
+    const saved = await save({ mode: 'milestone' })
+
+    if (!saved && store.lastSaveMessage) {
+        window.alert(store.lastSaveMessage)
+    }
+
+    return saved
+}
 
 const isFloating = ref(false)
 
@@ -36,7 +63,7 @@ watch(() => props.initialContent, (newVal) => {
 
 const handleCommand = ({ command, value }) => {
     if (command === 'save') {
-        save({ mode: 'milestone' })
+        void handleSave()
     } else if (command === 'togglePin') {
         store.togglePin()
     } else {
