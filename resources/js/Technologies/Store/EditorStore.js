@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import axios from 'axios'
 import { allowedVisualMap, isAllowedContentNodeType } from '@/Technologies/Studio/Composables/visualMapGuard'
 import { useStudioLock } from '@/Technologies/Studio/Composables/useStudioLock'
+import { splitFullViewSegments } from '../Editor/Core/splitFullView'
 
 export const useEditorStore = defineStore('editor', () => {
     const lockState = useStudioLock()
@@ -152,8 +153,8 @@ export const useEditorStore = defineStore('editor', () => {
             alignCenter: () => chain.setTextAlign('center').run(),
             alignLeft: () => chain.setTextAlign('left').run(),
             alignJustify: () => chain.setTextAlign('justify').run(),
-            insertHeritagePoetry: () => chain.setHeritagePoetry().run(),
-            insertQuranicVerse: () => chain.setQuranicVerse().run(),
+            insertHeritagePoetry: () => chain.setPoetry(value || {}).run(),
+            insertQuranicVerse: () => chain.setQuranicVerse(value || {}).run(),
         }
 
         if (commands[command]) {
@@ -208,39 +209,13 @@ export const useEditorStore = defineStore('editor', () => {
 
             // --- SMART SPLITTING FOR FULL VIEW ---
             if (childId === 'full' && editor.value) {
-                const doc = editor.value.state.doc
-                const segments = []
-                let currentSegment = null
-
-                doc.forEach((node, offset, index) => {
-                    // Precision Detection: Top-level paragraph containing a segmentLink mark anywhere in its children
-                    let segmentMark = null
-                    node.content?.forEach(child => {
-                        if (child.marks?.some(m => m.type.name === 'segmentLink')) {
-                            segmentMark = child.marks.find(m => m.type.name === 'segmentLink')
-                        }
-                    })
-
-                    const isHeader = node.type.name === 'paragraph' && segmentMark !== null
-
-                    if (isHeader) {
-                        console.log('[EditorStore] Found segment header:', node.textContent, 'marks detected');
-                        currentSegment = {
-                            id: segmentMark.attrs.segmentId || segmentMark.attrs.id,
-                            title: node.textContent.trim().replace(/:$/, ''),
-                            nodes: []
-                        }
-                        segments.push(currentSegment)
-                    } else if (currentSegment) {
-                        currentSegment.nodes.push(node)
-                    }
-                })
+                const segments = splitFullViewSegments(editor.value.state.doc)
 
                 payload.segments = segments.map(seg => ({
                     id: seg.id,
                     title: seg.title,
                     // Send as a proper Tiptap/ProseMirror content array
-                    json: seg.nodes.map(node => node.toJSON())
+                    json: seg.nodes.map(node => node.toJSON ? node.toJSON() : node)
                 }))
                 payload.base_content_hashes = baseContentHashes.value
             }

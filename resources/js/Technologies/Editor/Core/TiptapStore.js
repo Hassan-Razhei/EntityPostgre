@@ -59,8 +59,8 @@ export const useTiptapStore = defineStore('tiptap', () => {
             mergeCells: () => chain.mergeCells().run(),
             splitCell: () => chain.splitCell().run(),
 
-            insertHeritagePoetry: () => chain.setHeritagePoetry().run(),
-            insertQuranicVerse: () => chain.setQuranicVerse().run(),
+            insertHeritagePoetry: () => chain.setPoetry(value || {}).run(),
+            insertQuranicVerse: () => chain.setQuranicVerse(value || {}).run(),
             insertFootnote: () => chain.insertFootnote().run(),
             setFootnote: () => chain.setFootnote(value).run(),
         }

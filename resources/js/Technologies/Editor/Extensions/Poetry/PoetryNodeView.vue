@@ -6,35 +6,51 @@ const props = defineProps({
     updateAttributes: Function,
     deleteNode: Function
 })
+
+const update = (field, event) => {
+    props.updateAttributes?.({ [field]: event.target.value })
+}
 </script>
 
 <template>
   <NodeViewWrapper class="poetry-node">
     <div class="poetry-container">
       <div class="poetry-verse">
-        <div class="poetry-sadr">
-          {{ node.attrs.sadr }}
-        </div>
+        <input
+          :value="node.attrs.sadr"
+          class="poetry-input poetry-sadr"
+          aria-label="صدر البيت"
+          placeholder="الصدر"
+          @input="update('sadr', $event)"
+        >
         <div class="poetry-separator">
           ***
         </div>
-        <div class="poetry-ajuz">
-          {{ node.attrs.ajuz }}
-        </div>
+        <input
+          :value="node.attrs.ajuz"
+          class="poetry-input poetry-ajuz"
+          aria-label="عجز البيت"
+          placeholder="العجز"
+          @input="update('ajuz', $event)"
+        >
       </div>
-      <div
-        v-if="node.attrs.poet || node.attrs.source"
-        class="poetry-meta"
-      >
-        <span
-          v-if="node.attrs.poet"
-          class="poetry-poet"
-        >{{ node.attrs.poet }}</span>
-        <span
-          v-if="node.attrs.source"
-          class="poetry-source"
-        >{{ node.attrs.source }}</span>
+      <div class="poetry-meta">
+        <input
+          :value="node.attrs.poet"
+          class="poetry-input poetry-poet"
+          aria-label="اسم الشاعر"
+          placeholder="الشاعر"
+          @input="update('poet', $event)"
+        >
+        <input
+          :value="node.attrs.source"
+          class="poetry-input poetry-source"
+          aria-label="مصدر البيت"
+          placeholder="المصدر"
+          @input="update('source', $event)"
+        >
       </div>
+      <button type="button" class="poetry-delete" aria-label="حذف البيت" @click="deleteNode">حذف</button>
     </div>
   </NodeViewWrapper>
 </template>
@@ -66,6 +82,30 @@ const props = defineProps({
 .poetry-ajuz {
     flex: 1;
     text-align: center;
+}
+
+.poetry-input {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid #fbbf24;
+    background: transparent;
+    color: #78350f;
+    font-family: 'Amiri', serif;
+    text-align: center;
+    outline: none;
+}
+
+.poetry-sadr,
+.poetry-ajuz {
+    font-size: 1.25rem;
+    line-height: 2;
+}
+
+.poetry-delete {
+    margin-top: 0.75rem;
+    color: #92400e;
+    font-size: 0.75rem;
+    text-decoration: underline;
 }
 
 .poetry-separator {
