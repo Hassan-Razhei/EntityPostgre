@@ -1,6 +1,7 @@
 <script setup>
-import { ref, onMounted, onUnmounted, provide, computed, watch } from 'vue';
+import { ref, onMounted, onUnmounted, provide, computed, watch, nextTick } from 'vue';
 import { useReaderStore } from './Core/ReaderStore';
+import { normalizeTimeUpdate } from './readerContract';
 import { useTheme } from './Core/useTheme';
 import ContentView from './UI/ContentView.vue';
 import TableOfContents from './UI/TableOfContents.vue';
@@ -32,6 +33,7 @@ const { currentThemeClasses } = useTheme();
 const isSettingsOpen = ref(false);
 const currentTime = ref(0);
 const playerRef = ref(null);
+const pendingSeek = ref(null);
 
 // Initialize Store
 onMounted(() => {
@@ -84,14 +86,46 @@ provide('readerStore', store);
 provide('themeClasses', currentThemeClasses);
 
 const handleTimeUpdate = (time) => {
-    currentTime.value = time;
+    currentTime.value = normalizeTimeUpdate(time);
+};
+
+const handlePlayerNavigate = (childId) => {
+    if (childId) {
+        store.navigate(childId);
+    }
 };
 
 const handleSeek = (time) => {
+    const numericTime = Number(time);
+
+    if (!Number.isFinite(numericTime)) {
+        return;
+    }
+
     if (playerRef.value) {
-        playerRef.value.seek(time);
+        playerRef.value.seek(numericTime);
+    } else {
+        pendingSeek.value = numericTime;
     }
 };
+
+// The player is rendered after the initial prop watcher runs. Apply the
+// pending seek as soon as the child exposes its seek() method.
+watch(playerRef, (player) => {
+    if (player && pendingSeek.value !== null) {
+        player.seek(pendingSeek.value);
+        pendingSeek.value = null;
+    }
+});
+
+onMounted(async () => {
+    await nextTick();
+
+    if (pendingSeek.value !== null && playerRef.value) {
+        playerRef.value.seek(pendingSeek.value);
+        pendingSeek.value = null;
+    }
+});
 
 // Back to Top Logic
 const showScrollTop = ref(false);
@@ -280,10 +314,11 @@ watch(() => props.activeSlug, (newSlug) => {
                         v-else-if="['audio', 'video'].includes(props.type)"
                         ref="playerRef"
                         :media="props.entity"
-                        :active-slug="props.activeSlug"
+                        :active-child-id="props.activeChildId"
                         :type="props.type"
                         :is-embedded="true"
                         @timeupdate="handleTimeUpdate"
+                        @navigate="handlePlayerNavigate"
                     />
                 </div>
 
