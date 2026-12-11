@@ -4,10 +4,9 @@ namespace Database\Factories;
 
 use App\Models\Audio;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Audio>
+ * @extends Factory<Audio>
  */
 class AudioFactory extends Factory
 {
@@ -56,5 +55,11 @@ class AudioFactory extends Factory
             'transcription_status' => 'final',
             'transcription_completed_at' => now(),
         ]);
+    }
+
+    /** صوتي مقيّد الوصول. */
+    public function restricted(): static
+    {
+        return $this->state(fn () => ['is_restricted' => true]);
     }
 }

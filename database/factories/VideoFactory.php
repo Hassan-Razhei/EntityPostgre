@@ -4,10 +4,9 @@ namespace Database\Factories;
 
 use App\Models\Video;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Video>
+ * @extends Factory<Video>
  */
 class VideoFactory extends Factory
 {
@@ -59,5 +58,11 @@ class VideoFactory extends Factory
             'transcription_status' => 'final',
             'transcription_completed_at' => now(),
         ]);
+    }
+
+    /** مرئي مقيّد الوصول. */
+    public function restricted(): static
+    {
+        return $this->state(fn () => ['is_restricted' => true]);
     }
 }

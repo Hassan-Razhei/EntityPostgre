@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\Manuscript;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 class ManuscriptFactory extends Factory
 {
@@ -70,5 +69,11 @@ class ManuscriptFactory extends Factory
     public function verified(): static
     {
         return $this->state(fn () => ['status' => 'published', 'is_verified' => true]);
+    }
+
+    /** مخطوط مقيّد الوصول. */
+    public function restricted(): static
+    {
+        return $this->state(fn () => ['is_restricted' => true]);
     }
 }

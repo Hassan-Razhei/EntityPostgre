@@ -3,17 +3,9 @@
 namespace Tests\Feature\Security;
 
 use App\Models\Book;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
-
-class RestrictedBookPolicy
-{
-    public function view($user, $model): bool
-    {
-        return false;
-    }
-}
 
 class ReaderAccessTest extends TestCase
 {
@@ -38,27 +30,25 @@ class ReaderAccessTest extends TestCase
 
     public function test_restricted_entity_returns_404_for_guests(): void
     {
-        Book::factory()->published()->create([
+        Book::factory()->published()->restricted()->create([
             'slug' => 'p0-restricted-book',
             'title' => 'Restricted Book',
         ]);
 
-        Gate::policy(Book::class, RestrictedBookPolicy::class);
-
-        $this->assertTrue(Gate::denies('view', Book::first()));
-
         $this->get('/reader/book/p0-restricted-book')->assertNotFound();
     }
 
-    public function test_restricted_entity_stays_readable_when_policy_allows(): void
+    public function test_restricted_entity_stays_readable_for_verified_researchers(): void
     {
-        Book::factory()->published()->create([
+        Book::factory()->published()->restricted()->create([
             'slug' => 'p0-allowed-book',
             'title' => 'Allowed Book',
         ]);
 
-        Gate::define('view', fn () => true);
+        $user = User::factory()->verifiedResearcher()->create();
 
-        $this->get('/reader/book/p0-allowed-book')->assertOk();
+        $this->actingAs($user)
+            ->get('/reader/book/p0-allowed-book')
+            ->assertOk();
     }
 }

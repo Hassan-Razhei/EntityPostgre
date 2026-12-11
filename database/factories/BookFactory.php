@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\Book;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 class BookFactory extends Factory
 {
@@ -49,5 +48,11 @@ class BookFactory extends Factory
     public function featured(): static
     {
         return $this->state(fn () => ['is_featured' => true]);
+    }
+
+    /** كتاب مقيّد الوصول. */
+    public function restricted(): static
+    {
+        return $this->state(fn () => ['is_restricted' => true]);
     }
 }

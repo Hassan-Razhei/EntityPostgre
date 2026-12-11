@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
@@ -15,8 +16,8 @@ namespace App\Models;
  * @property string|null $description
  * @property string|null $cover_path
  * @property string|null $file_path
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read float $duration_in_minutes
  * @property-read string $duration_formatted
  * @property-read string $bitrate_formatted
@@ -31,6 +32,7 @@ class Audio extends Entity
         'code',
         'slug',
         'status',
+        'is_restricted',
         'duration_ms',
         'duration',
         'bitrate',
@@ -43,10 +45,15 @@ class Audio extends Entity
         'cover_path',
         'file_path',
         'created_at',
-        'updated_at'
+        'updated_at',
     ];
 
-
+    protected function casts(): array
+    {
+        return [
+            'is_restricted' => 'boolean',
+        ];
+    }
 
     /**
      * خصائص إضافية للصوت
@@ -86,12 +93,11 @@ class Audio extends Entity
 
     public function getBitrateFormattedAttribute(): string
     {
-        return $this->bitrate . ' kbps';
+        return $this->bitrate.' kbps';
     }
 
     public function getSampleRateFormattedAttribute(): string
     {
-        return $this->sample_rate . ' Hz';
+        return $this->sample_rate.' Hz';
     }
-
 }

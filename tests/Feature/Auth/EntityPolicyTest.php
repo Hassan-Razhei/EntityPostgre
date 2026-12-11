@@ -19,12 +19,19 @@ class EntityPolicyTest extends TestCase
     use RefreshDatabase;
 
     private User $superAdmin;
+
     private User $chiefEditor;
+
     private User $editor;
+
     private User $cataloger;
+
     private User $transcriber;
+
     private User $verifiedResearcher;
+
     private User $researcher;
+
     private Book $book;
 
     protected function setUp(): void
@@ -54,11 +61,11 @@ class EntityPolicyTest extends TestCase
     #[Test]
     public function it_restricts_restricted_entities_to_verified_researchers_and_staff(): void
     {
-        $restrictedBook = Book::factory()->create([
+        $restrictedBook = Book::factory()->restricted()->create([
             'title' => 'مخطوط نادر مقيد',
         ]);
-        // تمييز الكيان كمقيد
-        $restrictedBook->is_restricted = true;
+
+        $this->assertTrue($restrictedBook->fresh()->is_restricted);
 
         $this->assertFalse(Gate::forUser($this->researcher)->allows('view', $restrictedBook), 'الباحث العادي لا يحق له استعراض المصنفات المقيدة');
         $this->assertTrue(Gate::forUser($this->verifiedResearcher)->allows('view', $restrictedBook), 'الباحث الموثق يحق له استعراض المصنفات المقيدة');

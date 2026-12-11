@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Carbon;
+
 /**
  * @property string $id
  * @property string $title
@@ -15,8 +17,8 @@ namespace App\Models;
  * @property string|null $description
  * @property string|null $cover_path
  * @property string|null $file_path
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read string $century_display
  * @property-read int $age
  * @property-read string $pages_formatted
@@ -31,6 +33,7 @@ class Manuscript extends Entity
         'code',
         'slug',
         'status',
+        'is_restricted',
         'catalog_number',
         'book_id',
         'parts',
@@ -79,6 +82,13 @@ class Manuscript extends Entity
         'dimensions',
         'location',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_restricted' => 'boolean',
+        ];
+    }
 
     /**
      * توافقية: manuscript_century (نص) ← century (عدد).
@@ -184,21 +194,19 @@ class Manuscript extends Entity
         $this->attributes['explicit'] = $value;
     }
 
-
-
     /**
      * خصائص إضافية للمخطوطة
      */
-
     public function getCenturyDisplayAttribute(): string
     {
         $century = (int) $this->manuscript_century;
 
         if ($century <= 0) {
-            return "قبل هجرة";
+            return 'قبل هجرة';
         }
 
         $hijriCentury = max(1, (int) round((($century * 100) - 622) / 97));
+
         return "القرن {$century} الميلادي (القرن {$hijriCentury} الهجري تقريباً)";
     }
 
@@ -206,6 +214,7 @@ class Manuscript extends Entity
     {
         $currentYear = (int) date('Y');
         $centuryStart = (((int) $this->manuscript_century) - 1) * 100 + 1;
+
         return $currentYear - $centuryStart;
     }
 
@@ -223,7 +232,6 @@ class Manuscript extends Entity
     {
         return ((int) $this->manuscript_century) >= 19; // بعد القرن 19
     }
-
 
     /**
      * العلاقة مع نسخ المخطوطة (Versions)
