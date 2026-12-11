@@ -5,6 +5,7 @@ namespace App\Services\Studio;
 use App\Exceptions\StudioLockConflictException;
 use App\Models\ContentNode;
 use App\Models\NodeRevision;
+use App\Services\Content\HtmlSanitizer;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -22,6 +23,7 @@ class NodeSaveService
     public function __construct(
         private NodeRevisionService $revisionService,
         private StudioLockService $lockService,
+        private ?HtmlSanitizer $htmlSanitizer = null,
     ) {}
 
     /**
@@ -62,6 +64,10 @@ class NodeSaveService
             $hasContentJson = $this->hasPayloadKey($payload, ['content_json', 'json_content', 'content_blocks']);
             $contentHtml = $this->extractContentHtml($payload);
             $contentJson = $this->extractContentJson($payload);
+
+            if ($hasContentHtml && $contentHtml !== null) {
+                $contentHtml = ($this->htmlSanitizer ?? app(HtmlSanitizer::class))->sanitize($contentHtml);
+            }
 
             $plainText = $this->resolvePlainText(
                 $payload,
