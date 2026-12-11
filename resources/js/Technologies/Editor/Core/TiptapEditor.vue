@@ -68,6 +68,31 @@ const CustomHeading = Heading.extend({
                     if (!attributes['data-type']) return {}
                     return { 'data-type': attributes['data-type'] }
                 }
+            },
+            'data-segment-link': {
+                default: null,
+                parseHTML: element => element.getAttribute('data-segment-link'),
+                renderHTML: attributes => attributes['data-segment-link'] ? { 'data-segment-link': attributes['data-segment-link'] } : {},
+            },
+            'data-start-time': {
+                default: null,
+                parseHTML: element => element.getAttribute('data-start-time'),
+                renderHTML: attributes => attributes['data-start-time'] ? { 'data-start-time': attributes['data-start-time'] } : {},
+            },
+            'data-folio': {
+                default: null,
+                parseHTML: element => element.getAttribute('data-folio'),
+                renderHTML: attributes => attributes['data-folio'] ? { 'data-folio': attributes['data-folio'] } : {},
+            },
+            'data-page': {
+                default: null,
+                parseHTML: element => element.getAttribute('data-page'),
+                renderHTML: attributes => attributes['data-page'] ? { 'data-page': attributes['data-page'] } : {},
+            },
+            'data-content-hash': {
+                default: null,
+                parseHTML: element => element.getAttribute('data-content-hash'),
+                renderHTML: attributes => attributes['data-content-hash'] ? { 'data-content-hash': attributes['data-content-hash'] } : {},
             }
         }
     },
@@ -79,7 +104,12 @@ const CustomHeading = Heading.extend({
                     level: parseInt(element.tagName.substring(1)),
                     class: element.getAttribute('class'),
                     'data-id': element.getAttribute('data-id'),
-                    'data-type': element.getAttribute('data-type')
+                    'data-type': element.getAttribute('data-type'),
+                    'data-segment-link': element.getAttribute('data-segment-link'),
+                    'data-start-time': element.getAttribute('data-start-time'),
+                    'data-folio': element.getAttribute('data-folio'),
+                    'data-page': element.getAttribute('data-page'),
+                    'data-content-hash': element.getAttribute('data-content-hash'),
                 }),
                 priority: 2000,
             }
@@ -117,6 +147,31 @@ const CustomParagraph = Paragraph.extend({
                     if (!attributes['data-type']) return {}
                     return { 'data-type': attributes['data-type'] }
                 }
+            },
+            'data-segment-link': {
+                default: null,
+                parseHTML: element => element.getAttribute('data-segment-link'),
+                renderHTML: attributes => attributes['data-segment-link'] ? { 'data-segment-link': attributes['data-segment-link'] } : {},
+            },
+            'data-start-time': {
+                default: null,
+                parseHTML: element => element.getAttribute('data-start-time'),
+                renderHTML: attributes => attributes['data-start-time'] ? { 'data-start-time': attributes['data-start-time'] } : {},
+            },
+            'data-folio': {
+                default: null,
+                parseHTML: element => element.getAttribute('data-folio'),
+                renderHTML: attributes => attributes['data-folio'] ? { 'data-folio': attributes['data-folio'] } : {},
+            },
+            'data-page': {
+                default: null,
+                parseHTML: element => element.getAttribute('data-page'),
+                renderHTML: attributes => attributes['data-page'] ? { 'data-page': attributes['data-page'] } : {},
+            },
+            'data-content-hash': {
+                default: null,
+                parseHTML: element => element.getAttribute('data-content-hash'),
+                renderHTML: attributes => attributes['data-content-hash'] ? { 'data-content-hash': attributes['data-content-hash'] } : {},
             }
         }
     },
@@ -127,7 +182,12 @@ const CustomParagraph = Paragraph.extend({
                 getAttrs: element => ({
                     class: element.getAttribute('class'),
                     'data-id': element.getAttribute('data-id'),
-                    'data-type': element.getAttribute('data-type')
+                    'data-type': element.getAttribute('data-type'),
+                    'data-segment-link': element.getAttribute('data-segment-link'),
+                    'data-start-time': element.getAttribute('data-start-time'),
+                    'data-folio': element.getAttribute('data-folio'),
+                    'data-page': element.getAttribute('data-page'),
+                    'data-content-hash': element.getAttribute('data-content-hash'),
                 }),
                 priority: 1000,
             }
@@ -151,17 +211,21 @@ const ContentNodeCommands = Extension.create({
             },
             insertMarkerNode: (type, title, metadata = {}) => ({ commands }) => {
                 // Header Signature: <h4 class="structure-marker" data-segment-link="true" ...>TITLE:</h4>
+                const nodeId = metadata.id || metadata.nodeId || metadata['data-id'] || null
+
                 return commands.insertContent([
                         {
                             type: 'heading',
                             attrs: { 
                                 level: metadata.level || 4,
                                 class: 'structure-marker',
+                                'data-id': nodeId,
                                 'data-segment-link': 'true',
                                 'data-type': type,
                                 'data-start-time': metadata?.time || 0,
                                 'data-folio': metadata?.folio || null,
-                                'data-page': metadata?.page || null
+                                'data-page': metadata?.page || null,
+                                'data-content-hash': metadata?.contentHash || metadata?.['data-content-hash'] || null
                             },
                             content: [
                                 { type: 'text', text: title + ':' }
