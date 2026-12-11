@@ -300,6 +300,13 @@ watch(() => props.fullContent, (newFullContent) => {
         return
     }
 
+    // Keep the local snapshot/hashes while the user is editing Full View.
+    // Otherwise a server prop refresh could overwrite the base hashes and
+    // defeat the stale-write guard.
+    if (store.hasUnsavedChanges && store.currentContentNode?.id === 'full') {
+        return
+    }
+
     store.fullContent = newFullContent
     store.setBaseContentHashes(newFullContent)
 })
