@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted, provide, computed, watch, nextTick } from 'vue';
 import { useReaderStore } from './Core/ReaderStore';
 import { normalizeTimeUpdate } from './readerContract';
+import { getReaderShortcut } from './readerShortcuts';
 import { useTheme } from './Core/useTheme';
 import ContentView from './UI/ContentView.vue';
 import TableOfContents from './UI/TableOfContents.vue';
@@ -53,19 +54,36 @@ onUnmounted(() => {
 });
 
 const handleKeydown = (e) => {
-    if (e.key === 'ArrowRight' && store.nextNode) {
-        store.navigate(store.nextNode._id || store.nextNode.id);
-    } else if (e.key === 'ArrowLeft' && store.prevNode) {
-        store.navigate(store.prevNode._id || store.prevNode.id);
-    } else if (e.key === 'f' || e.key === 'F') {
-        store.toggleFullscreen();
-    } else if (e.key === 't' || e.key === 'T') {
-        store.toggleToc();
-    } else if (e.key === '/') {
-        e.preventDefault();
-        store.toggleSearch();
-    } else if (e.key === ',' && (e.metaKey || e.ctrlKey)) {
-        isSettingsOpen.value = !isSettingsOpen.value;
+    const action = getReaderShortcut(e, { rtl: true });
+
+    if (!action) {
+        return;
+    }
+
+    switch (action) {
+        case 'previous': {
+            const target = store.prevNode;
+            if (target) store.navigate(target._id || target.id);
+            break;
+        }
+        case 'next': {
+            const target = store.nextNode;
+            if (target) store.navigate(target._id || target.id);
+            break;
+        }
+        case 'toggle-fullscreen':
+            store.toggleFullscreen();
+            break;
+        case 'toggle-toc':
+            store.toggleToc();
+            break;
+        case 'toggle-search':
+            e.preventDefault();
+            store.toggleSearch();
+            break;
+        case 'toggle-settings':
+            isSettingsOpen.value = !isSettingsOpen.value;
+            break;
     }
 };
 
@@ -188,7 +206,7 @@ watch(() => props.activeSlug, (newSlug) => {
         <!-- Header HUD -->
         <header :class="['sticky top-0 z-30 border-b px-4 h-14 flex items-center justify-between backdrop-blur-md bg-opacity-80', currentThemeClasses.bg, currentThemeClasses.border]">
             <div class="flex items-center gap-4">
-                <button @click="$inertia.get(route(`${props.type}s.show`, props.entity.slug))" class="p-2 hover:bg-black/5 rounded-full transition-colors">
+                <button @click="$inertia.get(route(`${props.type}s.show`, props.entity.slug))" class="p-2 hover:bg-black/5 rounded-full transition-colors" aria-label="العودة إلى صفحة المصدر">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
@@ -204,21 +222,21 @@ watch(() => props.activeSlug, (newSlug) => {
 
             <div class="flex items-center gap-2">
                 <!-- Search Toggle -->
-                <button @click="store.toggleSearch" :class="['p-2 rounded-lg transition-colors', store.isSearchOpen ? 'bg-blue-500 text-white' : 'hover:bg-black/5']">
+                <button @click="store.toggleSearch" :class="['p-2 rounded-lg transition-colors', store.isSearchOpen ? 'bg-blue-500 text-white' : 'hover:bg-black/5']" aria-label="البحث في الكيان" :aria-pressed="store.isSearchOpen">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                 </button>
 
                 <!-- TOC Toggle -->
-                <button @click="store.toggleToc" :class="['p-2 rounded-lg transition-colors', store.isTocOpen ? 'bg-blue-500 text-white' : 'hover:bg-black/5']">
+                <button @click="store.toggleToc" :class="['p-2 rounded-lg transition-colors', store.isTocOpen ? 'bg-blue-500 text-white' : 'hover:bg-black/5']" aria-label="فتح الفهرس" :aria-pressed="store.isTocOpen">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
                 </button>
                 
                 <!-- Settings Button -->
-                <button @click="isSettingsOpen = true" class="p-2 hover:bg-black/5 rounded-lg transition-colors">
+                <button @click="isSettingsOpen = true" class="p-2 hover:bg-black/5 rounded-lg transition-colors" aria-label="إعدادات القراءة">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -230,6 +248,8 @@ watch(() => props.activeSlug, (newSlug) => {
                     @click="store.toggleMedia" 
                     :class="['p-2 rounded-lg transition-colors', !store.isMediaVisible ? 'bg-blue-500 text-white' : 'hover:bg-black/5']"
                     title="Focus Mode"
+                    aria-label="وضع التركيز"
+                    :aria-pressed="!store.isMediaVisible"
                 >
                     <svg v-if="!store.isMediaVisible" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -331,6 +351,7 @@ watch(() => props.activeSlug, (newSlug) => {
                         currentThemeClasses.bg,
                         'border border-black/10'
                     ]"
+                    aria-label="العودة إلى الأعلى"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
