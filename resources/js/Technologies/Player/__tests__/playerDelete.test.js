@@ -4,7 +4,12 @@ import { createPinia } from 'pinia'
 import { router } from '@inertiajs/vue3'
 import axios from 'axios'
 import { route } from 'ziggy-js'
+import { confirmAction } from '@/Technologies/Common/confirmDialog'
 import PlayerClient from '../PlayerClient.vue'
+
+vi.mock('@/Technologies/Common/confirmDialog', () => ({
+    confirmAction: vi.fn(),
+}))
 
 vi.mock('axios', () => ({
     default: {
@@ -50,6 +55,7 @@ const emitDelete = async (wrapper) => {
 describe('PlayerClient segment deletion', () => {
     beforeEach(() => {
         vi.clearAllMocks()
+        confirmAction.mockResolvedValue(true)
         axios.delete.mockResolvedValue({ data: { success: true } })
     })
 
@@ -58,8 +64,6 @@ describe('PlayerClient segment deletion', () => {
     })
 
     it('deletes the segment and emits deleted without visiting the Studio', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true)
-
         const wrapper = mountPlayer()
         await emitDelete(wrapper)
 
@@ -80,7 +84,7 @@ describe('PlayerClient segment deletion', () => {
     })
 
     it('does nothing when the confirmation is cancelled', async () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(false)
+        confirmAction.mockResolvedValueOnce(false)
 
         const wrapper = mountPlayer()
         await emitDelete(wrapper)

@@ -132,4 +132,10 @@ describe('SuggestionUtils slash command popup lifecycle', () => {
 
         expect(rendererInstances[0].destroy).toHaveBeenCalledTimes(1)
     })
+
+    it('matches titles with tatweel and diacritics', () => {
+        expect(SuggestionUtils.items({ query: 'عنوان' }).some((item) => item.title.includes('عـنوان'))).toBe(true)
+        expect(SuggestionUtils.items({ query: 'عَنْوان' }).some((item) => item.title.includes('عـنوان'))).toBe(true)
+        expect(SuggestionUtils.items({ query: 'اقتباس' }).some((item) => item.title.includes('اقـتباس'))).toBe(true)
+    })
 })

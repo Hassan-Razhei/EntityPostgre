@@ -40,6 +40,7 @@ describe('Tiptap marker schema', () => {
         expect(html).toContain('data-folio="f-1"')
         expect(html).toContain('data-page="p-1"')
         expect(html).toContain('data-content-hash="hash-1"')
+        expect(html).toMatch(/<span[^>]*data-segment-link/)
 
         wrapper.unmount()
     })
