@@ -24,6 +24,8 @@ const selectedType = ref(null)
 const nodeTitle = ref('')
 const nodeTimeSeconds = ref(0) // Raw seconds
 const formattedNodeTime = ref('00:00') // Display format
+const isSubmitting = ref(false)
+const insertError = ref(null)
 
 const allowedTypes = computed(() => {
     return Object.entries(allowedVisualMap(props.visualMap)).map(([key, config]) => ({
@@ -39,6 +41,7 @@ const toggleDropdown = () => {
         nodeTitle.value = ''
         nodeTimeSeconds.value = 0
         formattedNodeTime.value = '00:00'
+        insertError.value = null
     }
 }
 
@@ -82,21 +85,37 @@ onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside)
 })
 
-const handleSubmit = () => {
-    if (!selectedType.value || !nodeTitle.value || isTimeInvalid.value) return
-    
+const handleSubmit = async () => {
+    if (isSubmitting.value || !selectedType.value || !nodeTitle.value || isTimeInvalid.value) return
+
     let finalTime = null
     if (props.type === 'audio' || props.type === 'video') {
         finalTime = parsedTime.value
     }
-    
-    emit('insert-node', {
-        type: selectedType.value.id,
-        title: nodeTitle.value,
-        time: finalTime
-    })
-    
-    isOpen.value = false
+
+    isSubmitting.value = true
+    insertError.value = null
+
+    try {
+        const result = await orchestrator.insertNode(selectedType.value.id, nodeTitle.value, finalTime)
+
+        if (!result?.ok) {
+            insertError.value = result?.message || 'تعذر إضافة العنصر.'
+            return
+        }
+
+        emit('insert-node', {
+            type: selectedType.value.id,
+            title: nodeTitle.value,
+            time: finalTime
+        })
+
+        isOpen.value = false
+    } catch (error) {
+        insertError.value = error?.message || 'تعذر إضافة العنصر.'
+    } finally {
+        isSubmitting.value = false
+    }
 }
 </script>
 
@@ -171,22 +190,31 @@ const handleSubmit = () => {
                     </div>
                 </div>
 
-                <div v-if="isTimeInvalid" 
+                <div v-if="isTimeInvalid"
                      class="text-[9px] text-red-400 mb-2 font-bold px-1 bg-red-950/20 border border-red-500/30 py-1 rounded-md text-center">
                     ⚠️ الوقت يتجاوز مدة الملف (الحد الأقصى: {{ orchestrator.mediaStore.formatTime(maxDuration) }})
+                </div>
+
+                <div
+                    v-if="insertError"
+                    role="alert"
+                    dusk="studio-add-error"
+                    class="text-[10px] text-red-300 mb-2 font-bold px-2 bg-red-950/40 border border-red-500/40 py-1.5 rounded-md text-center"
+                >
+                    {{ insertError }}
                 </div>
 
                 <div class="flex gap-2">
                     <button 
                         @click="handleSubmit"
                         dusk="studio-add-submit"
-                        :disabled="isTimeInvalid"
+                        :disabled="isTimeInvalid || isSubmitting"
                         class="flex-1 text-white text-[10px] font-bold py-1.5 rounded transition-all"
                         :class="[
-                            isTimeInvalid ? 'bg-zinc-700 cursor-not-allowed opacity-50' : 'bg-emerald-600 hover:bg-emerald-500'
+                            (isTimeInvalid || isSubmitting) ? 'bg-zinc-700 cursor-not-allowed opacity-50' : 'bg-emerald-600 hover:bg-emerald-500'
                         ]"
                     >
-                        تأكيد الإضافة
+                        {{ isSubmitting ? 'جارٍ الإضافة...' : 'تأكيد الإضافة' }}
                     </button>
                     <button 
                         @click="selectedType = null"

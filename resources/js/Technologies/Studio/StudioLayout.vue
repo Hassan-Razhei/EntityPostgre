@@ -13,6 +13,7 @@ import { STUDIO_VISIT_OPTIONS, studioVisitParams } from './Composables/studioNav
 import { useEditorSave } from '../Editor/Composables/useEditorSave'
 import { useEditorStore } from '../Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
+import { isStudioLockableNodeId } from '@/Technologies/Common/studioLock'
 import { History, Play } from 'lucide-vue-next'
 import { onMounted, onUnmounted, computed, watch, ref, provide, nextTick, toRef } from 'vue'
 
@@ -41,9 +42,12 @@ const {
     release: releaseStudioLock,
     stopHeartbeat: stopStudioLockHeartbeat,
     nodeId: lockedNodeId,
+    isLocked: isStudioLockHeld,
 } = useStudioLock()
 
 const localFullView = ref(props.isFullView)
+const lockReleaseError = ref(null)
+const insertionError = ref(null)
 
 watch(() => props.isFullView, (value) => {
     localFullView.value = value
@@ -113,7 +117,15 @@ const syncStudioLock = (targetNodeId) => {
             }
 
             if (!targetNodeId) {
-                await releaseStudioLock()
+                const released = await releaseStudioLock()
+
+                if (!released) {
+                    lockReleaseError.value = 'تعذر تحرير قفل الاستوديو.'
+
+                    return
+                }
+
+                lockReleaseError.value = null
 
                 return
             }
@@ -122,13 +134,25 @@ const syncStudioLock = (targetNodeId) => {
                 return
             }
 
-            await releaseStudioLock()
+            const released = await releaseStudioLock()
+
+            if (!released) {
+                lockReleaseError.value = 'تعذر تحرير قفل الاستوديو.'
+
+                return
+            }
+
+            lockReleaseError.value = null
 
             if (isStudioUnmounted || lockNodeId.value !== targetNodeId) {
                 return
             }
 
             await acquireStudioLock(targetNodeId)
+
+            if (isStudioLockHeld.value) {
+                lockReleaseError.value = null
+            }
         })
         .catch(() => {
             // Lock failures are surfaced through StudioLockStatus; keep the queue usable.
@@ -263,7 +287,11 @@ onMounted(() => {
 
 onUnmounted(() => {
     isStudioUnmounted = true;
-    releaseStudioLock();
+    void releaseStudioLock({ keepalive: true }).then((released) => {
+        if (!released) {
+            console.warn('[StudioLayout] Failed to release the studio lock during teardown.');
+        }
+    });
     stopStudioLockHeartbeat();
     window.removeEventListener('keydown', handleGlobalKeydown);
     window.removeEventListener('test:set-time', handleTestSetTime);
@@ -341,12 +369,23 @@ watch(() => props.fullContent, (newFullContent) => {
 })
 
 // Auto-save is now handled by the Page/Composable, not the layout
+const isEphemeralDocument = computed(() => {
+    const node = store.currentContentNode
+
+    if (!node) return false
+    if (node.isEphemeral === true) return true
+
+    return node.id !== 'full' && !isStudioLockableNodeId(node.id)
+})
+
 const saveStatusColor = computed(() => {
+    if (store.lastSaveIsError) return 'text-red-400'
     if (store.isSaving) return 'text-yellow-500'
     return 'text-green-500'
 })
 
 const saveStatusText = computed(() => {
+    if (isEphemeralDocument.value) return 'عقدة مؤقتة — غير قابلة للحفظ'
     if (store.isSaving) return 'جاري الحفظ...'
     return store.lastSaveMessage || 'محفوظ'
 })
@@ -435,7 +474,7 @@ const availableNodes = computed(() => {
         start: s.start,
         content: s.content ?? s.content_html ?? '',
         html_content: s.html_content ?? s.content_html ?? '',
-        isEphemeral: true
+        isEphemeral: !isStudioLockableNodeId(s.id || s.slug)
     }));
 
     // Merge: Store segments take precedence for navigation within current file
@@ -474,6 +513,24 @@ const navigateToChild = (id) => {
     navigateToNode(node);
 }
 
+/**
+ * يبحث عن العقدة المحفوظة المقابلة لمقطع MediaStore المؤقت عبر المعرّف أو الـ slug.
+ */
+const findPersistedNode = (node) => {
+    const identifiers = [node.id, node.slug].filter(Boolean)
+    const candidates = [
+        ...(Array.isArray(props.entity?.children) ? props.entity.children : []),
+        ...(Array.isArray(props._legacy?.hierarchy) ? props._legacy.hierarchy : []),
+    ]
+
+    return candidates.find((candidate) => {
+        const candidateId = candidate._id || candidate.id
+
+        return (candidateId && identifiers.includes(candidateId))
+            || (candidate.slug && identifiers.includes(candidate.slug))
+    }) || null
+}
+
 const navigateToNode = async (node) => {
     isDropdownOpen.value = false
 
@@ -481,8 +538,23 @@ const navigateToNode = async (node) => {
         return
     }
 
-    // Ephemeral MediaStore segments have no server route; switch locally.
+    // Local MediaStore segments have no server-owned document of their own.
+    // If an equivalent persisted child exists, route to it so the studio can
+    // load it with a real UUID lock; otherwise switch locally as ephemeral.
     if (node.isEphemeral || (node.content !== undefined && !node.id)) {
+        const persistedNode = findPersistedNode(node)
+        const persistedId = persistedNode ? (persistedNode._id || persistedNode.id) : null
+
+        if (persistedId && isStudioLockableNodeId(persistedId)) {
+            router.get(
+                route('studio.show', studioVisitParams(props.type, props.entity.slug, persistedId)),
+                {},
+                STUDIO_VISIT_OPTIONS,
+            )
+
+            return
+        }
+
         localFullView.value = false
 
         const content = node.content !== undefined ? node.content : (node.html_content || '');
@@ -491,7 +563,8 @@ const navigateToNode = async (node) => {
             slug: node.slug,
             title: node.title,
             content: content,
-            start_time: node.start
+            start_time: node.start,
+            isEphemeral: true
         }, [], {});
 
         if (node.start !== undefined || node.start_time !== undefined) {
@@ -549,8 +622,22 @@ const contextData = computed(() => {
 });
 // --- STEP 3: STUDIO ADD BUTTON HANDLER ---
 const { insertNode } = useStudioContentProcess()
-const handleInsertNode = ({ type, title, time }) => {
-    insertNode(type, title, time)
+
+const handleInsertNode = async ({ type, title, time }) => {
+    const result = await insertNode(type, title, time)
+
+    if (!result?.ok) {
+        insertionError.value = result?.message || 'تعذر إضافة العقدة.'
+        return
+    }
+
+    insertionError.value = null
+}
+
+const handleMediaDeleted = () => {
+    router.reload({
+        only: ['entity', 'editorContent', 'fullContent', 'hierarchy', 'contentNode', 'contentVersions', 'contentVersionsCount', '_legacy'],
+    })
 }
 </script>
 
@@ -558,6 +645,24 @@ const handleInsertNode = ({ type, title, time }) => {
   <Head :title="title" />
   
   <div class="h-screen w-screen overflow-hidden bg-gray-950 flex flex-col font-ui text-right" dir="rtl">
+    <div
+      v-if="lockReleaseError"
+      role="alert"
+      dusk="studio-lock-release-error"
+      class="fixed bottom-4 left-4 z-[100] max-w-xs rounded-md border border-red-500/40 bg-red-950/90 px-3 py-2 text-[11px] text-red-200 shadow-lg"
+    >
+      {{ lockReleaseError }}
+    </div>
+
+    <div
+      v-if="insertionError"
+      role="alert"
+      dusk="studio-insert-error"
+      class="fixed bottom-4 right-4 z-[100] max-w-xs rounded-md border border-red-500/40 bg-red-950/90 px-3 py-2 text-[11px] text-red-200 shadow-lg"
+    >
+      {{ insertionError }}
+    </div>
+
     <!-- 
         Global Studio Header 
         (Top Bar: Navigation, Save, User, etc.)
@@ -626,7 +731,6 @@ const handleInsertNode = ({ type, title, time }) => {
                 :type="type"
                 :slug="entity.slug"
                 :context-data="contextData"
-                @insert-node="handleInsertNode"
             />
         </div>
       </div>
@@ -760,7 +864,9 @@ const handleInsertNode = ({ type, title, time }) => {
 
         <button 
             id="studio-save-btn"
-            class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-4 py-1.5 rounded font-bold transition-colors shadow-lg shadow-blue-900/20"
+            class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-4 py-1.5 rounded font-bold transition-colors shadow-lg shadow-blue-900/20 disabled:cursor-not-allowed disabled:opacity-50"
+            :disabled="isEphemeralDocument"
+            :title="isEphemeralDocument ? 'لا يمكن حفظ عقدة مؤقتة' : 'حفظ'"
             @click="store.save({ mode: 'milestone' })"
         >
             حفظ
@@ -796,6 +902,7 @@ const handleInsertNode = ({ type, title, time }) => {
             @navigate="navigateToChild"
             @navigate-full="navigateToFull"
             @add-node="handleInsertNode"
+            @deleted="handleMediaDeleted"
           />
         </template>
         <template #pane-2>
@@ -819,6 +926,7 @@ const handleInsertNode = ({ type, title, time }) => {
             @navigate="navigateToChild"
             @navigate-full="navigateToFull"
             @add-node="handleInsertNode"
+            @deleted="handleMediaDeleted"
           />
       </div>
 

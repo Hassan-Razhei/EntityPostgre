@@ -1,12 +1,26 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import axios from 'axios'
-import { allowedVisualMap, isAllowedContentNodeType } from '@/Technologies/Studio/Composables/visualMapGuard'
-import { useStudioLock } from '@/Technologies/Studio/Composables/useStudioLock'
+import { allowedVisualMap, isAllowedContentNodeType } from '@/Technologies/Common/visualMapContracts'
+import { useStudioLock as useDefaultStudioLock, isStudioLockableNodeId } from '@/Technologies/Common/studioLock'
 import { splitFullViewSegments } from '../Editor/Core/splitFullView'
 
+let lockAdapter = null
+
+/**
+ * Overrides the lock state consumed by the editor store.
+ *
+ * Hosts and tests can inject their own lock adapter; passing null restores
+ * the shared Studio lock.
+ *
+ * @param {object|null} adapter
+ */
+export function setEditorLockAdapter(adapter) {
+    lockAdapter = adapter
+}
+
 export const useEditorStore = defineStore('editor', () => {
-    const lockState = useStudioLock()
+    const lockState = lockAdapter ?? useDefaultStudioLock()
 
     // State
     const currentEntity = ref(null)
@@ -19,6 +33,7 @@ export const useEditorStore = defineStore('editor', () => {
     const lastRevision = ref(null)
     const lastRevisions = ref([])
     const lastSaveMessage = ref(null) // NEW: Capture backend message
+    const lastSaveIsError = ref(false)
     const editor = ref(null)
     const resourceData = ref(null)
     const hierarchy = ref([])
@@ -61,6 +76,7 @@ export const useEditorStore = defineStore('editor', () => {
         hierarchy.value = hierarchyData
         navigation.value = navigationData
         contentVersion.value = 0
+        lastSaveIsError.value = false
     }
 
     const setBaseContentHashes = (html) => {
@@ -200,10 +216,27 @@ export const useEditorStore = defineStore('editor', () => {
         const lockToken = lockState.lockToken.value
         const lockNodeId = lockState.nodeId.value
 
+        // Ephemeral nodes (local MediaStore segments, slugs, temp ids) have no
+        // persisted row and must never be sent to the save endpoint.
+        const isEphemeralNode = currentContentNode.value.isEphemeral === true
+            || (childId !== 'full' && !isStudioLockableNodeId(childId))
+
+        if (isEphemeralNode) {
+            if (!options.silent) {
+                lastSaveMessage.value = 'لا يمكن حفظ عقدة مؤقتة — افتح العقدة المحفوظة أولاً.'
+            }
+
+            lastSaveIsError.value = true
+
+            return false
+        }
+
         if (childId !== 'full' && (!lockToken || lockNodeId !== childId)) {
             if (!options.silent) {
                 lastSaveMessage.value = 'لا يمكن الحفظ: لا يوجد قفل نشط لهذه العقدة.'
             }
+
+            lastSaveIsError.value = true
 
             return false
         }
@@ -271,6 +304,8 @@ export const useEditorStore = defineStore('editor', () => {
                 return false
             }
 
+            lastSaveIsError.value = false
+
             if (response.data.full_content !== undefined) {
                 fullContent.value = response.data.full_content
                 setBaseContentHashes(response.data.full_content)
@@ -321,10 +356,13 @@ export const useEditorStore = defineStore('editor', () => {
                     lastSaveMessage.value = 'تعذر الحفظ: القفل محجوز لمستخدم آخر'
                 }
 
+                lastSaveIsError.value = true
+
                 return false
             }
 
             lastSaveMessage.value = 'فشل الحفظ: ' + (error.response?.data?.message || error.message)
+            lastSaveIsError.value = true
             return false
         } finally {
             isSaving.value = false
@@ -384,7 +422,7 @@ export const useEditorStore = defineStore('editor', () => {
 
     return {
         currentEntity, currentContentNode, content, isToolbarPinned,
-        editorMode, resourceData, isSaving, lastSaved, lastRevision, lastRevisions, lastSaveMessage, editor,
+        editorMode, resourceData, isSaving, lastSaved, lastRevision, lastRevisions, lastSaveMessage, lastSaveIsError, editor,
         hierarchy, navigation,
         documentTitle, hasUnsavedChanges,
         savedContentSnapshot, fullContent, baseContentHashes,

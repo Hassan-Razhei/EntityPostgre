@@ -1,5 +1,6 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useEditorStore } from '@/Technologies/Store/EditorStore'
+import { isStudioLockableNodeId } from '@/Technologies/Common/studioLock'
 
 export function useEditorSave({ autoStart = false } = {}) {
     const store = useEditorStore()
@@ -12,11 +13,16 @@ export function useEditorSave({ autoStart = false } = {}) {
     const startAutoSave = () => {
         if (autoSaveInterval.value) clearInterval(autoSaveInterval.value)
         autoSaveInterval.value = setInterval(() => {
+            const nodeId = store.currentContentNode?.id
+            const isEphemeralNode = store.currentContentNode?.isEphemeral === true
+                || (nodeId !== 'full' && !isStudioLockableNodeId(nodeId))
+
             if (
                 store.hasUnsavedChanges
                 && !store.isSaving
                 && store.currentContentNode
                 && store.currentEntity
+                && !isEphemeralNode
             ) {
                 save({ mode: 'autosave', silent: true })
             }

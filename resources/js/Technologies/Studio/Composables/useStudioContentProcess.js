@@ -1,7 +1,7 @@
 import { useEditorStore } from '../../Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
 import { useTiptapStore } from '../../Editor/Core/TiptapStore'
-import { allowedVisualMap, isAllowedContentNodeType } from './visualMapGuard'
+import { allowedVisualMap, isAllowedContentNodeType } from '@/Technologies/Common/visualMapContracts'
 import { router } from '@inertiajs/vue3'
 
 /**
@@ -35,13 +35,16 @@ export function useStudioContentProcess() {
     }
 
     const insertNode = async (type, title, time = null) => {
-        if (!editorStore.currentEntity) return false
+        if (!editorStore.currentEntity) {
+            return { ok: false, message: 'تعذر تحديد الكيان.' }
+        }
 
         const visualMap = allowedVisualMap(editorStore.resourceData?.visual_map)
 
         if (!isAllowedContentNodeType(type) || !visualMap[type]) {
             console.error('[useStudioContentProcess] Rejected non-content node type:', type)
-            return false
+
+            return { ok: false, message: 'نوع العنصر غير مدعوم.' }
         }
 
         const parentId = findParentIdFromEditor()
@@ -81,6 +84,11 @@ export function useStudioContentProcess() {
                 }
             })
 
+            editorStore.lastSaveMessage = null
+            editorStore.lastSaveIsError = false
+
+            return { ok: true, segment: optimisticSegment }
+
         } catch (error) {
             console.error('[useStudioContentProcess] Integration failed:', error)
 
@@ -90,7 +98,12 @@ export function useStudioContentProcess() {
                 mediaStore.removeSegment(optimisticSegment.slug)
             }
 
-            editorStore.lastSaveMessage = 'فشل إضافة العقدة: ' + (error.response?.data?.message || error.message)
+            const message = 'فشل إضافة العقدة: ' + (error.response?.data?.message || error.message)
+
+            editorStore.lastSaveMessage = message
+            editorStore.lastSaveIsError = true
+
+            return { ok: false, message }
         }
     }
 
