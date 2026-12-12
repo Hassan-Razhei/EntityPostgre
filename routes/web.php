@@ -123,7 +123,12 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::delete('studio/locks/{nodeId}', [StudioLockController::class, 'release'])->name('studio.locks.release');
         });
 
-        Route::get('/editor-test', [EditorTestController::class, 'index'])->name('editor.test');
+        Route::get('/editor-test', function () {
+            // Dev/test-only mock editor surface: never expose it in production.
+            abort_unless(app()->environment(['local', 'testing']), 404);
+
+            return app(EditorTestController::class)->index(request());
+        })->name('editor.test');
     });
 
     // AI Assistant Streaming & Conversations
