@@ -1,9 +1,10 @@
 <script setup>
 import EditorClient from './EditorClient.vue'
 import { useEditorStore } from '@/Technologies/Store/EditorStore'
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 
 const store = useEditorStore()
+const notice = ref('')
 
 const sampleContent = '<p>مرحباً بك في بيئة المحرر المعزولة (Sandbox)! 🧪</p><p>يمكنك تجربة كل خصائص المحرر هنا بحرية.</p>'
 
@@ -20,7 +21,7 @@ const handleMockSave = () => {
     if (store.editor) {
         console.log('--- Editor JSON Output ---')
         console.log(JSON.stringify(store.editor.getJSON(), null, 2))
-        alert('تم طباعة الـ JSON في الكونسول للفحص')
+        notice.value = 'تم طباعة الـ JSON في الكونسول للفحص'
     }
 }
 </script>
@@ -30,6 +31,14 @@ const handleMockSave = () => {
     class="h-screen bg-gray-50 font-ui flex flex-col overflow-hidden"
     dir="rtl"
   >
+    <div
+      v-if="notice"
+      class="fixed bottom-4 left-4 z-[100] rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm text-emerald-800 shadow-lg"
+      role="status"
+    >
+      {{ notice }}
+      <button type="button" class="ml-3 font-bold" aria-label="إغلاق التنبيه" @click="notice = ''">×</button>
+    </div>
     <!-- Sandbox Header (Minimal) -->
     <div class="flex items-center justify-between px-4 py-2 bg-white border-b border-gray-200 shrink-0 z-40">
       <div class="flex items-center gap-3">

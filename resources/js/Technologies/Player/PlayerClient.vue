@@ -7,6 +7,7 @@ import { router } from '@inertiajs/vue3';
 import { useMediaStore } from '@/Technologies/Store/MediaStore';
 import { useEditorStore } from '@/Technologies/Store/EditorStore';
 import { buildPlayerSource } from './playerSource';
+import { confirmAction } from '@/Technologies/Common/confirmDialog';
 
 const props = defineProps({
     media: Object,
@@ -120,7 +121,13 @@ const handleAddSegment = (data) => {
 };
 
 const handleDeleteSegment = async (segment) => {
-    if (typeof window !== 'undefined' && !window.confirm('هل أنت متأكد من حذف هذا المقطع؟')) {
+    const confirmed = await confirmAction({
+        title: 'حذف المقطع',
+        message: 'هل أنت متأكد من حذف هذا المقطع؟',
+        confirmLabel: 'حذف',
+    })
+
+    if (!confirmed) {
         return;
     }
 

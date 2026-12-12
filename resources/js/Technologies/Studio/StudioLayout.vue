@@ -12,6 +12,7 @@ import { useStudioLock, resolveStudioLockNodeId } from './Composables/useStudioL
 import { useVersionSummaries } from './Composables/useVersionSummaries'
 import { STUDIO_VISIT_OPTIONS, studioVisitParams } from './Composables/studioNavigation'
 import { reloadAfterMediaDeletion } from './Composables/studioMediaDeletion'
+import { confirmAction } from '@/Technologies/Common/confirmDialog'
 import { useEditorSave } from '../Editor/Composables/useEditorSave'
 import { useEditorStore } from '../Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
@@ -235,7 +236,6 @@ const showSplitLayout = computed(() => {
 })
 
 const handleTestSetTime = (event) => {
-    console.log('[StudioLayout] Test Set Time:', event.detail)
     mediaStore.setCurrentTime(event.detail)
 }
 
@@ -351,7 +351,6 @@ watch(() => props.activeChildId, (newId, oldId) => {
 // SYNC: Watch for deep changes in contentNode (Selective Sync)
 watch(() => props._legacy?.contentNode?.title, (newTitle) => {
     if (newTitle && store.currentContentNode && store.currentContentNode.title !== newTitle) {
-        console.log('[StudioLayout] Syncing title from props:', newTitle);
         store.currentContentNode.title = newTitle;
     }
 });
@@ -362,7 +361,6 @@ watch(() => props.editorContent, (newContent) => {
             console.warn('[StudioLayout] Ignoring server content sync while local edits are unsaved')
             return
         }
-        console.log('[StudioLayout] Syncing content from props (Server Update)');
         store.updateContent(newContent);
         if (store.currentContentNode) {
             store.currentContentNode.content = newContent;
@@ -420,7 +418,11 @@ const flushBeforeNavigation = async () => {
         return true
     }
 
-    return window.confirm('تعذر حفظ التعديلات الحالية. هل تريد المتابعة وفقدانها؟')
+    return confirmAction({
+        title: 'تعديلات غير محفوظة',
+        message: 'تعذر حفظ التعديلات الحالية. هل تريد المتابعة وفقدانها؟',
+        confirmLabel: 'متابعة',
+    })
 }
 
 const navigateToFull = async () => {

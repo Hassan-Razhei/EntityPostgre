@@ -60,8 +60,16 @@ const togglePin = () => {
 }
 
 // Window actions
-const closeWindow = () => {
-    if (confirm('هل تريد إغلاق المحرر؟')) {
+import { confirmAction } from '@/Technologies/Common/confirmDialog'
+
+const closeWindow = async () => {
+    const confirmed = await confirmAction({
+        title: 'إغلاق المحرر',
+        message: 'هل تريد إغلاق المحرر؟',
+        confirmLabel: 'إغلاق',
+    })
+
+    if (confirmed) {
         window.history.back()
     }
 }
