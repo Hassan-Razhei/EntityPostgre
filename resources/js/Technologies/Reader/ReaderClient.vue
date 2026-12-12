@@ -16,6 +16,7 @@ import ProgressBar from './UI/ProgressBar.vue';
 import MediaSync from './UI/MediaSync.vue';
 import SearchPanel from './UI/SearchPanel.vue';
 import PlayerClient from '@/Technologies/Player/PlayerClient.vue';
+import { useMediaStore } from '@/Technologies/Store/MediaStore';
 
 const props = defineProps({
     type: String,
@@ -35,6 +36,7 @@ const props = defineProps({
 });
 
 const store = useReaderStore();
+const mediaStore = useMediaStore();
 const page = usePage();
 const isAuthenticated = computed(() => canUseReaderSearch(page.props.auth?.user));
 const { currentThemeClasses } = useTheme();
@@ -59,6 +61,8 @@ const persistReadingPosition = (scrollTop) => {
 // Initialize Store
 onMounted(() => {
     store.init(props);
+    // Player visibility is shared with Studio; reset it for the Reader host.
+    mediaStore.setOpen(true);
     
     // Restore position if available
     if (props.readingPosition) {
@@ -354,42 +358,41 @@ watch(() => props.activeSlug, (newSlug) => {
                     @scroll="handleScroll"
                 />
 
-                <!-- Standard Content (Books/Manuscripts) -->
-                <ContentView 
-                    v-else
+                <!-- Standard Content (Books) -->
+                <ContentView
+                    v-if="!['audio', 'video', 'manuscript'].includes(props.type)"
                     :content="props.content"
                     :html="props.html_content"
                     :font-size="store.fontSize"
                 />
 
-                <!-- Integrated Player (for A/V) -->
-                <div v-show="store.isMediaVisible">
-                    <!-- Manuscript Vertical Scroll -->
-                    <div v-if="props.type === 'manuscript'" class="flex flex-col gap-12 pb-20">
-                        <div 
-                            v-if="props.siblings_content && props.siblings_content.length"
-                            v-for="(page, index) in props.siblings_content" 
-                            :key="page.id"
-                            :id="`node-${page.slug}`"
-                            class="min-h-screen border-b border-gray-100 dark:border-white/5 last:border-0"
-                        >
-                            <ContentView 
-                                :content="page.content"
-                                :html="page.html_content"
-                                :font-size="store.fontSize"
-                            />
-                        </div>
-                        <!-- Fallback for single page if no siblings provided -->
-                        <ContentView 
-                            v-else
-                            :content="props.content"
-                            :html="props.html_content"
+                <!-- Manuscript Vertical Scroll (single renderer) -->
+                <div v-if="props.type === 'manuscript'" class="flex flex-col gap-12 pb-20">
+                    <div
+                        v-if="props.siblings_content && props.siblings_content.length"
+                        v-for="(page, index) in props.siblings_content"
+                        :key="page.id"
+                        :id="`node-${page.slug}`"
+                        class="min-h-screen border-b border-gray-100 dark:border-white/5 last:border-0"
+                    >
+                        <ContentView
+                            :content="page.content"
+                            :html="page.html_content"
                             :font-size="store.fontSize"
                         />
                     </div>
+                    <!-- Fallback for single page if no siblings provided -->
+                    <ContentView
+                        v-else
+                        :content="props.content"
+                        :html="props.html_content"
+                        :font-size="store.fontSize"
+                    />
+                </div>
 
-                    <PlayerClient 
-                        v-else-if="['audio', 'video'].includes(props.type)"
+                <!-- Integrated Player (for A/V) -->
+                <div v-if="['audio', 'video'].includes(props.type)" v-show="store.isMediaVisible">
+                    <PlayerClient
                         ref="playerRef"
                         :media="props.entity"
                         :active-child-id="props.activeChildId"
