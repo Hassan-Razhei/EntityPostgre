@@ -54,7 +54,30 @@ export function useMedia(mediaRef, emit = null) {
         el.paused ? play() : pause();
     };
 
+    // Seek bookkeeping: every seek invalidates fallbacks queued by older seeks
+    let seekGeneration = 0;
+    let pendingSeekTimer = null;
+    let cancelPendingSeek = null;
+
+    const clearPendingSeekFallback = () => {
+        if (pendingSeekTimer !== null) {
+            clearTimeout(pendingSeekTimer);
+            pendingTimers.delete(pendingSeekTimer);
+            pendingSeekTimer = null;
+        }
+
+        if (cancelPendingSeek !== null) {
+            cancelPendingSeek();
+            cancelPendingSeek = null;
+        }
+    };
+
     const seek = (time) => {
+        seekGeneration += 1;
+        const generation = seekGeneration;
+
+        clearPendingSeekFallback();
+
         const el = getMediaEl();
 
         if (!el) {
@@ -70,10 +93,19 @@ export function useMedia(mediaRef, emit = null) {
             const onCanSeek = () => {
                 el.removeEventListener('loadedmetadata', onCanSeek);
                 el.removeEventListener('canplay', onCanSeek);
+
+                if (generation !== seekGeneration) {
+                    return;
+                }
+
                 seek(time);
             };
             el.addEventListener('loadedmetadata', onCanSeek, { once: true });
             el.addEventListener('canplay', onCanSeek, { once: true });
+            cancelPendingSeek = () => {
+                el.removeEventListener('loadedmetadata', onCanSeek);
+                el.removeEventListener('canplay', onCanSeek);
+            };
             return;
         }
 
@@ -88,19 +120,34 @@ export function useMedia(mediaRef, emit = null) {
 
                 // Wait for progress event to see if more data becomes available
                 const onProgress = () => {
+                    if (generation !== seekGeneration) {
+                        return;
+                    }
+
                     if (el.seekable.length > 0) {
                         const newEnd = el.seekable.end(el.seekable.length - 1);
                         if (t <= newEnd) {
-                            el.removeEventListener('progress', onProgress);
+                            clearPendingSeekFallback();
                             seek(time);
                         }
                     }
                 };
                 el.addEventListener('progress', onProgress, { once: true });
-
-                // Track the fallback timer so it is cleared if the component unmounts
-                scheduleTimer(() => {
+                cancelPendingSeek = () => {
                     el.removeEventListener('progress', onProgress);
+                };
+
+                // Track the fallback so a newer seek can cancel it before it fires
+                pendingSeekTimer = scheduleTimer(() => {
+                    pendingSeekTimer = null;
+                    el.removeEventListener('progress', onProgress);
+
+                    if (generation !== seekGeneration) {
+                        return;
+                    }
+
+                    cancelPendingSeek = null;
+
                     try {
                         el.currentTime = t;
                         currentTime.value = t;
@@ -114,9 +161,17 @@ export function useMedia(mediaRef, emit = null) {
             // No seekable ranges yet, but we have duration - wait for canplay
             const onCanPlay = () => {
                 el.removeEventListener('canplay', onCanPlay);
+
+                if (generation !== seekGeneration) {
+                    return;
+                }
+
                 seek(time);
             };
             el.addEventListener('canplay', onCanPlay, { once: true });
+            cancelPendingSeek = () => {
+                el.removeEventListener('canplay', onCanPlay);
+            };
             return;
         }
 
@@ -248,6 +303,9 @@ export function useMedia(mediaRef, emit = null) {
 
     // Setup & Cleanup (Reactive to el changes)
     watch(() => getMediaEl(), (newEl, oldEl) => {
+        seekGeneration += 1;
+        clearPendingSeekFallback();
+
         if (oldEl) {
             events.forEach(([evt, handler]) => oldEl.removeEventListener(evt, handler));
         }
@@ -259,6 +317,9 @@ export function useMedia(mediaRef, emit = null) {
     }, { immediate: true });
 
     onUnmounted(() => {
+        seekGeneration += 1;
+        clearPendingSeekFallback();
+
         pendingTimers.forEach((id) => clearTimeout(id));
         pendingTimers.clear();
 
