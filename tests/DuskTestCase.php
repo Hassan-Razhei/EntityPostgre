@@ -7,6 +7,7 @@ use Facebook\WebDriver\Remote\DesiredCapabilities;
 use Facebook\WebDriver\Remote\RemoteWebDriver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Laravel\Dusk\Browser;
 use Laravel\Dusk\TestCase as BaseTestCase;
 use PHPUnit\Framework\Attributes\BeforeClass;
 
@@ -18,9 +19,28 @@ abstract class DuskTestCase extends BaseTestCase
     #[BeforeClass]
     public static function prepare(): void
     {
-        if (!static::runningInSail()) {
+        $driverUrl = $_ENV['DUSK_DRIVER_URL']
+            ?? $_SERVER['DUSK_DRIVER_URL']
+            ?? getenv('DUSK_DRIVER_URL')
+            ?: null;
+
+        if (! static::runningInSail() && ! $driverUrl) {
             static::startChromeDriver(['--port=9515']);
         }
+    }
+
+    /**
+     * Guard destructive database traits before they run.
+     */
+    protected function setUpTraits()
+    {
+        $database = DB::connection()->getDatabaseName();
+
+        if (! str_ends_with($database, '_dusk')) {
+            $this->fail("Refusing to run Dusk against non-Dusk database: {$database}");
+        }
+
+        return parent::setUpTraits();
     }
 
     /**
@@ -52,7 +72,7 @@ abstract class DuskTestCase extends BaseTestCase
     /**
      * Authenticate a user via the login form (works better with Inertia)
      */
-    protected function authenticateUser(\Laravel\Dusk\Browser $browser, $user, $password = 'password'): \Laravel\Dusk\Browser
+    protected function authenticateUser(Browser $browser, $user, $password = 'password'): Browser
     {
         return $browser->visit('/login')
             ->waitFor('input[name="email"]', 5)
