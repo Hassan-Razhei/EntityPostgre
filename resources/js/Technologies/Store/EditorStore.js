@@ -254,7 +254,7 @@ export const useEditorStore = defineStore('editor', () => {
                 payload.plain_text = snapshot.text
                 payload.json_content = stripFootnoteBodies(snapshot.json)
 
-                if (Object.keys(footnotes).length > 0) {
+                if (childId !== 'full' || Object.keys(footnotes).length > 0) {
                     payload.footnotes = footnotes
                 }
             }
