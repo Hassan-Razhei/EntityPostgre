@@ -1,126 +1,141 @@
 # Editor Technology - Reference Specification 📜
 
-**Status:** Stable (V1)
-**Stack:** Tiptap (Vue 3) + Pinia + TailwindTypography
-**Purpose:** A polymorphic, rich-text editor supporting complex scholarly content (Manuscripts, Books, Media) with domain-specific extensions.
+**Status:** Current
+**Stack:** Tiptap (Vue 3) + Pinia + Vite
+**Purpose:** A polymorphic rich-text editor for scholarly content (books, manuscripts, audio, video) with domain-specific extensions.
 
 ---
 
 ## 1. Core Architecture
 
-### The Brain: `EditorStore.js` (Pinia)
-Manages the global state of the editing session.
-- **Polymorphism:** Handles `book`, `manuscript`, `audio`, `video`.
-- **State:**
-  - `currentEntity`: Parent Model (e.g., Book).
-  - `currentContentNode`: Child Node (e.g., Page/Segment) containing the HTML content.
-  - `content`: Reactive HTML string synced with Tiptap.
-  - `editorMode`: Determines distinct behaviors/UI (e.g., `audio` mode shows segment editor).
-- **Actions:**
-  - `loadDocument()`: Initializes the session.
-  - `save()`: Handles AJAX persistence to `/studio/{type}/{slug}/save`.
-  - `startAutoSave()`: Interval-based check (30s) for `hasUnsavedChanges`.
+### State: `resources/js/Technologies/Store/EditorStore.js` (Pinia)
+- **Polymorphism:** `book`, `manuscript`, `audio`, `video`.
+- **State:** `currentEntity`, `currentContentNode`, `content`, `editorMode`, `isSaving`, `lastSaveMessage`, `lastSaveIsError`.
+- **Actions:** `loadDocument()`, `save()`, `snapshotEditor()`.
+- **Snapshot:** `snapshotEditor()` captures `getHTML/getText/getJSON/doc` once per save; callers reuse it for the payload and full-view split.
+- **Not in this store:** autosave. `startAutoSave()` does **not** exist here.
 
-### The Heart: `TiptapEditor.vue`
-Wraps the Tiptap instance and configures extensions.
-- **Configuration:**
-  - **Typography:** `StarterKit` (H1-H6), `Underline`, `TextAlign` (RTL default), `Highlight`, `Color`.
-  - **Structure:** `Table`, `TableRow`, `TableCell`, `TableHeader` (Resizable).
-  - **Media:** `Image`, `FileNode` (Custom).
-  - **Domain:** `HeritagePoetry`, `QuranicVerse`, `ScientificFootnote`.
-  - **UX:** `Placeholder`, `Link`, `Subscript`, `Superscript`.
-  - **Interaction:** `DragAndDrop`, `DragHandle`, `CommandExtension` (Slash Menu).
-- **Events:**
-  - `handleClick`: Intercepts clicks on Footnotes to open the specific `FootnoteStore` editor.
+### Editor: `Editor/Core/TiptapEditor.vue`
+- Wraps the Tiptap instance and extension configuration.
+- **Registered families:** StarterKit, Table, Image, FileNode, custom Poetry/Quran/Footnote extensions, Placeholder, DragAndDrop, DragHandle, CommandExtension.
+- **Caveat:** `Underline` and `Link` imports exist, but their registration lines are commented out. Do not claim those extensions as active without re-enabling them.
+- **Events:** `setEditor`, `update:modelValue`, `navigate`; footnote click handling.
 
-### The Executioner: `TiptapStore.js` (Pinia)
-A specialized store for handling editor commands and instance references.
-- **Role:** Pure Command Pattern implementation.
-- **Actions:**
-  - `executeCommand(command, value)`: Maps strings (e.g., 'bold', 'insertTable') to Tiptap chain commands.
-  - `isActive(name, attrs)`: Checks current selection state.
-  - **Extended Commands:** Includes Table operations (`mergeCells`, `splitCell`), Link management, and custom extension triggers.
+### Commands: `Editor/Core/TiptapStore.js`
+- `executeCommand(name, value)` maps command names to Tiptap chains.
+- `isActive(name, attrs)` reads selection state.
+- Some command-map branches are legacy/unreachable; prefer the registered extension commands.
+
+### Autosave: `Editor/Composables/useEditorSave.js`
+- 30-second interval, started from `StudioLayout.vue`.
+- Skips ephemeral/non-UUID nodes.
+- Flushes on unmount where the host permits.
 
 ---
 
 ## 2. UI Layout & Components
 
-### The Wrapper: `EditorClient.vue`
-The entry point for the "Studio" page.
-- **Role:** Layout orchestrator.
-- **Features:**
-  - **Toolbar:** `<EditorToolbar />` (Top fixed bar, uses Glassmorphism).
-  - **Float/Dock System:** Wraps media players (Audio/Video) in `<ReferencePane />` allowing them to be `sticky` or `fixed` (Floating).
-  - **Extensions UI:** Renders global UI for extensions like `<FootnoteEditor />`.
+### `Editor/EditorClient.vue`
+- Entry component used by Studio and Sandbox.
+- Renders the toolbar, editor surface, upload error banner, and scroll container.
 
-### The Toolbar: `EditorToolbar.vue`
-Modular component using "Group" sub-components.
-- **Groups:**
-  - `HistoryGroup`: Undo/Redo.
-  - `StructureGroup`: H1-H6, Paragraph.
-  - `FormattingGroup`: Bold, Italic, Underline.
-  - `ListGroup`: Bullet/Ordered lists.
-  - `BlockGroup`: Blockquote, CodeBlock.
-  - `InsertGroup`: Link, Image, Table.
-  - `TextAlignGroup`: Alignment controls.
-  - `ScientificGroup`, `HeritageGroup`: Domain specific buttons.
-- **Logic:**
-  - **Pinning:** Can toggle `sticky` state via `togglePin`.
-  - **Save Feedback:** Visual state (`idle` -> `saving` -> `saved`).
+### `Editor/Sandbox.vue`
+- Standalone sandbox at `/dev/editor`.
+- Protected by `auth`, `active`, and Studio role middleware.
 
-### Modals & Dialogs (`Modals/`)
-- `ExportModal.vue`: Handles document export options.
-- `FootnoteModal.vue`: Editor for scientific footnotes.
-- `PoetryModal.vue` & `QuranicVerseModal.vue`: Input forms for structured content insertion.
+### `Editor/UI/Toolbar/EditorToolbar.vue`
+- Modular toolbar groups: History, Structure, Formatting, Lists, Blocks, Insert, Alignment, Scientific, Heritage.
+- No built-in previous/next navigation.
+- Save is triggered from the Studio header or `Ctrl/Cmd+S` in `StudioLayout.vue`.
 
-### Custom Extensions (Domain Specific)
-1.  **Heritage Poetry (`PoetryExtension`)**
-    - Block-level visualization for Arabic poetry (Sadr/Ajuz).
-    - Uses `PoetryModal` for structured input.
-2.  **Quranic Verse (`QuranExtension`)**
-    - Special styling and font (`Amiri Quran`, `Hafs`).
-    - Uses `QuranicVerseModal` to fetch/insert verses.
-3.  **Scientific Footnotes (`FootnoteExtension`)**
-    - Inline markers (e.g., `[1]`) that link to metadata.
-    - Managed by `FootnoteStore` and `<FootnoteEditor>` modal.
-4.  **Slash Commands (`CommandExtension`)**
-    - Triggered by `/`.
-    - Shows generic and domain suggestions (`suggestionUtils`).
-5.  **Drag & Drop**
-    - `DragHandleExtension`: Draggable "⋮⋮" handle for blocks.
-    - `FileNode`: Custom node for dropped files (PDFs/Images).
-    - **Logic:** `DragAndDropExtension` handles file upload/parsing events.
+### `/editor-test`
+- Gated to `local/testing` in `routes/web.php`.
+- `EditorTestController` renders `Editor/EditorPage`, which **does not exist**.
+- Do not document `/editor-test` as a working editor; use `Sandbox.vue` or Vitest.
 
 ---
 
-## 3. Styling & Typography (`index.css`)
+## 3. Extensions
 
-### RTL & Araic Support
-- **Direction:** Global `dir="rtl"`.
-- **Fonts:** `Amiri` (Body), `Traditional Arabic` (Headings).
-- **Prose:** heavily customized `@tailwindcss/typography` (`prose-lg`).
-  - `text-align: right` enforced.
-  - `line-height: 2` for readability.
-
-### visual Hierarchy
-- **Paper Effect:** The editor container mimics a physical paper sheet with `box-shadow` and `min-height`.
-- **Headings:** Bold, varying sizes (H1: 2em, H2: 1.5em).
-- **Interactive:** Hover states for Drag Handles (`opacity: 0` -> `1`).
+1. **Poetry (`PoetryExtension`)**
+   - Block-level Sadr/Ajuz visualization.
+   - Node view: `Poetry/PoetryNodeView.vue`.
+   - The legacy `PoetryModal.vue` is deprecated; current insertion flows through the editor command/toolbar path.
+2. **Quran (`QuranExtension`)**
+   - Custom Quranic verse node.
+   - Node view: `Quran/QuranicVerseView.vue`.
+   - The legacy `QuranicVerseModal.vue` is deprecated.
+3. **Footnotes (`FootnoteExtension`)**
+   - Inline markers backed by `FootnoteStore`.
+   - `FootnoteEditor.vue` is the live editor; `FootnoteModal.vue` is deprecated.
+4. **Slash Commands (`CommandExtension`)**
+   - Triggered by `/`.
+   - Suggestions in `Commands/SuggestionUtils.js`.
+5. **Drag & Drop**
+   - `DragAndDropExtension` uploads dropped/pasted files; no data URLs.
+   - `DragHandleExtension` provides block handles.
+   - `Nodes/File/FileNode.js` renders file attachments.
 
 ---
 
-## 4. Critical Logic Flows
+## 4. Uploads
 
-### The Save Flow
-1.  **Trigger:** `Ctrl+S`, Toolbar Button, or AutoSave.
-2.  **Payload:**
-    - `html`: For display/SSR.
-    - `json`: For Tiptap reconstruction.
-    - `text`: For search indexing.
-3.  **Endpoint:** `POST /studio/{type}/{slug}/save`.
-4.  **Feedback:** Updates `lastSaved` timestamp on success.
+- Route: `POST /studio/uploads` (`studio.uploads.store`).
+- Controller: `StudioUploadController`.
+- Limits: 10MB (`max:10240`).
+- MIME allowlist: `jpg`, `jpeg`, `png`, `webp`, `gif`, `pdf`, `docx`.
+- Storage: `public` disk under `uploads/{user_id}`.
+- Frontend: `Extensions/DragAndDrop/uploadFile.js` uses explicit `axios`/`ziggy-js` imports and shows a visible error on failure.
 
-### The Navigation Flow
-1.  **Toolbar:** `prev`/`next` buttons use `store.navigation`.
-2.  **Router:** Uses Inertia `router.visit()` to reload the Studio with new slug.
-3.  **State:** `loadDocument()` re-runs on mount to hydrate new data.
+---
+
+## 5. Save, Lock, and Concurrency
+
+- Endpoint: `POST /studio/{type}/{slug}/{childId?}/save`.
+- Single-node saves require a valid `lock_token`; the server rejects missing/stale locks.
+- Full view (`childId=full`) is exempt from the single-node lock requirement.
+- Full-view saves send:
+  - `segments` (per-child split),
+  - `base_content_hashes` for optimistic concurrency,
+  - and the aggregate HTML/JSON/text.
+- Stale full-view batches are rejected with `409 stale_content`.
+- Payload keys: `content`, `html_content`, `json_content`, `plain_text`, `segments`, `base_content_hashes`.
+- `resources/js/types/studioContracts.ts` is the wire-aligned TypeScript contract.
+
+---
+
+## 6. Navigation
+
+- Studio full view/node switches use Inertia `router.get` with `preserveState`/`preserveScroll`.
+- Do not use `window.history.pushState`.
+- Ephemeral MediaStore segments have no server route; they are either mapped to a persisted child or loaded locally as read-only.
+- Browser back/forward is handled by Inertia, not manual `popstate`.
+
+---
+
+## 7. Styling
+
+- No `index.css` inside `Editor/`.
+- No `@tailwindcss/typography` dependency.
+- Styles live in `TiptapEditor.vue` `<style>` and `resources/css/app.css`.
+- RTL is enabled by the editor/Studio shell; fonts and prose styles are defined in the component styles.
+
+---
+
+## 8. Deprecated / Known Gaps
+
+Marked `@deprecated P1d` and intentionally not deleted:
+`Core/VideoSceneEditor.vue`, `Core/AudioSegmentEditor.vue`, `UI/EditorFloatingMenu.vue`, `UI/EditorBubbleMenu.vue`, `UI/TableBubbleMenu.vue`, `UI/Modals/ExportModal.vue`, `UI/Modals/FootnoteModal.vue`, `UI/Modals/PoetryModal.vue`, `UI/Modals/QuranicVerseModal.vue`, `Composables/useEditorNavigation.js`.
+
+Other gaps:
+- No `Core/EditorConfig.js`, `Timestamp*`, `SearchReplaceModal.vue`, `SpecialCharsModal.vue`, `QuranNodeView.vue`, or `FootnoteNodeView.vue`.
+- No root `Modals/` directory.
+- Link/Underline extensions are registered only if their commented imports are re-enabled.
+
+---
+
+## 9. Testing
+
+- Vitest suites live under `Editor/__tests__/` and adjacent `__tests__/` folders.
+- Relevant coverage: toolbar save lifecycle, uploads, full-view splitting, footnote JSON parsing, suggestion lifecycle, explicit-import guard.
+- Backend tests use `phpunit.p0.xml` with the disposable `entity_adapter_p0_test` database.

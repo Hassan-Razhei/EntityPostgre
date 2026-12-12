@@ -1,10 +1,10 @@
 # Reader Technology - Reference Specification 📖
 
-**Status:** 🚧 Planned (V1)
-**Primary Component:** `BookReader.vue`
-**Purpose:** This document serves as the "Source of Truth" for the functional and architectural design of the Reader component. It defines the reading experience for visitors consuming **all entity types** (Books, Manuscripts, Audio transcripts, Video transcripts) in a distraction-free environment.
+**Status:** Implemented (V2)
+**Primary Component:** `ReaderClient.vue`
+**Purpose:** Source of truth for the public Reader experience across books, manuscripts, audio, and video transcripts.
 
-> **⚠️ IMPORTANT:** This specification follows the architectural guidelines defined in [`.cursorrules`](file:///../../../.cursorrules), specifically **Section 5: Modular Construction (Frontend Rules)**. All implementations must adhere to the standard directory structure and isolation principles outlined there.
+> This specification follows the current sibling-folder conventions in `resources/js/Technologies`. The historical `.cursorrules` reference was removed because no such file exists in the repository.
 
 ---
 
@@ -13,268 +13,163 @@
 ### Inputs (Props)
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `entity` | Object | Required | The primary entity (Book/Manuscript/Audio/Video) with metadata and content hierarchy. |
-| `activeSlug` | String | `null` | The slug of the currently active content node (chapter/page). |
-| `readingPosition` | Object | `null` | Saved reading position (node slug + scroll offset). |
+| `type` | String | Required | `book`, `manuscript`, `audio`, `video`. |
+| `entity` | Object | Required | Primary entity metadata. |
+| `content` | Object | `null` | Current content payload. |
+| `html_content` | String | `null` | Rendered HTML for the current node. |
+| `isFullView` | Boolean | `false` | Full-document mode. |
+| `activeChildId` | String | `null` | Active content-node UUID. |
+| `activeSlug` | String | `null` | Legacy slug; kept for compatibility. |
+| `hierarchy` | Array | `[]` | Table-of-contents nodes. |
+| `readingPosition` | Object | `null` | Saved position (`scroll_offset`, `node_slug`). |
+| `title` | String | `null` | Page title. |
+| `siblings_content` | Array | `[]` | Sibling nodes for manuscript views. |
 
-### State Management
-| State Variable | Type | Description |
-|----------------|------|-------------|
-| `currentNode` | Object | The active content node being displayed (chapter, page, etc.). |
-| `fontSize` | Number | Current font size in pixels (default: 18). Range: 12-32px. |
-| `theme` | String | Active theme: `'light'`, `'dark'`, `'sepia'`. |
-| `isFullscreen` | Boolean | Fullscreen reading mode toggle. |
-| `isTocOpen` | Boolean | Table of Contents sidebar visibility. |
-| `scrollProgress` | Number | Reading progress percentage (0-100). |
-| `bookmarks` | Array | User's saved bookmarks (node slugs). |
-
----
-
-## 2. Complex Logic & Behaviors
-
-### 🔄 Navigation & Sync
-- **Two-Way Binding:**
-  - If `currentNode` changes (via TOC or Next/Prev) → Emits `navigate` event with new slug.
-  - If `activeSlug` changes (via Browser Back/Inertia) → Updates `currentNode`.
-- **Reading Position Persistence:**
-  - Auto-saves scroll position every 5 seconds via debounced watcher.
-  - Saves to localStorage: `reading_position_{entity_id}`.
-  - On mount, restores position if available.
-- **Progress Calculation:**
-  - Tracks scroll position relative to total content height.
-  - Updates `scrollProgress` on scroll (debounced 300ms).
-
-### 📚 Content Hierarchy Navigation
-- **Entity-Specific Structure:**
-  - **Books:** Hierarchical (Sub-book → Part → Chapter).
-  - **Manuscripts:** Flat (Sequential pages).
-  - **Audio:** Flat (Sequential segments with timestamps).
-  - **Video:** Flat (Sequential scenes/segments with timestamps).
-- **Smart Next/Previous:**
-  - Traverses hierarchy depth-first for Books.
-  - Sequential navigation for Manuscripts/Audio/Video.
-  - Skips container nodes (e.g., Parts) that have no direct content.
-  - Wraps around at boundaries (optional setting).
-
-### 🎨 Theme System
-- **Presets:**
-  - **Light:** White background, dark text, blue accents.
-  - **Dark:** Dark gray background, light text, amber accents.
-  - **Sepia:** Warm beige background, brown text, vintage feel.
-- **CSS Variables:**
-  - Each theme sets `--reader-bg`, `--reader-text`, `--reader-accent`.
-  - Smooth transitions (300ms) on theme change.
-
-### 🔍 Search Functionality
-- **In-Document Search:**
-  - Highlights all matches in current node.
-  - Provides "Next/Previous Match" navigation.
-  - Displays match count (e.g., "3 of 12").
-- **Full-Text Search:**
-  - Searches across all content nodes.
-  - Returns list of matching nodes with context snippets.
-  - Click → Navigates to node and highlights match.
-
-### 🎵 Audio/Video Specific Features
-- **Synchronized Transcript Display:**
-  - Shows text content synchronized with media playback.
-  - Auto-scrolls to current segment during playback.
-  - Click on text → Seeks media to that timestamp.
-- **Timestamp Navigation:**
-  - Each segment displays its timestamp (e.g., "00:05:23").
-  - Click timestamp → Jumps to that point in media.
-- **Media Player Integration:**
-  - Embedded mini-player at bottom (optional).
-  - Can open full Player in new tab/window.
-  - Playback controls: Play/Pause, Speed, Volume.
-- **Transcript-Only Mode:**
-  - Option to read transcript without media player.
-  - Useful for quick scanning or accessibility.
+### State (`Core/ReaderStore.js`)
+| State | Description |
+|-------|-------------|
+| `currentNode` | Active content node. |
+| `fontSize` | Reader font size; default 18. |
+| `theme` | `light`, `dark`, or `sepia`; persisted as `reader_theme`. |
+| `isTocOpen` | TOC sidebar visibility. |
+| `isSearchOpen` | Search sidebar visibility. |
+| `scrollProgress` | Reading progress (0–100). |
+| `bookmarks` | Persisted bookmarks (`reader_bookmarks`), no UI consumer yet. |
+| `isFullscreen` | Store flag; no Fullscreen API consumer yet. |
 
 ---
 
-## 3. UI Zones & Layout
+## 2. Behaviors
 
-### A. The Reading Viewport (`<main>`)
-Occupies full viewport with responsive padding.
+### Navigation
+- TOC and next/previous emit navigation through Inertia route visits.
+- `activeChildId` is the primary active-node identifier.
+- Browser back/forward is Inertia-managed.
 
-1.  **Content Area:**
-    - Centered column (max-width: 800px for optimal readability).
-    - Line height: 1.8 for comfortable reading.
-    - Text alignment: Justified (Arabic) or Left (English).
-    - Smooth scroll behavior.
+### Reading Position
+- Saved only for authenticated users.
+- Endpoint: `POST /api/reader/position` (`reader.save-position`).
+- Debounce: 600ms.
+- Restore: `readingPosition.scroll_offset` into `#reader-viewport` after mount.
+- No `localStorage`/`sessionStorage` position persistence.
 
-2.  **Lazy Loading:**
-    - Renders current node + 1 node ahead/behind.
-    - Unloads nodes outside viewport to optimize memory.
+### Progress
+- Scroll position is coalesced with `rafCoalesce.js` (one frame).
+- `scrollProgress` feeds the progress bar.
 
-### B. The Header HUD (`<header>`)
-Sticky top bar with auto-hide on scroll down.
+### Search
+- Server-side search only.
+- Route `reader.search` is **authenticated** (`auth`/`active`).
+- Guests do not see the search button and `/` is ignored.
+- Request race guard ignores stale responses.
+- Results render in a sidebar; in-document highlighting/match count is **planned**, not implemented.
 
-1.  **Left Section:**
-    - **Back Button:** Returns to entity detail page.
-    - **Entity Title:** Displays book/manuscript name.
+### Themes
+- `Core/useTheme.js` provides `light`, `dark`, `sepia` class sets.
+- Theme is persisted through `ReaderStore.setTheme` to `reader_theme`.
+- No CSS-variable theme system.
 
-2.  **Center Section:**
-    - **Progress Bar:** Visual indicator of reading progress.
-    - **Chapter Title:** Current node title (truncated).
-
-3.  **Right Section:**
-    - **TOC Toggle:** Opens/closes table of contents.
-    - **Settings Menu:** Font size, theme, fullscreen.
-
-### C. The Table of Contents Sidebar
-Slide-in panel (right side for RTL).
-
-1.  **Hierarchy Display:**
-    - Nested list with expand/collapse icons.
-    - Active node highlighted with accent color.
-    - Scroll-to-active on open.
-
-2.  **Quick Actions:**
-    - **Search:** Filter TOC by title.
-    - **Bookmarks Tab:** Switch to bookmarks view.
-
-### D. The Footer Controls (`<footer>`)
-Fixed bottom bar (auto-hide on scroll).
-
-1.  **Navigation:**
-    - **Previous Chapter:** Left arrow button.
-    - **Next Chapter:** Right arrow button.
-    - Disabled state when at boundaries.
-
-2.  **Reading Info:**
-    - **Time Remaining:** Estimated reading time for current node.
-    - **Page Count:** "Page X of Y" (for manuscripts).
+### Media Sync and Playlist Deletion
+- `MediaSync.vue` highlights the active segment and seeks on click.
+- `PlayerClient` confirms deletion, deletes the segment, and emits `deleted`.
+- `ReaderClient` calls `refreshReaderAfterPlaylistDeletion(router)` with `READER_PLAYLIST_RELOAD_PROPS`.
+- The Reader never navigates to Studio after deletion.
 
 ---
 
-## 4. Critical Implementation Details
+## 3. UI Layout
 
-### Scroll Restoration
-- Uses `scrollIntoView({ block: 'start', behavior: 'smooth' })` on navigation.
-- Waits for DOM update via `nextTick()` before scrolling.
-- Stores scroll offset in `sessionStorage` for browser back/forward.
+### Reading Viewport
+- Scroll container: `#reader-viewport`.
+- Centered content column with RTL typography.
+- `ContentView.vue` renders the current HTML.
 
-### Keyboard Shortcuts
+### Header
+- Sticky header with entity title, progress, TOC toggle, search (authenticated), theme/settings.
+- No auto-hide behavior.
+
+### Table of Contents
+- `TableOfContents.vue` sidebar with expand/collapse.
+- Active-node highlighting and scroll-to-active.
+- Search is a separate sidebar, not a TOC title filter.
+
+### Footer
+- Previous/next controls.
+- "X of Y" for manuscripts.
+- No reading-time estimate.
+
+---
+
+## 4. Keyboard Shortcuts
+
 | Key | Action |
 |-----|--------|
-| `←` / `→` | Previous/Next chapter |
-| `F` | Toggle fullscreen |
+| `/` | Toggle search (authenticated only) |
+| `F` | Toggle `isFullscreen` store flag (no Fullscreen API yet) |
 | `T` | Toggle TOC |
-| `+` / `-` | Increase/Decrease font size |
-| `Ctrl+F` | Open search |
-| `B` | Add bookmark |
+| `ArrowLeft` / `ArrowRight` | Previous/next (RTL order) |
+| `Ctrl`/`Cmd` + `,` | Toggle reading settings |
 
-### Responsive Breakpoints
-- **Mobile (< 768px):**
-  - Reduced padding.
-  - Simplified header (icons only).
-  - TOC becomes full-screen overlay.
-- **Tablet (768px - 1024px):**
-  - Standard layout with adjusted max-width.
-- **Desktop (> 1024px):**
-  - Full feature set.
-  - Optional dual-pane mode (TOC always visible).
-
-### Accessibility
-- **ARIA Labels:** All interactive elements labeled.
-- **Focus Management:** Keyboard navigation fully supported.
-- **Screen Reader:** Content structure announced properly.
-- **High Contrast:** Theme system supports high contrast mode.
+No `+`/`-`, `Ctrl+F`, or `B` shortcuts exist in the current implementation.
 
 ---
 
-## 5. Data Flow & Integration
+## 5. Data Flow & Backend
 
-### Backend Requirements
-- **Endpoint:** `GET /reader/{type}/{slug}`
-  - `{type}`: `book`, `manuscript`, `audio`, `video`
-- **Response:**
-  ```json
-  {
-    "entity": { 
-      /* Book/Manuscript/Audio/Video metadata */
-      "id": 1,
-      "type": "book",
-      "title": "...",
-      "cover_path": "...",
-      "duration": 3600  // For Audio/Video only
-    },
-    "content": { 
-      /* Current node content (Tiptap JSON) */
-      "type": "doc",
-      "content": [...]
-    },
-    "hierarchy": [ 
-      /* Flat or nested TOC structure */
-      /* For Audio/Video: includes timestamps */
-      {
-        "id": 1,
-        "slug": "segment-1",
-        "title": "Introduction",
-        "start_time": 0,      // Audio/Video only
-        "end_time": 120       // Audio/Video only
-      }
-    ],
-    "readingPosition": { 
-      /* Saved position if exists */
-      "node_slug": "chapter-3",
-      "scroll_offset": 450,
-      "timestamp": 125  // For Audio/Video only
-    },
-    "mediaSource": "/storage/audio/file.mp3"  // For Audio/Video only
-  }
-  ```
+### Routes
+- `GET /reader/{type}/{slug}/{childId?}` (`reader.show`, public).
+- `GET /reader/{type}/{slug}/search` (`reader.search`, authenticated).
+- `POST /api/reader/position` (`reader.save-position`, authenticated).
 
-### Store Integration
-- **ReaderStore.js** (in `Technologies/Reader/Core/`):
-  - Manages reading state (position, settings).
-  - Syncs with localStorage.
-  - Provides actions for navigation, bookmarks, search.
+### Response Shape (Reader page)
+- `entity`, `content`, `html_content`, `hierarchy`, `readingPosition`, `activeChildId`, `activeSlug`, `siblings_content`.
+- Media nodes include `start_time`/`end_time` where available.
 
 ### Component Structure
 ```
 Technologies/Reader/
+├── ReaderClient.vue
 ├── Core/
-│   └── ReaderStore.js          # State management
+│   ├── ReaderStore.js
+│   └── useTheme.js
 ├── UI/
-│   ├── BookReader.vue          # Main component
-│   ├── ContentView.vue         # Renders Tiptap content
-│   ├── TableOfContents.vue     # TOC sidebar
-│   ├── ReadingControls.vue     # Settings panel
-│   ├── SearchPanel.vue         # Search interface
-│   └── ProgressBar.vue         # Reading progress indicator
-└── Themes/
-    ├── LightTheme.js
-    ├── DarkTheme.js
-    └── SepiaTheme.js
+│   ├── ContentView.vue
+│   ├── MediaSync.vue
+│   ├── ProgressBar.vue
+│   ├── ReadingControls.vue
+│   ├── SearchPanel.vue
+│   └── TableOfContents.vue
+├── readerContract.js
+├── readerShortcuts.js
+├── readerAuth.js
+├── readerPlaylist.js
+└── rafCoalesce.js
 ```
 
----
-
-## 6. Future Enhancements (V2)
-
-- **Annotations:** Highlight text and add notes.
-- **Text-to-Speech:** Audio playback of content.
-- **Offline Mode:** Download for offline reading (PWA).
-- **Reading Statistics:** Track reading time, pages read.
-- **Social Features:** Share quotes, reading lists.
-- **Multi-Language:** Support for bilingual texts.
+`resources/js/Pages/Reader/Show.vue` exists but is unused; `ReaderController` renders `Technologies/Reader/ReaderClient`.
 
 ---
 
-## 7. Design Philosophy
-
-The Reader is designed with these principles:
-
-1.  **Distraction-Free:** Minimal UI that fades away during reading.
-2.  **Accessibility-First:** Usable by everyone, regardless of ability.
-3.  **Performance:** Instant navigation, smooth scrolling.
-4.  **Customization:** Readers control their experience.
-5.  **Respect for Content:** Typography and layout honor the text.
+## 6. Planned / Not Implemented
+- In-document search highlighting and match count.
+- Bookmarks UI (`toggleBookmark` exists, no UI consumer).
+- Real Fullscreen API.
+- Lazy loading/unloading of adjacent nodes.
+- Reading-time estimates.
+- Dual-pane TOC mode.
+- `sessionStorage` restoration.
+- `.cursorrules`/`.ai/rules` references (files do not exist).
 
 ---
 
-**Last Updated:** 2026-01-25
+## 7. Design Principles
+1. Distraction-free reading.
+2. Accessibility-first controls and focus management.
+3. Performance: coalesced scroll and bounded media updates.
+4. Customization: font size and themes.
+5. Respect for content typography.
+
+---
+
+**Last Updated:** 2026-12-12
 **Maintainer:** Entity Development Team

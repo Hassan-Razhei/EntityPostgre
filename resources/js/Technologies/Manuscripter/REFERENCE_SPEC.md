@@ -1,8 +1,8 @@
 # Manuscripter Technology - Reference Specification 📜
 
-**Status:** Legacy Monolith (V1)
-**File:** `ManuscriptClient.vue`
-**Purpose:** This document serves as the "Source of Truth" for the functional and architectural details of the Manuscripter component. It must be consulted before any refactoring to prevent feature loss.
+**Status:** Current (V2 Modular)
+**Primary Component:** `ManuscriptClient.vue`
+**Note:** This document originated as a V1 monolith specification. The implementation is now modular; historical V1 sections are marked rather than deleted.
 
 ---
 
@@ -11,143 +11,102 @@
 ### Inputs (Props)
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `manuscript` | Object | Required | The primary manuscript entity data. |
-| `siblings` | Array | `[]` | List of related versions/copies (for comparison). |
-| `activeSlug` | String | `null` | The slug of the currently selected page (from URL). |
+| `manuscript` | Object | Required | Primary manuscript entity. |
+| `siblings` | Array | `[]` | Related versions/copies. |
+| `activeChildId` | String | `null` | Active page/content-node UUID. |
+| `activeSlug` | String | `null` | Legacy slug field; not the primary navigation prop. |
 
-### State Management
-| State Variable | Type | Description |
-|----------------|------|-------------|
-| `shotNumber` | Integer | Current page index (1-based). Synced with `activeSlug`. |
-| `viewMode` | String | Controls the main layout: `'list'` (Vertical), `'grid'` (Thumbnails), `'default'` (Metadata Table). |
-| `isCompareMode` | Boolean | Toggle for side-by-side version comparison. Overrides `'list'` behavior. |
-| `selectedVersionIds` | Array | IDs of versions to display. In single mode = 1 ID; Compare mode = multiple. |
-| `panelWidths` | Array | Stores dynamic width percentages for split panes in Compare Mode. |
-| `windowWidth` | Number | Used for responsive filmstrip calculations. |
+### State (`@/Technologies/Store/ManuscriptStore.js`)
+| State | Description |
+|-------|-------------|
+| `shotNumber` | Current page index (1-based), synced with `activeChildId`. |
+| `viewMode` | `list`, `grid`, or `default`. |
+| `isCompareMode` | Side-by-side version comparison. |
+| `selectedVersionIds` | Versions displayed; one in single mode, multiple in compare mode. |
+| `panelWidths` | Split-pane width percentages in compare mode. |
+| `windowWidth` | Responsive filmstrip calculations. |
+
+`setResource()` calls `reset()` first. It runs on mount and when `manuscript.id` changes, so state does not leak across entities.
 
 ---
 
-## 2. Complex Logic & Behaviors
+## 2. Behaviors
 
-### 🔄 Navigation & Sync
-- **Two-Way Binding:**
-  - If `shotNumber` changes (via Input or Filmstrip) → Emits `navigate` event with the new slug.
-  - If `activeSlug` changes (via Browser Back/Inertia) → Updates `shotNumber`.
-- **Debouncing Strategy:**
-  - Code notes mention: "Debounce slightly or just emit. Inertia handles visits well."
-  - Implementation currently emits immediately on change, relying on Inertia to handle rapid navigation cancellation.
-- **Filename Extraction:**
-  - Uses a robust `try-catch` block to parse filenames from URLs.
-  - Splits by `/` then `.` to get the clean base name.
-  - Returns `'N/A'` on failure to prevent crashes.
+### Navigation
+- `shotNumber` changes emit `navigate` with a **page ID**, not a slug.
+- `activeChildId` changes update `shotNumber`.
+- Inertia handles route visits and rapid navigation cancellation.
+- `parseFilename(url)` uses `try/catch` and returns `'N/A'` on failure.
 
-### 📐 Resizing Logic (Compare Mode)
-A custom implementation of split-pane resizing without external libraries:
-- **Event Listeners:** `mousemove` and `mouseup` attached to `window` during drag.
-- **RTL Awareness:** Calculates delta based on `-movementX` because the layout is RTL.
-- **Constraints:** Prevents panels from shrinking below `10%`.
-- **Distribution:** When versions change, widths are reset to equal distribution (`100 / n`).
+### Compare Resizing
+- Custom split-pane resizing without external libraries.
+- `mousemove`/`mouseup` listeners during drag.
+- RTL-aware delta calculation.
+- Minimum panel width: 10%.
+- Widths reset to equal distribution when versions change.
 
-### 📚 Versions & Comparison
-- **Derived Versions:** `versions` computed property merges `props.manuscript` (Current) with `props.siblings`.
-- **Selection Logic:**
-  - **Single Mode:** Clicking a version replaces `selectedVersionIds` entirely.
-  - **Compare Mode:** Clicking adds/removes from array. Prevents deselecting the last remaining item.
+### Versions & Comparison
+- `allVersions` merges `manuscript` + `siblings`.
+- Single mode: selecting a version replaces `selectedVersionIds`.
+- Compare mode: toggles selection; prevents deselecting the last version.
 
 ---
 
 ## 3. UI Zones & Layout
 
-### A. The Viewport (`<main>`)
-Occupies the full space (`z-0`) behind the floating HUDs.
+### A. Viewport (`<main>`)
 
-1.  **Default View (Metadata Table):**
-    - Rows showing Thumbnail, Shot Number, "Shot X", and Filename.
-    - Click → Selects shot (`shotNumber = i`).
-    - Double Click → Switches to `list` view & scrolls to shot (`scrollToShot(i)`).
-    - Hover Actions: "View" button appears (`opacity-0` → `opacity-100`).
+1. **Default View (Metadata Table):**
+   - Thumbnail, shot number, "Shot X", filename.
+   - Click selects the shot; double-click switches to `list` and scrolls to it.
+   - Hover "View" action.
 
-2.  **Grid View (Contact Sheet):**
-    - Responsive Grid (cols: 4 to 10).
-    - Hover Overlay: Shows Shot # with gradient background.
-    - Active Indicator: Blue dot (`bg-blue-500`) with shadow at top-right for current shot.
+2. **Grid View (Contact Sheet):**
+   - Responsive grid.
+   - Hover overlay with shot number.
+   - Active indicator dot.
 
-3.  **List View (Reading Mode):**
-    - **Single:** Vertical scroll of full-width images. Lazy loaded.
-    - **Compare:** Horizontal Flex container.
-        - Resizable dividers between panels with specific styling (`bg-white/10`, hover `bg-blue-500/50`).
-        - "Minimal Filename Overlay" at bottom-right of each panel (`bg-black/40 backdrop-blur`).
+3. **List View (Reading Mode):**
+   - **Single:** vertical scroll of full-width images, lazy loaded.
+   - **Compare:** horizontal flex container with resizable dividers.
 
-### B. The Header HUD (`<header>`)
-Absolute positioned top bar (`z-10`) with gradient background (`from-black/60`).
+### B. Header HUD
+- Absolute top bar with gradient background.
+- Version pills, global shot input, view toggles (List/Grid/Default), and Compare switch.
 
-1.  **Right Section (Navigation):**
-    - **Frequency Pills:** List of versions. Selected ones are Blue. Inputs show current shot # per version.
-    - **Global Shot Input:** `input[type=number]` bound to `shotNumber`. Shows `Max` pages. Styled transparently with bottom border.
+### C. Footer HUD
+- Horizontal filmstrip with active shot highlighting.
+- Zoom `- 100% +` buttons are **visual placeholders** with no handlers.
+- Displays "Shot #X".
 
-2.  **Left Section (View Options):**
-    - **View Toggles:** Icons for List, Grid, Default. Active state uses `bg-indigo-500`.
-    - **Compare Switch:** Text toggle "Single / Compare".
-
-### C. The Footer HUD (`<footer>`)
-Absolute positioned bottom bar (`z-10`).
-
-1.  **Filmstrip:**
-    - Horizontal scrollable list of numbers.
-    - Arrows/keys navigation support (implied by native scroll).
-    - Active shot is Blue/Highlighted (`ring-1 ring-blue-400`).
-    - Hover Effect: Small translation up (`-translate-y-0.5`).
-
-2.  **Controls:**
-    - **Zoom:** `-` `100%` `+` buttons (Currently visual placeholders).
-    - **Info:** Displays "Shot #X".
+### D. Detail Viewer — Deprecated
+- `UI/DetailViewer.vue` is marked `@deprecated P1d` and is not mounted/imported in live code.
+- Pan/zoom capabilities described in the old V1 spec belong to this deprecated component, not to the current `ManuscriptClient`.
+- There is no `ManuscriptViewer.vue` in the repository.
 
 ---
 
 ## 4. Critical Implementation Details
-
-- **Scroll-to-Shot:** Uses `scrollIntoView({ block: 'center' })` inside a `setTimeout` (100ms) to ensure DOM render after view switch.
-- **CSS Scrollbars:** Custom `.custom-scrollbar` class for styled scrolling in Webkit.
-- **Z-Index Stacking:**
-    - Content: `z-0`
-    - Overlays (Header/Footer): `z-10`
-    - Resize Handles: `z-50` (Ensures drag handle is always grab-able).
-- **Responsive Logic:** `windowWidth` is tracked but mainly used for internal calculations (currently unused logic `filmstripCount` just returns `totalPages`, hinting at a simplified implementation).
+- **Scroll-to-Shot:** `scrollIntoView({ block: 'center' })` inside a 100ms timeout after a view switch.
+- **Scrollbars:** `.custom-scrollbar` WebKit styling.
+- **Z-Index:** content `z-0`, header/footer overlays `z-10`, resize handles `z-50`.
+- **Responsive:** `windowWidth` is tracked for internal layout calculations.
 
 ---
 
-### 🔍 Panning & Zooming (Viewer Capabilities)
-*Found in `ManuscriptViewer.vue` variant*
-- **Zoom Logic:** Supports `0.5x` to `3x` scale.
-- **Pan Logic:** Uses `mousedown/move/up` to track mouse delta (`dx`, `dy`) and update `scrollLeft`/`scrollTop`.
-- **UI:** Floating bubbles at bottom-left for Zoom In/Out/Reset.
+## 5. Historical V1 Notes
+- The original V1 spec described a monolithic `ManuscriptViewer.vue` with pan/zoom and a `ResourceNavigator` toolbar. That implementation is deprecated/unmounted.
+- The duplicate "UI Zones & Layout" section from the V1 document was consolidated here rather than kept twice.
+- `activeSlug` was the V1 navigation field; the live implementation uses `activeChildId` and page IDs.
 
 ---
 
-## 3. UI Zones & Layout
+## 6. Testing
+- `ManuscriptStore` reset/switch behavior: `Store/__tests__/manuscriptStore.test.js`.
+- Component entity switching: `Manuscripter/__tests__/ManuscriptClient.test.js`.
+- Use the disposable `entity_adapter_p0_test` database for backend tests (`phpunit.p0.xml`).
 
-### A. The Viewport (`<main>`)
-Occupies the full space (`z-0`) behind the floating HUDs.
+---
 
-1.  **Default View (Metadata Table):**
-    - Rows showing Thumbnail, Shot Number, "Shot X", and Filename.
-    - Click → Selects shot (`shotNumber = i`).
-    - Double Click → Switches to `list` view & scrolls to shot (`scrollToShot(i)`).
-    - Hover Actions: "View" button appears (`opacity-0` → `opacity-100`).
-
-2.  **Grid View (Contact Sheet):**
-    - Responsive Grid (cols: 4 to 10).
-    - Hover Overlay: Shows Shot # with gradient background.
-    - Active Indicator: Blue dot (`bg-blue-500`) with shadow at top-right for current shot.
-
-3.  **List View (Reading Mode):**
-    - **Single:** Vertical scroll of full-width images. Lazy loaded.
-    - **Compare:** Horizontal Flex container.
-        - Resizable dividers between panels with specific styling (`bg-white/10`, hover `bg-blue-500/50`).
-        - "Minimal Filename Overlay" at bottom-right of each panel (`bg-black/40 backdrop-blur`).
-
-4.  **Detail Viewer Mode:**
-    - *Features from `ManuscriptViewer.vue`*
-    - **Header:** Uses "Glassmorphism" effect (`backdrop-filter: blur(12px)`).
-    - **Toolbar:** Contains `ResourceNavigator` integration.
-    - **Interaction:** Cursor becomes `grab` / `grabbing` during Panning.
+**Last Updated:** 2026-12-12
+**Maintainer:** Entity Development Team
