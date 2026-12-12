@@ -232,6 +232,8 @@ onMounted(() => {
 
 onUnmounted(() => {
     window.removeEventListener('keydown', handleKeyDown);
+    store.cancelDrag();
+    store.cancelResize();
 });
 
 defineExpose({

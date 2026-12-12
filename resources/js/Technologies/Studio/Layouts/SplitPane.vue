@@ -39,6 +39,7 @@ const startResize = () => {
     document.body.style.userSelect = 'none'
     window.addEventListener('mousemove', handleMouseMove)
     window.addEventListener('mouseup', stopResize)
+    window.addEventListener('blur', stopResize)
 }
 
 const handleMouseMove = (e) => {
@@ -67,6 +68,7 @@ const stopResize = () => {
     document.body.style.userSelect = ''
     window.removeEventListener('mousemove', handleMouseMove)
     window.removeEventListener('mouseup', stopResize)
+    window.removeEventListener('blur', stopResize)
     
     // Save to localStorage
     if (props.persistenceKey) {
@@ -77,6 +79,7 @@ const stopResize = () => {
 onUnmounted(() => {
     window.removeEventListener('mousemove', handleMouseMove)
     window.removeEventListener('mouseup', stopResize)
+    window.removeEventListener('blur', stopResize)
 
     // If the pane is unmounted mid-drag, drop the global resize affordances.
     // stopResize may already have run; only reset what our drag set.
@@ -85,6 +88,13 @@ onUnmounted(() => {
         document.body.style.cursor = ''
         document.body.style.userSelect = ''
     }
+})
+
+defineExpose({
+    splitPercent,
+    isResizing,
+    startResize,
+    stopResize
 })
 </script>
 

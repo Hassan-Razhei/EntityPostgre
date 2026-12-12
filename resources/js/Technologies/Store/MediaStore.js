@@ -112,13 +112,25 @@ export const useMediaStore = defineStore('media-global', () => {
     // --- Actions: Window Interactions ---
     const isDragging = ref(false);
     const dragOffset = ref({ x: 0, y: 0 });
+    let activeDragCleanup = null;
+
+    const cancelDrag = () => {
+        const cleanup = activeDragCleanup;
+        activeDragCleanup = null;
+        cleanup?.();
+        isDragging.value = false;
+    };
 
     const startDrag = (e) => {
+        cancelDrag();
+        cancelResize();
+
         if (isDocked.value || isIntegrated.value || isMaximized.value) return;
 
-        isDragging.value = true;
         const rect = e.target.closest('.pot-window-v2')?.getBoundingClientRect();
         if (!rect) return;
+
+        isDragging.value = true;
 
         dragOffset.value = {
             x: e.clientX - rect.left,
@@ -137,24 +149,41 @@ export const useMediaStore = defineStore('media-global', () => {
             isDragging.value = false;
             window.removeEventListener('mousemove', onDrag);
             window.removeEventListener('mouseup', stopDrag);
+            window.removeEventListener('blur', stopDrag);
+            if (activeDragCleanup === stopDrag) {
+                activeDragCleanup = null;
+            }
         };
 
+        activeDragCleanup = stopDrag;
         window.addEventListener('mousemove', onDrag);
         window.addEventListener('mouseup', stopDrag);
+        window.addEventListener('blur', stopDrag);
     };
 
     const isResizing = ref(false);
     const resizeDirection = ref('se');
     const resizeStart = ref({ x: 0, y: 0, w: 0, h: 0 });
+    let activeResizeCleanup = null;
+
+    const cancelResize = () => {
+        const cleanup = activeResizeCleanup;
+        activeResizeCleanup = null;
+        cleanup?.();
+        isResizing.value = false;
+    };
 
     const startResize = (e, dir = 'se') => {
-        if (isMaximized.value) return;
+        cancelDrag();
+        cancelResize();
 
-        isResizing.value = true;
-        resizeDirection.value = dir;
+        if (isMaximized.value) return;
 
         const rect = e.target.closest('.pot-window-v2')?.getBoundingClientRect();
         if (!rect) return;
+
+        isResizing.value = true;
+        resizeDirection.value = dir;
 
         resizeStart.value = {
             x: e.clientX,
@@ -186,10 +215,16 @@ export const useMediaStore = defineStore('media-global', () => {
             isResizing.value = false;
             window.removeEventListener('mousemove', onResize);
             window.removeEventListener('mouseup', stopResize);
+            window.removeEventListener('blur', stopResize);
+            if (activeResizeCleanup === stopResize) {
+                activeResizeCleanup = null;
+            }
         };
 
+        activeResizeCleanup = stopResize;
         window.addEventListener('mousemove', onResize);
         window.addEventListener('mouseup', stopResize);
+        window.addEventListener('blur', stopResize);
     };
 
     const toggleMaximize = () => {
@@ -314,6 +349,8 @@ export const useMediaStore = defineStore('media-global', () => {
         isPlaylistOpen,
         isOpen,
         isCollapsed,
+        isDragging,
+        isResizing,
         sizeMode,
         windowPos,
         dimensions,
@@ -334,7 +371,9 @@ export const useMediaStore = defineStore('media-global', () => {
         setIntegratedMode,
         loadMedia,
         startDrag,
+        cancelDrag,
         startResize,
+        cancelResize,
         setActiveSegment,
         toggleMaximize,
         setOpen,
