@@ -255,6 +255,8 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'setEditor', 'navigate'])
 const tiptapStore = useTiptapStore()
 
+let lastEmittedHtml = ''
+
 const editor = useEditor({
     content: props.modelValue,
     editable: props.editable,
@@ -377,24 +379,28 @@ const editor = useEditor({
         }
     },
     onUpdate: ({ editor }) => {
-        window.editor = editor
-        emit('update:modelValue', editor.getHTML())
+        const html = editor.getHTML()
+        lastEmittedHtml = html
+        emit('update:modelValue', html)
     },
     onCreate: ({ editor }) => {
-        window.editor = editor
+        if (import.meta.env.DEV) {
+            window.editor = editor
+        }
         emit('setEditor', editor)
         tiptapStore.setEditor(editor)
     }
 })
 
 watch(() => props.modelValue, (value) => {
-    if (editor.value && value !== editor.value.getHTML()) {
-        console.log('[TiptapEditor] Updating content from props. Length:', value?.length);
-        if (value && value.includes('Title from Player')) {
-            console.log('[TiptapEditor] NEW TITLE DETECTED IN PROPS');
-        }
-        editor.value.commands.setContent(value, false)
-    }
+    if (!editor.value) return
+
+    const next = value ?? ''
+
+    if (next === lastEmittedHtml) return
+
+    editor.value.commands.setContent(next, false)
+    lastEmittedHtml = next
 })
 
 watch(() => props.editable, (value) => {
@@ -404,8 +410,14 @@ watch(() => props.editable, (value) => {
 })
 
 onBeforeUnmount(() => {
-    if (editor.value) {
-        editor.value.destroy()
+    const instance = editor.value
+
+    if (instance) {
+        instance.destroy()
+    }
+
+    if (import.meta.env.DEV && instance && window.editor === instance) {
+        delete window.editor
     }
 })
 </script>

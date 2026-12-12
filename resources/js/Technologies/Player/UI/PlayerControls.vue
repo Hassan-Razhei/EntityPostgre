@@ -51,6 +51,7 @@ const handleTimelineClick = (e) => {
 };
 
 const isDraggingVolume = ref(false);
+let removeVolumeDragListeners = null;
 
 const updateVolumeFromEvent = (e, slider) => {
     const rect = slider.getBoundingClientRect();
@@ -64,22 +65,30 @@ const handleVolumeClick = (e) => {
 };
 
 const startVolumeDrag = (e) => {
+    // Drop listeners left over from a previous drag before registering new ones
+    removeVolumeDragListeners?.();
+
     isDraggingVolume.value = true;
     const slider = e.target.closest('.vol-slider');
-    
+
     const onMouseMove = (moveEvent) => {
         updateVolumeFromEvent(moveEvent, slider);
     };
-    
+
     const onMouseUp = () => {
+        removeVolumeDragListeners?.();
+    };
+
+    removeVolumeDragListeners = () => {
         isDraggingVolume.value = false;
         window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('mouseup', onMouseUp);
+        removeVolumeDragListeners = null;
     };
-    
+
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mouseup', onMouseUp);
-    
+
     updateVolumeFromEvent(e, slider);
 };
 
@@ -148,6 +157,7 @@ onMounted(() => {
 onUnmounted(() => {
     window.removeEventListener('keydown', handleKeydown);
     window.removeEventListener('mousedown', handleClickOutside);
+    removeVolumeDragListeners?.();
 });
 
 </script>

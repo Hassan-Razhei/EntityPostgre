@@ -5,6 +5,7 @@ import { useReaderStore } from './Core/ReaderStore';
 import { normalizeTimeUpdate } from './readerContract';
 import { getReaderShortcut } from './readerShortcuts';
 import { canUseReaderSearch } from './readerAuth';
+import { createRafCoalescer } from './rafCoalesce';
 import { useTheme } from './Core/useTheme';
 import ContentView from './UI/ContentView.vue';
 import TableOfContents from './UI/TableOfContents.vue';
@@ -40,6 +41,7 @@ const currentTime = ref(0);
 const playerRef = ref(null);
 const pendingSeek = ref(null);
 let positionTimer = null;
+let pendingScrollTarget = null;
 
 const persistReadingPosition = (scrollTop) => {
     if (!isAuthenticated.value) {
@@ -68,6 +70,7 @@ onMounted(() => {
 onUnmounted(() => {
     window.removeEventListener('keydown', handleKeydown);
     clearTimeout(positionTimer);
+    scrollCoalescer.cancel();
 });
 
 const handleKeydown = (e) => {
@@ -177,8 +180,13 @@ onMounted(async () => {
 // Back to Top Logic
 const showScrollTop = ref(false);
 
-const handleScroll = (e) => {
-    const target = e.target;
+const commitScroll = () => {
+    const target = pendingScrollTarget;
+    pendingScrollTarget = null;
+    if (!target) {
+        return;
+    }
+
     const scrollable = Math.max(0, target.scrollHeight - target.clientHeight);
 
     showScrollTop.value = target.scrollTop > 300;
@@ -187,6 +195,13 @@ const handleScroll = (e) => {
         : 0;
 
     persistReadingPosition(Math.round(target.scrollTop));
+};
+
+const scrollCoalescer = createRafCoalescer(commitScroll);
+
+const handleScroll = (event) => {
+    pendingScrollTarget = event.target;
+    scrollCoalescer.schedule();
 };
 
 const scrollToTop = () => {

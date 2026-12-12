@@ -208,6 +208,11 @@ const showSplitLayout = computed(() => {
    return props.type === 'manuscript' || isPlayerDocked.value
 })
 
+const handleTestSetTime = (event) => {
+    console.log('[StudioLayout] Test Set Time:', event.detail)
+    mediaStore.setCurrentTime(event.detail)
+}
+
 // Load document state
 onMounted(() => {
     store.setEditorMode(props.type)
@@ -246,13 +251,12 @@ onMounted(() => {
     // Step 3: Lock the active node once its document is loaded
     syncStudioLock(lockNodeId.value)
 
-    // TEST HELPER: Global visibility for Dusk (Expose always for now to avoid timing issues)
-    window.MediaStore = mediaStore;
-    window.EditorStore = store;
-    window.addEventListener('test:set-time', (e) => {
-        console.log('[StudioLayout] Test Set Time:', e.detail);
-        mediaStore.setCurrentTime(e.detail);
-    });
+    // TEST HELPER: Expose store handles to Dusk/Vitest only in dev/test builds.
+    if (import.meta.env.DEV) {
+        window.MediaStore = mediaStore;
+        window.EditorStore = store;
+        window.addEventListener('test:set-time', handleTestSetTime);
+    }
 
     window.addEventListener('keydown', handleGlobalKeydown);
 })
@@ -262,6 +266,11 @@ onUnmounted(() => {
     releaseStudioLock();
     stopStudioLockHeartbeat();
     window.removeEventListener('keydown', handleGlobalKeydown);
+    window.removeEventListener('test:set-time', handleTestSetTime);
+    if (import.meta.env.DEV) {
+        if (window.MediaStore === mediaStore) delete window.MediaStore;
+        if (window.EditorStore === store) delete window.EditorStore;
+    }
 })
 
 const handleGlobalKeydown = (e) => {

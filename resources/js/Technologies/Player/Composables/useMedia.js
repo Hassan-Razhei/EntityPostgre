@@ -1,5 +1,8 @@
 import { ref, watch, onUnmounted } from 'vue';
 
+// Minimum interval between timeupdate-driven state updates
+export const TIME_UPDATE_INTERVAL_MS = 250;
+
 const formatTime = (seconds) => {
     if (!seconds || isNaN(seconds)) return "00:00";
     const date = new Date(seconds * 1000);
@@ -26,6 +29,20 @@ export function useMedia(mediaRef, emit = null) {
 
     // Helper: Correctly Unwrap Media Element (Fix for Nested Refs)
     const getMediaEl = () => mediaRef.value?.value || mediaRef.value;
+
+    // Throttle timeupdate-driven work to keep playback updates cheap
+    let lastTimeUpdateAt = 0;
+
+    // Track timers scheduled by this composable so they can be cleared on unmount
+    const pendingTimers = new Set();
+    const scheduleTimer = (fn, delay) => {
+        const id = setTimeout(() => {
+            pendingTimers.delete(id);
+            fn();
+        }, delay);
+        pendingTimers.add(id);
+        return id;
+    };
 
     // Core Methods
     const play = () => getMediaEl()?.play();
@@ -81,8 +98,8 @@ export function useMedia(mediaRef, emit = null) {
                 };
                 el.addEventListener('progress', onProgress, { once: true });
 
-                // Fallback: try anyway after a short delay
-                setTimeout(() => {
+                // Track the fallback timer so it is cleared if the component unmounts
+                scheduleTimer(() => {
                     el.removeEventListener('progress', onProgress);
                     try {
                         el.currentTime = t;
@@ -181,15 +198,19 @@ export function useMedia(mediaRef, emit = null) {
     const onTimeUpdate = () => {
         const el = getMediaEl();
         if (!el) return;
-        currentTime.value = el.currentTime;
-        if (emit) emit('timeupdate', { currentTime: currentTime.value, duration: duration.value });
+        const time = el.currentTime;
 
-        // Loop Enforcement
-        if (loopRange.value.active && loopRange.value.end !== null) {
-            if (currentTime.value >= loopRange.value.end) {
-                el.currentTime = loopRange.value.start;
-            }
+        // Loop enforcement must never be throttled.
+        if (loopRange.value.active && loopRange.value.end !== null && time >= loopRange.value.end) {
+            el.currentTime = loopRange.value.start;
         }
+
+        const now = Date.now();
+        if (now - lastTimeUpdateAt < TIME_UPDATE_INTERVAL_MS) return;
+
+        lastTimeUpdateAt = now;
+        currentTime.value = time;
+        if (emit) emit('timeupdate', { currentTime: currentTime.value, duration: duration.value });
     };
 
     const onLoadedMetadata = () => {
@@ -238,6 +259,9 @@ export function useMedia(mediaRef, emit = null) {
     }, { immediate: true });
 
     onUnmounted(() => {
+        pendingTimers.forEach((id) => clearTimeout(id));
+        pendingTimers.clear();
+
         const el = getMediaEl();
         if (el) {
             events.forEach(([evt, handler]) => el.removeEventListener(evt, handler));

@@ -169,6 +169,24 @@ export const useEditorStore = defineStore('editor', () => {
         return editor.value.isActive(name, attributes)
     }
 
+    /**
+     * Capture the editor state exactly once per save.
+     *
+     * @returns {{ html: string, text: string, json: object|null, doc: object|null }}
+     */
+    const snapshotEditor = () => {
+        if (!editor.value) {
+            return { html: content.value, text: '', json: null, doc: null }
+        }
+
+        return {
+            html: editor.value.getHTML(),
+            text: editor.value.getText(),
+            json: editor.value.getJSON(),
+            doc: editor.value.state?.doc ?? null,
+        }
+    }
+
     const performSave = async (options = {}) => {
         if (!currentContentNode.value || !currentEntity.value) {
             console.error('[EditorStore] Cannot save: missing entity or content node')
@@ -193,9 +211,12 @@ export const useEditorStore = defineStore('editor', () => {
         isSaving.value = true
 
         try {
+            // Snapshot the editor once (HTML, text, JSON, doc) and reuse it for the payload.
+            const snapshot = snapshotEditor()
+
             // Sync latest content from editor if active
             if (editor.value) {
-                content.value = editor.value.getHTML()
+                content.value = snapshot.html
             }
 
             const payload = {
@@ -203,13 +224,13 @@ export const useEditorStore = defineStore('editor', () => {
                 title: currentContentNode.value.title || '',
                 content: content.value,
                 html_content: content.value,
-                plain_text: editor.value?.getText() || '',
-                json_content: editor.value?.getJSON() || null
+                plain_text: snapshot.text,
+                json_content: snapshot.json
             }
 
             // --- SMART SPLITTING FOR FULL VIEW ---
-            if (childId === 'full' && editor.value) {
-                const segments = splitFullViewSegments(editor.value.state.doc)
+            if (childId === 'full' && snapshot.doc) {
+                const segments = splitFullViewSegments(snapshot.doc)
 
                 payload.segments = segments.map(seg => ({
                     id: seg.id,

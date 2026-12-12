@@ -73,6 +73,19 @@ const stopResize = () => {
         localStorage.setItem(props.persistenceKey, splitPercent.value)
     }
 }
+
+onUnmounted(() => {
+    window.removeEventListener('mousemove', handleMouseMove)
+    window.removeEventListener('mouseup', stopResize)
+
+    // If the pane is unmounted mid-drag, drop the global resize affordances.
+    // stopResize may already have run; only reset what our drag set.
+    if (isResizing.value) {
+        isResizing.value = false
+        document.body.style.cursor = ''
+        document.body.style.userSelect = ''
+    }
+})
 </script>
 
 <template>

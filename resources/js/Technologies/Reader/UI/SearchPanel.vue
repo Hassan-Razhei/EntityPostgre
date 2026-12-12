@@ -11,6 +11,7 @@ const results = ref([]);
 const isSearching = ref(false);
 const hasSearched = ref(false);
 let requestSequence = 0;
+let scrollTimer = null;
 
 const emit = defineEmits(['close', 'select']);
 
@@ -64,6 +65,7 @@ watch(searchQuery, () => {
 
 onUnmounted(() => {
     clearTimeout(searchTimeout);
+    clearTimeout(scrollTimer);
     requestSequence++;
 });
 
@@ -79,7 +81,8 @@ const isActive = (result) => {
 watch(() => store.activeChildId, (newId) => {
     if (!newId || !results.value.length) return;
 
-    setTimeout(() => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
         const activeEl = document.getElementById(`search-result-${newId}`);
         if (activeEl) {
             activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });

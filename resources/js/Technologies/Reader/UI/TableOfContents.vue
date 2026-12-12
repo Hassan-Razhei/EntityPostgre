@@ -1,62 +1,72 @@
 <script setup>
-import { ref, computed, inject, watch } from 'vue';
+import { ref, computed, inject, watch, onUnmounted } from 'vue';
 
 const store = inject('readerStore');
 const themeClasses = inject('themeClasses');
 
 const searchQuery = ref('');
 const expandedNodes = ref(new Set());
+let scrollTimer = null;
+
+const nodeKey = (node) => String(node._id || node.id);
 
 /**
- * 1. Build basic tree structure to calculate visibility/expansion
+ * 1. Index wrapper entries instead of cloning or mutating store nodes.
  */
-const treeData = computed(() => {
-    const nodes = JSON.parse(JSON.stringify(store.hierarchy));
-    const flatTree = [];
-    const map = {};
+const hierarchyIndex = computed(() => {
+    const index = new Map();
 
-    // First pass: create map
-    nodes.forEach(node => {
-        node.children = [];
-        map[node._id || node.id] = node;
+    store.hierarchy.forEach(node => {
+        index.set(nodeKey(node), { node, children: [] });
     });
 
-    // Second pass: link children
-    nodes.forEach(node => {
+    store.hierarchy.forEach(node => {
         const parentId = node.parent_id;
-        if (parentId && map[parentId]) {
-            map[parentId].children.push(node);
+        if (parentId && index.has(String(parentId))) {
+            index.get(String(parentId)).children.push(index.get(nodeKey(node)));
         }
     });
 
-    // Third pass: Flatten recursively with level info
-    const flatten = (items, level = 0, parentExpanded = true) => {
-        items.forEach(item => {
-            const id = item._id || item.id;
+    return index;
+});
+
+/**
+ * 2. Flatten wrappers with level/expansion info; never write to store nodes.
+ */
+const treeData = computed(() => {
+    const flatTree = [];
+
+    const flatten = (entries, level = 0, parentExpanded = true) => {
+        entries.forEach(entry => {
+            const id = entry.node._id || entry.node.id;
             const isExpanded = expandedNodes.value.has(id);
-            
+            const hasChildren = entry.children.length > 0;
+
             flatTree.push({
-                ...item,
+                ...entry.node,
                 level,
                 isExpanded,
-                hasChildren: item.children && item.children.length > 0,
+                hasChildren,
                 isVisible: parentExpanded
             });
 
-            if (item.children && item.children.length > 0) {
-                flatten(item.children, level + 1, parentExpanded && isExpanded);
+            if (hasChildren) {
+                flatten(entry.children, level + 1, parentExpanded && isExpanded);
             }
         });
     };
 
-    const roots = nodes.filter(n => !n.parent_id || !map[n.parent_id]);
+    const roots = store.hierarchy
+        .filter(node => !node.parent_id || !hierarchyIndex.value.has(String(node.parent_id)))
+        .map(node => hierarchyIndex.value.get(nodeKey(node)));
+
     flatten(roots);
 
     return flatTree;
 });
 
 /**
- * 2. Filter nodes based on search while preserving structure if matches found in children
+ * 3. Filter nodes based on search while preserving structure if matches found in children
  */
 const filteredHierarchy = computed(() => {
     if (!searchQuery.value.trim()) {
@@ -72,28 +82,38 @@ const filteredHierarchy = computed(() => {
     
     store.hierarchy.forEach(node => {
         const title = node.title?.toLowerCase() || '';
-        if (title.includes(query)) {
-            const id = node._id || node.id;
-            matchedIds.add(id);
-            
-            // Add all ancestors to ensure path to match is visible
-            let current = node;
-            while (current && current.parent_id) {
-                ancestorIds.add(current.parent_id);
-                current = store.hierarchy.find(n => (n._id || n.id) === current.parent_id);
+        if (!title.includes(query)) {
+            return;
+        }
+
+        matchedIds.add(nodeKey(node));
+
+        // Add all ancestors to ensure path to match is visible
+        let parentId = node.parent_id;
+        while (parentId) {
+            const key = String(parentId);
+            if (ancestorIds.has(key)) {
+                break;
             }
+            ancestorIds.add(key);
+            parentId = hierarchyIndex.value.get(key)?.node.parent_id;
         }
     });
 
-    return treeData.value.filter(node => matchedIds.has(node._id || node.id) || ancestorIds.has(node._id || node.id));
+    return treeData.value.filter(node => {
+        const id = nodeKey(node);
+        return matchedIds.has(id) || ancestorIds.has(id);
+    });
 });
 
 const toggleNode = (nodeId) => {
-    if (expandedNodes.value.has(nodeId)) {
-        expandedNodes.value.delete(nodeId);
+    const next = new Set(expandedNodes.value);
+    if (next.has(nodeId)) {
+        next.delete(nodeId);
     } else {
-        expandedNodes.value.add(nodeId);
+        next.add(nodeId);
     }
+    expandedNodes.value = next;
 };
 
 const handleNavigate = (node) => {
@@ -101,14 +121,15 @@ const handleNavigate = (node) => {
 };
 
 const expandAll = () => {
+    const next = new Set(expandedNodes.value);
     store.hierarchy.forEach(node => {
-        const id = node._id || node.id;
-        expandedNodes.value.add(id);
+        next.add(node._id || node.id);
     });
+    expandedNodes.value = next;
 };
 
 const collapseAll = () => {
-    expandedNodes.value.clear();
+    expandedNodes.value = new Set();
 };
 
 // Auto-expand path to active node
@@ -116,25 +137,32 @@ watch(() => store.activeChildId, (newId) => {
     if (!newId) return;
     
     // 1. Expand parents
+    const next = new Set(expandedNodes.value);
     let currentId = newId;
     while (currentId) {
-        const node = store.hierarchy.find(n => (n._id || n.id) === currentId);
-        if (node && node.parent_id) {
-            expandedNodes.value.add(node.parent_id);
-            currentId = node.parent_id;
+        const entry = hierarchyIndex.value.get(String(currentId));
+        if (entry && entry.node.parent_id) {
+            next.add(entry.node.parent_id);
+            currentId = entry.node.parent_id;
         } else {
             currentId = null;
         }
     }
+    expandedNodes.value = next;
 
     // 2. Auto-scroll to active node (next tick to ensure DOM is updated)
-    setTimeout(() => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
         const activeEl = document.getElementById(`toc-node-${newId}`);
         if (activeEl) {
             activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
     }, 100);
 }, { immediate: true });
+
+onUnmounted(() => {
+    clearTimeout(scrollTimer);
+});
 
 const emit = defineEmits(['close']);
 

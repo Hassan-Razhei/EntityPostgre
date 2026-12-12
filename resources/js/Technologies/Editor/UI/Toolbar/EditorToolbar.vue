@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onUnmounted } from 'vue'
 import { useTiptapStore } from '@/Technologies/Editor/Core/TiptapStore'
 import { TOOLBAR_COMMANDS } from '../../Core/Constants/toolbarItems'
 
@@ -34,16 +34,25 @@ const createLink = () => {
 
 // Save button feedback logic
 const saveState = ref('idle') // idle, saving, saved
+const saveFeedbackTimers = []
 const handleSave = () => {
     saveState.value = 'saving'
     emit('command', { command: 'save' })
-    setTimeout(() => {
+    saveFeedbackTimers.push(setTimeout(() => {
         saveState.value = 'saved'
-        setTimeout(() => {
+        saveFeedbackTimers.push(setTimeout(() => {
             saveState.value = 'idle'
-        }, 2000)
-    }, 800)
+        }, 2000))
+    }, 800))
 }
+
+onUnmounted(() => {
+    for (const timer of saveFeedbackTimers) {
+        clearTimeout(timer)
+    }
+
+    saveFeedbackTimers.length = 0
+})
 const isPinned = ref(false)
 const togglePin = () => {
     isPinned.value = !isPinned.value
