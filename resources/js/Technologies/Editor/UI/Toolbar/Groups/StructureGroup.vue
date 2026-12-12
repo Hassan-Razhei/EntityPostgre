@@ -31,7 +31,6 @@ const setParagraph = () => {
     <div
       v-if="isOpen"
       class="absolute top-full right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg py-1 min-w-[150px] z-50 flex flex-col gap-1"
-      @click.away="isOpen = false"
     >
       <button
         class="px-3 py-2 text-right hover:bg-gray-50 text-sm w-full"

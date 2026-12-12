@@ -14,7 +14,7 @@ const insertFootnote = () => {
     <ToolbarButton
         icon="footnote"
         title="إضافة حاشية علمية"
-        :is-active="store.isActive('scientificFootnote')"
+        :active="store.isActive('scientificFootnote')"
         @click="insertFootnote"
     >
         <span class="text-xs font-bold font-serif opacity-70">1</span>
