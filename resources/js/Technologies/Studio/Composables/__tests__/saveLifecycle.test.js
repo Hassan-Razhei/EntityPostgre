@@ -129,4 +129,38 @@ describe('EditorStore save lifecycle', () => {
         expect(store.content).toBe('<p>node-b</p>')
         expect(store.currentContentNode.content).toBe('<p>node-b</p>')
     })
+
+    it('takes one editor HTML snapshot per save and reuses it', async () => {
+        const store = useEditorStore()
+
+        const editor = {
+            getHTML: vi.fn(() => '<p>editor</p>'),
+            getText: vi.fn(() => 'editor text'),
+            getJSON: vi.fn(() => ({ type: 'doc' })),
+            state: { doc: { forEach: () => {} } },
+        }
+
+        store.loadDocument(
+            { slug: 'book-one', children: [] },
+            { id: NODE_A, title: 'فصل', content: '<p>old</p>' },
+        )
+        store.setEditor(editor)
+
+        axios.post.mockResolvedValueOnce({
+            data: { message: 'ok', last_saved: SAVED_AT },
+        })
+
+        await expect(store.save({ mode: 'milestone' })).resolves.toBe(true)
+
+        expect(editor.getHTML).toHaveBeenCalledTimes(1)
+        expect(editor.getText).toHaveBeenCalledTimes(1)
+        expect(editor.getJSON).toHaveBeenCalledTimes(1)
+
+        const payload = axios.post.mock.calls[0][1]
+
+        expect(payload.content).toBe('<p>editor</p>')
+        expect(payload.html_content).toBe('<p>editor</p>')
+        expect(payload.plain_text).toBe('editor text')
+        expect(payload.json_content).toEqual({ type: 'doc' })
+    })
 })
