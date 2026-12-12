@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { route } from 'ziggy-js'
 import { useEditorStore } from '../../Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
 import { useTiptapStore } from '../../Editor/Core/TiptapStore'
@@ -67,12 +68,18 @@ export function useStudioContentProcess() {
             // 3. Persistence (Step 5 Requirement)
             console.log('[useStudioContentProcess] Sending persistence request...')
 
-            const response = await axios.post(`/studio/${editorStore.editorMode}/${editorStore.currentEntity.slug}/nodes`, {
-                type: type,
-                title: title,
-                time: time,
-                parent_id: parentId
-            })
+            const response = await axios.post(
+                route('studio.nodes.store', {
+                    type: editorStore.editorMode,
+                    slug: editorStore.currentEntity.slug,
+                }),
+                {
+                    type: type,
+                    title: title,
+                    time: time,
+                    parent_id: parentId
+                },
+            )
 
             console.log('[useStudioContentProcess] Persistence successful:', response.data.message)
 

@@ -11,6 +11,7 @@ import { useStudioContentProcess } from './Composables/useStudioContentProcess'
 import { useStudioLock, resolveStudioLockNodeId } from './Composables/useStudioLock'
 import { useVersionSummaries } from './Composables/useVersionSummaries'
 import { STUDIO_VISIT_OPTIONS, studioVisitParams } from './Composables/studioNavigation'
+import { reloadAfterMediaDeletion } from './Composables/studioMediaDeletion'
 import { useEditorSave } from '../Editor/Composables/useEditorSave'
 import { useEditorStore } from '../Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
@@ -636,9 +637,7 @@ const handleInsertNode = async ({ type, title, time }) => {
 }
 
 const handleMediaDeleted = () => {
-    router.reload({
-        only: ['entity', 'editorContent', 'fullContent', 'hierarchy', 'contentNode', 'contentVersions', 'contentVersionsCount', '_legacy'],
-    })
+    reloadAfterMediaDeletion(router)
 }
 </script>
 

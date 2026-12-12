@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import axios from 'axios'
+import { route } from 'ziggy-js'
 import { useEditorStore } from '@/Technologies/Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
 import { useStudioContentProcess } from '../useStudioContentProcess'
@@ -75,7 +76,7 @@ describe('useStudioContentProcess insertNode', () => {
         expect(mediaStore.segments).toHaveLength(1)
         expect(editorStore.lastSaveIsError).toBe(false)
         expect(post).toHaveBeenCalledWith(
-            '/studio/audio/clip/nodes',
+            route('studio.nodes.store', { type: 'audio', slug: 'clip' }),
             expect.objectContaining({ type: 'segment', title: 'مقطع', time: 5 }),
         )
     })
