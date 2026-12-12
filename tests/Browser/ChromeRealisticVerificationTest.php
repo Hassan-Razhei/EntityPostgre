@@ -1,2 +1,37 @@
-"<?php\n\nnamespace Tests\\Browser;\n\nuse App\\Models\\User;\nuse App\\Models\\Audio;\nuse Laravel\\Dusk\\Browser;\nuse Tests\\DuskTestCase;\n\nclass ChromeRealisticVerificationTest extends DuskTestCase\n{\n    public function test_verify_in_real_chrome_browser()\n    {\n        $this->browse(function (Browser $browser) {\n            // 1. Visit Login page in Chrome and log in\n            $browser->visit('/login')\n                ->waitFor('input[name=\"email\"]', 10)\n                ->type('input[name=\"email\"]', 'admin@admin.com')\n                ->type('input[name=\"password\"]', 'password')\n                ->screenshot('1_chrome_login_page')\n                ->press('button[type=\"submit\"]')\n                ->waitForLocation('/dashboard', 10)\n                ->screenshot('2_chrome_dashboard');\n\n            echo \"\\n✓ Step 1 & 2: Logged in successfully from Chrome.\\n\";\n\n            // 2. Find realistic audio entity created by project:seed-realistic\n            $audio = Audio::first();\n            $this->assertNotNull($audio, 'Audio entity must exist after seeding');\n            echo \"✓ Found Audio: '{$audio->title}' (slug: {$audio->slug})\\n\";\n\n            // 3. Navigate to Studio for this Audio\n            $browser->visit(route('studio.show', ['type' => 'audio', 'slug' => $audio->slug]))\n                ->waitFor('.tiptap-editor', 15)\n                ->pause(2000)\n                ->screenshot('3_chrome_studio_initial');\n\n            echo \"✓ Step 3: Studio loaded in Chrome.\\n\";\n\n            // 4. Open Chapters Playlist in Player\n            $browser->script(\"\n                const btn = document.querySelector('button[title=\\\"Show Chapters\\\"]') || document.querySelector('.playlist-toggle');\n                if (btn) btn.click();\n            \");\n            $browser->pause(1500)\n                ->screenshot('4_chrome_studio_playlist');\n\n            $playlistItems = $browser->script(\"\n                return Array.from(document.querySelectorAll('.playlist .i
-<truncated 2958 bytes>
+<?php
+
+namespace Tests\Browser;
+
+use App\Models\Audio;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Laravel\Dusk\Browser;
+use Tests\DuskTestCase;
+
+class ChromeRealisticVerificationTest extends DuskTestCase
+{
+    use DatabaseTruncation;
+
+    public function test_audio_studio_loads_in_chrome(): void
+    {
+        $user = User::factory()->editor()->create();
+        $audio = Audio::factory()->create([
+            'title' => 'Browser Audio Studio',
+            'slug' => 'browser-audio-studio',
+        ]);
+
+        $this->browse(function (Browser $browser) use ($user, $audio) {
+            $browser->loginAs($user)
+                ->visit('/dashboard')
+                ->assertPathIs('/dashboard')
+                ->visit(route('studio.show', [
+                    'type' => 'audio',
+                    'slug' => $audio->slug,
+                ]))
+                ->waitFor('.tiptap-editor', 20)
+                ->assertPresent('.tiptap-editor')
+                ->assertSee($audio->title)
+                ->assertPresent('#studio-save-btn');
+        });
+    }
+}

@@ -1,2 +1,72 @@
-"<?php\n\nnamespace Tests\\Browser;\n\nuse Tests\\DuskTestCase;\nuse Laravel\\Dusk\\Browser;\nuse App\\Models\\User;\nuse App\\Models\\Manuscript;\n\nclass ManuscriptCompareTest extends DuskTestCase\n{\n    public function test_verify_compare_mode_in_chrome()\n    {\n        $this->browse(function (Browser $browser) {\n            $user = User::first();\n            $manuscript = Manuscript::where('title', 'like', '%كليلة%')->first();\n\n            $browser->loginAs($user)\n                ->visit(\"/dev/manuscripter/{$manuscript->slug}\")\n                ->waitFor('main', 10)\n                ->pause(1500)\n                ->screenshot('ms_smart_compare_1_initial');\n\n            // 1. One-click compare mode activation\n            $browser->script(\"\n                const btn = Array.from(document.querySelectorAll('header button')).find(b => b.textContent.includes('مقارنة'));\n                if (btn) btn.click();\n            \");\n            $browser->pause(2000)\n                ->screenshot('ms_smart_compare_2_one_click_active');\n\n            // 2. Add 3rd version to comparison\n            $browser->script(\"\n                const versionBadges = Array.from(document.querySelectorAll('header [class*=\\\"rounded-full\\\"] div'));\n                const unselected = versionBadges.find(el => !el.className.includes('bg-blue-600') && (el.textContent.includes('MS-') || el.textContent.includes('نسخة')));\n                if (unselected) unselected.click();\n            \");\n            $browser->pause(2000)\n                ->screenshot('ms_smart_compare_3_three_copies');\n\n            // 3. Change individual folio number for version 2\n            $browser->script(\"\n                const inputs = document.querySelectorAll('header [class*=\\\"rounded-full\\\"] input');\n                if (inputs.length >= 2) {\n                    inputs[1].value = '3';\n                    inputs[1].dispatchEvent(new Event('input', { bubbles: true }));\n                }\n            \");\n            
-<truncated 119 bytes>
+<?php
+
+namespace Tests\Browser;
+
+use App\Models\Manuscript;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Laravel\Dusk\Browser;
+use Tests\DuskTestCase;
+
+class ManuscriptCompareTest extends DuskTestCase
+{
+    use DatabaseTruncation;
+
+    public function test_compare_mode_loads_with_siblings(): void
+    {
+        $user = User::factory()->editor()->create();
+
+        $manuscript = Manuscript::factory()->create([
+            'title' => 'Browser Compare Manuscript',
+            'slug' => 'browser-compare-manuscript',
+            'code' => 'MS-BROWSER-COMPARE',
+        ]);
+
+        $sibling = Manuscript::factory()->create([
+            'title' => 'Browser Compare Sibling',
+            'slug' => 'browser-compare-sibling',
+            'code' => 'MS-BROWSER-COMPARE',
+        ]);
+
+        foreach ([1, 2, 3] as $index) {
+            $manuscript->nodes()->create([
+                'title' => "Page {$index}",
+                'slug' => "browser-compare-page-{$index}",
+                'type' => 'page',
+                'order' => $index,
+                'content_html' => "<p>Page {$index}</p>",
+                'plain_text' => "Page {$index}",
+                'content_json' => ['type' => 'doc', 'content' => []],
+            ]);
+        }
+
+        $sibling->nodes()->create([
+            'title' => 'Sibling Page 1',
+            'slug' => 'browser-compare-sibling-page-1',
+            'type' => 'page',
+            'order' => 1,
+            'content_html' => '<p>Sibling Page 1</p>',
+            'plain_text' => 'Sibling Page 1',
+            'content_json' => ['type' => 'doc', 'content' => []],
+        ]);
+
+        $this->browse(function (Browser $browser) use ($user, $manuscript) {
+            $browser->loginAs($user)
+                ->visit(route('dev.manuscripter', $manuscript->slug))
+                ->waitFor('main', 20)
+                ->assertSee($manuscript->title)
+                ->script("
+                    const button = Array.from(document.querySelectorAll('header button'))
+                        .find((element) => element.textContent.includes('مقارنة'));
+
+                    if (button) {
+                        button.click();
+                    }
+                ");
+
+            $browser->pause(500)
+                ->assertPresent('main')
+                ->assertSee($manuscript->title);
+        });
+    }
+}

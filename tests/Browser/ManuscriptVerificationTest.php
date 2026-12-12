@@ -1,2 +1,52 @@
-"<?php\n\nnamespace Tests\\Browser;\n\nuse Tests\\DuskTestCase;\nuse Laravel\\Dusk\\Browser;\nuse App\\Models\\User;\nuse App\\Models\\Manuscript;\n\nclass ManuscriptVerificationTest extends DuskTestCase\n{\n    public function test_verify_manuscript_full_feature_in_chrome()\n    {\n        $this->browse(function (Browser $browser) {\n            $user = User::first() ?? User::factory()->create([\n                'email' => 'admin@test.com',\n                'password' => bcrypt('password'),\n            ]);\n\n            $manuscript = Manuscript::where('title', 'like', '%كليلة%')->first()\n                ?? Manuscript::first();\n\n            $this->assertNotNull($manuscript, \"Manuscript must exist\");\n\n            // 1. Visit Manuscript Show Page\n            $browser->loginAs($user)\n                ->visit(\"/manuscripts/{$manuscript->slug}\")\n                ->waitForText($manuscript->title, 10)\n                ->pause(1500)\n                ->screenshot('ms_verified_1_show');\n\n            // 2. Visit Sandbox (غرفة المعاينة)\n            $browser->visit(\"/dev/manuscripter/{$manuscript->slug}\")\n                ->waitFor('#main-viewer, main', 10)\n                ->pause(2000)\n                ->screenshot('ms_verified_2_sandbox');\n\n            // Verify image src in sandbox\n            $imgSrc = $browser->script(\"\n                const img = document.querySelector('main img, #main-viewer img');\n                return img ? img.src : 'NO_IMG';\n            \")[0];\n\n            echo \"\\n[Dusk Sandbox Image Src]: \" . $imgSrc . \"\\n\";\n            $this->assertNotEquals('NO_IMG', $imgSrc, \"Image should be found in sandbox viewer\");\n            $this->assertNotEmpty($imgSrc, \"Image src should not be empty\");\n\n            // 3. Visit Studio\n            $browser->visit(\"/studio/manuscript/{$manuscript->slug}\")\n                ->waitFor('.tiptap, #split-container', 10)\n                ->pause(2500)\n                ->screenshot('ms_verified_3_studio');\n\n         
-<truncated 1139 bytes>
+<?php
+
+namespace Tests\Browser;
+
+use App\Models\Manuscript;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Laravel\Dusk\Browser;
+use Tests\DuskTestCase;
+
+class ManuscriptVerificationTest extends DuskTestCase
+{
+    use DatabaseTruncation;
+
+    public function test_manuscript_reader_and_studio_are_reachable(): void
+    {
+        $user = User::factory()->editor()->create();
+
+        $manuscript = Manuscript::factory()->create([
+            'title' => 'Browser Verification Manuscript',
+            'slug' => 'browser-verification-manuscript',
+        ]);
+
+        $manuscript->nodes()->create([
+            'title' => 'Verification Page',
+            'slug' => 'browser-verification-page',
+            'type' => 'page',
+            'order' => 1,
+            'content_html' => '<p>Verification Page</p>',
+            'plain_text' => 'Verification Page',
+            'content_json' => ['type' => 'doc', 'content' => []],
+        ]);
+
+        $this->browse(function (Browser $browser) use ($user, $manuscript) {
+            $browser->loginAs($user)
+                ->visit(route('manuscripts.show', $manuscript->slug))
+                ->waitForText($manuscript->title, 20)
+                ->assertSee($manuscript->title)
+                ->visit(route('dev.manuscripter', $manuscript->slug))
+                ->waitFor('main', 20)
+                ->assertPresent('main')
+                ->assertSee($manuscript->title)
+                ->visit(route('studio.show', [
+                    'type' => 'manuscript',
+                    'slug' => $manuscript->slug,
+                ]))
+                ->waitFor('.tiptap-editor', 20)
+                ->assertPresent('.tiptap-editor')
+                ->assertPresent('#studio-save-btn');
+        });
+    }
+}

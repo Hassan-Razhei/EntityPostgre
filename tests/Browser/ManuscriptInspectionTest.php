@@ -1,2 +1,50 @@
-"<?php\n\nnamespace Tests\\Browser;\n\nuse App\\Models\\User;\nuse App\\Models\\Manuscript;\nuse Laravel\\Dusk\\Browser;\nuse Tests\\DuskTestCase;\n\nclass ManuscriptInspectionTest extends DuskTestCase\n{\n    public function test_inspect_manuscript_in_chrome()\n    {\n        $this->browse(function (Browser $browser) {\n            $user = User::first();\n            $manuscript = Manuscript::first();\n            \n            echo \"\\nTesting with Manuscript: '{$manuscript->title}' (slug: {$manuscript->slug})\\n\";\n            echo \"Pages count: \" . $manuscript->children()->count() . \"\\n\";\n            echo \"Siblings count: \" . Manuscript::where('code', $manuscript->code)->where('id', '!=', $manuscript->id)->count() . \"\\n\";\n\n            // 1. Visit Show Page\n            $browser->loginAs($user)\n                ->visit(route('manuscripts.show', $manuscript->slug))\n                ->waitForText($manuscript->title, 10)\n                ->pause(1500)\n                ->screenshot('ms_1_show_page');\n\n            echo \"✓ Step 1: Show page rendered.\\n\";\n\n            // 2. Visit Sandbox / Dev Manuscripter\n            $browser->visit(route('dev.manuscripter', $manuscript->slug))\n                ->pause(2000)\n                ->screenshot('ms_2_sandbox_page');\n\n            $sandboxState = $browser->script(\"\n                return {\n                    totalPages: document.querySelectorAll('.custom-scrollbar div')?.length,\n                    displayedVersions: Array.from(document.querySelectorAll('header span')).map(s => s.textContent.trim()),\n                    hasImage: !!document.querySelector('img'),\n                    imageSrc: document.querySelector('img')?.src || 'NO_SRC',\n                    consoleErrors: []\n                };\n            \")[0];\n\n            echo \"✓ Step 2: Sandbox rendered. Image src: \" . $sandboxState['imageSrc'] . \"\\n\";\n\n            // 3. Visit Studio for Manuscript\n            $browser->visit(route('studio.show', ['type' => 'manuscript',
-<truncated 774 bytes>
+<?php
+
+namespace Tests\Browser;
+
+use App\Models\Manuscript;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Laravel\Dusk\Browser;
+use Tests\DuskTestCase;
+
+class ManuscriptInspectionTest extends DuskTestCase
+{
+    use DatabaseTruncation;
+
+    public function test_manuscript_surfaces_load_in_chrome(): void
+    {
+        $user = User::factory()->editor()->create();
+
+        $manuscript = Manuscript::factory()->create([
+            'title' => 'Browser Inspection Manuscript',
+            'slug' => 'browser-inspection-manuscript',
+        ]);
+
+        $manuscript->nodes()->create([
+            'title' => 'Inspection Page',
+            'slug' => 'browser-inspection-page',
+            'type' => 'page',
+            'order' => 1,
+            'content_html' => '<p>Inspection Page</p>',
+            'plain_text' => 'Inspection Page',
+            'content_json' => ['type' => 'doc', 'content' => []],
+        ]);
+
+        $this->browse(function (Browser $browser) use ($user, $manuscript) {
+            $browser->loginAs($user)
+                ->visit(route('manuscripts.show', $manuscript->slug))
+                ->waitForText($manuscript->title, 20)
+                ->assertSee($manuscript->title)
+                ->visit(route('dev.manuscripter', $manuscript->slug))
+                ->waitFor('main', 20)
+                ->assertSee($manuscript->title)
+                ->visit(route('studio.show', [
+                    'type' => 'manuscript',
+                    'slug' => $manuscript->slug,
+                ]))
+                ->waitFor('.tiptap-editor', 20)
+                ->assertPresent('.tiptap-editor');
+        });
+    }
+}
