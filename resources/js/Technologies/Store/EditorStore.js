@@ -78,6 +78,9 @@ export const useEditorStore = defineStore('editor', () => {
         navigation.value = navigationData
         contentVersion.value = 0
         lastSaveIsError.value = false
+        lastSaveMessage.value = null
+        lastRevision.value = null
+        lastRevisions.value = []
     }
 
     const setBaseContentHashes = (html) => {
