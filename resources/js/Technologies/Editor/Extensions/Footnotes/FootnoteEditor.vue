@@ -3,6 +3,11 @@ import { useFootnoteStore } from './FootnoteStore'
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { Editor, EditorContent } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
+import {
+    FOOTNOTE_LABELS,
+    FOOTNOTE_TYPE_VALUES,
+    normalizeFootnoteType,
+} from '../../Core/Constants/footnoteTypes'
 
 const store = useFootnoteStore()
 const editor = ref(null)
@@ -55,16 +60,16 @@ const handleSave = () => {
 
         <!-- Type Selector -->
         <div class="px-4 py-3 border-b border-gray-200 flex gap-2 overflow-x-auto bg-gray-50">
-            <button 
-                v-for="type in ['tahqiq', 'sharh', 'takhrij', 'comment']"
+            <button
+                v-for="type in FOOTNOTE_TYPE_VALUES"
                 :key="type"
                 class="px-3 py-1 rounded-full text-xs font-medium border transition-all"
-                :class="store.activeFootnoteType === type 
-                    ? 'bg-blue-600 text-white border-blue-500' 
+                :class="normalizeFootnoteType(store.activeFootnoteType) === type
+                    ? 'bg-blue-600 text-white border-blue-500'
                     : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-100'"
                 @click="store.activeFootnoteType = type"
             >
-                {{ type === 'tahqiq' ? 'تحقيق' : (type === 'sharh' ? 'شرح' : (type === 'takhrij' ? 'تخريج' : 'تعليق')) }}
+                {{ FOOTNOTE_LABELS[type] }}
             </button>
         </div>
 

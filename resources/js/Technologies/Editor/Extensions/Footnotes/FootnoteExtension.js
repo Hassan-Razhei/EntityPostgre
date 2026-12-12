@@ -144,6 +144,9 @@ export const ScientificFootnote = Mark.create({
                     // Only run if the document actually changed
                     if (!transactions.some(tr => tr.docChanged)) return
 
+                    // Cheap early exit: footnote placeholders always contain '['.
+                    if (!newState.doc.textContent.includes('[')) return
+
                     const { doc } = newState
                     const markType = newState.schema.marks[this.name]
                     if (!markType) return
