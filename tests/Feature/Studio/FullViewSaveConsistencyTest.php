@@ -25,6 +25,7 @@ class FullViewSaveConsistencyTest extends TestCase
         ]);
 
         $html = '<h4 class="structure-marker" data-id="'.$node->id.'" data-content-hash="'.$node->content_hash.'">'.$node->title.'</h4><p>new</p>';
+        $documentLockToken = $this->acquireDocumentLock('audio', $audio->id, $user);
 
         $this->actingAs($user)
             ->post("/studio/audio/{$audio->slug}/full/save", [
@@ -32,6 +33,7 @@ class FullViewSaveConsistencyTest extends TestCase
                 'html_content' => $html,
                 'save_mode' => 'milestone',
                 'base_content_hashes' => [(string) $node->id => $node->content_hash],
+                'document_lock_token' => $documentLockToken,
             ])
             ->assertOk()
             ->assertJsonPath('updated_count', 1);
@@ -54,6 +56,7 @@ class FullViewSaveConsistencyTest extends TestCase
 
         $staleHash = hash('sha256', 'older');
         $html = '<h4 class="structure-marker" data-id="'.$node->id.'" data-content-hash="'.$node->content_hash.'">'.$node->title.'</h4><p>overwrite</p>';
+        $documentLockToken = $this->acquireDocumentLock('audio', $audio->id, $user);
 
         $this->actingAs($user)
             ->post("/studio/audio/{$audio->slug}/full/save", [
@@ -61,6 +64,7 @@ class FullViewSaveConsistencyTest extends TestCase
                 'html_content' => $html,
                 'save_mode' => 'milestone',
                 'base_content_hashes' => [(string) $node->id => $staleHash],
+                'document_lock_token' => $documentLockToken,
             ])
             ->assertStatus(409)
             ->assertJsonPath('code', 'stale_content')

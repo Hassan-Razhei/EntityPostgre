@@ -321,6 +321,7 @@ class StudioSaveIntegrationTest extends TestCase
             "<p>الأول الجديد</p>\n".
             "<h2 class=\"structure-marker\" data-id=\"{$second->id}\">الفصل الثاني</h2>\n".
             '<p>الثاني الجديد</p>';
+        $documentLockToken = $this->acquireDocumentLock('book', $book->id, $user);
 
         $response = $this->actingAs($user)->postJson(
             "/studio/book/{$book->slug}/full/save",
@@ -330,6 +331,7 @@ class StudioSaveIntegrationTest extends TestCase
                 'html_content' => $aggregatedHtml,
                 'lock_token' => 'wrong-lock-token',
                 'lock_node_id' => $second->id,
+                'document_lock_token' => $documentLockToken,
             ]
         );
 
@@ -509,6 +511,7 @@ class StudioSaveIntegrationTest extends TestCase
         $newHtml =
             "<h2 class=\"structure-marker\" data-id=\"{$node->id}\">فصل التوكن بلا عقدة</h2>\n".
             '<p>المحتوى الجديد</p>';
+        $documentLockToken = $this->acquireDocumentLock('book', $book->id, $user);
 
         $response = $this->actingAs($user)->postJson(
             "/studio/book/{$book->slug}/full/save",
@@ -517,6 +520,7 @@ class StudioSaveIntegrationTest extends TestCase
                 'content' => $newHtml,
                 'html_content' => $newHtml,
                 'lock_token' => $lock['lock_token'],
+                'document_lock_token' => $documentLockToken,
             ]
         );
 
@@ -554,6 +558,7 @@ class StudioSaveIntegrationTest extends TestCase
         $newHtml =
             "<h2 class=\"structure-marker\" data-id=\"{$node->id}\">فصل العقدة المطابقة</h2>\n".
             '<p>المحتوى الجديد</p>';
+        $documentLockToken = $this->acquireDocumentLock('book', $book->id, $user);
 
         $response = $this->actingAs($user)->postJson(
             "/studio/book/{$book->slug}/full/save",
@@ -563,6 +568,7 @@ class StudioSaveIntegrationTest extends TestCase
                 'html_content' => $newHtml,
                 'lock_token' => $lock['lock_token'],
                 'lock_node_id' => $foreignNode->id,
+                'document_lock_token' => $documentLockToken,
             ]
         );
 

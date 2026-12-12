@@ -24,12 +24,14 @@ class ParagraphMarkerSplitTest extends TestCase
         ]);
 
         $html = '<p class="structure-marker-text" data-id="'.$node->id.'">'.$node->title.'</p><p>new</p>';
+        $documentLockToken = $this->acquireDocumentLock('book', $book->id, $user);
 
         $this->actingAs($user)
             ->post("/studio/book/{$book->slug}/full/save", [
                 'content' => $html,
                 'html_content' => $html,
                 'save_mode' => 'milestone',
+                'document_lock_token' => $documentLockToken,
             ])
             ->assertOk()
             ->assertJsonPath('updated_count', 1);

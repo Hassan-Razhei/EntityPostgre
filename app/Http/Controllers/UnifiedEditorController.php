@@ -10,6 +10,7 @@ use App\Models\ContentNode;
 use App\Models\Entity;
 use App\Models\Manuscript;
 use App\Services\EntityContentService;
+use App\Services\Studio\DocumentLockService;
 use App\Services\Studio\NodeSaveService;
 use App\Services\Studio\NodeVersionService;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +26,7 @@ class UnifiedEditorController extends Controller
         private EntityContentService $contentService,
         private NodeSaveService $nodeSaveService,
         private NodeVersionService $nodeVersionService,
+        private DocumentLockService $documentLockService,
     ) {}
 
     /**
@@ -159,6 +161,7 @@ class UnifiedEditorController extends Controller
             'child_id' => 'nullable|string',
             'title' => 'nullable|string|max:255',
             'lock_token' => 'nullable|string|max:100',
+            'document_lock_token' => 'nullable|string|max:100',
             'save_mode' => 'nullable|in:autosave,milestone',
             'summary' => 'nullable|string|max:1000',
             'change_summary' => 'nullable|string|max:1000',
@@ -182,7 +185,31 @@ class UnifiedEditorController extends Controller
 
         // --- HANDLE SMART SAVE (FULL VIEW) ---
         if ($childToSave === 'full') {
-            return $this->handleFullViewSave($request, $entityType, $parent);
+            try {
+                $documentLockToken = (string) $request->input('document_lock_token', '');
+
+                if ($documentLockToken === '') {
+                    throw new StudioLockConflictException(
+                        message: 'document_lock_token مطلوب لحفظ العرض الكامل.',
+                    );
+                }
+
+                $this->documentLockService->assertHeld(
+                    $entityType->value,
+                    (string) $parent->id,
+                    (string) $request->user()->id,
+                    $documentLockToken,
+                );
+            } catch (StudioLockConflictException $exception) {
+                return $this->lockConflictResponse($exception);
+            }
+
+            return $this->handleFullViewSave(
+                $request,
+                $entityType,
+                $parent,
+                (string) $request->input('document_lock_token', ''),
+            );
         }
 
         if (! $childToSave) {
@@ -280,7 +307,7 @@ class UnifiedEditorController extends Controller
      * معالجة الحفظ الذكي لوضع "كامل المحتوى"
      * يقوم بتقسيم النص المجمع وإمالة كل جزء لمقطعه الأصلي
      */
-    protected function handleFullViewSave(Request $request, EntityType $type, $parent)
+    protected function handleFullViewSave(Request $request, EntityType $type, $parent, string $documentLockToken)
     {
         $html = null;
         if (is_array($request->input('content'))) {
@@ -433,10 +460,22 @@ class UnifiedEditorController extends Controller
                 $saveMode,
                 $lockToken,
                 $lockNodeId,
+                $documentLockToken,
+                $type,
+                $parent,
                 $userId,
                 &$revisions,
                 &$updatedCount,
             ): void {
+                // Hold the document lock row for the whole rewrite so another
+                // editor cannot acquire it mid-save if the TTL elapses.
+                $this->documentLockService->assertHeld(
+                    $type->value,
+                    (string) $parent->id,
+                    (string) $userId,
+                    $documentLockToken,
+                );
+
                 foreach ($children as $child) {
                     $childId = (string) $child->id;
 

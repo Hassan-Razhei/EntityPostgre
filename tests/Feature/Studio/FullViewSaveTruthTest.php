@@ -30,11 +30,14 @@ class FullViewSaveTruthTest extends TestCase
             'content_html' => '<p>second</p>',
         ]);
 
+        $documentLockToken = $this->acquireDocumentLock('audio', $audio->id, $user);
+
         $this->actingAs($user)
             ->post("/studio/audio/{$audio->slug}/full/save", [
                 'content' => '<p>no markers</p>',
                 'html_content' => '<p>no markers</p>',
                 'save_mode' => 'milestone',
+                'document_lock_token' => $documentLockToken,
             ])
             ->assertStatus(422)
             ->assertJsonPath('code', 'no_segments');
@@ -63,12 +66,14 @@ class FullViewSaveTruthTest extends TestCase
         ]);
 
         $html = '<h4 class="structure-marker" data-id="'.$first->id.'" data-segment-link="true">'.$first->title.'</h4><p>first updated</p>';
+        $documentLockToken = $this->acquireDocumentLock('audio', $audio->id, $user);
 
         $this->actingAs($user)
             ->post("/studio/audio/{$audio->slug}/full/save", [
                 'content' => $html,
                 'html_content' => $html,
                 'save_mode' => 'milestone',
+                'document_lock_token' => $documentLockToken,
             ])
             ->assertOk()
             ->assertJsonPath('updated_count', 1);

@@ -227,10 +227,12 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
             "<h4 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$seg2->id}\">مقطع 2</h4>\n".
             '<p>نص مقطع 2 بعد الحفظ الذكي</p>';
 
+        $documentLockToken = $this->acquireDocumentLock('audio', $audio->id, $this->user);
         $saveRes = $this->postJson("/studio/audio/{$audio->slug}/full/save", [
             'child_id' => 'full',
             'content' => $aggregatedHtml,
             'html_content' => $aggregatedHtml,
+            'document_lock_token' => $documentLockToken,
         ]);
         $saveRes->assertStatus(200)->assertJson(['message' => 'تم الحفظ بنجاح']);
 
@@ -281,10 +283,12 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
             "<h4 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$seg2->id}\">مشهد 2</h4>\n".
             '<p>نص مشهد 2 المحدث</p>';
 
+        $documentLockToken = $this->acquireDocumentLock('video', $video->id, $this->user);
         $saveRes = $this->postJson("/studio/video/{$video->slug}/full/save", [
             'child_id' => 'full',
             'content' => $aggregatedHtml,
             'html_content' => $aggregatedHtml,
+            'document_lock_token' => $documentLockToken,
         ]);
         $saveRes->assertStatus(200);
 
@@ -327,10 +331,12 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
             "<h2 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$chap2->id}\">كتاب الإجارة</h2>\n".
             '<p>مسائل الإجارة المنقحة</p>';
 
+        $documentLockToken = $this->acquireDocumentLock('book', $book->id, $this->user);
         $saveRes = $this->postJson("/studio/book/{$book->slug}/full/save", [
             'child_id' => 'full',
             'content' => $aggregatedHtml,
             'html_content' => $aggregatedHtml,
+            'document_lock_token' => $documentLockToken,
         ]);
         $saveRes->assertStatus(200);
 
@@ -529,10 +535,12 @@ class ComprehensiveStudioSaveAndReloadTest extends TestCase
             "<h2 class=\"structure-marker\" data-segment-link=\"true\" data-id=\"{$f2->id}\">ورقة 2</h2>\n".
             '<p>نص ورقة 2 المنقحة</p>';
 
+        $documentLockToken = $this->acquireDocumentLock('manuscript', $manuscript->id, $this->user);
         $saveRes = $this->postJson("/studio/manuscript/{$manuscript->slug}/full/save", [
             'child_id' => 'full',
             'content' => $aggregatedHtml,
             'html_content' => $aggregatedHtml,
+            'document_lock_token' => $documentLockToken,
         ]);
         $saveRes->assertStatus(200);
 

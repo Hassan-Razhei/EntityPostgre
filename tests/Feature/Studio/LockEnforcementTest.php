@@ -98,7 +98,7 @@ class LockEnforcementTest extends TestCase
     }
 
     #[Test]
-    public function it_keeps_full_view_saves_available_without_a_lock_token(): void
+    public function it_keeps_full_view_saves_available_with_a_document_lock(): void
     {
         $user = User::factory()->editor()->create();
         $book = Book::factory()->create();
@@ -112,6 +112,7 @@ class LockEnforcementTest extends TestCase
         ]);
 
         $html = '<h2 class="structure-marker" data-id="'.$node->id.'">فصل العرض الكامل</h2><p>محتوى جديد</p>';
+        $documentLockToken = $this->acquireDocumentLock('book', $book->id, $user);
 
         $response = $this->actingAs($user)->postJson(
             "/studio/book/{$book->slug}/full/save",
@@ -119,6 +120,7 @@ class LockEnforcementTest extends TestCase
                 'child_id' => 'full',
                 'content' => $html,
                 'html_content' => $html,
+                'document_lock_token' => $documentLockToken,
             ]
         );
 

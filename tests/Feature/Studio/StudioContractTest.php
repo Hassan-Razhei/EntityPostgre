@@ -354,6 +354,7 @@ class StudioContractTest extends TestCase
         $html =
             "<h2 class=\"structure-marker\" data-id=\"{$node->id}\">فصل بلا عقدة قفل</h2>\n".
             '<p>المحتوى الجديد</p>';
+        $documentLockToken = $this->acquireDocumentLock('book', $book->id, $user);
 
         $response = $this->actingAs($user)->postJson(
             "/studio/book/{$book->slug}/full/save",
@@ -362,6 +363,7 @@ class StudioContractTest extends TestCase
                 'content' => $html,
                 'html_content' => $html,
                 'lock_token' => $lock->json('lock_token'),
+                'document_lock_token' => $documentLockToken,
             ]
         );
 
@@ -406,6 +408,7 @@ class StudioContractTest extends TestCase
         $html =
             "<h2 class=\"structure-marker\" data-id=\"{$node->id}\">فصل العقدة المطابقة</h2>\n".
             '<p>المحتوى الجديد</p>';
+        $documentLockToken = $this->acquireDocumentLock('book', $book->id, $user);
 
         $response = $this->actingAs($user)->postJson(
             "/studio/book/{$book->slug}/full/save",
@@ -415,6 +418,7 @@ class StudioContractTest extends TestCase
                 'html_content' => $html,
                 'lock_token' => $lock->json('lock_token'),
                 'lock_node_id' => $foreignNode->id,
+                'document_lock_token' => $documentLockToken,
             ]
         );
 
@@ -466,6 +470,7 @@ class StudioContractTest extends TestCase
             "<p>الأول الجديد</p>\n".
             "<h2 class=\"structure-marker\" data-id=\"{$second->id}\">الفصل الثاني</h2>\n".
             '<p>الثاني الجديد</p>';
+        $documentLockToken = $this->acquireDocumentLock('book', $book->id, $user);
 
         $response = $this->actingAs($user)->postJson(
             "/studio/book/{$book->slug}/full/save",
@@ -476,6 +481,7 @@ class StudioContractTest extends TestCase
                 'save_mode' => 'milestone',
                 'lock_token' => $lock->json('lock_token'),
                 'lock_node_id' => $first->id,
+                'document_lock_token' => $documentLockToken,
             ]
         );
 
