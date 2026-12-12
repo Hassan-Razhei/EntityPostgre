@@ -4,6 +4,7 @@ import axios from 'axios'
 import { route } from 'ziggy-js'
 import { allowedVisualMap, isAllowedContentNodeType } from '@/Technologies/Common/visualMapContracts'
 import { useStudioLock as useDefaultStudioLock, isStudioLockableNodeId } from '@/Technologies/Common/studioLock'
+import { runEditorCommand } from '../Editor/Core/editorCommands'
 import { splitFullViewSegments } from '../Editor/Core/splitFullView'
 
 let lockAdapter = null
@@ -155,33 +156,7 @@ export const useEditorStore = defineStore('editor', () => {
     }
 
     const executeCommand = (command, value = null) => {
-        if (!editor.value) return
-
-        const chain = editor.value.chain().focus()
-
-        const commands = {
-            bold: () => chain.toggleBold().run(),
-            italic: () => chain.toggleItalic().run(),
-            underline: () => chain.toggleUnderline().run(),
-            heading: () => chain.toggleHeading({ level: value }).run(),
-            bulletList: () => chain.toggleBulletList().run(),
-            orderedList: () => chain.toggleOrderedList().run(),
-            strike: () => chain.toggleStrike().run(),
-            undo: () => chain.undo().run(),
-            redo: () => chain.redo().run(),
-            alignRight: () => chain.setTextAlign('right').run(),
-            alignCenter: () => chain.setTextAlign('center').run(),
-            alignLeft: () => chain.setTextAlign('left').run(),
-            alignJustify: () => chain.setTextAlign('justify').run(),
-            insertHeritagePoetry: () => chain.setPoetry(value || {}).run(),
-            insertQuranicVerse: () => chain.setQuranicVerse(value || {}).run(),
-        }
-
-        if (commands[command]) {
-            commands[command]()
-        } else if (command === 'textAlign') {
-            chain.setTextAlign(value).run()
-        }
+        return runEditorCommand(editor.value, command, value)
     }
 
     const isActive = (name, attributes = {}) => {
