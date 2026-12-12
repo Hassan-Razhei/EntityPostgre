@@ -75,13 +75,38 @@ export const useManuscriptStore = defineStore('manuscript', {
     },
 
     actions: {
+        reset() {
+            // Data
+            this.manuscript = null;
+            this.siblings = [];
+
+            // Navigation State
+            this.shotNumber = 1;
+            this.versionShots = {};
+            this.activeSlug = null;
+
+            // View State
+            this.viewMode = 'list';
+            this.isCompareMode = false;
+            this.selectedVersionIds = [];
+            this.panelWidths = [];
+
+            // Viewer State (Pan/Zoom)
+            this.zoomLevel = 1.0;
+            this.isPanning = false;
+            // windowWidth intentionally kept (responsive state, not per-entity)
+        },
+
         setResource(manuscript, siblings = [], initialSlug = null) {
+            // Never leak navigation/view state from a previous entity
+            this.reset();
+
             this.manuscript = manuscript;
             this.siblings = siblings;
             this.activeSlug = initialSlug;
 
             // Initialize selection (Default to Main)
-            if (this.selectedVersionIds.length === 0 && manuscript) {
+            if (manuscript) {
                 this.selectedVersionIds = [manuscript.id];
             }
 

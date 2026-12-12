@@ -24,6 +24,11 @@ onMounted(() => {
     store.setResource(props.manuscript, props.siblings, props.activeChildId)
 })
 
+// Re-initialize the Store when the parent switches entity (A23)
+watch(() => props.manuscript?.id, () => {
+    store.setResource(props.manuscript, props.siblings, props.activeChildId)
+})
+
 // Watch props to update store if parent changes them
 watch(() => props.activeChildId, (newId) => {
     if (newId) {
