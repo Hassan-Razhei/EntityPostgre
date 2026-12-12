@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Services\Studio\DocumentLockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class DocumentLockTest extends TestCase
@@ -140,6 +142,56 @@ class DocumentLockTest extends TestCase
         $this->actingAs($user)->postJson("/api/document-locks/book/{$book->id}/heartbeat", [
             'lock_token' => $token,
         ])->assertStatus(423)->assertJsonPath('code', 'lock_conflict');
+    }
+
+    public function test_document_lock_api_rejects_an_unknown_entity(): void
+    {
+        $user = User::factory()->editor()->create();
+
+        $this->actingAs($user)->postJson('/api/document-locks', [
+            'entity_type' => 'book',
+            'entity_id' => (string) Str::uuid(),
+        ])->assertNotFound();
+
+        $this->assertDatabaseCount('document_locks', 0);
+    }
+
+    public function test_document_lock_api_enforces_the_update_gate(): void
+    {
+        $user = User::factory()->editor()->create();
+        $book = Book::factory()->create();
+
+        Gate::before(fn (): bool => false);
+
+        $this->actingAs($user)->postJson('/api/document-locks', [
+            'entity_type' => 'book',
+            'entity_id' => $book->id,
+        ])->assertForbidden();
+
+        $this->assertDatabaseCount('document_locks', 0);
+    }
+
+    public function test_document_lock_heartbeat_requires_the_gate_but_release_stays_token_scoped(): void
+    {
+        $user = User::factory()->editor()->create();
+        $book = Book::factory()->create();
+
+        $token = $this->actingAs($user)->postJson('/api/document-locks', [
+            'entity_type' => 'book',
+            'entity_id' => $book->id,
+        ])->assertOk()->json('lock_token');
+
+        Gate::before(fn (): bool => false);
+
+        $this->actingAs($user)->postJson("/api/document-locks/book/{$book->id}/heartbeat", [
+            'lock_token' => $token,
+        ])->assertForbidden();
+
+        $this->actingAs($user)->deleteJson("/api/document-locks/book/{$book->id}", [
+            'lock_token' => $token,
+        ])->assertNoContent();
+
+        $this->assertDatabaseCount('document_locks', 0);
     }
 
     public function test_full_view_save_rejects_a_wrong_document_lock_token(): void

@@ -9,6 +9,7 @@ use App\Services\Studio\DocumentLockService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
@@ -22,6 +23,8 @@ class DocumentLockController extends Controller
             'entity_type' => ['required', 'string', 'max:32', Rule::in(EntityType::values())],
             'entity_id' => ['required', 'uuid'],
         ]);
+
+        $this->authorizeEntity($validated['entity_type'], $validated['entity_id']);
 
         try {
             $lock = $this->documentLockService->acquire(
@@ -43,6 +46,8 @@ class DocumentLockController extends Controller
         $validated = $request->validate([
             'lock_token' => ['required', 'string', 'max:100'],
         ]);
+
+        $this->authorizeEntity($entityType, $entityId);
 
         try {
             $lock = $this->documentLockService->heartbeat(
@@ -66,6 +71,8 @@ class DocumentLockController extends Controller
             'lock_token' => ['required', 'string', 'max:100'],
         ]);
 
+        // Release stays token-scoped so the holder can free the lease even if
+        // permissions changed or the entity was deleted; the TTL is the fallback.
         try {
             $this->documentLockService->release(
                 $entityType,
@@ -78,6 +85,18 @@ class DocumentLockController extends Controller
         }
 
         return response()->noContent();
+    }
+
+    private function authorizeEntity(string $entityType, string $entityId): void
+    {
+        $modelClass = EntityType::from($entityType)->modelClass();
+        $entity = $modelClass::query()->find($entityId);
+
+        if ($entity === null) {
+            abort(404, 'Entity not found');
+        }
+
+        Gate::authorize('update', $entity);
     }
 
     private function validateScope(string $entityType, string $entityId): void
