@@ -116,6 +116,9 @@ jobs:
       - name: Build frontend
         run: npm run build
 
+      - name: Verify generated Ziggy routes are committed
+        run: git diff --exit-code -- resources/js/ziggy.js
+
   # The repository has pre-existing Pint debt outside the P1d scope.
   # Check only PHP files changed by the push/PR so the job is actionable.
   lint:
