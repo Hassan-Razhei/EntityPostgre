@@ -1,5 +1,54 @@
-import { computed, watch } from 'vue';
+import { computed, getCurrentScope, onScopeDispose, watch } from 'vue';
 import { useReaderStore } from './ReaderStore';
+
+const THEME_CLASSES = ['theme-light', 'theme-dark', 'theme-sepia'];
+
+let activeConsumers = 0;
+let stopThemeWatcher = null;
+let previousThemeClasses = [];
+
+function applyTheme(theme) {
+    if (typeof document === 'undefined') {
+        return;
+    }
+
+    const root = document.documentElement;
+    root.classList.remove(...THEME_CLASSES);
+    root.classList.add(`theme-${theme || 'light'}`);
+}
+
+function startThemeWatcher(store) {
+    if (stopThemeWatcher || typeof document === 'undefined') {
+        return;
+    }
+
+    previousThemeClasses = THEME_CLASSES.filter((className) =>
+        document.documentElement.classList.contains(className)
+    );
+
+    stopThemeWatcher = watch(
+        () => store.theme,
+        (theme) => applyTheme(theme),
+        { immediate: true }
+    );
+}
+
+function stopThemeWatcherIfUnused() {
+    if (activeConsumers > 0 || !stopThemeWatcher) {
+        return;
+    }
+
+    stopThemeWatcher();
+    stopThemeWatcher = null;
+
+    if (typeof document !== 'undefined') {
+        const root = document.documentElement;
+        root.classList.remove(...THEME_CLASSES);
+        previousThemeClasses.forEach((className) => root.classList.add(className));
+    }
+
+    previousThemeClasses = [];
+}
 
 export function useTheme() {
     const store = useReaderStore();
@@ -36,11 +85,18 @@ export function useTheme() {
 
     const currentThemeClasses = computed(() => themes[store.theme] || themes.light);
 
-    // Update body classes for scrollbar and other global styles if needed
-    watch(() => store.theme, (newTheme) => {
-        // Optional: Apply global styles to body or root element
-        document.documentElement.className = `theme-${newTheme}`;
-    }, { immediate: true });
+    if (getCurrentScope()) {
+        activeConsumers += 1;
+        startThemeWatcher(store);
+        onScopeDispose(() => {
+            activeConsumers = Math.max(0, activeConsumers - 1);
+            stopThemeWatcherIfUnused();
+        });
+    } else {
+        // Outside a component scope, keep the historical behaviour but still
+        // avoid clobbering unrelated root classes.
+        watch(() => store.theme, (theme) => applyTheme(theme), { immediate: true });
+    }
 
     return {
         themes,
