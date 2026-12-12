@@ -395,6 +395,7 @@ watch(() => props.activeSlug, (newSlug) => {
                         :active-child-id="props.activeChildId"
                         :type="props.type"
                         :is-embedded="true"
+                        :can-manage-segments="false"
                         @timeupdate="handleTimeUpdate"
                         @navigate="handlePlayerNavigate"
                         @deleted="handlePlayerDeleted"

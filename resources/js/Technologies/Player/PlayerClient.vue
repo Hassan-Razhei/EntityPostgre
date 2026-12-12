@@ -14,7 +14,8 @@ const props = defineProps({
     type: String,
     isIntegrated: { type: Boolean, default: false },
     isEmbedded: { type: Boolean, default: false },
-    isStudioContext: { type: Boolean, default: false }
+    isStudioContext: { type: Boolean, default: false },
+    canManageSegments: { type: Boolean, default: true }
 });
 
 const emit = defineEmits(['timeupdate', 'segment-change', 'seek', 'toggle-dock', 'navigate', 'navigate-full', 'add-node', 'deleted']);
@@ -241,6 +242,7 @@ defineExpose({
             :is-docked="isPlayerDocked.value"
             :is-integrated="isIntegrated || isEmbedded"
             :is-studio-context="isStudioContext"
+            :can-manage-segments="canManageSegments"
             @close="closePlayer"
             @toggle-dock="() => { toggleDock(); $emit('toggle-dock'); }"
             @segment-change="(seg) => { emit('segment-change', seg); handleSegmentChange(seg); }"

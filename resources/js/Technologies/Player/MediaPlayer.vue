@@ -21,7 +21,8 @@ const props = defineProps({
     segments: Array,
     isDocked: Boolean, 
     isIntegrated: Boolean,
-    isStudioContext: Boolean
+    isStudioContext: Boolean,
+    canManageSegments: { type: Boolean, default: true }
 });
 
 const emit = defineEmits([
@@ -352,6 +353,7 @@ defineExpose({
                             :active-slug="store.activeSegmentSlug"
                             :current-time="currentTime"
                             :duration="duration"
+                            :can-manage-segments="canManageSegments"
                             @close="store.isPlaylistOpen = false"
                             @select="handleSegmentSelect"
                             @add="addQuickSegment"

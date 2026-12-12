@@ -7,7 +7,8 @@ const props = defineProps({
     segments: { type: Array, default: () => [] },
     activeSlug: String,
     currentTime: { type: Number, default: 0 }, // Added for Add Segment
-    duration: { type: Number, default: 0 } // Media duration for validation
+    duration: { type: Number, default: 0 }, // Media duration for validation
+    canManageSegments: { type: Boolean, default: true }
 });
 
 const emit = defineEmits(['select', 'close', 'add', 'delete', 'update', 'commit-add', 'navigate-full']); // Added 'commit-add'
@@ -236,7 +237,11 @@ const handleAddClick = () => {
         <!-- Minimal Window Controls (Transparent) -->
         <div class="pl-header h-[20px] flex items-center justify-between px-2 shrink-0 mt-1">
             <!-- Left: Segment Controls (Touch #25) -->
-            <div class="flex items-center gap-1 transition-opacity duration-300" :class="{ 'opacity-30 pointer-events-none': isAdding }">
+            <div
+                v-if="canManageSegments"
+                class="flex items-center gap-1 transition-opacity duration-300"
+                :class="{ 'opacity-30 pointer-events-none': isAdding }"
+            >
                 <button class="text-lime-400 hover:text-lime-300 transition-transform active:scale-95" title="Add Segment" aria-label="إضافة مقطع" @click="handleAddClick">
                     <Plus class="w-3 h-3" stroke-width="2.5" />
                 </button>
@@ -271,7 +276,7 @@ const handleAddClick = () => {
 
         <!-- Add Segment Form (Touch #25 - Optimized Fit) -->
         <transition name="fade">
-            <div v-if="isAdding" class="px-1.5 py-1 border-b border-white/[0.03] bg-[#141414]" dir="rtl">
+            <div v-if="canManageSegments && isAdding" class="px-1.5 py-1 border-b border-white/[0.03] bg-[#141414]" dir="rtl">
                 <div class="flex gap-1 items-center">
                     <!-- Title Input -->
                     <input 
