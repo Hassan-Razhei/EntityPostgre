@@ -17,6 +17,7 @@
 /public/hot
 /public/storage
 /public/media
+/coverage
 /storage/*.key
 /storage/pail
 /vendor
