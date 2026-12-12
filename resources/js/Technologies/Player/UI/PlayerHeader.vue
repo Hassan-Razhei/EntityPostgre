@@ -22,7 +22,7 @@ const toggleMenu = () => isMenuOpen.value = !isMenuOpen.value;
         dir="rtl" 
         class="header h-[30px] bg-[#1f1f1f] flex items-center justify-between px-2 cursor-grab select-none border-b border-[#2a2a2a] shrink-0 shadow-md relative z-[100]"
         :class="{'cursor-default': isDocked || isIntegrated}"
-        @mousedown="(e) => emit('start-drag', e)"
+        @pointerdown="(e) => emit('start-drag', e)"
     >
         <!-- Window Controls (Now on Right in RTL = Left visually) -->
         <div class="header-controls flex items-center h-full">

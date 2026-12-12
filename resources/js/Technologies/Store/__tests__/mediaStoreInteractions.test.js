@@ -124,4 +124,34 @@ describe('MediaStore window interaction cleanup', () => {
         expect(store.isDragging).toBe(false)
         expect(store.isResizing).toBe(false)
     })
+
+    it('uses pointer capture and pointer events when the event exposes a pointerId', () => {
+        const target = {
+            closest: () => ({ getBoundingClientRect: windowRect }),
+            setPointerCapture: vi.fn(),
+            releasePointerCapture: vi.fn(),
+        }
+
+        store.startDrag({
+            clientX: 120,
+            clientY: 120,
+            pointerId: 7,
+            target,
+        })
+
+        expect(target.setPointerCapture).toHaveBeenCalledWith(7)
+
+        window.dispatchEvent(new MouseEvent('pointermove', { clientX: 500, clientY: 350 }))
+
+        const positionAfterMove = { ...store.windowPos }
+
+        window.dispatchEvent(new MouseEvent('pointerup'))
+
+        expect(store.isDragging).toBe(false)
+        expect(target.releasePointerCapture).toHaveBeenCalledWith(7)
+
+        window.dispatchEvent(new MouseEvent('pointermove', { clientX: 900, clientY: 700 }))
+
+        expect(store.windowPos).toEqual(positionAfterMove)
+    })
 })

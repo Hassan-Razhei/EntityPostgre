@@ -4,7 +4,7 @@
  */
 export const DEMO_MEDIA_SOURCES = Object.freeze({
     video: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-    audio: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+    audio: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
 })
 
 const streamTypeFor = (type) => (type === 'audio' ? 'audio' : 'videos')

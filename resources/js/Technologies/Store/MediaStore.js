@@ -137,6 +137,21 @@ export const useMediaStore = defineStore('media-global', () => {
             y: e.clientY - rect.top
         };
 
+        const pointerId = typeof e.pointerId === 'number' ? e.pointerId : null;
+        const captureTarget = pointerId !== null ? e.target : null;
+
+        if (captureTarget?.setPointerCapture) {
+            try {
+                captureTarget.setPointerCapture(pointerId);
+            } catch {
+                // Pointer capture is best-effort; window listeners still work.
+            }
+        }
+
+        const moveEvent = pointerId !== null ? 'pointermove' : 'mousemove';
+        const stopEvent = pointerId !== null ? 'pointerup' : 'mouseup';
+        const cancelEvent = pointerId !== null ? 'pointercancel' : 'blur';
+
         const onDrag = (e) => {
             if (!isDragging.value) return;
             updatePosition(
@@ -147,17 +162,28 @@ export const useMediaStore = defineStore('media-global', () => {
 
         const stopDrag = () => {
             isDragging.value = false;
-            window.removeEventListener('mousemove', onDrag);
-            window.removeEventListener('mouseup', stopDrag);
+            window.removeEventListener(moveEvent, onDrag);
+            window.removeEventListener(stopEvent, stopDrag);
+            window.removeEventListener(cancelEvent, stopDrag);
             window.removeEventListener('blur', stopDrag);
+
+            if (pointerId !== null && captureTarget?.releasePointerCapture) {
+                try {
+                    captureTarget.releasePointerCapture(pointerId);
+                } catch {
+                    // The pointer may already be released.
+                }
+            }
+
             if (activeDragCleanup === stopDrag) {
                 activeDragCleanup = null;
             }
         };
 
         activeDragCleanup = stopDrag;
-        window.addEventListener('mousemove', onDrag);
-        window.addEventListener('mouseup', stopDrag);
+        window.addEventListener(moveEvent, onDrag);
+        window.addEventListener(stopEvent, stopDrag);
+        window.addEventListener(cancelEvent, stopDrag);
         window.addEventListener('blur', stopDrag);
     };
 
@@ -192,6 +218,21 @@ export const useMediaStore = defineStore('media-global', () => {
             h: rect.height
         };
 
+        const pointerId = typeof e.pointerId === 'number' ? e.pointerId : null;
+        const captureTarget = pointerId !== null ? e.target : null;
+
+        if (captureTarget?.setPointerCapture) {
+            try {
+                captureTarget.setPointerCapture(pointerId);
+            } catch {
+                // Pointer capture is best-effort; window listeners still work.
+            }
+        }
+
+        const moveEvent = pointerId !== null ? 'pointermove' : 'mousemove';
+        const stopEvent = pointerId !== null ? 'pointerup' : 'mouseup';
+        const cancelEvent = pointerId !== null ? 'pointercancel' : 'blur';
+
         const onResize = (e) => {
             if (!isResizing.value) return;
 
@@ -213,17 +254,28 @@ export const useMediaStore = defineStore('media-global', () => {
 
         const stopResize = () => {
             isResizing.value = false;
-            window.removeEventListener('mousemove', onResize);
-            window.removeEventListener('mouseup', stopResize);
+            window.removeEventListener(moveEvent, onResize);
+            window.removeEventListener(stopEvent, stopResize);
+            window.removeEventListener(cancelEvent, stopResize);
             window.removeEventListener('blur', stopResize);
+
+            if (pointerId !== null && captureTarget?.releasePointerCapture) {
+                try {
+                    captureTarget.releasePointerCapture(pointerId);
+                } catch {
+                    // The pointer may already be released.
+                }
+            }
+
             if (activeResizeCleanup === stopResize) {
                 activeResizeCleanup = null;
             }
         };
 
         activeResizeCleanup = stopResize;
-        window.addEventListener('mousemove', onResize);
-        window.addEventListener('mouseup', stopResize);
+        window.addEventListener(moveEvent, onResize);
+        window.addEventListener(stopEvent, stopResize);
+        window.addEventListener(cancelEvent, stopResize);
         window.addEventListener('blur', stopResize);
     };
 
