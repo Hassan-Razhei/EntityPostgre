@@ -27,12 +27,15 @@ class EditorTestRouteTest extends TestCase
     {
         $user = User::factory()->superAdmin()->create();
 
-        // A15 covers the environment gate, not the legacy page component:
-        // assert the component name without requiring its file to exist.
+        // /editor-test is a development-only entrypoint to the working sandbox.
+        // Inertia's testing view finder only scans Pages/ by default; the app
+        // resolver also scans Technologies/, so assert both the file and the name.
+        $this->assertFileExists(resource_path('js/Technologies/Editor/Sandbox.vue'));
+
         $this->actingAs($user)
             ->get('/editor-test')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('Editor/EditorPage', false));
+            ->assertInertia(fn (Assert $page) => $page->component('Technologies/Editor/Sandbox', false));
     }
 
     public function test_editor_test_route_is_not_exposed_outside_local_and_testing(): void

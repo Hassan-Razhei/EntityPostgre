@@ -24,6 +24,24 @@ describe('PlayerPlaylist accessibility', () => {
         expect(wrapper.find('[aria-label="إغلاق قائمة الفصول"]').exists()).toBe(true)
     })
 
+    it('hides segment management when canManageSegments is false', () => {
+        const wrapper = mount(PlayerPlaylist, {
+            props: {
+                title: 'اختبار',
+                segments: [],
+                activeSlug: 'seg-1',
+                currentTime: 0,
+                duration: 100,
+                canManageSegments: false,
+            },
+        })
+
+        expect(wrapper.find('[aria-label="إضافة مقطع"]').exists()).toBe(false)
+        expect(wrapper.find('[aria-label="تعديل عنوان المقطع"]').exists()).toBe(false)
+        expect(wrapper.find('[aria-label="حذف المقطع"]').exists()).toBe(false)
+        expect(wrapper.find('[aria-label="إغلاق قائمة الفصول"]').exists()).toBe(true)
+    })
+
     it('labels the add-segment form controls', async () => {
         const wrapper = mount(PlayerPlaylist, {
             props: {

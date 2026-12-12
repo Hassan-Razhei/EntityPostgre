@@ -132,4 +132,13 @@ describe('ManuscriptStore entity state', () => {
         expect(store.activeSlug).toBe(ENTITY_B.children[2].slug)
         expect(store.shotNumber).toBe(3)
     })
+
+    it('jumps to the page matching the initial child id', () => {
+        const store = useManuscriptStore()
+
+        store.setResource(ENTITY_B, [], ENTITY_B.children[2].id)
+
+        expect(store.activeSlug).toBe(ENTITY_B.children[2].slug)
+        expect(store.shotNumber).toBe(3)
+    })
 })

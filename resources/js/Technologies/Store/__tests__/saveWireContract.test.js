@@ -65,6 +65,12 @@ describe('EditorStore save wire contract', () => {
             { slug: 'book-one', children: [] },
             { id: NODE_ID, title: 'فصل', content: '<p>نص</p>' },
         )
+        store.setEditor({
+            getHTML: () => '<p>نص</p>',
+            getText: () => 'نص',
+            getJSON: () => ({ type: 'doc' }),
+            state: { doc: null },
+        })
 
         axios.post.mockResolvedValueOnce({
             data: { message: 'تم الحفظ بنجاح', last_saved: SAVED_AT },
@@ -77,13 +83,11 @@ describe('EditorStore save wire contract', () => {
 
         // Fields read by UnifiedEditorController::save.
         expect(payload).toHaveProperty('child_id', NODE_ID)
-        expect(payload).toHaveProperty('content', '<p>نص</p>')
+        expect(payload).not.toHaveProperty('content')
         expect(payload).toHaveProperty('html_content', '<p>نص</p>')
-        expect(payload).toHaveProperty('plain_text')
-        expect(payload).toHaveProperty('json_content')
+        expect(payload).toHaveProperty('plain_text', 'نص')
+        expect(payload).toHaveProperty('json_content', { type: 'doc' })
         expect(payload).toHaveProperty('save_mode', 'milestone')
-
-        expect(payload.html_content).toBe(payload.content)
 
         // The /studio route maps html_content/json_content internally and never
         // reads the legacy content_html/content_json aliases on the wire.
@@ -91,5 +95,27 @@ describe('EditorStore save wire contract', () => {
         expect(payload).not.toHaveProperty('content_json')
         expect(Object.keys(payload)).not.toContain('content_html')
         expect(Object.keys(payload)).not.toContain('content_json')
+    })
+
+    it('omits editor-only metadata when no editor exists', async () => {
+        const store = useEditorStore()
+
+        store.loadDocument(
+            { slug: 'book-one', children: [] },
+            { id: NODE_ID, title: 'فصل', content: '<p>نص</p>' },
+        )
+
+        axios.post.mockResolvedValueOnce({
+            data: { message: 'تم الحفظ بنجاح', last_saved: SAVED_AT },
+        })
+
+        await expect(store.save({ mode: 'milestone' })).resolves.toBe(true)
+
+        const payload = axios.post.mock.calls[0][1]
+
+        expect(payload).not.toHaveProperty('plain_text')
+        expect(payload).not.toHaveProperty('json_content')
+        expect(payload).not.toHaveProperty('content')
+        expect(payload).toHaveProperty('html_content', '<p>نص</p>')
     })
 })

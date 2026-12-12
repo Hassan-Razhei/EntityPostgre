@@ -163,7 +163,7 @@ describe('EditorStore save lifecycle', () => {
 
         const payload = axios.post.mock.calls[0][1]
 
-        expect(payload.content).toBe('<p>editor</p>')
+        expect(payload).not.toHaveProperty('content')
         expect(payload.html_content).toBe('<p>editor</p>')
         expect(payload.plain_text).toBe('editor text')
         expect(payload.json_content).toEqual({ type: 'doc' })
