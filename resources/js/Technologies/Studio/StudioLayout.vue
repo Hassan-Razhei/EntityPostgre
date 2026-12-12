@@ -239,15 +239,12 @@ const handleTestSetTime = (event) => {
     mediaStore.setCurrentTime(event.detail)
 }
 
-// Load document state
-onMounted(() => {
-    store.setEditorMode(props.type)
-    
+const loadStudioDocument = () => {
     // Step 1: Ensure visual_map is available for node insertion behavior
     if (props.visual_map) {
         store.setResourceData({ visual_map: props.visual_map })
     }
-    
+
     // Step 2: Load document state (Rule: Prefer top-level props over _legacy)
     if (props.isFullView) {
         store.loadDocument(props.entity, { id: 'full', title: 'كامل المحتوى', content: props.editorContent }, [], {})
@@ -258,13 +255,11 @@ onMounted(() => {
         store.loadDocument(props.entity, { ...props.contentNode, content: nodeContent }, [], {})
         store.fullContent = props.fullContent
         store.setBaseContentHashes(props.fullContent)
-        
-        // Seek player if applicable
+
         if (props.contentNode.start_time !== undefined) {
             mediaStore.requestSeek(props.contentNode.start_time);
         }
     } else if (props._legacy?.contentNode) {
-        // Fallback for safety during transition
         const nodeContent = props._legacy.contentNode.content ?? props._legacy.contentNode.content_html ?? props.editorContent ?? '';
         store.loadDocument(props.entity, { ...props._legacy.contentNode, content: nodeContent }, [], {})
         store.fullContent = props.fullContent
@@ -276,6 +271,14 @@ onMounted(() => {
 
     // Step 3: Lock the active node once its document is loaded
     syncStudioLock(lockNodeId.value)
+}
+
+// Load document state
+onMounted(() => {
+    store.setEditorMode(props.type)
+    // Player visibility is shared with Reader; reset it for the Studio host.
+    mediaStore.setOpen(true)
+    loadStudioDocument()
 
     // TEST HELPER: Expose store handles to Dusk/Vitest only in dev/test builds.
     if (import.meta.env.DEV) {
@@ -285,6 +288,20 @@ onMounted(() => {
     }
 
     window.addEventListener('keydown', handleGlobalKeydown);
+})
+
+watch(() => [props.entity?.slug, props.type], ([newSlug, newType], [oldSlug, oldType]) => {
+    if (newSlug === oldSlug && newType === oldType) {
+        return
+    }
+
+    if (store.hasUnsavedChanges) {
+        console.warn('[StudioLayout] Ignoring entity/type change while local edits are unsaved')
+        return
+    }
+
+    store.setEditorMode(newType)
+    loadStudioDocument()
 })
 
 onUnmounted(() => {
@@ -841,10 +858,13 @@ const handleMediaDeleted = () => {
         </div>
 
         <!-- Save Status -->
-        <span 
+        <span
           id="studio-save-status"
-          class="text-[10px] flex items-center gap-1.5 border-r border-gray-800 pr-3 mr-1" 
+          class="text-[10px] flex items-center gap-1.5 border-r border-gray-800 pr-3 mr-1"
           :class="saveStatusColor"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
         >
             <div class="w-1 h-1 rounded-full bg-current" :class="store.isSaving ? 'animate-pulse' : ''"></div>
             {{ saveStatusText }}
