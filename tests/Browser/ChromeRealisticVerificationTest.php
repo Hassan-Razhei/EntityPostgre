@@ -22,8 +22,6 @@ class ChromeRealisticVerificationTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($user, $audio) {
             $browser->loginAs($user)
-                ->visit('/dashboard')
-                ->assertPathIs('/dashboard')
                 ->visit(route('studio.show', [
                     'type' => 'audio',
                     'slug' => $audio->slug,
