@@ -12,7 +12,7 @@ const props = defineProps({
     isStudioContext: { type: Boolean, default: false } // NEW: Indicates Studio environment
 })
 
-const emit = defineEmits(['navigate', 'navigate-full', 'toggle-dock', 'add-node'])
+const emit = defineEmits(['navigate', 'navigate-full', 'toggle-dock', 'add-node', 'deleted'])
 
 const isPlayerDocked = inject('isPlayerDocked', { value: false }) // Inject with default
 
@@ -54,6 +54,7 @@ const normalizedType = computed(() => {
       @navigate="(id) => $emit('navigate', id)"
       @navigate-full="() => $emit('navigate-full')"
       @add-node="(data) => $emit('add-node', data)"
+      @deleted="(segment) => $emit('deleted', segment)"
     />
 
     <!-- Fallback -->

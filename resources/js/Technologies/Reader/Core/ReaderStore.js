@@ -3,6 +3,43 @@ import { router } from '@inertiajs/vue3';
 import axios from 'axios';
 import { useMediaStore } from '@/Technologies/Store/MediaStore';
 
+/**
+ * Safely parse persisted reader bookmarks.
+ *
+ * Invalid JSON, non-array payloads, non-string entries, and empty strings are
+ * discarded so creating the store can never throw on bad localStorage data.
+ *
+ * @param {string|null|undefined} raw
+ * @returns {string[]}
+ */
+export function parseStoredBookmarks(raw) {
+    if (typeof localStorage === 'undefined') {
+        return [];
+    }
+
+    let parsed;
+
+    try {
+        parsed = JSON.parse(raw);
+    } catch {
+        return [];
+    }
+
+    if (!Array.isArray(parsed)) {
+        return [];
+    }
+
+    const bookmarks = [];
+
+    parsed.forEach((bookmark) => {
+        if (typeof bookmark === 'string' && bookmark.length > 0 && !bookmarks.includes(bookmark)) {
+            bookmarks.push(bookmark);
+        }
+    });
+
+    return bookmarks;
+}
+
 export const useReaderStore = defineStore('reader', {
     state: () => ({
         currentNode: null,
@@ -18,7 +55,9 @@ export const useReaderStore = defineStore('reader', {
         isFullView: false,
         activeChildId: null,
         scrollProgress: 0,
-        bookmarks: JSON.parse(localStorage.getItem('reader_bookmarks')) || [],
+        bookmarks: parseStoredBookmarks(
+            typeof localStorage === 'undefined' ? null : localStorage.getItem('reader_bookmarks')
+        ),
         isLoading: false,
     }),
 

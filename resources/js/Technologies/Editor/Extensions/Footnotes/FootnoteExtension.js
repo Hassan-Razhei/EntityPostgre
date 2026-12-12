@@ -2,6 +2,35 @@ import { Mark, mergeAttributes } from '@tiptap/core'
 import { v4 as uuidv4 } from 'uuid'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 
+/**
+ * Safely parse a footnote's serialized content JSON.
+ *
+ * Malformed JSON, empty values, and primitives are treated as missing content
+ * so loading a document never throws on corrupted data-content-json.
+ *
+ * @param {string|null|undefined} raw
+ * @returns {object|array|null}
+ */
+export function parseFootnoteContentJson(raw) {
+    if (!raw) {
+        return null
+    }
+
+    let parsed
+
+    try {
+        parsed = JSON.parse(raw)
+    } catch {
+        return null
+    }
+
+    if (parsed === null || typeof parsed !== 'object') {
+        return null
+    }
+
+    return parsed
+}
+
 export const ScientificFootnote = Mark.create({
     name: 'scientificFootnote',
 
@@ -41,8 +70,7 @@ export const ScientificFootnote = Mark.create({
                     }
                 },
                 parseHTML: (element) => {
-                    const content = element.getAttribute('data-content-json')
-                    return content ? JSON.parse(content) : null
+                    return parseFootnoteContentJson(element.getAttribute('data-content-json'))
                 }
             },
         }

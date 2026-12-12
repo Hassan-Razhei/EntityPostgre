@@ -13,6 +13,7 @@ vi.mock('@inertiajs/vue3', async () => {
             delete: vi.fn(),
             patch: vi.fn(),
             reload: vi.fn(),
+            visit: vi.fn(),
         },
         Link: {
             template: '<a><slot /></a>',

@@ -4,6 +4,7 @@ import DraggableMediaPlayer from './MediaPlayer.vue';
 import { router } from '@inertiajs/vue3';
 import { useMediaStore } from '@/Technologies/Store/MediaStore';
 import { useEditorStore } from '@/Technologies/Store/EditorStore';
+import { buildPlayerSource } from './playerSource';
 
 const props = defineProps({
     media: Object,
@@ -14,7 +15,7 @@ const props = defineProps({
     isStudioContext: { type: Boolean, default: false }
 });
 
-const emit = defineEmits(['timeupdate', 'segment-change', 'seek', 'toggle-dock', 'navigate', 'navigate-full', 'add-node']);
+const emit = defineEmits(['timeupdate', 'segment-change', 'seek', 'toggle-dock', 'navigate', 'navigate-full', 'add-node', 'deleted']);
 
 const mediaStore = useMediaStore();
 const isPlayerDocked = inject('isPlayerDocked', { value: false });
@@ -57,36 +58,18 @@ const segments = computed(() => {
 });
 
 // 2. Determine Current Source
-const currentSource = computed(() => {
-    // A. Priority: Active Segment (Bundle Mode)
-    if (props.activeChildId && segments.value.length) {
-        const activeSeg = segments.value.find(s => (s.id || s.slug) === props.activeChildId);
-        if (activeSeg?.file_path) {
-            // Use streaming route for range request support
-            const streamType = props.type === 'audio' ? 'audio' : 'videos';
-            const path = `/stream/${streamType}/${activeSeg.file_path}`;
-            console.log('[PlayerClient] Using segment source:', path);
-            return path;
-        }
-    }
+const playerSource = computed(() => buildPlayerSource({
+    media: props.media,
+    type: props.type,
+    activeChildId: props.activeChildId,
+    segments: segments.value,
+    demo: import.meta.env.VITE_PLAYER_DEMO === 'true'
+}));
 
-    // B. Fallback: Main Version File (Single File Mode)
-    const mainFile = props.media?.versions?.[0]?.file_path || props.media?.file_path;
-    if (mainFile) {
-        // Use streaming route for range request support
-        const streamType = props.type === 'audio' ? 'audio' : 'videos';
-        const path = `/stream/${streamType}/${mainFile}`;
-        console.log('[PlayerClient] Using main file source:', path);
-        return path;
-    }
+const currentSource = computed(() => playerSource.value.src);
 
-    // C. Fallback: Sample
-    const fallback = props.type === 'audio' 
-        ? "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" 
-        : "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
-    console.log('[PlayerClient] Using fallback source:', fallback);
-    return fallback;
-});
+// Real media must never be replaced with a sample: show an explicit state instead.
+const isMediaUnavailable = computed(() => playerSource.value.unavailable);
 
 const currentPoster = computed(() => {
     const poster = props.media?.cover_path 
@@ -134,6 +117,10 @@ const handleAddSegment = (data) => {
 };
 
 const handleDeleteSegment = async (segment) => {
+    if (typeof window !== 'undefined' && !window.confirm('هل أنت متأكد من حذف هذا المقطع؟')) {
+        return;
+    }
+
     try {
         const id = segment.id || segment.slug;
         await axios.delete(route('api.segments.destroy', id), {
@@ -142,9 +129,14 @@ const handleDeleteSegment = async (segment) => {
                 entity_type: props.type
             }
         });
-        
-        // Always navigate to full view after deletion to avoid 404 on reload
-        router.visit(route('studio.show', { type: props.type, slug: props.media.slug }));
+
+        if (mediaStore.removeSegment) {
+            mediaStore.removeSegment(id);
+        }
+
+        // Hosts decide what to refresh: the Reader reloads its own props instead
+        // of navigating away to the Studio.
+        emit('deleted', segment);
     } catch (error) {
         console.error('[PlayerClient] Error deleting segment:', error);
     }
@@ -222,6 +214,14 @@ defineExpose({
         >
             {{ errorMessage }}
             <button type="button" class="ml-3 font-bold text-red-100" aria-label="إغلاق التنبيه" @click="errorMessage = ''">×</button>
+        </div>
+
+        <div
+            v-if="isMediaUnavailable"
+            class="fixed bottom-4 left-1/2 z-[100000] -translate-x-1/2 rounded-lg border border-amber-500/30 bg-amber-950/90 px-4 py-2 text-sm text-amber-100 shadow-xl"
+            role="status"
+        >
+            الوسائط غير متاحة
         </div>
 
         <!--

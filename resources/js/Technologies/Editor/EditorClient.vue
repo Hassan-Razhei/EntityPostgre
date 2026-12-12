@@ -14,7 +14,7 @@ const props = defineProps({
     type: { type: String, default: 'manuscript' } // NEW
 })
 
-const emit = defineEmits(['navigate', 'navigate-full', 'add-node']);
+const emit = defineEmits(['navigate', 'navigate-full', 'add-node', 'deleted']);
 
 import { useEditorSave } from './Composables/useEditorSave'
 
@@ -138,6 +138,7 @@ const handleTitleClick = () => {
              @navigate="(id) => $emit('navigate', id)"
              @navigate-full="$emit('navigate-full')"
              @add-node="(data) => $emit('add-node', data)"
+             @deleted="(segment) => $emit('deleted', segment)"
            />
         </div>
 

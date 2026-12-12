@@ -1,11 +1,12 @@
 <script setup>
 import { ref, onMounted, onUnmounted, provide, computed, watch, nextTick } from 'vue';
-import { usePage } from '@inertiajs/vue3';
+import { usePage, router } from '@inertiajs/vue3';
 import { useReaderStore } from './Core/ReaderStore';
 import { normalizeTimeUpdate } from './readerContract';
 import { getReaderShortcut } from './readerShortcuts';
 import { canUseReaderSearch } from './readerAuth';
 import { createRafCoalescer } from './rafCoalesce';
+import { refreshReaderAfterPlaylistDeletion } from './readerPlaylist';
 import { useTheme } from './Core/useTheme';
 import ContentView from './UI/ContentView.vue';
 import TableOfContents from './UI/TableOfContents.vue';
@@ -134,6 +135,11 @@ const handlePlayerNavigate = (childId) => {
     if (childId) {
         store.navigate(childId);
     }
+};
+
+const handlePlayerDeleted = () => {
+    // Stay in the Reader: refresh only the props that feed the playlist.
+    refreshReaderAfterPlaylistDeletion(router);
 };
 
 const handleSeek = (time) => {
@@ -390,6 +396,7 @@ watch(() => props.activeSlug, (newSlug) => {
                         :is-embedded="true"
                         @timeupdate="handleTimeUpdate"
                         @navigate="handlePlayerNavigate"
+                        @deleted="handlePlayerDeleted"
                     />
                 </div>
 
