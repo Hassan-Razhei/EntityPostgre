@@ -659,4 +659,51 @@ class StudioSaveIntegrationTest extends TestCase
         $this->assertSame('<p>المحتوى المحمي</p>', $saved->content_html);
         $this->assertDatabaseMissing('node_revisions', ['node_id' => $node->id]);
     }
+
+    #[Test]
+    public function it_persists_footnote_bodies_in_metadata_without_overwriting_other_keys(): void
+    {
+        $user = User::factory()->editor()->create();
+        $book = Book::factory()->create();
+        $node = ContentNode::factory()->create([
+            'entity_type' => 'book',
+            'entity_id' => $book->id,
+            'title' => 'فصل الحواشي',
+            'content_html' => '<p>المحتوى الأصلي</p>',
+            'plain_text' => 'المحتوى الأصلي',
+            'content_json' => ['type' => 'doc', 'content' => []],
+            'metadata' => ['existing' => 'keep'],
+        ]);
+
+        $lock = (new StudioLockService)->acquire($node->id, $user->id);
+
+        $footnotes = [
+            'f1' => [
+                'type' => 'sharh',
+                'preview' => 'preview',
+                'content_json' => ['type' => 'doc', 'content' => []],
+            ],
+        ];
+
+        $response = $this->actingAs($user)->postJson(
+            "/studio/book/{$book->slug}/{$node->id}/save",
+            [
+                'child_id' => $node->id,
+                'html_content' => '<p>نص الحاشية</p>',
+                'json_content' => ['type' => 'doc', 'content' => []],
+                'plain_text' => 'نص الحاشية',
+                'lock_token' => $lock['lock_token'],
+                'footnotes' => $footnotes,
+            ]
+        );
+
+        $response->assertOk();
+
+        $saved = DB::table('content_nodes')->where('id', $node->id)->first();
+        $metadata = json_decode($saved->metadata, true);
+
+        $this->assertSame('keep', $metadata['existing']);
+        $this->assertSame($footnotes['f1']['content_json'], $metadata['footnotes']['f1']['content_json']);
+        $this->assertSame('sharh', $metadata['footnotes']['f1']['type']);
+    }
 }

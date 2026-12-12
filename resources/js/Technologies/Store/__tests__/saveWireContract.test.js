@@ -118,4 +118,56 @@ describe('EditorStore save wire contract', () => {
         expect(payload).not.toHaveProperty('content')
         expect(payload).toHaveProperty('html_content', '<p>نص</p>')
     })
+
+    it('sends footnote bodies once in the payload and strips them from json_content', async () => {
+        const store = useEditorStore()
+        const documentJson = {
+            type: 'doc',
+            content: [{
+                type: 'paragraph',
+                content: [{
+                    type: 'text',
+                    text: '[1]',
+                    marks: [{
+                        type: 'scientificFootnote',
+                        attrs: {
+                            id: 'f1',
+                            type: 'sharh',
+                            preview: 'preview',
+                            content_json: { type: 'doc', content: [] },
+                        },
+                    }],
+                }],
+            }],
+        }
+
+        store.loadDocument(
+            { slug: 'book-one', children: [] },
+            { id: NODE_ID, title: 'فصل', content: '<p>[1]</p>' },
+        )
+        store.setEditor({
+            getHTML: () => '<p>[1]</p>',
+            getText: () => '[1]',
+            getJSON: () => documentJson,
+            state: { doc: null },
+        })
+
+        axios.post.mockResolvedValueOnce({
+            data: { message: 'تم الحفظ بنجاح', last_saved: SAVED_AT },
+        })
+
+        await expect(store.save({ mode: 'milestone' })).resolves.toBe(true)
+
+        const payload = axios.post.mock.calls[0][1]
+
+        expect(payload.footnotes).toEqual({
+            f1: {
+                type: 'sharh',
+                preview: 'preview',
+                content_json: { type: 'doc', content: [] },
+            },
+        })
+        expect(payload.json_content.content[0].content[0].marks[0].attrs).not.toHaveProperty('content_json')
+        expect(payload.html_content).not.toContain('data-content-json')
+    })
 })
