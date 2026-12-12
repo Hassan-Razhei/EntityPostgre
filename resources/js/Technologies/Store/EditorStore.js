@@ -40,6 +40,7 @@ export const useEditorStore = defineStore('editor', () => {
     const lastRevisions = ref([])
     const lastSaveMessage = ref(null) // NEW: Capture backend message
     const lastSaveIsError = ref(false)
+    const documentLockToken = ref(null)
     const editor = ref(null)
     const resourceData = ref(null)
     const hierarchy = ref([])
@@ -61,6 +62,10 @@ export const useEditorStore = defineStore('editor', () => {
     // Actions
     const setEditor = (editorInstance) => {
         editor.value = editorInstance
+    }
+
+    const setDocumentLockToken = (token) => {
+        documentLockToken.value = token || null
     }
 
     const loadDocument = (entity, contentNode, hierarchyData = [], navigationData = {}) => {
@@ -231,6 +236,16 @@ export const useEditorStore = defineStore('editor', () => {
             return false
         }
 
+        if (childId === 'full' && !documentLockToken.value) {
+            if (!options.silent) {
+                lastSaveMessage.value = 'لا يمكن الحفظ: قفل المستند غير نشط — أعد المحاولة.'
+            }
+
+            lastSaveIsError.value = true
+
+            return false
+        }
+
         isSaving.value = true
 
         try {
@@ -283,6 +298,8 @@ export const useEditorStore = defineStore('editor', () => {
             }
 
             if (childId === 'full') {
+                payload.document_lock_token = documentLockToken.value
+
                 if (lockToken && lockNodeId) {
                     payload.lock_token = lockToken
                     payload.lock_node_id = lockNodeId
@@ -430,7 +447,8 @@ export const useEditorStore = defineStore('editor', () => {
 
     return {
         currentEntity, currentContentNode, content, isToolbarPinned,
-        editorMode, resourceData, isSaving, lastSaved, lastRevision, lastRevisions, lastSaveMessage, lastSaveIsError, editor,
+        editorMode, resourceData, isSaving, lastSaved, lastRevision, lastRevisions, lastSaveMessage, lastSaveIsError, documentLockToken, editor,
+        setDocumentLockToken,
         hierarchy, navigation,
         documentTitle, hasUnsavedChanges,
         savedContentSnapshot, fullContent, baseContentHashes,

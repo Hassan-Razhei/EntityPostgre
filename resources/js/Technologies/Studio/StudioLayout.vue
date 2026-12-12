@@ -6,6 +6,8 @@ import ReferencePane from './Panes/ReferencePane.vue'
 import EditorPane from './Panes/EditorPane.vue'
 import StudioAddButton from './Components/StudioAddButton.vue'
 import StudioLockStatus from './Components/StudioLockStatus.vue'
+import DocumentLockStatus from './Components/DocumentLockStatus.vue'
+import { useDocumentLock } from '@/Technologies/Common/documentLock'
 import VersionHistoryPanel from './Components/VersionHistoryPanel.vue'
 import { useStudioContentProcess } from './Composables/useStudioContentProcess'
 import { useStudioLock, resolveStudioLockNodeId } from './Composables/useStudioLock'
@@ -47,6 +49,14 @@ const {
     nodeId: lockedNodeId,
     isLocked: isStudioLockHeld,
 } = useStudioLock()
+
+const {
+    acquire: acquireDocumentLock,
+    release: releaseDocumentLock,
+    stopHeartbeat: stopDocumentLockHeartbeat,
+    isLocked: isDocumentLockHeld,
+    lockToken: documentLockToken,
+} = useDocumentLock()
 
 const localFullView = ref(props.isFullView)
 const lockReleaseError = ref(null)
@@ -170,6 +180,34 @@ watch(lockNodeId, (newNodeId, oldNodeId) => {
     syncStudioLock(newNodeId)
 })
 
+const syncDocumentLock = async () => {
+    if (isStudioUnmounted) {
+        return
+    }
+
+    if (localFullView.value && props.entity?.id) {
+        if (isDocumentLockHeld.value) {
+            return
+        }
+
+        await acquireDocumentLock(props.type, props.entity.id)
+        store.setDocumentLockToken(isDocumentLockHeld.value ? documentLockToken.value : null)
+
+        return
+    }
+
+    await releaseDocumentLock()
+    store.setDocumentLockToken(null)
+}
+
+watch(localFullView, () => {
+    void syncDocumentLock()
+})
+
+watch(documentLockToken, (token) => {
+    store.setDocumentLockToken(token)
+})
+
 const isHistoryOpen = ref(false)
 
 const isHistoryDisabled = computed(() => (
@@ -279,6 +317,7 @@ onMounted(() => {
     // Player visibility is shared with Reader; reset it for the Studio host.
     mediaStore.setOpen(true)
     loadStudioDocument()
+    void syncDocumentLock()
 
     // TEST HELPER: Expose store handles to Dusk/Vitest only in dev/test builds.
     if (import.meta.env.DEV) {
@@ -312,6 +351,9 @@ onUnmounted(() => {
         }
     });
     stopStudioLockHeartbeat();
+    stopDocumentLockHeartbeat();
+    void releaseDocumentLock({ keepalive: true });
+    store.setDocumentLockToken(null);
     window.removeEventListener('keydown', handleGlobalKeydown);
     window.removeEventListener('test:set-time', handleTestSetTime);
     if (import.meta.env.DEV) {
@@ -714,6 +756,7 @@ const handleMediaDeleted = () => {
             </div>
 
             <StudioLockStatus />
+            <DocumentLockStatus />
 
             <button
                 id="studio-history-btn"
@@ -887,8 +930,10 @@ const handleMediaDeleted = () => {
         <button 
             id="studio-save-btn"
             class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-4 py-1.5 rounded font-bold transition-colors shadow-lg shadow-blue-900/20 disabled:cursor-not-allowed disabled:opacity-50"
-            :disabled="isEphemeralDocument"
-            :title="isEphemeralDocument ? 'لا يمكن حفظ عقدة مؤقتة' : 'حفظ'"
+            :disabled="isEphemeralDocument || (localFullView && !isDocumentLockHeld)"
+            :title="isEphemeralDocument
+                ? 'لا يمكن حفظ عقدة مؤقتة'
+                : (localFullView && !isDocumentLockHeld ? 'قفل المستند غير نشط' : 'حفظ')"
             @click="store.save({ mode: 'milestone' })"
         >
             حفظ

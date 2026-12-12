@@ -51,6 +51,7 @@ beforeEach(() => {
 
     setConflict.mockReset()
     axios.post.mockReset()
+    useEditorStore().setDocumentLockToken('document-lock-token')
 
     alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {})
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -62,6 +63,20 @@ afterEach(() => {
 })
 
 describe('EditorStore save payload', () => {
+    it('blocks a full-view save without a document lock token', async () => {
+        const store = useEditorStore()
+        store.setDocumentLockToken(null)
+        store.loadDocument(
+            { slug: 'book-one', children: [] },
+            { id: 'full', title: 'كامل المحتوى', content: '<p>نص</p>' },
+        )
+
+        await expect(store.save({ mode: 'milestone' })).resolves.toBe(false)
+
+        expect(store.lastSaveMessage).toContain('قفل المستند')
+        expect(axios.post).not.toHaveBeenCalled()
+    })
+
     it('sends lock_token when the active lock belongs to the saved node', async () => {
         const store = useEditorStore()
         store.loadDocument(
@@ -171,12 +186,13 @@ describe('EditorStore save payload', () => {
         const payload = axios.post.mock.calls[0][1]
 
         expect(payload.child_id).toBe('full')
+        expect(payload.document_lock_token).toBe('document-lock-token')
         expect(payload.lock_token).toBe('lock-token-full')
         expect(payload.lock_node_id).toBe(OTHER_NODE_ID)
         expect(payload.save_mode).toBe('milestone')
     })
 
-    it('allows a full view save without a lock', async () => {
+    it('sends the document lock token for a full view save without a node lock', async () => {
         const store = useEditorStore()
         store.loadDocument(
             { slug: 'book-one', children: [] },
@@ -192,6 +208,7 @@ describe('EditorStore save payload', () => {
         const payload = axios.post.mock.calls[0][1]
 
         expect(payload.child_id).toBe('full')
+        expect(payload.document_lock_token).toBe('document-lock-token')
         expect(payload).not.toHaveProperty('lock_token')
         expect(payload).not.toHaveProperty('lock_node_id')
     })
