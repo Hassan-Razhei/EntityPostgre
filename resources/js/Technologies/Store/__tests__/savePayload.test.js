@@ -11,12 +11,17 @@ const { lockState, setConflict } = vi.hoisted(() => ({
     setConflict: vi.fn(),
 }))
 
-vi.mock('@/Technologies/Studio/Composables/useStudioLock', () => ({
-    useStudioLock: () => ({
-        ...lockState,
-        setConflict,
-    }),
-}))
+vi.mock('@/Technologies/Common/studioLock', async (importOriginal) => {
+    const actual = await importOriginal()
+
+    return {
+        ...actual,
+        useStudioLock: () => ({
+            ...lockState,
+            setConflict,
+        }),
+    }
+})
 
 vi.mock('axios', () => ({
     default: {

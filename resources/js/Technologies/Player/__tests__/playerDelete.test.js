@@ -1,0 +1,92 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
+import { router } from '@inertiajs/vue3'
+import PlayerClient from '../PlayerClient.vue'
+
+const axiosMock = {
+    get: vi.fn(),
+    post: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn(),
+}
+
+const MEDIA = {
+    id: 'entity-1',
+    slug: 'clip',
+    type: 'video',
+    children: [
+        { id: 'seg-1', slug: 'seg-1', title: 'a', file_path: 'a.mp4' },
+    ],
+}
+
+const SEGMENT = MEDIA.children[0]
+
+const mountPlayer = () => mount(PlayerClient, {
+    props: {
+        media: MEDIA,
+        type: 'video',
+    },
+    global: {
+        plugins: [createPinia()],
+        stubs: {
+            DraggableMediaPlayer: {
+                name: 'DraggableMediaPlayer',
+                template: '<div />',
+            },
+        },
+    },
+})
+
+const emitDelete = async (wrapper) => {
+    wrapper.findComponent({ name: 'DraggableMediaPlayer' }).vm.$emit('delete-segment', SEGMENT)
+    await flushPromises()
+}
+
+describe('PlayerClient segment deletion', () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+        vi.stubGlobal('axios', axiosMock)
+        axiosMock.delete.mockResolvedValue({ data: { success: true } })
+    })
+
+    afterEach(() => {
+        vi.restoreAllMocks()
+        vi.unstubAllGlobals()
+    })
+
+    it('deletes the segment and emits deleted without visiting the Studio', async () => {
+        vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+        const wrapper = mountPlayer()
+        await emitDelete(wrapper)
+
+        expect(axiosMock.delete).toHaveBeenCalledWith(
+            globalThis.route('api.segments.destroy', 'seg-1'),
+            {
+                data: {
+                    entity_id: 'entity-1',
+                    entity_type: 'video',
+                },
+            }
+        )
+        expect(wrapper.emitted('deleted')).toHaveLength(1)
+        expect(wrapper.emitted('deleted')[0][0]).toEqual(SEGMENT)
+        expect(router.visit).not.toHaveBeenCalled()
+
+        wrapper.unmount()
+    })
+
+    it('does nothing when the confirmation is cancelled', async () => {
+        vi.spyOn(window, 'confirm').mockReturnValue(false)
+
+        const wrapper = mountPlayer()
+        await emitDelete(wrapper)
+
+        expect(axiosMock.delete).not.toHaveBeenCalled()
+        expect(wrapper.emitted('deleted')).toBeUndefined()
+        expect(router.visit).not.toHaveBeenCalled()
+
+        wrapper.unmount()
+    })
+})

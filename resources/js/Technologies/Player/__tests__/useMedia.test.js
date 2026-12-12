@@ -99,6 +99,64 @@ describe('useMedia timeupdate throttling', () => {
     })
 })
 
+describe('useMedia seek fallback safety', () => {
+    const mountSeekableMedia = async (overrides = {}) => {
+        const element = createFakeMediaElement({
+            readyState: 2,
+            seekable: { length: 1, start: () => 50, end: () => 100 },
+            ...overrides,
+        })
+
+        return { element, ...(await mountMedia(element)) }
+    }
+
+    it('does not let a stale fallback timer override a newer seek', async () => {
+        vi.useFakeTimers()
+
+        const { wrapper, api, element } = await mountSeekableMedia()
+
+        api.seek(10)
+
+        expect(vi.getTimerCount()).toBeGreaterThanOrEqual(1)
+
+        api.seek(80)
+
+        expect(element.currentTime).toBe(80)
+        expect(vi.getTimerCount()).toBe(0)
+
+        await vi.advanceTimersByTimeAsync(600)
+
+        expect(element.currentTime).toBe(80)
+        expect(vi.getTimerCount()).toBe(0)
+
+        wrapper.unmount()
+        vi.useRealTimers()
+    })
+
+    it('cancels the fallback timer when a progress event makes the target seekable', async () => {
+        vi.useFakeTimers()
+
+        const { wrapper, api, element } = await mountSeekableMedia()
+
+        api.seek(10)
+
+        expect(vi.getTimerCount()).toBeGreaterThanOrEqual(1)
+
+        element.seekable = { length: 1, start: () => 0, end: () => 120 }
+        element.dispatch('progress')
+
+        expect(element.currentTime).toBe(10)
+        expect(vi.getTimerCount()).toBe(0)
+
+        await vi.advanceTimersByTimeAsync(600)
+
+        expect(element.currentTime).toBe(10)
+
+        wrapper.unmount()
+        vi.useRealTimers()
+    })
+})
+
 describe('useMedia cleanup', () => {
     it('removes every media listener on unmount', async () => {
         const element = createFakeMediaElement()

@@ -103,6 +103,26 @@ describe('useEditorSave save modes', () => {
         expect(storeMock.save).not.toHaveBeenCalled()
     })
 
+    it('does not auto-save an ephemeral node', () => {
+        storeMock.hasUnsavedChanges = true
+        storeMock.currentContentNode = { id: 'seg-1700000000000', isEphemeral: true }
+
+        editorSave.startAutoSave()
+        vi.advanceTimersByTime(30000)
+
+        expect(storeMock.save).not.toHaveBeenCalled()
+    })
+
+    it('does not auto-save a node whose id is not a lockable UUID', () => {
+        storeMock.hasUnsavedChanges = true
+        storeMock.currentContentNode = { id: 'chapter-one' }
+
+        editorSave.startAutoSave()
+        vi.advanceTimersByTime(30000)
+
+        expect(storeMock.save).not.toHaveBeenCalled()
+    })
+
     it('stops the auto-save interval', () => {
         storeMock.hasUnsavedChanges = true
 

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope } from 'vue'
 import axios from 'axios'
-import { resolveStudioLockNodeId, useStudioLock } from '../useStudioLock'
+import { resolveStudioLockNodeId, isStudioLockableNodeId, useStudioLock } from '../useStudioLock'
 
 const { routeMock } = vi.hoisted(() => ({
     routeMock: vi.fn((name, parameter) => {
@@ -55,6 +55,7 @@ const conflictResponse = () => ({
 })
 
 let lock
+const originalFetch = global.fetch
 
 beforeEach(() => {
     vi.useFakeTimers()
@@ -69,6 +70,11 @@ beforeEach(() => {
 
 afterEach(() => {
     lock.reset()
+
+    if (global.fetch !== originalFetch) {
+        global.fetch = originalFetch
+    }
+
     vi.useRealTimers()
 })
 
@@ -125,7 +131,10 @@ describe('useStudioLock', () => {
         expect(axios.delete).toHaveBeenCalledTimes(1)
         expect(axios.delete).toHaveBeenCalledWith(
             `/api/studio/locks/${NODE_ID}`,
-            { data: { lock_token: 'token-1' } },
+            expect.objectContaining({
+                data: { lock_token: 'token-1' },
+                timeout: 1500,
+            }),
         )
         expect(lock.status.value).toBe('idle')
         expect(lock.lockToken.value).toBeNull()
@@ -135,6 +144,80 @@ describe('useStudioLock', () => {
         await vi.advanceTimersByTimeAsync(60_000)
 
         expect(axios.post).toHaveBeenCalledTimes(1)
+    })
+
+    it('resolves false and surfaces the message when the release request fails', async () => {
+        axios.post.mockResolvedValueOnce({ data: lockPayload() })
+        axios.delete.mockRejectedValueOnce({
+            response: {
+                status: 500,
+                data: { message: 'خطأ في الخادم' },
+            },
+        })
+
+        await lock.acquire(NODE_ID)
+
+        await expect(lock.release()).resolves.toBe(false)
+
+        expect(lock.status.value).toBe('idle')
+        expect(lock.lockToken.value).toBeNull()
+        expect(lock.expiresAt.value).toBeNull()
+        expect(lock.nodeId.value).toBeNull()
+        expect(lock.errorMessage.value).toBe('خطأ في الخادم')
+    })
+
+    it('releases with keepalive fetch during teardown instead of axios', async () => {
+        const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 204 })
+        global.fetch = fetchMock
+
+        axios.post.mockResolvedValueOnce({ data: lockPayload() })
+
+        await lock.acquire(NODE_ID)
+
+        await expect(lock.release({ keepalive: true })).resolves.toBe(true)
+
+        expect(fetchMock).toHaveBeenCalledTimes(1)
+        expect(fetchMock).toHaveBeenCalledWith(
+            `/api/studio/locks/${NODE_ID}`,
+            expect.objectContaining({
+                method: 'DELETE',
+                credentials: 'same-origin',
+                keepalive: true,
+                body: JSON.stringify({ lock_token: 'token-1' }),
+            }),
+        )
+        expect(axios.delete).not.toHaveBeenCalled()
+        expect(lock.status.value).toBe('idle')
+        expect(lock.lockToken.value).toBeNull()
+    })
+
+    it('waits for the release request to settle before resolving', async () => {
+        let resolveDelete
+        const deletePromise = new Promise((resolve) => {
+            resolveDelete = resolve
+        })
+
+        axios.post.mockResolvedValueOnce({ data: lockPayload() })
+        axios.delete.mockReturnValueOnce(deletePromise)
+
+        await lock.acquire(NODE_ID)
+
+        let releaseSettled = false
+        const releasePromise = lock.release().then((released) => {
+            releaseSettled = true
+
+            return released
+        })
+
+        await Promise.resolve()
+
+        expect(releaseSettled).toBe(false)
+        expect(lock.status.value).toBe('idle')
+
+        resolveDelete({ status: 204 })
+
+        await expect(releasePromise).resolves.toBe(true)
+        expect(releaseSettled).toBe(true)
     })
 
     it('records a conflict on a 423 acquire response without starting a heartbeat', async () => {
@@ -287,5 +370,23 @@ describe('resolveStudioLockNodeId', () => {
             isFullView: false,
             activeChildId: '66666666-6666-4666-8666-666666666666',
         })).toBe('66666666-6666-4666-8666-666666666666')
+    })
+})
+
+describe('isStudioLockableNodeId', () => {
+    it.each([
+        ['uuid', NODE_ID, NODE_ID, true],
+        ['slug', 'chapter-one', null, false],
+        ['temp', 'seg-1700000000000', null, false],
+        ['full', 'full', null, false],
+    ])('classifies %s ids consistently across both helpers', (_label, id, expectedNodeId, expectedLockable) => {
+        expect(resolveStudioLockNodeId({ currentContentNodeId: id })).toBe(expectedNodeId)
+        expect(isStudioLockableNodeId(id)).toBe(expectedLockable)
+    })
+
+    it('rejects non-string identifiers', () => {
+        for (const value of [null, undefined, 42, {}, []]) {
+            expect(isStudioLockableNodeId(value)).toBe(false)
+        }
     })
 })

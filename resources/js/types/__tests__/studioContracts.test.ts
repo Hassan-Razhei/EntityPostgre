@@ -175,14 +175,22 @@ describe('Studio save payload shapes', () => {
             summary: 'ملخص',
             change_summary: 'ملخص التغيير',
             content: { html: '<p>نص</p>', json: { type: 'doc' }, text: 'نص' },
-            content_html: '<p>نص</p>',
-            content_json: { type: 'doc' },
+            html_content: '<p>نص</p>',
+            json_content: { type: 'doc' },
             plain_text: 'نص',
+            segments: [{ id: 'segment-uuid', title: 'فصل', json: { type: 'doc' } }],
+            base_content_hashes: { 'segment-uuid': 'a'.repeat(64) },
         };
 
         expect(request.save_mode).toBe('milestone');
         expect(request.content).toEqual({ html: '<p>نص</p>', json: { type: 'doc' }, text: 'نص' });
+        expect(request.html_content).toBe('<p>نص</p>');
+        expect(request.json_content).toEqual({ type: 'doc' });
+        expect(request.segments).toEqual([{ id: 'segment-uuid', title: 'فصل', json: { type: 'doc' } }]);
+        expect(request.base_content_hashes).toEqual({ 'segment-uuid': 'a'.repeat(64) });
         expectTypeOf<SaveNodeRequest>().not.toHaveProperty('content_blocks');
+        expectTypeOf<SaveNodeRequest>().not.toHaveProperty('content_html');
+        expectTypeOf<SaveNodeRequest>().not.toHaveProperty('content_json');
     });
 
     it('keeps content_blocks exclusive to the book-children save request', () => {
