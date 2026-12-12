@@ -4,6 +4,7 @@ use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\Api\AiHealthController;
 use App\Http\Controllers\Api\AiMetricsController;
+use App\Http\Controllers\Api\DocumentLockController;
 use App\Http\Controllers\Api\SegmentController;
 use App\Http\Controllers\Api\StudioLockController;
 use App\Http\Controllers\AudioController;
@@ -121,6 +122,10 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('studio/locks', [StudioLockController::class, 'acquire'])->name('studio.locks.acquire');
             Route::post('studio/locks/{nodeId}/heartbeat', [StudioLockController::class, 'heartbeat'])->name('studio.locks.heartbeat');
             Route::delete('studio/locks/{nodeId}', [StudioLockController::class, 'release'])->name('studio.locks.release');
+
+            Route::post('document-locks', [DocumentLockController::class, 'acquire'])->name('document-locks.acquire');
+            Route::post('document-locks/{entityType}/{entityId}/heartbeat', [DocumentLockController::class, 'heartbeat'])->name('document-locks.heartbeat');
+            Route::delete('document-locks/{entityType}/{entityId}', [DocumentLockController::class, 'release'])->name('document-locks.release');
         });
 
         Route::get('/editor-test', function () {
