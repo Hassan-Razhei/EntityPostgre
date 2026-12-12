@@ -64,11 +64,8 @@ export const ScientificFootnote = Mark.create({
             // The rich text content of the footnote (stored as JSON string or object)
             content_json: {
                 default: null,
-                renderHTML: (attributes) => {
-                    return {
-                        'data-content-json': JSON.stringify(attributes.content_json)
-                    }
-                },
+                // Body is persisted once in ContentNode.metadata.footnotes.
+                // Legacy documents may still carry data-content-json; keep parsing it.
                 parseHTML: (element) => {
                     return parseFootnoteContentJson(element.getAttribute('data-content-json'))
                 }
