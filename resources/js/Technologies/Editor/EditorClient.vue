@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, onBeforeUnmount, watch, ref } from 'vue'
+import { onMounted, onBeforeUnmount, watch, ref, nextTick } from 'vue'
 import TiptapEditor from './Core/TiptapEditor.vue'
 import EditorToolbar from './UI/Toolbar/EditorToolbar.vue'
 import FootnoteEditor from './Extensions/Footnotes/FootnoteEditor.vue'
@@ -7,6 +7,7 @@ import ReferencePane from '../Studio/Panes/ReferencePane.vue' // Added Reference
 import { useEditorStore } from '@/Technologies/Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
 import { useStudioLock } from '@/Technologies/Studio/Composables/useStudioLock'
+import { injectFootnoteBodies } from './Extensions/Footnotes/footnoteBodies'
 
 const props = defineProps({
     initialContent: { type: [String, Object, Array], default: '' },
@@ -28,6 +29,26 @@ const saveNotice = ref('')
 const handleUploadError = (event) => {
     uploadError.value = event.detail?.message || 'تعذر رفع الملف.'
 }
+
+// Footnote bodies live in node metadata; inject them into the editor document
+// after the editor is ready and whenever the active node changes.
+watch(
+    () => [store.currentContentNode?.id, store.editor],
+    async () => {
+        await nextTick()
+
+        const node = store.currentContentNode
+        const json = node?.content_json
+        const footnotes = node?.metadata?.footnotes
+
+        if (!store.editor || !json || !footnotes) {
+            return
+        }
+
+        store.editor.commands.setContent(injectFootnoteBodies(json, footnotes), false)
+    },
+    { immediate: true }
+)
 
 onMounted(() => {
     window.addEventListener('editor:upload-error', handleUploadError)
