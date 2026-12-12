@@ -1,4 +1,5 @@
 <script setup>
+// @deprecated P1d: unused legacy media editor; no imports/references in resources/js; kept per D1 (mark-only).
 import { computed } from 'vue'
 
 const props = defineProps({

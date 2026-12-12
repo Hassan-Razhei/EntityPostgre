@@ -60,6 +60,7 @@
 </template>
 
 <script setup>
+// @deprecated P1d: used only by deprecated HierarchySidebar; kept per D1 (mark-only).
 import { computed, inject } from 'vue';
 import { nodeDepth, nodeIsLeaf } from '@/types/treeDisplay';
 

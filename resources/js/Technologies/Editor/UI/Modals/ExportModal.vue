@@ -1,4 +1,5 @@
 <script setup>
+// @deprecated P1d: unused modal; toolbar handles export/insert inline; no imports/references; kept per D1 (mark-only).
 import { ref } from 'vue'
 import { EXPORT_FORMATS, EXPORT_FORMAT_LABELS } from '../../Core/Constants/exportFormats'
 

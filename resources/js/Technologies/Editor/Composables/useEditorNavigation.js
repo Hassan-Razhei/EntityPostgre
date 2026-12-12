@@ -1,3 +1,4 @@
+// @deprecated P1d: unused composable; no imports/references in resources/js; kept per D1 (mark-only).
 import { useEditorStore } from '@/Technologies/Store/EditorStore'
 import { router } from '@inertiajs/vue3'
 

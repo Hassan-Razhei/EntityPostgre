@@ -1,4 +1,5 @@
 <script setup>
+// @deprecated P1d: unused modal; footnote insertion uses Tiptap commands; no imports/references; kept per D1 (mark-only).
 import { ref } from 'vue'
 import { FOOTNOTE_TYPES, FOOTNOTE_LABELS } from '../../Core/Constants/footnoteTypes'
 

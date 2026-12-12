@@ -69,6 +69,7 @@
 </template>
 
 <script setup>
+// @deprecated P1d: unused legacy hierarchy sidebar; no live imports (README only); kept per D1 (mark-only).
 import { ref, computed, provide } from 'vue';
 import HierarchyTreeItem from './HierarchyTreeItem.vue';
 import { router } from '@inertiajs/vue3';

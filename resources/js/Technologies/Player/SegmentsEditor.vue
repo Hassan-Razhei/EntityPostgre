@@ -1,4 +1,5 @@
 <script setup>
+// @deprecated P1d: app-unused legacy segments editor; referenced only by its test; kept per D1 (mark-only).
 import { ref, reactive, watch } from 'vue';
 import { 
     ClockIcon, TagIcon, CheckIcon, XMarkIcon, 

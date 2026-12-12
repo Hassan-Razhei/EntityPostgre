@@ -1,4 +1,5 @@
 <script setup>
+// @deprecated P1d: unmounted legacy detail viewer; no code imports (README only); kept per D1 (mark-only).
 import { ref, computed } from 'vue'
 import ResourceNavigator from '@/Technologies/Common/ResourceNavigator.vue'
 

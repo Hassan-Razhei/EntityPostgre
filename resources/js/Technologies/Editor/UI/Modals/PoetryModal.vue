@@ -1,4 +1,5 @@
 <script setup>
+// @deprecated P1d: unused modal; poetry insertion uses Tiptap commands; no imports/references; kept per D1 (mark-only).
 import { ref } from 'vue'
 
 const props = defineProps({

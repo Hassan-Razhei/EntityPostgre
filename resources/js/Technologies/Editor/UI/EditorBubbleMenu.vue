@@ -1,4 +1,5 @@
 <script setup>
+// @deprecated P1d: unused editor menu; only a commented-out import remains; kept per D1 (mark-only).
 import { BubbleMenu } from '@tiptap/vue-3/menus'
 import ToolbarButton from './Toolbar/Components/ToolbarButton.vue'
 import { useTiptapStore } from '../Core/TiptapStore'
