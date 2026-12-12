@@ -102,8 +102,16 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      - name: Run Technologies Vitest suite
-        run: npm run test:run -- resources/js/Technologies
+      - name: Run Vitest with coverage
+        run: npm run test:coverage
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: ignore
 
       - name: Build frontend
         run: npm run build
