@@ -97,25 +97,28 @@ export const useManuscriptStore = defineStore('manuscript', {
             // windowWidth intentionally kept (responsive state, not per-entity)
         },
 
-        setResource(manuscript, siblings = [], initialSlug = null) {
+        setResource(manuscript, siblings = [], initialChildId = null) {
             // Never leak navigation/view state from a previous entity
             this.reset();
 
             this.manuscript = manuscript;
             this.siblings = siblings;
-            this.activeSlug = initialSlug;
 
             // Initialize selection (Default to Main)
             if (manuscript) {
                 this.selectedVersionIds = [manuscript.id];
             }
 
-            // Set initial shot if slug provided
-            if (initialSlug && this.allVersions[0]?.pages) {
-                const pageIndex = this.allVersions[0].pages.findIndex(p => p.slug === initialSlug);
-                if (pageIndex !== -1) {
-                    this.shotNumber = pageIndex + 1;
-                }
+            const pages = this.allVersions[0]?.pages || [];
+            const pageIndex = initialChildId
+                ? pages.findIndex(p => (p._id || p.id) === initialChildId || p.slug === initialChildId)
+                : -1;
+
+            // Deep links carry a content-node UUID; legacy callers may still pass a slug.
+            this.activeSlug = pageIndex !== -1 ? pages[pageIndex].slug : initialChildId;
+
+            if (pageIndex !== -1) {
+                this.shotNumber = pageIndex + 1;
             }
         },
 
