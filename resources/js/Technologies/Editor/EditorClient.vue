@@ -23,6 +23,7 @@ const mediaStore = useMediaStore()
 const { save } = useEditorSave()
 const studioLock = useStudioLock()
 const uploadError = ref('')
+const saveNotice = ref('')
 
 const handleUploadError = (event) => {
     uploadError.value = event.detail?.message || 'تعذر رفع الملف.'
@@ -46,7 +47,7 @@ const handleSave = async () => {
             await studioLock.acquire(nodeId)
         } catch (error) {
             store.lastSaveMessage = error.response?.data?.message || 'تعذر الحصول على قفل التحرير للحفظ.'
-            window.alert(store.lastSaveMessage)
+            saveNotice.value = store.lastSaveMessage
 
             return false
         }
@@ -55,7 +56,7 @@ const handleSave = async () => {
     const saved = await save({ mode: 'milestone' })
 
     if (!saved && store.lastSaveMessage) {
-        window.alert(store.lastSaveMessage)
+        saveNotice.value = store.lastSaveMessage
     }
 
     return saved
@@ -100,6 +101,11 @@ const handleTitleClick = () => {
     <div v-if="uploadError" class="absolute left-4 top-16 z-[60] max-w-sm rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 shadow-lg" role="alert">
       {{ uploadError }}
       <button type="button" class="ml-3 font-bold" aria-label="إغلاق تنبيه الرفع" @click="uploadError = ''">×</button>
+    </div>
+
+    <div v-if="saveNotice" class="absolute left-4 top-16 z-[60] max-w-sm rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800 shadow-lg" role="alert">
+      {{ saveNotice }}
+      <button type="button" class="ml-3 font-bold" aria-label="إغلاق تنبيه الحفظ" @click="saveNotice = ''">×</button>
     </div>
 
     <!-- Toolbar -->
