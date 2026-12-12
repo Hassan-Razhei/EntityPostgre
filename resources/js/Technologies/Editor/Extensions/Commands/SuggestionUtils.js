@@ -2,6 +2,10 @@ import { VueRenderer } from '@tiptap/vue-3'
 import tippy from 'tippy.js'
 import CommandList from './CommandList.vue'
 
+const normalizeArabic = (value) => String(value ?? '')
+    .replace(/[\u0640\u064B-\u065F\u0670]/g, '')
+    .toLowerCase()
+
 export default {
     items: ({ query }) => {
         return [
@@ -89,7 +93,7 @@ export default {
                         .run()
                 },
             },
-        ].filter(item => item.title.toLowerCase().startsWith(query.toLowerCase()))
+        ].filter(item => normalizeArabic(item.title).startsWith(normalizeArabic(query)))
     },
 
     render: () => {
