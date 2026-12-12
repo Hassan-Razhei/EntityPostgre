@@ -3,6 +3,7 @@ import { ref, watch, inject, onUnmounted } from 'vue';
 import axios from 'axios';
 import { route } from 'ziggy-js';
 import { useReaderStore } from '../Core/ReaderStore';
+import { highlightSnippet } from '../searchHighlight';
 
 const store = inject('readerStore');
 const themeClasses = inject('themeClasses');
@@ -153,7 +154,14 @@ watch(() => store.activeChildId, (newId) => {
                             </span>
                         </div>
                     </div>
-                    <p :class="['text-xs leading-relaxed line-clamp-3', isActive(result) ? 'opacity-90' : 'opacity-70']" v-html="result.snippet.replace(new RegExp(searchQuery, 'gi'), match => `<mark class='${isActive(result) ? 'bg-white/30 text-white' : 'bg-blue-500/20 text-blue-700'} px-0.5 rounded'>${match}</mark>`)"></p>
+                    <p
+                        :class="['text-xs leading-relaxed line-clamp-3', isActive(result) ? 'opacity-90' : 'opacity-70']"
+                        v-html="highlightSnippet(
+                            result.snippet,
+                            searchQuery,
+                            isActive(result) ? 'bg-white/30 text-white' : 'bg-blue-500/20 text-blue-700',
+                        )"
+                    ></p>
                     
                     <!-- Capsule Chevron Indicator -->
                     <svg 
