@@ -10,13 +10,13 @@ const store = useTiptapStore()
     <ToolbarButton 
       icon="ri-arrow-go-back-line" 
       title="تراجع (Ctrl+Z)" 
-      :disabled="!store.editor?.can().undo()" 
+      :disabled="!store.canUndo"
       @click="store.executeCommand('undo')"
     />
     <ToolbarButton 
       icon="ri-arrow-go-forward-line" 
       title="إعادة (Ctrl+Y)" 
-      :disabled="!store.editor?.can().redo()" 
+      :disabled="!store.canRedo"
       @click="store.executeCommand('redo')"
     />
   </div>
