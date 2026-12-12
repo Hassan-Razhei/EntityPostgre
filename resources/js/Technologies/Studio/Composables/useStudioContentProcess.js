@@ -6,6 +6,12 @@ import { useTiptapStore } from '../../Editor/Core/TiptapStore'
 import { allowedVisualMap, isAllowedContentNodeType } from '@/Technologies/Common/visualMapContracts'
 import { router } from '@inertiajs/vue3'
 
+const debugLog = (...args) => {
+    if (import.meta.env.DEV) {
+        console.log(...args)
+    }
+}
+
 /**
  * Step 2: useStudioContentProcess (The Orchestrator) 🎼
  * 
@@ -28,7 +34,7 @@ export function useStudioContentProcess() {
         for (let depth = $from.depth; depth >= 0; depth--) {
             const node = $from.node(depth)
             if (node.attrs && node.attrs['data-id']) {
-                console.log('[useStudioContentProcess] Detected Parent Node:', node.attrs.type, node.attrs['data-id'])
+                debugLog('[useStudioContentProcess] Detected Parent Node:', node.attrs.type, node.attrs['data-id'])
                 return node.attrs['data-id']
             }
         }
@@ -66,7 +72,7 @@ export function useStudioContentProcess() {
             }
 
             // 3. Persistence (Step 5 Requirement)
-            console.log('[useStudioContentProcess] Sending persistence request...')
+            debugLog('[useStudioContentProcess] Sending persistence request...')
 
             const response = await axios.post(
                 route('studio.nodes.store', {
@@ -81,14 +87,14 @@ export function useStudioContentProcess() {
                 },
             )
 
-            console.log('[useStudioContentProcess] Persistence successful:', response.data.message)
+            debugLog('[useStudioContentProcess] Persistence successful:', response.data.message)
 
             // Step 15 Refinement: Stay on Full Content!
             // Instead of redirecting to the new node, we just reload the data to refresh everything.
             router.reload({
                 only: ['entity', 'editorContent', 'fullContent', 'hierarchy'],
                 onSuccess: () => {
-                    console.log('[useStudioContentProcess] Navigation Success (Reloaded Data)')
+                    debugLog('[useStudioContentProcess] Navigation Success (Reloaded Data)')
                 }
             })
 

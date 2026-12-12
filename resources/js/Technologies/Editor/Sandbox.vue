@@ -18,11 +18,19 @@ onMounted(() => {
 })
 
 const handleMockSave = () => {
-    if (store.editor) {
+    if (!store.editor) {
+        return
+    }
+
+    if (import.meta.env.DEV) {
         console.log('--- Editor JSON Output ---')
         console.log(JSON.stringify(store.editor.getJSON(), null, 2))
         notice.value = 'تم طباعة الـ JSON في الكونسول للفحص'
+
+        return
     }
+
+    notice.value = 'طباعة JSON متاحة في بيئة التطوير فقط.'
 }
 </script>
 
@@ -57,6 +65,7 @@ const handleMockSave = () => {
           تصفير
         </button>
         <button 
+            dusk="sandbox-mock-save"
             class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-xs shadow-sm"
             @click="handleMockSave"
         >

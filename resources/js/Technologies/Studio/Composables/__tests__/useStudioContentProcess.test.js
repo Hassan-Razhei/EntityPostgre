@@ -41,6 +41,7 @@ beforeEach(() => {
 afterEach(() => {
     consoleLogSpy.mockRestore()
     consoleErrorSpy.mockRestore()
+    vi.unstubAllEnvs()
 })
 
 describe('useStudioContentProcess insertNode', () => {
@@ -79,6 +80,28 @@ describe('useStudioContentProcess insertNode', () => {
             route('studio.nodes.store', { type: 'audio', slug: 'clip' }),
             expect.objectContaining({ type: 'segment', title: 'مقطع', time: 5 }),
         )
+    })
+
+    it('emits debug logs in development', async () => {
+        vi.stubEnv('DEV', true)
+        const post = stubAxios()
+        post.mockResolvedValueOnce({ data: { message: 'ok' } })
+
+        await useStudioContentProcess().insertNode('segment', 'مقطع', 5)
+
+        expect(consoleLogSpy).toHaveBeenCalledWith('[useStudioContentProcess] Sending persistence request...')
+        expect(consoleLogSpy).toHaveBeenCalledWith('[useStudioContentProcess] Persistence successful:', 'ok')
+    })
+
+    it('stays silent outside development', async () => {
+        vi.stubEnv('DEV', false)
+        const post = stubAxios()
+        post.mockResolvedValueOnce({ data: { message: 'ok' } })
+
+        const result = await useStudioContentProcess().insertNode('segment', 'مقطع', 5)
+
+        expect(result.ok).toBe(true)
+        expect(consoleLogSpy).not.toHaveBeenCalled()
     })
 
     it('returns a failure when no entity is selected', async () => {
