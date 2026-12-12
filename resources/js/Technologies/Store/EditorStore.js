@@ -6,6 +6,10 @@ import { allowedVisualMap, isAllowedContentNodeType } from '@/Technologies/Commo
 import { useStudioLock as useDefaultStudioLock, isStudioLockableNodeId } from '@/Technologies/Common/studioLock'
 import { runEditorCommand } from '../Editor/Core/editorCommands'
 import { splitFullViewSegments } from '../Editor/Core/splitFullView'
+import {
+    extractFootnoteBodies,
+    stripFootnoteBodies,
+} from '../Editor/Extensions/Footnotes/footnoteBodies'
 
 let lockAdapter = null
 
@@ -245,20 +249,36 @@ export const useEditorStore = defineStore('editor', () => {
             }
 
             if (snapshot.hasEditor) {
+                const footnotes = extractFootnoteBodies(snapshot.json)
+
                 payload.plain_text = snapshot.text
-                payload.json_content = snapshot.json
+                payload.json_content = stripFootnoteBodies(snapshot.json)
+
+                if (Object.keys(footnotes).length > 0) {
+                    payload.footnotes = footnotes
+                }
             }
 
             // --- SMART SPLITTING FOR FULL VIEW ---
             if (childId === 'full' && snapshot.doc) {
                 const segments = splitFullViewSegments(snapshot.doc)
 
-                payload.segments = segments.map(seg => ({
-                    id: seg.id,
-                    title: seg.title,
-                    // Send as a proper Tiptap/ProseMirror content array
-                    json: seg.nodes.map(node => node.toJSON ? node.toJSON() : node)
-                }))
+                payload.segments = segments.map(seg => {
+                    const segmentJson = seg.nodes.map(node => node.toJSON ? node.toJSON() : node)
+                    const segmentDoc = { type: 'doc', content: segmentJson }
+                    const segmentFootnotes = extractFootnoteBodies(segmentDoc)
+                    const segmentPayload = {
+                        id: seg.id,
+                        title: seg.title,
+                        json: stripFootnoteBodies(segmentDoc).content || [],
+                    }
+
+                    if (Object.keys(segmentFootnotes).length > 0) {
+                        segmentPayload.footnotes = segmentFootnotes
+                    }
+
+                    return segmentPayload
+                })
                 payload.base_content_hashes = baseContentHashes.value
             }
 

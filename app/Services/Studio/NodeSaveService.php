@@ -81,9 +81,16 @@ class NodeSaveService
             $charCount = mb_strlen($plainText, 'UTF-8');
             $readingTimeMinutes = $wordCount === 0 ? 0 : (int) ceil($wordCount / self::WORDS_PER_MINUTE);
 
+            $metadata = is_array($lockedNode->metadata) ? $lockedNode->metadata : [];
+
+            if (array_key_exists('footnotes', $payload)) {
+                $metadata['footnotes'] = is_array($payload['footnotes']) ? $payload['footnotes'] : [];
+            }
+
             ContentNode::query()->whereKey($lockedNode->getKey())->update([
                 'content_html' => $hasContentHtml ? $contentHtml : $lockedNode->content_html,
                 'content_json' => $this->encodeContentJson($hasContentJson ? $contentJson : $lockedNode->content_json),
+                'metadata' => $metadata,
                 'plain_text' => $plainText,
                 'word_count' => $wordCount,
                 'char_count' => $charCount,

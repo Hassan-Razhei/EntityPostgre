@@ -152,6 +152,9 @@ class UnifiedEditorController extends Controller
             'content' => 'nullable',
             'html_content' => 'nullable|string',
             'json_content' => 'nullable|array',
+            'footnotes' => 'nullable|array',
+            'segments' => 'nullable|array',
+            'segments.*.footnotes' => 'nullable|array',
             'plain_text' => 'nullable|string',
             'child_id' => 'nullable|string',
             'title' => 'nullable|string|max:255',
@@ -225,6 +228,10 @@ class UnifiedEditorController extends Controller
 
             if ($request->has('plain_text')) {
                 $payload['plain_text'] = $request->input('plain_text');
+            }
+
+            if ($request->has('footnotes')) {
+                $payload['footnotes'] = $request->input('footnotes');
             }
         }
 
@@ -406,6 +413,10 @@ class UnifiedEditorController extends Controller
             if (is_array($fullDocJson) && isset($fullDocJson['content'])) {
                 $frontendDataMap[$childId]['json'] = $fullDocJson['content'];
             }
+
+            if ($request->has('footnotes')) {
+                $frontendDataMap[$childId]['footnotes'] = $request->input('footnotes');
+            }
         }
 
         $saveMode = $request->input('save_mode') ?? NodeSaveService::SAVE_MODE_AUTOSAVE;
@@ -447,6 +458,10 @@ class UnifiedEditorController extends Controller
 
                     if ($contentJson !== null) {
                         $payload['content_json'] = $contentJson;
+                    }
+
+                    if (isset($frontendDataMap[$childId]['footnotes'])) {
+                        $payload['footnotes'] = $frontendDataMap[$childId]['footnotes'];
                     }
 
                     $titleChanged = $title !== null && $title !== (string) $child->title;
