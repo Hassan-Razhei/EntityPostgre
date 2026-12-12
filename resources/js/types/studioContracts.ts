@@ -95,8 +95,14 @@ export interface LockReleaseRequest {
 /**
  * حمولة حفظ عقدة واحدة أو العرض الكامل عبر مسارات /studio.
  *
+ * أسماء الحقول هنا مطابقة لما يُرسل على السلك: الواجهة ترسل html_content
+ * وjson_content، والخادم يقرأهما ثم يحوّلهما داخلياً إلى content_html
+ * وcontent_json قبل تمريرهما إلى NodeSaveService. لذلك لا تُعرّف
+ * content_html/content_json في هذا العقد.
+ *
  * lock_node_id يخص العرض الكامل فقط، ولا يُفحص إلا عند تمرير lock_token؛
- * تمريره وحده دون lock_token يُتجاهل في B4.
+ * تمريره وحده دون lock_token يُتجاهل في B4. وsegments/base_content_hashes
+ * يُرسلان في حفظ العرض الكامل فقط.
  */
 export interface SaveNodeRequest {
     child_id?: string;
@@ -107,9 +113,12 @@ export interface SaveNodeRequest {
     summary?: string;
     change_summary?: string;
     content?: string | { html?: string; json?: unknown; text?: string };
-    content_html?: string;
-    content_json?: unknown;
+    html_content?: string;
+    /** يُرسل إلى الخادم كـ json_content؛ قاعدة التحقق تقبل array فقط. */
+    json_content?: unknown[] | Record<string, unknown> | null;
     plain_text?: string;
+    segments?: Array<{ id: string; title?: string; json?: unknown }>;
+    base_content_hashes?: Record<string, string>;
 }
 
 /**
