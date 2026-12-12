@@ -1,0 +1,155 @@
+# CI-only credentials: the database user/password and APP_KEY below are
+# throwaway local/test values, not repository or deployment secrets. Job-level
+# environment overrides phpunit.xml because its <env> entries are non-forcing
+# (PHPUnit's force attribute defaults to false), so no real secrets are used.
+name: CI
+
+on:
+  push:
+    branches: [EntityRev]
+  pull_request:
+    branches: [EntityRev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Pest
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: entity_adapter_test
+          POSTGRES_USER: entity_adapter
+          POSTGRES_PASSWORD: entity_adapter
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U entity_adapter -d entity_adapter_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:qAXjf/6ed8zgxCyoL/gK8j7VZ76LYIt1JsArEuNAso4=
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: entity_adapter_test
+      DB_USERNAME: entity_adapter
+      DB_PASSWORD: entity_adapter
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: array
+      MAIL_MAILER: array
+      AI_AUTO_INDEX: "false"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: 'pdo_pgsql, pgsql, mbstring, xml, ctype, json, bcmath, curl, zip, gd, intl'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run Pest
+        run: ./vendor/bin/pest --compact
+
+  frontend:
+    name: Vitest and build
+    runs-on: ubuntu-latest
+
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:qAXjf/6ed8zgxCyoL/gK8j7VZ76LYIt1JsArEuNAso4=
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: 'pdo_pgsql, pgsql, mbstring, xml, ctype, json, bcmath, curl, zip, gd, intl'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Run Technologies Vitest suite
+        run: npm run test:run -- resources/js/Technologies
+
+      - name: Build frontend
+        run: npm run build
+
+  # The repository has pre-existing Pint debt outside the P1d scope.
+  # Check only PHP files changed by the push/PR so the job is actionable.
+  lint:
+    name: Pint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: 'pdo_pgsql, pgsql, mbstring, xml, ctype, json, bcmath, curl, zip, gd, intl'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Determine changed PHP files
+        id: changed
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            echo "No base commit available; skipping Pint."
+            echo "files=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          files=$(git diff --name-only --diff-filter=ACM "$base" HEAD -- '*.php' | tr '\n' ' ')
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+
+      - name: Check changed PHP files with Pint
+        if: steps.changed.outputs.files != ''
+        run: vendor/bin/pint --test ${{ steps.changed.outputs.files }}
