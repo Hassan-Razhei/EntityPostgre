@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import axios from 'axios'
+import { route } from 'ziggy-js'
 import { allowedVisualMap, isAllowedContentNodeType } from '@/Technologies/Common/visualMapContracts'
 import { useStudioLock as useDefaultStudioLock, isStudioLockableNodeId } from '@/Technologies/Common/studioLock'
 import { splitFullViewSegments } from '../Editor/Core/splitFullView'

@@ -1,5 +1,7 @@
 <script setup>
 import { ref, computed, watch, inject, onMounted } from 'vue';
+import axios from 'axios';
+import { route } from 'ziggy-js';
 import DraggableMediaPlayer from './MediaPlayer.vue';
 import { router } from '@inertiajs/vue3';
 import { useMediaStore } from '@/Technologies/Store/MediaStore';

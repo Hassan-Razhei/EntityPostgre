@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
+import { route } from 'ziggy-js';
 import { useMediaStore } from '@/Technologies/Store/MediaStore';
 
 /**

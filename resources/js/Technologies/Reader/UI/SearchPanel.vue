@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, inject, onUnmounted } from 'vue';
 import axios from 'axios';
+import { route } from 'ziggy-js';
 import { useReaderStore } from '../Core/ReaderStore';
 
 const store = inject('readerStore');

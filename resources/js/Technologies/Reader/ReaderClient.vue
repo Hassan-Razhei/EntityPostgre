@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, provide, computed, watch, nextTick } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
 import { useReaderStore } from './Core/ReaderStore';
 import { normalizeTimeUpdate } from './readerContract';
 import { getReaderShortcut } from './readerShortcuts';

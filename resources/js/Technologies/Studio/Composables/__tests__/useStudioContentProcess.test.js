@@ -1,21 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import axios from 'axios'
 import { useEditorStore } from '@/Technologies/Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
 import { useStudioContentProcess } from '../useStudioContentProcess'
+
+vi.mock('axios', () => ({
+    default: {
+        post: vi.fn(),
+    },
+}))
 
 const VISUAL_MAP = {
     segment: { tag: 'h4', behavior: 'marker', label: 'مقطع' },
 }
 
-const originalAxios = globalThis.axios
-
 let consoleLogSpy
 let consoleErrorSpy
 
 const stubAxios = () => {
-    const post = vi.fn()
-    globalThis.axios = { post }
+    const post = vi.mocked(axios.post)
+    post.mockReset()
 
     return post
 }
@@ -33,12 +38,6 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-    if (originalAxios === undefined) {
-        delete globalThis.axios
-    } else {
-        globalThis.axios = originalAxios
-    }
-
     consoleLogSpy.mockRestore()
     consoleErrorSpy.mockRestore()
 })

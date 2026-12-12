@@ -1,3 +1,4 @@
+import axios from 'axios'
 import { useEditorStore } from '../../Store/EditorStore'
 import { useMediaStore } from '@/Technologies/Store/MediaStore'
 import { useTiptapStore } from '../../Editor/Core/TiptapStore'
