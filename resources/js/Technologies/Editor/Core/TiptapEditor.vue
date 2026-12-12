@@ -5,10 +5,10 @@ import { Extension } from '@tiptap/core'
 import { useEditorStore } from '@/Technologies/Store/EditorStore'
 import { useTiptapStore } from './TiptapStore'
 import StarterKit from '@tiptap/starter-kit'
-import Underline from '@tiptap/extension-underline'
+
 import TextAlign from '@tiptap/extension-text-align'
 import Placeholder from '@tiptap/extension-placeholder'
-import Link from '@tiptap/extension-link'
+
 import Image from '@tiptap/extension-image'
 import { Table } from '@tiptap/extension-table'
 import { TableCell } from '@tiptap/extension-table-cell'
@@ -228,7 +228,20 @@ const ContentNodeCommands = Extension.create({
                                 'data-content-hash': metadata?.contentHash || metadata?.['data-content-hash'] || null
                             },
                             content: [
-                                { type: 'text', text: title + ':' }
+                                {
+                                    type: 'text',
+                                    text: title + ':',
+                                    ...(nodeId ? {
+                                        marks: [{
+                                            type: 'segmentLink',
+                                            attrs: {
+                                                segmentId: nodeId,
+                                                startTime: metadata?.time || 0,
+                                                title,
+                                            },
+                                        }],
+                                    } : {}),
+                                }
                             ]
                         },
                         { type: 'paragraph' }
@@ -269,7 +282,6 @@ const editor = useEditor({
             levels: [1, 2, 3, 4, 5, 6]
         }),
         CustomParagraph,
-        // Underline, // Potentially duplicated
         TextAlign.configure({
             types: ['heading', 'paragraph'],
             alignments: ['left', 'center', 'right', 'justify'],
@@ -278,9 +290,6 @@ const editor = useEditor({
         Placeholder.configure({
             placeholder: 'ابدأ الكتابة هنا...'
         }),
-        // Link.configure({
-        //     openOnClick: false
-        // }),
         Image,
         Table.configure({
             resizable: true,
