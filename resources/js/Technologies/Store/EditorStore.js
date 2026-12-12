@@ -193,7 +193,13 @@ export const useEditorStore = defineStore('editor', () => {
      */
     const snapshotEditor = () => {
         if (!editor.value) {
-            return { html: content.value, text: '', json: null, doc: null }
+            return {
+                html: content.value,
+                text: null,
+                json: null,
+                doc: null,
+                hasEditor: false,
+            }
         }
 
         return {
@@ -201,6 +207,7 @@ export const useEditorStore = defineStore('editor', () => {
             text: editor.value.getText(),
             json: editor.value.getJSON(),
             doc: editor.value.state?.doc ?? null,
+            hasEditor: true,
         }
     }
 
@@ -256,10 +263,12 @@ export const useEditorStore = defineStore('editor', () => {
             const payload = {
                 child_id: childId,
                 title: currentContentNode.value.title || '',
-                content: content.value,
                 html_content: content.value,
-                plain_text: snapshot.text,
-                json_content: snapshot.json
+            }
+
+            if (snapshot.hasEditor) {
+                payload.plain_text = snapshot.text
+                payload.json_content = snapshot.json
             }
 
             // --- SMART SPLITTING FOR FULL VIEW ---
