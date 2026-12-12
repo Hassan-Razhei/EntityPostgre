@@ -8,7 +8,7 @@ use App\Services\Ai\Rag\HybridRagSearchService;
 class RagQualityEvaluator
 {
     public function __construct(
-        protected HybridRagSearchService $rag = new HybridRagSearchService(),
+        protected HybridRagSearchService $rag = new HybridRagSearchService,
     ) {}
 
     /**

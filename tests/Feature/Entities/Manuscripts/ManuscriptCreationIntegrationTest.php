@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Entities\Manuscripts;
 
-use App\Models\User;
 use App\Models\Manuscript;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -22,7 +22,7 @@ class ManuscriptCreationIntegrationTest extends TestCase
         $manuscriptData = [
             'title' => 'Test Manuscript - Complete Flow',
             'original_title' => 'الجامع الصحيح المسند',
-            'code' => 'INTEGRATION_TEST_' . uniqid(),
+            'code' => 'INTEGRATION_TEST_'.uniqid(),
             'catalog_number' => 'MS-1234-AB',
             'scribe' => 'محمد بن أحمد الكاتب',
             'copy_date' => '850 هـ',
@@ -80,12 +80,12 @@ class ManuscriptCreationIntegrationTest extends TestCase
     public function test_siblings_are_returned_in_show_response()
     {
         $user = User::factory()->superAdmin()->create();
-        $code = 'SIBLING_TEST_' . uniqid();
+        $code = 'SIBLING_TEST_'.uniqid();
 
         // Create Main Manuscript
         $main = Manuscript::create([
             'title' => 'Main Copy',
-            'slug' => 'main-' . uniqid(),
+            'slug' => 'main-'.uniqid(),
             'code' => $code,
             'scribe' => 'الناسخ الأول',
         ]);
@@ -93,7 +93,7 @@ class ManuscriptCreationIntegrationTest extends TestCase
         // Create Sibling
         $sibling = Manuscript::create([
             'title' => 'Sibling Copy',
-            'slug' => 'sibling-' . uniqid(),
+            'slug' => 'sibling-'.uniqid(),
             'code' => $code,
             'scribe' => 'الناسخ الثاني',
         ]);
@@ -118,7 +118,7 @@ class ManuscriptCreationIntegrationTest extends TestCase
         // Test Audio
         $audioData = [
             'title' => 'Test Audio Recording',
-            'code' => 'AUDIO_TEST_' . uniqid(),
+            'code' => 'AUDIO_TEST_'.uniqid(),
             'description' => 'Test description',
         ];
 
@@ -133,7 +133,7 @@ class ManuscriptCreationIntegrationTest extends TestCase
         // Test Video
         $videoData = [
             'title' => 'Test Video Recording',
-            'code' => 'VIDEO_TEST_' . uniqid(),
+            'code' => 'VIDEO_TEST_'.uniqid(),
             'description' => 'Test description',
         ];
 

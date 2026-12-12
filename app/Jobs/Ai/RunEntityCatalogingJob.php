@@ -10,6 +10,7 @@ use App\Models\Entity;
 use App\Models\Manuscript;
 use App\Models\User;
 use App\Models\Video;
+use App\Services\Ai\AiFailoverService;
 use App\Services\AiAccessService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -54,11 +55,11 @@ class RunEntityCatalogingJob implements ShouldQueue, ShouldQueueAfterCommit
         $excerpt = $this->buildEntityContextPrompt($entity);
 
         $response = (new EntityCatalogingAgent($user, $entity))
-            ->prompt($excerpt, provider: app(\App\Services\Ai\AiFailoverService::class)->resolveTextProviders());
+            ->prompt($excerpt, provider: app(AiFailoverService::class)->resolveTextProviders());
 
         Activity::query()->create([
             'activity_type' => 'ai_cataloging_suggestion',
-            'description' => 'اقتراح فهرسة آلية بالذكاء الاصطناعي للمادة: ' . $entity->title,
+            'description' => 'اقتراح فهرسة آلية بالذكاء الاصطناعي للمادة: '.$entity->title,
             'user_id' => $user->id,
             'entity_type' => $entity->getMorphClass(),
             'entity_id' => $entity->getKey(),

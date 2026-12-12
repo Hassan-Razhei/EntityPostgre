@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enums\EntityType;
 use App\Enums\ContentNodeType;
+use App\Enums\EntityType;
+use App\Helpers\SlugHelper;
 use App\Http\Controllers\Controller;
+use App\Models\Audio;
+use App\Models\Video;
 use App\Services\EntityContentService;
-use App\Models\ContentNode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -34,8 +36,8 @@ class SegmentController extends Controller
         ]);
 
         $modelClass = match ($request->entity_type) {
-            'audio' => \App\Models\Audio::class,
-            'video' => \App\Models\Video::class,
+            'audio' => Audio::class,
+            'video' => Video::class,
         };
 
         $entity = $modelClass::findOrFail($request->entity_id);
@@ -67,7 +69,7 @@ class SegmentController extends Controller
         $segment = $this->contentService->createNode($entity, [
             'type' => $type,
             'title' => $request->title,
-            'slug' => \App\Helpers\SlugHelper::generate($request->title) . '-' . Str::random(8),
+            'slug' => SlugHelper::generate($request->title).'-'.Str::random(8),
             'content_html' => '<p></p>',
             'start_time' => $startTime,
             'end_time' => $request->end_time ?? ($startTime + 10),
@@ -76,7 +78,7 @@ class SegmentController extends Controller
 
         return response()->json([
             'message' => 'تم إنشاء المقطع بنجاح',
-            'segment' => $segment
+            'segment' => $segment,
         ], 201);
     }
 
@@ -93,8 +95,8 @@ class SegmentController extends Controller
         ]);
 
         $modelClass = match ($request->entity_type) {
-            'audio' => \App\Models\Audio::class,
-            'video' => \App\Models\Video::class,
+            'audio' => Audio::class,
+            'video' => Video::class,
         };
 
         try {
@@ -105,7 +107,7 @@ class SegmentController extends Controller
 
         $segment = $this->contentService->getNode($entity, $id);
 
-        if (!$segment) {
+        if (! $segment) {
             return response()->json(['error' => 'Segment not found'], 404);
         }
 
@@ -154,7 +156,7 @@ class SegmentController extends Controller
 
         return response()->json([
             'message' => 'تم تحديث المقطع بنجاح',
-            'segment' => $segment
+            'segment' => $segment,
         ]);
     }
 
@@ -169,8 +171,8 @@ class SegmentController extends Controller
         ]);
 
         $modelClass = match ($request->entity_type) {
-            'audio' => \App\Models\Audio::class,
-            'video' => \App\Models\Video::class,
+            'audio' => Audio::class,
+            'video' => Video::class,
         };
 
         $entity = $modelClass::findOrFail($request->entity_id);
@@ -178,7 +180,7 @@ class SegmentController extends Controller
         $this->contentService->deleteNode($entity, $id);
 
         return response()->json([
-            'message' => 'تم حذف المقطع بنجاح'
+            'message' => 'تم حذف المقطع بنجاح',
         ]);
     }
 }

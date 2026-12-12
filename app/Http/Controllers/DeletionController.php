@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Models\Deletion;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,9 +19,9 @@ class DeletionController extends Controller
         $deletions = Deletion::with('user')
             ->when($request->input('search'), function ($query, $search) {
                 $query->where('reason', 'like', "%{$search}%")
-                      ->orWhereHas('user', function ($q) use ($search) {
-                          $q->where('name', 'like', "%{$search}%");
-                      });
+                    ->orWhereHas('user', function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%");
+                    });
             })
             ->latest('deleted_at')
             ->paginate(20)

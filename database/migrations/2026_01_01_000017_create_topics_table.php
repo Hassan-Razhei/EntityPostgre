@@ -2,10 +2,11 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * تشغيل المايجريشن لجدول الموضوعات (topics) - CORR:1402-1416.
      */
@@ -25,7 +26,7 @@ return new class extends Migration {
             // الوصف والمحتوى
             $table->text('description')->nullable()->comment('الوصف');
             $table->uuid('parent_id')->nullable()->comment('الموضوع الأب');
-            if (!$isPgsql) {
+            if (! $isPgsql) {
                 $table->text('path')->nullable()->comment('المسار الهرمي');
             }
 

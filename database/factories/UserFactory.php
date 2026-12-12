@@ -2,12 +2,14 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
@@ -26,7 +28,7 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'role' => \App\Enums\UserRole::GUEST->value,
+            'role' => UserRole::GUEST->value,
             'is_active' => true,
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
@@ -37,10 +39,10 @@ class UserFactory extends Factory
     /**
      * تحديد رتبة المستخدم
      */
-    public function withRole(\App\Enums\UserRole|string $role): static
+    public function withRole(UserRole|string $role): static
     {
         return $this->state(fn () => [
-            'role' => $role instanceof \App\Enums\UserRole ? $role->value : $role,
+            'role' => $role instanceof UserRole ? $role->value : $role,
         ]);
     }
 
@@ -49,7 +51,7 @@ class UserFactory extends Factory
      */
     public function superAdmin(): static
     {
-        return $this->withRole(\App\Enums\UserRole::SUPER_ADMIN);
+        return $this->withRole(UserRole::SUPER_ADMIN);
     }
 
     /**
@@ -57,7 +59,7 @@ class UserFactory extends Factory
      */
     public function chiefEditor(): static
     {
-        return $this->withRole(\App\Enums\UserRole::CHIEF_EDITOR);
+        return $this->withRole(UserRole::CHIEF_EDITOR);
     }
 
     /**
@@ -65,7 +67,7 @@ class UserFactory extends Factory
      */
     public function editor(): static
     {
-        return $this->withRole(\App\Enums\UserRole::EDITOR);
+        return $this->withRole(UserRole::EDITOR);
     }
 
     /**
@@ -73,7 +75,7 @@ class UserFactory extends Factory
      */
     public function cataloger(): static
     {
-        return $this->withRole(\App\Enums\UserRole::CATALOGER);
+        return $this->withRole(UserRole::CATALOGER);
     }
 
     /**
@@ -81,7 +83,7 @@ class UserFactory extends Factory
      */
     public function transcriber(): static
     {
-        return $this->withRole(\App\Enums\UserRole::TRANSCRIBER);
+        return $this->withRole(UserRole::TRANSCRIBER);
     }
 
     /**
@@ -89,7 +91,7 @@ class UserFactory extends Factory
      */
     public function verifiedResearcher(): static
     {
-        return $this->withRole(\App\Enums\UserRole::VERIFIED_RESEARCHER);
+        return $this->withRole(UserRole::VERIFIED_RESEARCHER);
     }
 
     /**
@@ -97,7 +99,7 @@ class UserFactory extends Factory
      */
     public function researcher(): static
     {
-        return $this->withRole(\App\Enums\UserRole::RESEARCHER);
+        return $this->withRole(UserRole::RESEARCHER);
     }
 
     /**
@@ -105,7 +107,7 @@ class UserFactory extends Factory
      */
     public function guest(): static
     {
-        return $this->withRole(\App\Enums\UserRole::GUEST);
+        return $this->withRole(UserRole::GUEST);
     }
 
     /**

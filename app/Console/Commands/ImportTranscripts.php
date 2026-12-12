@@ -2,13 +2,13 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\EntityType;
 use App\Enums\ContentNodeType;
+use App\Enums\EntityType;
 use App\Models\Audio;
 use App\Models\Video;
-use App\Models\ContentNode;
 use App\Services\EntityContentService;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use ZipArchive;
@@ -16,6 +16,7 @@ use ZipArchive;
 class ImportTranscripts extends Command
 {
     protected $signature = 'media:import-transcripts {path? : Path to folder containing docx files} {--dry-run : Preview segments without saving}';
+
     protected $description = 'Parse docx transcripts and create media segments automatically';
 
     protected $contentService;
@@ -31,10 +32,11 @@ class ImportTranscripts extends Command
         $inputPath = $this->argument('path');
 
         // If no path provided, try default but warn
-        if (!$inputPath) {
+        if (! $inputPath) {
             $defaultPath = storage_path('app/transcripts');
-            if (!File::exists($defaultPath)) {
+            if (! File::exists($defaultPath)) {
                 $this->error("No path provided and default directory '$defaultPath' does not exist.");
+
                 return 1;
             }
             $inputPath = $defaultPath;
@@ -50,18 +52,20 @@ class ImportTranscripts extends Command
             $files = [new \SplFileInfo($inputPath)];
         } else {
             $this->error("Invalid path: $inputPath");
+
             return 1;
         }
 
         $count = 0;
         $totalCreated = 0;
         $totalSkipped = 0;
-        
-        foreach ($files as $file) {
-            if ($file->getExtension() !== 'docx')
-                continue;
 
-            $this->info("Processing: " . $file->getFilename());
+        foreach ($files as $file) {
+            if ($file->getExtension() !== 'docx') {
+                continue;
+            }
+
+            $this->info('Processing: '.$file->getFilename());
             $stats = $this->processFile($file);
             $totalCreated += $stats['created'] ?? 0;
             $totalSkipped += $stats['skipped'] ?? 0;
@@ -69,12 +73,12 @@ class ImportTranscripts extends Command
         }
 
         if ($count === 0) {
-            $this->warn("No .docx files found in the specified path.");
+            $this->warn('No .docx files found in the specified path.');
         } else {
             $this->newLine();
-            $this->info("═══════════════════════════════════════");
-            $this->info("  Import Complete!");
-            $this->info("═══════════════════════════════════════");
+            $this->info('═══════════════════════════════════════');
+            $this->info('  Import Complete!');
+            $this->info('═══════════════════════════════════════');
             $this->table(
                 ['Metric', 'Count'],
                 [
@@ -83,9 +87,9 @@ class ImportTranscripts extends Command
                     ['Duplicates Skipped', $totalSkipped],
                 ]
             );
-            
+
             if ($this->option('dry-run')) {
-                $this->warn("⚠ DRY RUN MODE - No changes were saved to database");
+                $this->warn('⚠ DRY RUN MODE - No changes were saved to database');
             }
         }
     }
@@ -93,8 +97,9 @@ class ImportTranscripts extends Command
     protected function processFile($file)
     {
         $text = $this->readDocx($file->getPathname());
-        if (!$text) {
-            $this->warn("   - Could not read text from file.");
+        if (! $text) {
+            $this->warn('   - Could not read text from file.');
+
             return ['created' => 0, 'skipped' => 0];
         }
 
@@ -105,39 +110,41 @@ class ImportTranscripts extends Command
 
         if ($mediaCollection->isEmpty()) {
             $this->warn("   - No matching media found for '$filename'");
+
             return ['created' => 0, 'skipped' => 0];
         }
 
-        $this->info("   - Found " . $mediaCollection->count() . " matching entities.");
+        $this->info('   - Found '.$mediaCollection->count().' matching entities.');
 
         // 2. Parse Segments
         $segments = $this->parseSegments($text);
 
         if (empty($segments)) {
-            $this->warn("   - No segments found in text.");
+            $this->warn('   - No segments found in text.');
+
             return ['created' => 0, 'skipped' => 0];
         }
 
-        $this->info("   - Parsed " . count($segments) . " segments.");
+        $this->info('   - Parsed '.count($segments).' segments.');
 
         // 3. Store Segments for ALL matches (or preview if dry-run)
         $isDryRun = $this->option('dry-run');
-        
+
         if ($isDryRun) {
-            $this->warn("   [DRY RUN MODE] - No changes will be saved");
+            $this->warn('   [DRY RUN MODE] - No changes will be saved');
         }
 
         $totalCreated = 0;
         $totalSkipped = 0;
 
         foreach ($mediaCollection as $media) {
-            /** @var \Illuminate\Database\Eloquent\Model $media */
-            $this->info("   > " . ($isDryRun ? "Would attach to" : "Attaching to") . ": {$media->title} ({$media->getTable()}: {$media->id})");
+            /** @var Model $media */
+            $this->info('   > '.($isDryRun ? 'Would attach to' : 'Attaching to').": {$media->title} ({$media->getTable()}: {$media->id})");
             $stats = $this->storeSegments($media, $segments, $isDryRun);
             $totalCreated += $stats['created'];
             $totalSkipped += $stats['skipped'];
         }
-        
+
         return ['created' => $totalCreated, 'skipped' => $totalSkipped];
     }
 
@@ -194,11 +201,12 @@ class ImportTranscripts extends Command
                 $nodes = $dom->getElementsByTagName('p'); // Paragraphs
 
                 foreach ($nodes as $node) {
-                    $content .= $node->nodeValue . "\n";
+                    $content .= $node->nodeValue."\n";
                 }
             }
             $zip->close();
         }
+
         return $content;
     }
 
@@ -210,8 +218,9 @@ class ImportTranscripts extends Command
 
         foreach ($lines as $i => $line) {
             $line = trim($line);
-            if (empty($line))
+            if (empty($line)) {
                 continue;
+            }
 
             // 1. Normalize Time Format
             // Replace dots or commas used as separators in time-like patterns "12.30" or "04,20" => "12:30", "04:20"
@@ -259,7 +268,7 @@ class ImportTranscripts extends Command
                 $currentSegment = [
                     'title' => $title,
                     'start' => $seconds,
-                    'content' => "" // Clean start, title is handled by Studio markers
+                    'content' => '', // Clean start, title is handled by Studio markers
                 ];
 
                 // If there was text in the same line after removing time, add it to content?
@@ -268,7 +277,7 @@ class ImportTranscripts extends Command
             } else {
                 // CONTENT LINE
                 if ($currentSegment) {
-                    $currentSegment['content'] .= $line . "\n";
+                    $currentSegment['content'] .= $line."\n";
                 }
             }
         }
@@ -287,7 +296,7 @@ class ImportTranscripts extends Command
         $nodeType = ContentNodeType::defaultFor($entityType)->value;
 
         $startOrder = $this->contentService->getMaxOrder($media) + 1;
-        
+
         $created = 0;
         $skipped = 0;
 
@@ -301,16 +310,18 @@ class ImportTranscripts extends Command
             $exists = $media->children()
                 ->whereRaw("(metadata->>'start_time')::float = ?", [(float) $seg['start']])
                 ->exists();
-            
+
             if ($exists) {
                 $this->warn("      ⚠ Skipped (duplicate): [{$this->secondsToTime($seg['start'])}] {$seg['title']}");
                 $skipped++;
+
                 continue;
             }
 
             if ($isDryRun) {
                 $this->line("      + [PREVIEW] [{$this->secondsToTime($seg['start'])}] {$seg['title']}");
                 $created++;
+
                 continue;
             }
 
@@ -322,25 +333,25 @@ class ImportTranscripts extends Command
             $this->contentService->createNode($media, [
                 'type' => $nodeType,
                 'title' => $seg['title'],
-                'slug' => Str::slug($seg['title']) . '-' . Str::random(6),
+                'slug' => Str::slug($seg['title']).'-'.Str::random(6),
                 'content' => $htmlContent,
                 'json_content' => $jsonContent,
                 'plain_text' => $plainText,
                 'start_time' => $seg['start'],
                 'end_time' => $endTime, // Calculate duration based on next segment
-                'order' => $startOrder + $index
+                'order' => $startOrder + $index,
             ]);
 
             $this->line("      <fg=green>✓</> Created: [{$this->secondsToTime($seg['start'])}] {$seg['title']}");
             $created++;
         }
-        
+
         // Summary
         if ($created > 0 || $skipped > 0) {
             $this->newLine();
-            $this->info("      Summary: " . ($isDryRun ? "Would create" : "Created") . " {$created} segment(s)" . ($skipped > 0 ? ", skipped {$skipped} duplicate(s)" : ""));
+            $this->info('      Summary: '.($isDryRun ? 'Would create' : 'Created')." {$created} segment(s)".($skipped > 0 ? ", skipped {$skipped} duplicate(s)" : ''));
         }
-        
+
         return ['created' => $created, 'skipped' => $skipped];
     }
 
@@ -358,7 +369,9 @@ class ImportTranscripts extends Command
         $lines = explode("\n", trim($rawContent));
         foreach ($lines as $line) {
             $line = trim($line);
-            if (empty($line)) continue;
+            if (empty($line)) {
+                continue;
+            }
 
             $contentNodes[] = [
                 'type' => 'paragraph',
@@ -366,22 +379,23 @@ class ImportTranscripts extends Command
                 'content' => [
                     [
                         'type' => 'text',
-                        'text' => $line
-                    ]
-                ]
+                        'text' => $line,
+                    ],
+                ],
             ];
         }
 
         return [
             'type' => 'doc',
-            'content' => $contentNodes
+            'content' => $contentNodes,
         ];
     }
 
     protected function timeToSeconds($str)
     {
-        if (!$str)
+        if (! $str) {
             return 0;
+        }
         $parts = array_reverse(explode(':', $str));
         $seconds = 0;
         $multiplier = 1;
@@ -389,11 +403,12 @@ class ImportTranscripts extends Command
             $seconds += (int) $part * $multiplier;
             $multiplier *= 60;
         }
+
         return $seconds;
     }
 
     protected function secondsToTime($seconds)
     {
-        return gmdate("H:i:s", $seconds);
+        return gmdate('H:i:s', $seconds);
     }
 }

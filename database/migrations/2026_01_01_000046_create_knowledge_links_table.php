@@ -2,10 +2,11 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * تشغيل المايجريشن لجدول شبكة المعرفة والربط المتصالب (knowledge_links) - الوثيقة الحاكمة (ADR-003).
      * التثبيت: تسمية anchor_id للعنونة الذرية + قيد التفرد الجزئي السباعي؛ ولا تُستخدم للشروح (ADR-016).

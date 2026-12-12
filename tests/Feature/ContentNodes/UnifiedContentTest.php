@@ -81,7 +81,7 @@ class UnifiedContentTest extends TestCase
     #[Test]
     public function service_creates_and_retrieves_content_nodes(): void
     {
-        $service = new EntityContentService();
+        $service = new EntityContentService;
         $book = Book::factory()->create(['title' => 'Service Book']);
 
         // 1. Valid Book Content (Chapter)
@@ -107,7 +107,7 @@ class UnifiedContentTest extends TestCase
     #[Test]
     public function service_enforces_allowed_content_types(): void
     {
-        $service = new EntityContentService();
+        $service = new EntityContentService;
         $book = Book::factory()->create();
 
         // Invalid Book Content (Segment is for audio/video) -> Should Fail
@@ -121,7 +121,7 @@ class UnifiedContentTest extends TestCase
     #[Test]
     public function service_manages_hierarchy_and_navigation(): void
     {
-        $service = new EntityContentService();
+        $service = new EntityContentService;
         $book = Book::factory()->create();
 
         // 1. Add Part (Parent)
@@ -191,7 +191,7 @@ class UnifiedContentTest extends TestCase
     #[Test]
     public function service_can_aggregate_full_content_with_markers(): void
     {
-        $service = new EntityContentService();
+        $service = new EntityContentService;
         $audio = Audio::factory()->create(['title' => 'Audio for Aggregation']);
 
         $service->addNode($audio, 'segment', 'Intro Segment', 0.0);

@@ -2,10 +2,11 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * تشغيل المايجريشن لجدول آيات القرآن الكريم (quran_ayahs).
      */
@@ -19,7 +20,7 @@ return new class extends Migration {
             // البيانات الأساسية
             $table->integer('id')->primary()->comment('رقم الآية');
             $table->uuid('uuid')->default(DB::raw('gen_random_uuid()'))->unique()->comment('معرّف UUID');
-            if (!$isPgsql) {
+            if (! $isPgsql) {
                 $table->string('canonical_urn', 255)->unique()->comment('المعرف الكوني');
             }
             $table->smallInteger('surah_id')->comment('السورة');
@@ -56,7 +57,7 @@ return new class extends Migration {
                 'ALTER TABLE quran_ayahs ADD CONSTRAINT chk_juz CHECK (juz BETWEEN 1 AND 30);',
                 'ALTER TABLE quran_ayahs ADD CONSTRAINT chk_hizb CHECK (hizb BETWEEN 1 AND 60);',
                 'ALTER TABLE quran_ayahs ADD CONSTRAINT chk_page CHECK (page BETWEEN 1 AND 604);',
-                "ALTER TABLE quran_ayahs ADD CONSTRAINT chk_manzil CHECK (manzil IS NULL OR manzil BETWEEN 1 AND 7);",
+                'ALTER TABLE quran_ayahs ADD CONSTRAINT chk_manzil CHECK (manzil IS NULL OR manzil BETWEEN 1 AND 7);',
                 "ALTER TABLE quran_ayahs ADD CONSTRAINT chk_sajdah_type CHECK (sajdah_type IS NULL OR sajdah_type IN ('recommended', 'obligatory'));",
                 'CREATE INDEX IF NOT EXISTS idx_quran_ayahs_uuid ON quran_ayahs(uuid);',
                 'CREATE INDEX IF NOT EXISTS idx_quran_ayahs_surah_ayah ON quran_ayahs(surah_id, ayah_number);',

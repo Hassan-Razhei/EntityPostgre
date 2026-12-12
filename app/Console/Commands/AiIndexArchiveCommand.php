@@ -43,6 +43,7 @@ class AiIndexArchiveCommand extends Command
 
         if ($models === null) {
             $this->error('نوع الكيان غير صالح. استخدم: book, manuscript, audio, video');
+
             return self::FAILURE;
         }
 

@@ -5,9 +5,10 @@ namespace Database\Factories;
 use App\Models\ContentChunk;
 use App\Models\ContentNode;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\DB;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\ContentChunk>
+ * @extends Factory<ContentChunk>
  */
 class ContentChunkFactory extends Factory
 {
@@ -78,7 +79,7 @@ class ContentChunkFactory extends Factory
         $vector = '['.implode(',', array_fill(0, $dimensions, '0.01')).']';
 
         return $this->afterCreating(function (ContentChunk $chunk) use ($vector) {
-            \Illuminate\Support\Facades\DB::statement(
+            DB::statement(
                 'UPDATE content_chunks SET embedding = ?::vector WHERE id = ?',
                 [$vector, $chunk->getKey()]
             );

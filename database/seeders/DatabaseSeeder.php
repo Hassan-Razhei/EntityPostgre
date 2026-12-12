@@ -2,21 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-
-use App\Models\Activity;
-use App\Models\Audio;
-use App\Models\Book;
-use App\Models\Category;
-use App\Models\Collection;
-use App\Models\Comment;
-use App\Models\Manuscript;
-use App\Models\Note;
-use App\Models\Series;
-use App\Models\Tag;
-use App\Models\Video;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -31,10 +20,10 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@admin.com'],
             [
                 'name' => 'Admin User',
-                'password' => \Illuminate\Support\Facades\Hash::make('password'),
+                'password' => Hash::make('password'),
             ]
         );
-        $admin->role = \App\Enums\UserRole::SUPER_ADMIN;
+        $admin->role = UserRole::SUPER_ADMIN;
         $admin->is_active = true;
         $admin->save();
 

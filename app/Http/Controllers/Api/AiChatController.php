@@ -182,7 +182,7 @@ class AiChatController extends Controller
     {
         return response()->stream(function () use ($streamable) {
             foreach ($streamable as $event) {
-                yield 'data: ' . json_encode($event->toArray(), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n\n";
+                yield 'data: '.json_encode($event->toArray(), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n\n";
             }
 
             if ($streamable->conversationId !== null) {
@@ -191,7 +191,7 @@ class AiChatController extends Controller
                     'conversation_id' => $streamable->conversationId,
                 ], JSON_UNESCAPED_UNICODE);
 
-                yield 'data: ' . $meta . "\n\n";
+                yield 'data: '.$meta."\n\n";
             }
 
             yield "data: [DONE]\n\n";

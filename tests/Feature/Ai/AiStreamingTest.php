@@ -1,6 +1,5 @@
 <?php
 
-use App\Ai\Agents\ArchiveResearchAgent;
 use App\Ai\Agents\StudioEditorAgent;
 use App\Enums\UserRole;
 use App\Models\Book;

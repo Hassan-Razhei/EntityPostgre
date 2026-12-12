@@ -2,8 +2,21 @@
 
 declare(strict_types=1);
 
+use App\Ai\Adapters\ActivityAuditRecorder;
+use App\Ai\Adapters\EntityAuthorizer;
+use App\Ai\Adapters\EntityContentProvider;
+use App\Ai\Adapters\EntityResolver;
+use App\Ai\Adapters\LegacyChunkStore;
+use App\Ai\Adapters\LegacyConversationStore;
+use App\Ai\Adapters\LegacyUsageRecorder;
+use App\Ai\Agents\ArchiveResearchAgent;
+use App\Ai\Agents\EntityCatalogingAgent;
+use App\Ai\Agents\HeritageTextStructuringAgent;
+use App\Ai\Agents\StudioEditorAgent;
 use EntityAi\Models\AiUsageLog;
 use EntityAi\Models\ContentChunk;
+use EntityAi\Rag\LaravelAiEmbeddingProvider;
+use EntityAi\Streaming\DefaultStreamResponder;
 
 return [
 
@@ -38,15 +51,15 @@ return [
     */
 
     'contracts' => [
-        'authorizer' => \App\Ai\Adapters\EntityAuthorizer::class,
-        'entity_resolver' => \App\Ai\Adapters\EntityResolver::class,
-        'content_provider' => \App\Ai\Adapters\EntityContentProvider::class,
-        'audit_recorder' => \App\Ai\Adapters\ActivityAuditRecorder::class,
-        'usage_recorder' => \App\Ai\Adapters\LegacyUsageRecorder::class,
-        'conversation_store' => \App\Ai\Adapters\LegacyConversationStore::class,
-        'chunk_store' => \App\Ai\Adapters\LegacyChunkStore::class,
-        'embedding_provider' => \EntityAi\Rag\LaravelAiEmbeddingProvider::class,
-        'stream_responder' => \EntityAi\Streaming\DefaultStreamResponder::class,
+        'authorizer' => EntityAuthorizer::class,
+        'entity_resolver' => EntityResolver::class,
+        'content_provider' => EntityContentProvider::class,
+        'audit_recorder' => ActivityAuditRecorder::class,
+        'usage_recorder' => LegacyUsageRecorder::class,
+        'conversation_store' => LegacyConversationStore::class,
+        'chunk_store' => LegacyChunkStore::class,
+        'embedding_provider' => LaravelAiEmbeddingProvider::class,
+        'stream_responder' => DefaultStreamResponder::class,
     ],
 
     /*
@@ -86,10 +99,10 @@ return [
             'instructions' => env('ENTITY_AI_AGENT_INSTRUCTIONS', 'You are a helpful assistant. Answer concisely.'),
         ],
         'modes' => [
-            'research' => \App\Ai\Agents\ArchiveResearchAgent::class,
-            'studio' => \App\Ai\Agents\StudioEditorAgent::class,
-            'curate' => \App\Ai\Agents\EntityCatalogingAgent::class,
-            'structure' => \App\Ai\Agents\HeritageTextStructuringAgent::class,
+            'research' => ArchiveResearchAgent::class,
+            'studio' => StudioEditorAgent::class,
+            'curate' => EntityCatalogingAgent::class,
+            'structure' => HeritageTextStructuringAgent::class,
         ],
         'registry' => [],
     ],

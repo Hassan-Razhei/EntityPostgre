@@ -2,13 +2,12 @@
 
 namespace Tests\Unit;
 
-use Tests\TestCase;
 use App\Models\Book;
-use App\Models\Tag;
 use App\Models\Category;
+use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class ArabicSlugTest extends TestCase
 {
@@ -20,7 +19,7 @@ class ArabicSlugTest extends TestCase
         $book = Book::create([
             'title' => 'كتاب جديد',
             'author' => 'مؤلف غير معروف',
-            'isbn' => '1234567890123'
+            'isbn' => '1234567890123',
         ]);
 
         $this->assertEquals('كتاب-جديد', $book->slug);
@@ -30,7 +29,7 @@ class ArabicSlugTest extends TestCase
     public function it_generates_arabic_slugs_for_tags()
     {
         $tag = Tag::create([
-            'name' => 'برمجة لارايفل'
+            'name' => 'برمجة لارايفل',
         ]);
 
         $this->assertEquals('برمجة-لارايفل', $tag->slug);
@@ -40,7 +39,7 @@ class ArabicSlugTest extends TestCase
     public function it_generates_arabic_slugs_for_categories()
     {
         $category = Category::create([
-            'name' => 'قسم التكنولوجيا'
+            'name' => 'قسم التكنولوجيا',
         ]);
 
         $this->assertEquals('قسم-التكنولوجيا', $category->slug);
@@ -50,7 +49,7 @@ class ArabicSlugTest extends TestCase
     public function it_handles_mixed_arabic_and_english_slugs()
     {
         $tag = Tag::create([
-            'name' => 'Laravel بالعربي'
+            'name' => 'Laravel بالعربي',
         ]);
 
         $this->assertEquals('laravel-بالعربي', $tag->slug);
@@ -62,13 +61,13 @@ class ArabicSlugTest extends TestCase
         Book::create([
             'title' => 'كتاب مكرر',
             'author' => 'مؤلف 1',
-            'isbn' => '1111111111111'
+            'isbn' => '1111111111111',
         ]);
 
         $book2 = Book::create([
             'title' => 'كتاب مكرر',
             'author' => 'مؤلف 2',
-            'isbn' => '2222222222222'
+            'isbn' => '2222222222222',
         ]);
 
         $this->assertEquals('كتاب-مكرر-1', $book2->slug);

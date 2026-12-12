@@ -2,13 +2,14 @@
 
 namespace Tests\Unit\Services;
 
-use Tests\TestCase;
-use App\Services\EntityQueryService;
 use App\Models\Book;
-use App\Models\Video;
 use App\Models\Tag;
+use App\Models\Video;
+use App\Services\EntityQueryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Pagination\LengthAwarePaginator;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class EntityQueryServiceTest extends TestCase
 {
@@ -19,7 +20,7 @@ class EntityQueryServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new EntityQueryService();
+        $this->service = new EntityQueryService;
 
         // إنشاء بيانات اختبارية
         Book::create(['title' => 'Laravel Book', 'author' => 'Author 1']);
@@ -65,7 +66,7 @@ class EntityQueryServiceTest extends TestCase
     {
         $results = $this->service->filter([
             'type' => 'book',
-            'search' => 'PHP'
+            'search' => 'PHP',
         ]);
 
         $this->assertCount(1, $results);
@@ -77,7 +78,7 @@ class EntityQueryServiceTest extends TestCase
     {
         $paginator = $this->service->paginate(1);
 
-        $this->assertInstanceOf(\Illuminate\Pagination\LengthAwarePaginator::class, $paginator);
+        $this->assertInstanceOf(LengthAwarePaginator::class, $paginator);
         $this->assertEquals(1, $paginator->perPage());
         $this->assertEquals(4, $paginator->total()); // جميع الـ entities
     }
@@ -107,7 +108,7 @@ class EntityQueryServiceTest extends TestCase
         for ($i = 0; $i < 5; $i++) {
             $popularBook->activities()->create([
                 'activity_type' => 'view',
-                'description' => 'Viewed'
+                'description' => 'Viewed',
             ]);
         }
 

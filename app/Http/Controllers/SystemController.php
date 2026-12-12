@@ -15,13 +15,13 @@ class SystemController extends Controller
     {
         $request->validate([
             'command' => 'required|string',
-            'args'    => 'nullable|array'
+            'args' => 'nullable|array',
         ]);
 
         $rawCommand = (string) $request->input('command');
         // Normalize: strip leading 'php artisan ' if present
         $command = preg_replace('/^php\s+artisan\s+/', '', trim($rawCommand));
-        $args    = $request->input('args', []);
+        $args = $request->input('args', []);
 
         // Whitelist allowed commands for security
         $allowedCommands = [
@@ -41,7 +41,7 @@ class SystemController extends Controller
             'about',
         ];
 
-        if (!in_array($command, $allowedCommands)) {
+        if (! in_array($command, $allowedCommands)) {
             return response()->json(['message' => 'Command not allowed'], 403);
         }
 
@@ -55,11 +55,11 @@ class SystemController extends Controller
             $currentEmail = $currentUser?->email;
 
             $isAuthorized = ($currentUser?->isSuperAdmin())
-                || (!empty($allowedEmails) && in_array($currentEmail, array_map('trim', $allowedEmails)));
+                || (! empty($allowedEmails) && in_array($currentEmail, array_map('trim', $allowedEmails)));
 
-            if (!$isAuthorized) {
+            if (! $isAuthorized) {
                 return response()->json([
-                    'message' => 'غير مصرح لك بتشغيل هذا الأمر. تواصل مع مدير النظام.'
+                    'message' => 'غير مصرح لك بتشغيل هذا الأمر. تواصل مع مدير النظام.',
                 ], 403);
             }
 
@@ -73,20 +73,20 @@ class SystemController extends Controller
         // ─────────────────────────────────────────────────────────────────
 
         try {
-            $output = new BufferedOutput();
+            $output = new BufferedOutput;
             // تمرير true لـ no-interaction كي لا يتوقف الأمر منتظراً إدخالاً
             $args['--no-interaction'] = true;
             Artisan::call($command, $args, $output);
 
             return response()->json([
                 'status' => 'success',
-                'output' => $output->fetch()
+                'output' => $output->fetch(),
             ]);
         } catch (\Throwable $e) {
             return response()->json([
-                'status'  => 'error',
+                'status' => 'error',
                 'message' => $e->getMessage(),
-                'output'  => $e->getTraceAsString()
+                'output' => $e->getTraceAsString(),
             ], 500);
         }
     }
@@ -100,8 +100,8 @@ class SystemController extends Controller
         $currentPath = $request->input('path') ?: '/home/z';
 
         // Validation: Ensure path exists
-        if (!file_exists($currentPath)) {
-             return response()->json(['message' => 'Path not found', 'path' => $currentPath], 404);
+        if (! file_exists($currentPath)) {
+            return response()->json(['message' => 'Path not found', 'path' => $currentPath], 404);
         }
 
         // If it's a file, return its parent directory
@@ -118,30 +118,33 @@ class SystemController extends Controller
         }
 
         foreach ($scanned as $node) {
-            if ($node === '.' || $node === '..') continue;
+            if ($node === '.' || $node === '..') {
+                continue;
+            }
 
-            $fullPath = $currentPath . DIRECTORY_SEPARATOR . $node;
+            $fullPath = $currentPath.DIRECTORY_SEPARATOR.$node;
             $items[] = [
                 'name' => $node,
                 'path' => $fullPath,
                 'is_dir' => is_dir($fullPath),
                 'size' => is_file($fullPath) ? filesize($fullPath) : null,
-                'readable' => is_readable($fullPath)
+                'readable' => is_readable($fullPath),
             ];
         }
 
         // Sort: directories first, then alphabetically
-        usort($items, function($a, $b) {
+        usort($items, function ($a, $b) {
             if ($a['is_dir'] === $b['is_dir']) {
                 return strcasecmp($a['name'], $b['name']);
             }
+
             return $a['is_dir'] ? -1 : 1;
         });
 
         return response()->json([
             'current_path' => $currentPath,
             'parent_path' => dirname($currentPath),
-            'items' => $items
+            'items' => $items,
         ]);
     }
 }

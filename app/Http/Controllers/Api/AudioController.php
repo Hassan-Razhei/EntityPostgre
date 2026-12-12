@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Audio;
 use App\Services\EntityManagerService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class AudioController extends Controller
 {
@@ -41,7 +40,7 @@ class AudioController extends Controller
 
         return response()->json([
             'message' => 'تم إنشاء الملف الصوتي بنجاح',
-            'data' => $audio
+            'data' => $audio,
         ], 201);
     }
 
@@ -62,7 +61,7 @@ class AudioController extends Controller
 
         return response()->json([
             'message' => 'تم تحديث الملف الصوتي بنجاح',
-            'data' => $audio
+            'data' => $audio,
         ]);
     }
 
@@ -74,7 +73,7 @@ class AudioController extends Controller
         $this->manager->delete($audio);
 
         return response()->json([
-            'message' => 'تم حذف الملف الصوتي بنجاح'
+            'message' => 'تم حذف الملف الصوتي بنجاح',
         ]);
     }
 }

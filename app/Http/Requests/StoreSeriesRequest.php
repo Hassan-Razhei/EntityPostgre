@@ -16,7 +16,7 @@ class StoreSeriesRequest extends FormRequest
         return [
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'order_column' => 'integer'
+            'order_column' => 'integer',
         ];
     }
 }

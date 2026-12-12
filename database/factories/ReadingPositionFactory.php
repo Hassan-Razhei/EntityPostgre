@@ -6,9 +6,10 @@ use App\Models\Book;
 use App\Models\ReadingPosition;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Model;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\ReadingPosition>
+ * @extends Factory<ReadingPosition>
  */
 class ReadingPositionFactory extends Factory
 {
@@ -34,7 +35,7 @@ class ReadingPositionFactory extends Factory
     }
 
     /** ربط الموضع بأصل قائم (كتاب/مخطوط/وسيط). */
-    public function forEntity(\Illuminate\Database\Eloquent\Model $entity): static
+    public function forEntity(Model $entity): static
     {
         return $this->state(fn () => [
             'entity_type' => $entity->getMorphClass(),

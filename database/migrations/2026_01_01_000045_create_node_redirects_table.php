@@ -2,10 +2,11 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * تشغيل المايجريشن لجدول مسارات إعادة التوجيه للعقد (node_redirects) - الوثيقة الحاكمة (ADR-014).
      * التثبيت: قيد التفرد الرباعي (scheme, entity_type, entity_id, old_identifier) مع إبقاء node_id هدفاً.
@@ -34,7 +35,7 @@ return new class extends Migration {
         });
 
         if (Schema::getConnection()->getDriverName() === 'pgsql') {
-            DB::statement("ALTER TABLE node_redirects ADD CONSTRAINT chk_node_redirects_http_status CHECK (http_status IN (301, 302, 308));");
+            DB::statement('ALTER TABLE node_redirects ADD CONSTRAINT chk_node_redirects_http_status CHECK (http_status IN (301, 302, 308));');
         }
     }
 

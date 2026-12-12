@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Series;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class SeriesController extends Controller
 {
@@ -28,14 +27,14 @@ class SeriesController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'order_column' => 'integer'
+            'order_column' => 'integer',
         ]);
 
         $series = Series::create($request->only(['title', 'description', 'order_column']));
 
         return response()->json([
             'message' => 'تم إنشاء السلسلة بنجاح',
-            'data' => $series
+            'data' => $series,
         ], 201);
     }
 
@@ -55,14 +54,14 @@ class SeriesController extends Controller
         $request->validate([
             'title' => 'sometimes|string|max:255',
             'description' => 'nullable|string',
-            'order_column' => 'integer'
+            'order_column' => 'integer',
         ]);
 
         $series->update($request->only(['title', 'description', 'order_column']));
 
         return response()->json([
             'message' => 'تم تحديث السلسلة بنجاح',
-            'data' => $series
+            'data' => $series,
         ]);
     }
 
@@ -74,7 +73,7 @@ class SeriesController extends Controller
         $series->delete();
 
         return response()->json([
-            'message' => 'تم حذف السلسلة بنجاح'
+            'message' => 'تم حذف السلسلة بنجاح',
         ]);
     }
 }

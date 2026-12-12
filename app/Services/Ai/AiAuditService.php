@@ -39,7 +39,7 @@ class AiAuditService
         /** @var Activity $activity */
         $activity = Activity::query()->create([
             'activity_type' => 'ai_approval_decision',
-            'description' => 'قرار بشري بشأن إجراءات الوكيل في المحادثة: ' . $conversationId,
+            'description' => 'قرار بشري بشأن إجراءات الوكيل في المحادثة: '.$conversationId,
             'user_id' => $user->id,
             'entity_type' => $target->getMorphClass(),
             'entity_id' => $target->getKey(),

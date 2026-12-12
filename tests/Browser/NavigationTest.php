@@ -2,9 +2,9 @@
 
 namespace Tests\Browser;
 
-use App\Models\User;
 use App\Models\Category;
 use App\Models\Tag;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -73,9 +73,9 @@ class NavigationTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($user, $category) {
             $browser->loginAs($user)
-                ->visit('/categories/' . $category->uuid)
+                ->visit('/categories/'.$category->uuid)
                 ->pause(2000)
-                ->assertPathIs('/categories/' . $category->uuid)
+                ->assertPathIs('/categories/'.$category->uuid)
                 ->assertPresent('[data-page]');
         });
     }
@@ -90,9 +90,9 @@ class NavigationTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($user, $tag) {
             $browser->loginAs($user)
-                ->visit('/tags/' . $tag->uuid)
+                ->visit('/tags/'.$tag->uuid)
                 ->pause(2000)
-                ->assertPathIs('/tags/' . $tag->uuid)
+                ->assertPathIs('/tags/'.$tag->uuid)
                 ->assertPresent('[data-page]');
         });
     }

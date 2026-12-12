@@ -3,12 +3,11 @@
 namespace Tests\Browser;
 
 use App\Models\Book;
-use App\Models\BookChild;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Laravel\Dusk\Browser;
-use Tests\DuskTestCase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\DuskTestCase;
 
 class ReaderNavigationTest extends DuskTestCase
 {
@@ -22,7 +21,7 @@ class ReaderNavigationTest extends DuskTestCase
             $user = User::factory()->create();
             $book = Book::factory()->create([
                 'title' => 'Test Navigation Book',
-                'slug' => 'test-nav-book'
+                'slug' => 'test-nav-book',
             ]);
 
             $chapter = $book->nodes()->create([
@@ -36,10 +35,10 @@ class ReaderNavigationTest extends DuskTestCase
                     'content' => [
                         [
                             'type' => 'paragraph',
-                            'content' => [['type' => 'text', 'text' => 'Content for Chapter 1']]
-                        ]
-                    ]
-                ]
+                            'content' => [['type' => 'text', 'text' => 'Content for Chapter 1']],
+                        ],
+                    ],
+                ],
             ]);
 
             // 2. Login and Visit Reader
@@ -58,8 +57,7 @@ class ReaderNavigationTest extends DuskTestCase
                 ->pause(2000)
 
                 // 5. Verify URL changed
-                ->assertPathIs("/books/{$book->slug}/reader/{$chapter->_id}")
-            ;
+                ->assertPathIs("/books/{$book->slug}/reader/{$chapter->_id}");
         });
     }
 }

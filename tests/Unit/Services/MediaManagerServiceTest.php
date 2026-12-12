@@ -2,13 +2,14 @@
 
 namespace Tests\Unit\Services;
 
-use Tests\TestCase;
-use PHPUnit\Framework\Attributes\Test;
-use App\Models\Book;
 use App\Models\Author;
+use App\Models\Book;
 use App\Models\Publisher;
+use App\Models\Version;
 use App\Services\MediaManagerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class MediaManagerServiceTest extends TestCase
 {
@@ -58,10 +59,10 @@ class MediaManagerServiceTest extends TestCase
         $book->authors()->attach($author);
 
         // Create initial version
-        \App\Models\Version::create([
+        Version::create([
             'versionable_id' => $book->id,
             'versionable_type' => 'book',
-            'pages' => 100
+            'pages' => 100,
         ]);
 
         $newAuthor = Author::factory()->create();

@@ -1,17 +1,18 @@
 <?php
+
 // tests/Unit/Observers/EntityLifecycleObserverTest.php
 
 namespace Tests\Unit\Observers;
 
-use Tests\TestCase;
-use PHPUnit\Framework\Attributes\Test;
-use App\Models\Book;
-use App\Models\Video;
 use App\Models\Audio;
+use App\Models\Book;
 use App\Models\Manuscript;
+use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class EntityLifecycleObserverTest extends TestCase
 {
@@ -174,7 +175,6 @@ class EntityLifecycleObserverTest extends TestCase
         $this->assertNotEquals($book1->slug, $book2->slug);
         $this->assertNotEquals($book2->slug, $book3->slug);
     }
-
 
     #[Test]
     public function it_triggers_created_event_after_creation()

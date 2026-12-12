@@ -2,13 +2,13 @@
 
 namespace App\Services;
 
-use App\Models\Book;
-use App\Models\Video;
 use App\Models\Audio;
-use App\Models\Manuscript;
+use App\Models\Book;
 use App\Models\Entity;
-use Illuminate\Support\Collection;
+use App\Models\Manuscript;
+use App\Models\Video;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class EntityQueryService
 {
@@ -36,7 +36,7 @@ class EntityQueryService
             unset($filters['type']);
         }
 
-        $results = new Collection();
+        $results = new Collection;
         foreach ($entityClasses as $entityClass) {
             $query = $entityClass::query();
 
@@ -47,7 +47,7 @@ class EntityQueryService
 
             // تطبيق باقي الفلاتر
             foreach ($filters as $key => $value) {
-                if ($key !== 'search' && in_array($key, (new $entityClass())->getFillable())) {
+                if ($key !== 'search' && in_array($key, (new $entityClass)->getFillable())) {
                     $query->where($key, $value);
                 }
             }
@@ -63,7 +63,7 @@ class EntityQueryService
      */
     public function paginate(int $perPage = 15): LengthAwarePaginator
     {
-        $results = $this->queryAllEntities(fn($q) => $q);
+        $results = $this->queryAllEntities(fn ($q) => $q);
 
         // Paginate manually since we have merged collections
         $page = request()->get('page', 1);
@@ -98,7 +98,8 @@ class EntityQueryService
     public function recent(int $days = 7): Collection
     {
         $date = now()->subDays($days);
-        return $this->queryAllEntities(fn($q) => $q->where('created_at', '>=', $date));
+
+        return $this->queryAllEntities(fn ($q) => $q->where('created_at', '>=', $date));
     }
 
     /**
@@ -120,7 +121,7 @@ class EntityQueryService
      */
     protected function queryAllEntities(callable $callback): Collection
     {
-        $results = new Collection();
+        $results = new Collection;
 
         foreach ($this->getEntityClasses() as $entityClass) {
             $query = $entityClass::query();
@@ -149,7 +150,7 @@ class EntityQueryService
      */
     private function resolveEntityClass(string $type): string
     {
-        return match($type) {
+        return match ($type) {
             'book' => Book::class,
             'video' => Video::class,
             'audio' => Audio::class,

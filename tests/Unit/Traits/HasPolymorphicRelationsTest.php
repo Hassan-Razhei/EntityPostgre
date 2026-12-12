@@ -3,15 +3,14 @@
 namespace Tests\Unit\Traits;
 
 use App\Models\Book;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
-use App\Traits\HasPolymorphicRelations;
 use App\Models\Tag;
-use App\Models\Category;
-use Illuminate\Database\Eloquent\Model;
+use App\Traits\HasPolymorphicRelations;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 // نموذج تجريبي يستخدم جداول منفصلة
 class TestEntity extends Model
@@ -19,9 +18,11 @@ class TestEntity extends Model
     use HasPolymorphicRelations, HasUuids;
 
     protected $table = 'test_entities';
+
     protected $fillable = ['name'];
 
     protected $tagsPivotTable = 'test_taggables';
+
     protected $categoriesPivotTable = 'test_categorizables';
 
     // تجاوز علاقة tags لاستخدام pivot table مختلف
@@ -41,7 +42,7 @@ class HasPolymorphicRelationsTest extends TestCase
         parent::setUp();
 
         // إنشاء جدول test_entities إذا لم يكن موجوداً
-        if (!Schema::hasTable('test_entities')) {
+        if (! Schema::hasTable('test_entities')) {
             Schema::create('test_entities', function ($table) {
                 $table->uuid('id')->primary();
                 $table->string('name');
@@ -50,7 +51,7 @@ class HasPolymorphicRelationsTest extends TestCase
         }
 
         // إنشاء جدول test_taggables منفصل (وليس taggables العام)
-        if (!Schema::hasTable('test_taggables')) {
+        if (! Schema::hasTable('test_taggables')) {
             Schema::create('test_taggables', function ($table) {
                 // $table->id();
                 $table->foreignUuid('tag_id');
@@ -79,7 +80,7 @@ class HasPolymorphicRelationsTest extends TestCase
     #[Test]
     public function trait_adds_polymorphic_methods()
     {
-        $model = new TestEntity();
+        $model = new TestEntity;
 
         // التحقق من وجود الطرق
         $this->assertTrue(method_exists($model, 'activities'));
@@ -190,4 +191,3 @@ class HasPolymorphicRelationsTest extends TestCase
         $this->assertEquals('Shared Tag', $common->first()->name);
     }
 }
-

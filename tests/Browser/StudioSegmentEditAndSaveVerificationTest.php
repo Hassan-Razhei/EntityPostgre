@@ -48,22 +48,22 @@ class StudioSegmentEditAndSaveVerificationTest extends DuskTestCase
             $browser->pause(2000)->screenshot('step3_segment_selected');
 
             // 4. Verify EditorStore has currentContentNode loaded with this segment
-            $loadedNodeId = $browser->script("
+            $loadedNodeId = $browser->script('
                 return window.EditorStore ? (window.EditorStore.currentContentNode?.id || window.EditorStore.currentContentNode?._id) : null;
-            ")[0];
+            ')[0];
 
-            $loadedContent = $browser->script("
+            $loadedContent = $browser->script('
                 return window.EditorStore ? window.EditorStore.content : null;
-            ")[0];
+            ')[0];
 
             echo "\n✓ Loaded Node ID in Store: {$loadedNodeId}\n";
             echo "✓ Expected Node ID: {$firstNode->id}\n";
-            echo "✓ Content in EditorStore: " . substr($loadedContent ?? '', 0, 50) . "...\n";
+            echo '✓ Content in EditorStore: '.substr($loadedContent ?? '', 0, 50)."...\n";
 
             $this->assertEquals($firstNode->id, $loadedNodeId, 'Store must load the selected segment');
 
             // 5. Modify content via Tiptap editor
-            $testText = ' [تعديل تجريبي ناجح ' . time() . ']';
+            $testText = ' [تعديل تجريبي ناجح '.time().']';
             $browser->script("
                 if (window.editor) {
                     window.editor.commands.insertContent('{$testText}');
@@ -79,9 +79,9 @@ class StudioSegmentEditAndSaveVerificationTest extends DuskTestCase
             // Wait for save to complete
             $browser->pause(2500)->screenshot('step5_after_save');
 
-            $statusText = $browser->script("
+            $statusText = $browser->script('
                 return window.EditorStore ? window.EditorStore.lastSaveMessage : null;
-            ")[0];
+            ')[0];
 
             echo "✓ Save status message: {$statusText}\n";
             $this->assertEquals('تم الحفظ بنجاح', $statusText);

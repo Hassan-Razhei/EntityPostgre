@@ -29,6 +29,7 @@ class QuranSeeder extends Seeder
         $total = array_sum(array_column($surahs, 'ayahs_count'));
         if ($total !== 6236) {
             $this->command?->error("مجموع الآيات غير صحيح: {$total} (المتوقع 6236). أُوقف البذر.");
+
             return;
         }
 
@@ -59,12 +60,14 @@ class QuranSeeder extends Seeder
                 'نصوص الآيات لم تُبذر: الملف '.self::AYAHS_FILE.' غير موجود. '
                 .'يلزم مصدر موثوق للرسمين العثماني والإملائي (لا يُختلَق نص قرآني).'
             );
+
             return;
         }
 
         $rows = json_decode((string) file_get_contents($path), true);
         if (! is_array($rows)) {
             $this->command?->error('ملف الآيات غير صالح (JSON).');
+
             return;
         }
 

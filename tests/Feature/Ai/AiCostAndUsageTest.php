@@ -12,7 +12,7 @@ use Laravel\Ai\Embeddings;
 uses(RefreshDatabase::class);
 
 test('cost service calculates pricing accurately including cached tokens', function () {
-    $costService = new AiCostService();
+    $costService = new AiCostService;
 
     // 1M input (500k cached + 500k uncached) + 1M output on gemini-3.8-flash
     // (0.5 * 0.15) + (0.5 * 0.0375) + (1.0 * 0.60) = 0.075 + 0.01875 + 0.60 = 0.69375

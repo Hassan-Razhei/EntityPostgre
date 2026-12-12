@@ -18,7 +18,7 @@ class UpdateShelfRequest extends FormRequest
         $id = ($shelf instanceof Shelf) ? $shelf->id : $shelf;
 
         return [
-            'location_code' => 'sometimes|string|max:255|unique:shelves,shelf_number,' . $id,
+            'location_code' => 'sometimes|string|max:255|unique:shelves,shelf_number,'.$id,
             'capacity' => 'nullable|integer|min:0',
         ];
     }

@@ -5,11 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\ContentNode;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Response;
-use PhpOffice\PhpWord\PhpWord;
-use PhpOffice\PhpWord\IOFactory;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Response;
+use PhpOffice\PhpWord\IOFactory;
+use PhpOffice\PhpWord\PhpWord;
 
 class BookExportController extends Controller
 {
@@ -19,6 +18,7 @@ class BookExportController extends Controller
     public function exportBook(Book $book, string $format)
     {
         $children = $book->nodes()->orderBy('order')->get();
+
         return $this->handleExport($book->title, $children, $format);
     }
 
@@ -57,7 +57,7 @@ class BookExportController extends Controller
 
         return Response::make($content, 200, [
             'Content-Type' => 'text/markdown',
-            'Content-Disposition' => 'attachment; filename="' . $title . '.md"',
+            'Content-Disposition' => 'attachment; filename="'.$title.'.md"',
         ]);
     }
 
@@ -66,15 +66,16 @@ class BookExportController extends Controller
         $html = view('exports.book_pdf', [
             'title' => $title,
             'items' => $items,
-            'controller' => $this
+            'controller' => $this,
         ])->render();
         $pdf = Pdf::loadHTML($html);
-        return $pdf->download($title . '.pdf');
+
+        return $pdf->download($title.'.pdf');
     }
 
     protected function exportToWord(string $title, $items)
     {
-        $phpWord = new PhpWord();
+        $phpWord = new PhpWord;
         $section = $phpWord->addSection();
 
         $section->addTitle($title, 1);
@@ -93,46 +94,47 @@ class BookExportController extends Controller
         $tempFile = tempnam(sys_get_temp_dir(), 'word_');
         $objWriter->save($tempFile);
 
-        return response()->download($tempFile, $title . '.docx')->deleteFileAfterSend(true);
+        return response()->download($tempFile, $title.'.docx')->deleteFileAfterSend(true);
     }
 
     protected function blocksToMarkdown(array $blocks): string
     {
-        $md = "";
+        $md = '';
         foreach ($blocks as $block) {
             switch ($block['type']) {
                 case 'paragraph':
-                    $md .= $this->extractText($block) . "\n\n";
+                    $md .= $this->extractText($block)."\n\n";
                     break;
                 case 'heading':
                     $level = $block['attrs']['level'] ?? 1;
-                    $md .= str_repeat('#', $level + 2) . " " . $this->extractText($block) . "\n\n";
+                    $md .= str_repeat('#', $level + 2).' '.$this->extractText($block)."\n\n";
                     break;
                 case 'bulletList':
                     foreach ($block['content'] as $item) {
-                        $md .= "* " . $this->extractText($item) . "\n";
+                        $md .= '* '.$this->extractText($item)."\n";
                     }
                     $md .= "\n";
                     break;
                 case 'orderedList':
                     $i = 1;
                     foreach ($block['content'] as $item) {
-                        $md .= "{$i}. " . $this->extractText($item) . "\n";
+                        $md .= "{$i}. ".$this->extractText($item)."\n";
                         $i++;
                     }
                     $md .= "\n";
                     break;
                 case 'blockquote':
-                    $md .= "> " . $this->extractText($block) . "\n\n";
+                    $md .= '> '.$this->extractText($block)."\n\n";
                     break;
             }
         }
+
         return $md;
     }
 
     protected function extractText(array $node): string
     {
-        $text = "";
+        $text = '';
         if (isset($node['content']) && is_array($node['content'])) {
             foreach ($node['content'] as $contentItem) {
                 if ($contentItem['type'] === 'text') {
@@ -143,7 +145,7 @@ class BookExportController extends Controller
                         foreach ($contentItem['marks'] as $mark) {
                             if ($mark['type'] === 'scholarlyFootnote') {
                                 $marker = $mark['attrs']['marker'] ?? '*';
-                                $itemText .= " [^" . $marker . "]";
+                                $itemText .= ' [^'.$marker.']';
                             }
                         }
                     }
@@ -154,12 +156,13 @@ class BookExportController extends Controller
                 }
             }
         }
+
         return $text;
     }
 
     public function renderNode(array $node): string
     {
-        $html = "";
+        $html = '';
         if (isset($node['content']) && is_array($node['content'])) {
             foreach ($node['content'] as $contentItem) {
                 if ($contentItem['type'] === 'text') {
@@ -169,14 +172,17 @@ class BookExportController extends Controller
                         foreach ($contentItem['marks'] as $mark) {
                             if ($mark['type'] === 'scholarlyFootnote') {
                                 $marker = e($mark['attrs']['marker'] ?? '*');
-                                $itemText .= "<span class=\"footnote-marker\">" . $marker . "</span>";
+                                $itemText .= '<span class="footnote-marker">'.$marker.'</span>';
                             }
-                            if ($mark['type'] === 'bold')
+                            if ($mark['type'] === 'bold') {
                                 $itemText = "<strong>$itemText</strong>";
-                            if ($mark['type'] === 'italic')
+                            }
+                            if ($mark['type'] === 'italic') {
                                 $itemText = "<em>$itemText</em>";
-                            if ($mark['type'] === 'underline')
+                            }
+                            if ($mark['type'] === 'underline') {
                                 $itemText = "<u>$itemText</u>";
+                            }
                         }
                     }
                     $html .= $itemText;
@@ -185,6 +191,7 @@ class BookExportController extends Controller
                 }
             }
         }
+
         return $html;
     }
 }

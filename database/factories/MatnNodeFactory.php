@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\MatnNode>
+ * @extends Factory<MatnNode>
  */
 class MatnNodeFactory extends Factory
 {

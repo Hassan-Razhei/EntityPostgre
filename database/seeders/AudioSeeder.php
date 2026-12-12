@@ -2,10 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-
 use App\Models\Audio;
+use Illuminate\Database\Seeder;
 
 class AudioSeeder extends Seeder
 {

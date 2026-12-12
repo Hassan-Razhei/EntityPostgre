@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\EntityType;
-use App\Models\Book;
 use App\Models\Entity;
 use App\Models\Version;
 use Illuminate\Support\Facades\DB;
@@ -22,8 +21,6 @@ class MediaManagerService
     /**
      * Create a new media entity with its initial version and authors.
      *
-     * @param array $data
-     * @return Entity
      * @throws ValidationException
      */
     public function createMedia(array $data): Entity
@@ -37,7 +34,7 @@ class MediaManagerService
             $entity = $this->entityManager->create($entityData);
 
             // 2. Attach Authors
-            if (!empty($data['author_ids'])) {
+            if (! empty($data['author_ids'])) {
                 $entity->authors()->sync($data['author_ids']);
             }
 
@@ -65,10 +62,10 @@ class MediaManagerService
 
             // 3. Update or Create the Primary Version
             $versionData = $this->prepareVersionData($data, $entity);
-            
+
             /** @var Version|null $version */
             $version = $entity->versions()->first();
-            
+
             if ($version) {
                 $version->update($versionData);
             } elseif (isset($data['file_path'])) {
@@ -104,14 +101,14 @@ class MediaManagerService
 
         // Type-specific attributes
         $entityTypeEnum = EntityType::tryFrom($type);
-        
+
         if ($entityTypeEnum === EntityType::MANUSCRIPT) {
             $manuscriptFields = [
-                'manuscript_century', 'manuscript_century_label', 'original_title', 'catalog_number', 'scribe', 
-                'copy_date', 'parts', 'script_type', 'dimensions', 'lines_per_page', 
-                'inscriptions', 'notes', 'pages', 'manuscript_start', 'manuscript_end', 'is_autograph'
+                'manuscript_century', 'manuscript_century_label', 'original_title', 'catalog_number', 'scribe',
+                'copy_date', 'parts', 'script_type', 'dimensions', 'lines_per_page',
+                'inscriptions', 'notes', 'pages', 'manuscript_start', 'manuscript_end', 'is_autograph',
             ];
-            
+
             foreach ($manuscriptFields as $field) {
                 if (isset($data[$field])) {
                     $entityData[$field] = $data[$field];
@@ -145,7 +142,7 @@ class MediaManagerService
         $validator = Validator::make($data, [
             'title' => 'required|string|max:255',
             'code' => 'nullable|string|max:100',
-            'type' => 'sometimes|required|string|in:' . implode(',', EntityType::values()),
+            'type' => 'sometimes|required|string|in:'.implode(',', EntityType::values()),
             'file_path' => 'nullable|string',
             'author_ids' => 'nullable|array',
             'author_ids.*' => 'exists:authors,id',

@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Entities\Common;
 
-use App\Models\User;
 use App\Models\Booker;
-use App\Models\Topic;
 use App\Models\Language;
 use App\Models\Shelf;
+use App\Models\Topic;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -30,7 +30,7 @@ class BulkDeletionTest extends TestCase
         $response = $this->actingAs($this->user)
             ->from(route('bookers.index'))
             ->post(route('bookers.bulk-destroy'), [
-                'ids' => $ids
+                'ids' => $ids,
             ]);
 
         $response->assertRedirect(route('bookers.index'));
@@ -45,7 +45,7 @@ class BulkDeletionTest extends TestCase
         $response = $this->actingAs($this->user)
             ->from(route('topics.index'))
             ->post(route('topics.bulk-destroy'), [
-                'ids' => $ids
+                'ids' => $ids,
             ]);
 
         $response->assertRedirect(route('topics.index'));
@@ -60,7 +60,7 @@ class BulkDeletionTest extends TestCase
         $response = $this->actingAs($this->user)
             ->from(route('languages.index'))
             ->post(route('languages.bulk-destroy'), [
-                'ids' => $ids
+                'ids' => $ids,
             ]);
 
         $response->assertRedirect(route('languages.index'));
@@ -75,7 +75,7 @@ class BulkDeletionTest extends TestCase
         $response = $this->actingAs($this->user)
             ->from(route('shelves.index'))
             ->post(route('shelves.bulk-destroy'), [
-                'ids' => $ids
+                'ids' => $ids,
             ]);
 
         $response->assertRedirect(route('shelves.index'));

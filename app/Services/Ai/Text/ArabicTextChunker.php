@@ -5,7 +5,7 @@ namespace App\Services\Ai\Text;
 class ArabicTextChunker
 {
     public function __construct(
-        protected ArabicTextNormalizer $normalizer = new ArabicTextNormalizer(),
+        protected ArabicTextNormalizer $normalizer = new ArabicTextNormalizer,
     ) {}
 
     /**
@@ -38,6 +38,7 @@ class ArabicTextChunker
 
             if (mb_strlen($candidate, 'UTF-8') <= $maxChars) {
                 $current = $candidate;
+
                 continue;
             }
 
@@ -81,6 +82,7 @@ class ArabicTextChunker
 
             if (mb_strlen($paragraph, 'UTF-8') <= $maxChars) {
                 $units[] = $paragraph;
+
                 continue;
             }
 
@@ -102,6 +104,7 @@ class ArabicTextChunker
                     foreach ($this->splitByWords($sentence, $maxChars) as $part) {
                         $units[] = $part;
                     }
+
                     continue;
                 }
 

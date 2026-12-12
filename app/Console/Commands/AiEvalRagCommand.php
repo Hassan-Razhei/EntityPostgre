@@ -19,6 +19,7 @@ class AiEvalRagCommand extends Command
         $path = base_path('tests/Fixtures/ai_arabic_golden_dataset.json');
         if (! is_file($path)) {
             $this->error("ملف الحالات الذهبية غير موجود: {$path}");
+
             return self::FAILURE;
         }
 

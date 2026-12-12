@@ -9,7 +9,6 @@ use App\Models\Audio;
 use App\Models\Book;
 use App\Models\Manuscript;
 use App\Models\Video;
-use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -47,7 +46,7 @@ class ContentStatusIntegrationTest extends TestCase
             'draft', 'transcribed', 'verified', 'revised', 'curriculum',
             'scholarly', 'published', 'typeset', 'collated', 'edited',
         ];
-        $actual = array_map(fn($s) => $s->value, ContentStatus::cases());
+        $actual = array_map(fn ($s) => $s->value, ContentStatus::cases());
 
         sort($expected);
         sort($actual);
@@ -121,10 +120,10 @@ class ContentStatusIntegrationTest extends TestCase
         $this->assertLessThan(ContentStatus::PUBLISHED->weight(), ContentStatus::SCHOLARLY->weight());
 
         // الأوزان فريدة داخل كل مسار (book/manuscript منفصلان)
-        $bookWeights = array_map(fn($s) => $s->weight(), ContentStatus::forAsset('book'));
+        $bookWeights = array_map(fn ($s) => $s->weight(), ContentStatus::forAsset('book'));
         $this->assertCount(count(array_unique($bookWeights)), $bookWeights, 'أوزان مسار الكتب فريدة');
 
-        $manuscriptWeights = array_map(fn($s) => $s->weight(), ContentStatus::forAsset('manuscript'));
+        $manuscriptWeights = array_map(fn ($s) => $s->weight(), ContentStatus::forAsset('manuscript'));
         $this->assertCount(count(array_unique($manuscriptWeights)), $manuscriptWeights, 'أوزان مسار المخطوطات فريدة');
     }
 
@@ -166,7 +165,7 @@ class ContentStatusIntegrationTest extends TestCase
         ];
 
         foreach ($migrations as $asset => $expected) {
-            $actual = array_map(fn($s) => $s->value, ContentStatus::forAsset($asset));
+            $actual = array_map(fn ($s) => $s->value, ContentStatus::forAsset($asset));
             sort($expected);
             sort($actual);
             $this->assertEquals($expected, $actual, "حالات {$asset} في Enum يجب أن تطابق migration");
@@ -276,8 +275,8 @@ class ContentStatusIntegrationTest extends TestCase
         $stats = $response->viewData('page')['props']['stats'];
 
         foreach (['books_published_group', 'books_progress_group',
-                  'manuscripts_progress_group', 'audios_progress_group',
-                  'videos_progress_group'] as $key) {
+            'manuscripts_progress_group', 'audios_progress_group',
+            'videos_progress_group'] as $key) {
             $this->assertArrayNotHasKey($key, $stats, "{$key} حُذف — البطاقات منفصلة الآن");
         }
     }
@@ -400,16 +399,16 @@ class ContentStatusIntegrationTest extends TestCase
     public function section_5_every_asset_in_database_has_valid_status(): void
     {
         // 🔴 كل صف في القاعدة يجب أن تكون حالته واحدة من حالات Enum
-        $invalidBooks = Book::whereNotIn('status', array_map(fn($s) => $s->value, ContentStatus::cases()))->count();
+        $invalidBooks = Book::whereNotIn('status', array_map(fn ($s) => $s->value, ContentStatus::cases()))->count();
         $this->assertSame(0, $invalidBooks, 'لا يجب أن يوجد كتاب بحالة غير معرّفة في Enum');
 
-        $invalidManuscripts = Manuscript::whereNotIn('status', array_map(fn($s) => $s->value, ContentStatus::cases()))->count();
+        $invalidManuscripts = Manuscript::whereNotIn('status', array_map(fn ($s) => $s->value, ContentStatus::cases()))->count();
         $this->assertSame(0, $invalidManuscripts, 'لا يجب أن يوجد مخطوط بحالة غير معرّفة في Enum');
 
-        $invalidAudios = Audio::whereNotIn('status', array_map(fn($s) => $s->value, ContentStatus::cases()))->count();
+        $invalidAudios = Audio::whereNotIn('status', array_map(fn ($s) => $s->value, ContentStatus::cases()))->count();
         $this->assertSame(0, $invalidAudios, 'لا يجب أن يوجد تسجيل صوتي بحالة غير معرّفة في Enum');
 
-        $invalidVideos = Video::whereNotIn('status', array_map(fn($s) => $s->value, ContentStatus::cases()))->count();
+        $invalidVideos = Video::whereNotIn('status', array_map(fn ($s) => $s->value, ContentStatus::cases()))->count();
         $this->assertSame(0, $invalidVideos, 'لا يجب أن يوجد مرئي بحالة غير معرّفة في Enum');
     }
 
@@ -417,11 +416,11 @@ class ContentStatusIntegrationTest extends TestCase
     public function section_5_no_duplicate_labels_or_colors(): void
     {
         // 🔴 كل حالة لها تسمية فريدة (للتمييز في الواجهة)
-        $labels = array_map(fn($s) => $s->label(), ContentStatus::cases());
+        $labels = array_map(fn ($s) => $s->label(), ContentStatus::cases());
         $this->assertCount(count(array_unique($labels)), $labels, 'التسميات يجب أن تكون فريدة');
 
         // الألوان يمكن أن تتشابه (مثل verified و typeset كلاهما cyan) لكن يجب أن تكون صحيحة
-        $colors = array_map(fn($s) => $s->color(), ContentStatus::cases());
+        $colors = array_map(fn ($s) => $s->color(), ContentStatus::cases());
         $this->assertCount(count(ContentStatus::cases()), $colors, 'كل حالة لها لون');
     }
 }

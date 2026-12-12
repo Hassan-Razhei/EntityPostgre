@@ -2,6 +2,11 @@
 
 namespace App\Enums;
 
+use App\Models\Audio;
+use App\Models\Book;
+use App\Models\Manuscript;
+use App\Models\Video;
+
 enum EntityType: string
 {
     case BOOK = 'book';
@@ -14,11 +19,11 @@ enum EntityType: string
      */
     public function modelClass(): string
     {
-        return match($this) {
-            self::BOOK => \App\Models\Book::class,
-            self::AUDIO => \App\Models\Audio::class,
-            self::VIDEO => \App\Models\Video::class,
-            self::MANUSCRIPT => \App\Models\Manuscript::class,
+        return match ($this) {
+            self::BOOK => Book::class,
+            self::AUDIO => Audio::class,
+            self::VIDEO => Video::class,
+            self::MANUSCRIPT => Manuscript::class,
         };
     }
 
@@ -27,7 +32,7 @@ enum EntityType: string
      */
     public function defaultFormat(): string
     {
-        return match($this) {
+        return match ($this) {
             self::BOOK, self::MANUSCRIPT => 'pdf',
             self::AUDIO => 'mp3',
             self::VIDEO => 'mp4',
@@ -55,7 +60,7 @@ enum EntityType: string
      */
     public function label(): string
     {
-        return match($this) {
+        return match ($this) {
             self::BOOK => 'كتاب',
             self::AUDIO => 'صوتي',
             self::VIDEO => 'مرئي',

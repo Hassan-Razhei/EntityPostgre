@@ -64,7 +64,7 @@ class AiFailoverService
     {
         $ttl = max(10, (int) config('ai.failover.cooldown_seconds', 60));
 
-        Cache::put(self::HEALTH_KEY_PREFIX . $provider, [
+        Cache::put(self::HEALTH_KEY_PREFIX.$provider, [
             'degraded' => true,
             'reason' => $reason,
             'marked_at' => now()->toISOString(),
@@ -73,12 +73,12 @@ class AiFailoverService
 
     public function clearDegraded(string $provider): void
     {
-        Cache::forget(self::HEALTH_KEY_PREFIX . $provider);
+        Cache::forget(self::HEALTH_KEY_PREFIX.$provider);
     }
 
     public function isDegraded(string $provider): bool
     {
-        return Cache::has(self::HEALTH_KEY_PREFIX . $provider);
+        return Cache::has(self::HEALTH_KEY_PREFIX.$provider);
     }
 
     /**
@@ -93,7 +93,7 @@ class AiFailoverService
 
         $status = [];
         foreach ($names as $name) {
-            $degradedInfo = Cache::get(self::HEALTH_KEY_PREFIX . $name);
+            $degradedInfo = Cache::get(self::HEALTH_KEY_PREFIX.$name);
             $status[] = [
                 'provider' => $name,
                 'is_default' => $name === $default,

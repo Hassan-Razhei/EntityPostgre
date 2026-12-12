@@ -1,4 +1,5 @@
 <?php
+
 // database/factories/CategoryFactory.php
 
 namespace Database\Factories;
@@ -6,6 +7,7 @@ namespace Database\Factories;
 use App\Models\Category;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
+
 class CategoryFactory extends Factory
 {
     protected $model = Category::class;
@@ -13,6 +15,7 @@ class CategoryFactory extends Factory
     public function definition()
     {
         $name = $this->faker->unique()->realText(50);
+
         return [
             'name' => $name,
             'slug' => Str::slug($name, '-', null),

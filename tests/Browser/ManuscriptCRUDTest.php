@@ -2,9 +2,9 @@
 
 namespace Tests\Browser;
 
-use App\Models\User;
 use App\Models\Author;
 use App\Models\Manuscript;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;

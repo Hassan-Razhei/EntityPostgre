@@ -8,6 +8,7 @@ use App\Models\ContentNode;
 use App\Models\Manuscript;
 use App\Models\User;
 use App\Models\Video;
+use App\Services\Ai\AiCostService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -163,7 +164,7 @@ class AiAccessService
             throw new AuthorizationException('لا تملك صلاحية فهرسة البيانات الوصفية.');
         }
 
-        if ($user !== null && ! app(\App\Services\Ai\AiCostService::class)->isWithinDailyBudget($user)) {
+        if ($user !== null && ! app(AiCostService::class)->isWithinDailyBudget($user)) {
             throw new AuthorizationException('تجاوزت الحد اليومي المسموح لاستهلاك المساعد الذكي.');
         }
 

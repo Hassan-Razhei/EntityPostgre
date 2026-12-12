@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Comment;
-use Illuminate\Http\Request;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CommentController extends Controller
 {
@@ -33,7 +33,7 @@ class CommentController extends Controller
 
         $comment = Comment::create([
             'content' => $request->input('content'),
-            'user_id' => auth()->id() ?? \App\Models\User::first()?->id,
+            'user_id' => auth()->id() ?? User::first()?->id,
             'entity_id' => $request->input('entity_id') ?? $request->input('commentable_id'),
             'entity_type' => $request->input('entity_type') ?? $request->input('commentable_type'),
             'parent_id' => $request->input('parent_id'),
@@ -41,7 +41,7 @@ class CommentController extends Controller
 
         return response()->json([
             'message' => 'تم إضافة التعليق بنجاح',
-            'data' => $comment
+            'data' => $comment,
         ], 201);
     }
 
@@ -59,14 +59,14 @@ class CommentController extends Controller
     public function update(Request $request, Comment $comment): JsonResponse
     {
         $request->validate([
-            'content' => 'required|string'
+            'content' => 'required|string',
         ]);
 
         $comment->update($request->only('content'));
 
         return response()->json([
             'message' => 'تم تحديث التعليق بنجاح',
-            'data' => $comment
+            'data' => $comment,
         ]);
     }
 
@@ -78,7 +78,7 @@ class CommentController extends Controller
         $comment->delete();
 
         return response()->json([
-            'message' => 'تم حذف التعليق بنجاح'
+            'message' => 'تم حذف التعليق بنجاح',
         ]);
     }
 }

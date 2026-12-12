@@ -2,14 +2,14 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Author;
 use App\Models\Book;
-use App\Models\Publisher;
-use App\Models\Topic;
-use App\Models\Shelf;
 use App\Models\Booker;
+use App\Models\Publisher;
+use App\Models\Shelf;
+use App\Models\Topic;
 use App\Models\Version;
+use Illuminate\Database\Seeder;
 
 class BookEcosystemSeeder extends Seeder
 {

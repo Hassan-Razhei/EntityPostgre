@@ -4,8 +4,8 @@ namespace Tests\Feature\Entities\Media;
 
 use App\Models\Audio;
 use App\Models\Manuscript;
-use App\Models\Video;
 use App\Models\User;
+use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -44,7 +44,7 @@ class MediaControllersTest extends TestCase
 
         $response->assertRedirect(route('audios.index'));
         $this->assertDatabaseHas('audios', ['title' => 'New Audio']);
-        Storage::disk('media')->assertExists("audio/" . $file->hashName());
+        Storage::disk('media')->assertExists('audio/'.$file->hashName());
     }
 
     #[Test]
@@ -88,7 +88,7 @@ class MediaControllersTest extends TestCase
 
         $response->assertRedirect(route('videos.index'));
         $this->assertDatabaseHas('videos', ['title' => 'New Video']);
-        Storage::disk('media')->assertExists("videos/" . $file->hashName());
+        Storage::disk('media')->assertExists('videos/'.$file->hashName());
     }
 
     #[Test]
@@ -132,7 +132,7 @@ class MediaControllersTest extends TestCase
 
         $response->assertRedirect(route('manuscripts.index'));
         $this->assertDatabaseHas('manuscripts', ['title' => 'New Manuscript']);
-        Storage::disk('media')->assertExists("manuscripts/" . $file->hashName());
+        Storage::disk('media')->assertExists('manuscripts/'.$file->hashName());
     }
 
     #[Test]

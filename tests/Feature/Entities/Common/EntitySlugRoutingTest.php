@@ -8,8 +8,8 @@ use App\Models\Manuscript;
 use App\Models\User;
 use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class EntitySlugRoutingTest extends TestCase
 {
@@ -28,7 +28,7 @@ class EntitySlugRoutingTest extends TestCase
     {
         $book = Book::factory()->create(['title' => 'My Test Book']);
         $url = route('books.show', $book);
-        
+
         $this->assertStringContainsString('my-test-book', $url);
         $this->assertStringNotContainsString($book->id, $url);
 
@@ -43,7 +43,7 @@ class EntitySlugRoutingTest extends TestCase
     {
         $audio = Audio::factory()->create(['title' => 'My Test Audio']);
         $url = route('audios.show', $audio);
-        
+
         $this->assertStringContainsString('my-test-audio', $url);
         $this->assertStringNotContainsString($audio->id, $url);
 
@@ -58,7 +58,7 @@ class EntitySlugRoutingTest extends TestCase
     {
         $video = Video::factory()->create(['title' => 'My Test Video']);
         $url = route('videos.show', $video);
-        
+
         $this->assertStringContainsString('my-test-video', $url);
         $this->assertStringNotContainsString($video->id, $url);
 
@@ -73,7 +73,7 @@ class EntitySlugRoutingTest extends TestCase
     {
         $manuscript = Manuscript::factory()->create(['title' => 'My Test Manuscript']);
         $url = route('manuscripts.show', $manuscript);
-        
+
         $this->assertStringContainsString('my-test-manuscript', $url);
         $this->assertStringNotContainsString($manuscript->id, $url);
 
@@ -88,7 +88,7 @@ class EntitySlugRoutingTest extends TestCase
     {
         $book = Book::create([
             'title' => 'Automatic Slug Test',
-            // Other fields are optional or handled by factory-like logic in some setups, 
+            // Other fields are optional or handled by factory-like logic in some setups,
             // but here we rely on the Entity boot logic.
         ]);
 

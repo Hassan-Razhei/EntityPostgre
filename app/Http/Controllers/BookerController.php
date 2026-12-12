@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Booker;
 use App\Helpers\SlugHelper;
+use App\Http\Requests\StoreBookerRequest;
+use App\Http\Requests\UpdateBookerRequest;
+use App\Models\Booker;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
@@ -13,21 +16,66 @@ use Illuminate\Http\Request;
 class BookerController extends EntityController
 {
     // Configuration
-    protected function getModelClass(): string { return Booker::class; }
-    protected function getViewPath(): string { return 'Bookers'; }
-    protected function getRouteName(): string { return 'bookers'; }
-    protected function getStoreRequestClass(): ?string { return \App\Http\Requests\StoreBookerRequest::class; }
-    protected function getUpdateRequestClass(): ?string { return \App\Http\Requests\UpdateBookerRequest::class; }
+    protected function getModelClass(): string
+    {
+        return Booker::class;
+    }
+
+    protected function getViewPath(): string
+    {
+        return 'Bookers';
+    }
+
+    protected function getRouteName(): string
+    {
+        return 'bookers';
+    }
+
+    protected function getStoreRequestClass(): ?string
+    {
+        return StoreBookerRequest::class;
+    }
+
+    protected function getUpdateRequestClass(): ?string
+    {
+        return UpdateBookerRequest::class;
+    }
 
     // Customization
-    protected function getRelations(): array { return ['books', 'videos', 'audios', 'manuscripts']; }
-    protected function getWithCount(): array { return ['books', 'videos', 'audios', 'manuscripts']; }
-    protected function getSearchFields(): array { return ['name']; }
-    protected function getPerPage(): int { return 12; }
+    protected function getRelations(): array
+    {
+        return ['books', 'videos', 'audios', 'manuscripts'];
+    }
 
-    protected function getCreateSuccessMessage(): string { return 'تم إضافة المساهم بنجاح'; }
-    protected function getUpdateSuccessMessage(): string { return 'تم تحديث بيانات المساهم بنجاح'; }
-    protected function getDeleteSuccessMessage(): string { return 'تم حذف المساهم بنجاح'; }
+    protected function getWithCount(): array
+    {
+        return ['books', 'videos', 'audios', 'manuscripts'];
+    }
+
+    protected function getSearchFields(): array
+    {
+        return ['name'];
+    }
+
+    protected function getPerPage(): int
+    {
+        return 12;
+    }
+
+    protected function getCreateSuccessMessage(): string
+    {
+        return 'تم إضافة المساهم بنجاح';
+    }
+
+    protected function getUpdateSuccessMessage(): string
+    {
+        return 'تم تحديث بيانات المساهم بنجاح';
+    }
+
+    protected function getDeleteSuccessMessage(): string
+    {
+        return 'تم حذف المساهم بنجاح';
+    }
 
     /**
      * Persist Booker with automatic slug generation
@@ -41,7 +89,7 @@ class BookerController extends EntityController
         $model->save();
     }
 
-    protected function getUpdateRedirect(Model $model): \Illuminate\Http\RedirectResponse
+    protected function getUpdateRedirect(Model $model): RedirectResponse
     {
         return redirect()->route('bookers.index')
             ->with('message', $this->getUpdateSuccessMessage());

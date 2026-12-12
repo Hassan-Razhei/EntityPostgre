@@ -2,20 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Entity;
+use App\Models\Manuscript;
+use App\Services\EntityManagerService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Redirector;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Database\Eloquent\Model;
 
 /**
  * Abstract EntityController
- * 
+ *
  * Base controller for all CRUD operations on entities.
  * Eliminates code duplication across 15+ controllers.
- * 
+ *
  * @author Entity Team
+ *
  * @version 1.0.0
  */
 abstract class EntityController extends Controller
@@ -26,24 +31,28 @@ abstract class EntityController extends Controller
 
     /**
      * Get the fully qualified model class name
+     *
      * @return string e.g., \App\Models\Book::class
      */
     abstract protected function getModelClass(): string;
 
     /**
      * Get the view path for Inertia components
+     *
      * @return string e.g., 'Books' (will be used as 'Books/Index', 'Books/Create', etc.)
      */
     abstract protected function getViewPath(): string;
 
     /**
      * Get the route name prefix
+     *
      * @return string e.g., 'books' (will be used as 'books.index', 'books.store', etc.)
      */
     abstract protected function getRouteName(): string;
 
     /**
      * Get the Form Request class for store operation
+     *
      * @return string|null Fully qualified class name or null to use Request
      */
     protected function getStoreRequestClass(): ?string
@@ -53,6 +62,7 @@ abstract class EntityController extends Controller
 
     /**
      * Get the Form Request class for update operation
+     *
      * @return string|null Fully qualified class name or null to use Request
      */
     protected function getUpdateRequestClass(): ?string
@@ -66,6 +76,7 @@ abstract class EntityController extends Controller
 
     /**
      * Get relationships to eager load in index/show
+     *
      * @return array e.g., ['tags', 'categories', 'authors']
      */
     protected function getRelations(): array
@@ -75,6 +86,7 @@ abstract class EntityController extends Controller
 
     /**
      * Get fields to search in
+     *
      * @return array e.g., ['title', 'name', 'description']
      */
     protected function getSearchFields(): array
@@ -84,6 +96,7 @@ abstract class EntityController extends Controller
 
     /**
      * Get filterable relationships
+     *
      * @return array e.g., ['category' => 'categories', 'tag' => 'tags']
      */
     protected function getFilterableRelations(): array
@@ -93,7 +106,6 @@ abstract class EntityController extends Controller
 
     /**
      * Get items per page for pagination
-     * @return int
      */
     protected function getPerPage(): int
     {
@@ -103,7 +115,6 @@ abstract class EntityController extends Controller
     /**
      * Get form data for create/edit views
      * Override this to add dropdown data, etc.
-     * @return array
      */
     protected function getFormData(): array
     {
@@ -112,6 +123,7 @@ abstract class EntityController extends Controller
 
     /**
      * Get file upload configuration
+     *
      * @return array e.g., ['cover' => 'covers', 'file' => 'books']
      */
     protected function getFileUploads(): array
@@ -121,7 +133,6 @@ abstract class EntityController extends Controller
 
     /**
      * Get the success message for create operation
-     * @return string
      */
     protected function getCreateSuccessMessage(): string
     {
@@ -130,7 +141,6 @@ abstract class EntityController extends Controller
 
     /**
      * Get the success message for update operation
-     * @return string
      */
     protected function getUpdateSuccessMessage(): string
     {
@@ -139,7 +149,6 @@ abstract class EntityController extends Controller
 
     /**
      * Get the success message for delete operation
-     * @return string
      */
     protected function getDeleteSuccessMessage(): string
     {
@@ -148,7 +157,6 @@ abstract class EntityController extends Controller
 
     /**
      * Get the success message for restore operation
-     * @return string
      */
     protected function getRestoreSuccessMessage(): string
     {
@@ -157,7 +165,6 @@ abstract class EntityController extends Controller
 
     /**
      * Get the success message for force delete operation
-     * @return string
      */
     protected function getForceDeleteSuccessMessage(): string
     {
@@ -166,6 +173,7 @@ abstract class EntityController extends Controller
 
     /**
      * Get relations to automatically sync in store/update
+     *
      * @return array e.g. ['tags', 'categories']
      */
     protected function getSyncableRelations(): array
@@ -175,6 +183,7 @@ abstract class EntityController extends Controller
 
     /**
      * Get relationships to search in via whereHas
+     *
      * @return array e.g. ['authors' => 'name']
      */
     protected function getSearchRelations(): array
@@ -184,6 +193,7 @@ abstract class EntityController extends Controller
 
     /**
      * Get relations to include counts for
+     *
      * @return array e.g. ['books', 'videos']
      */
     protected function getWithCount(): array
@@ -193,13 +203,11 @@ abstract class EntityController extends Controller
 
     /**
      * Whether to load the first child slug for the show view
-     * @return bool
      */
     protected function shouldLoadFirstChild(): bool
     {
         return false;
     }
-
 
     // ========================================
     // CRUD METHODS (Generic Implementation)
@@ -271,7 +279,7 @@ abstract class EntityController extends Controller
         if ($requestClass = $this->getStoreRequestClass()) {
             $formRequest = $requestClass::createFrom($request);
             $formRequest->setContainer(app());
-            $formRequest->setRedirector(app(\Illuminate\Routing\Redirector::class));
+            $formRequest->setRedirector(app(Redirector::class));
             $formRequest->validateResolved();
             $data = $formRequest->validated();
         } else {
@@ -282,7 +290,7 @@ abstract class EntityController extends Controller
         $this->handleFileUploads($request, $data);
 
         // Create and Persist the model (Hook)
-        $model = new $modelClass();
+        $model = new $modelClass;
         $this->persistModel($model, $data, $request);
 
         // Handle relations
@@ -318,7 +326,7 @@ abstract class EntityController extends Controller
 
         $modelClass = $this->getModelClass();
         $instance = new $modelClass;
-        
+
         return $modelClass::where($instance->getRouteKeyName(), $value)->firstOrFail();
     }
 
@@ -333,7 +341,7 @@ abstract class EntityController extends Controller
         // If generic binding isn't used or we need explicit trashed check
         $modelClass = $this->getModelClass();
         $instance = new $modelClass;
-        
+
         // Check if model uses SoftDeletes
         if (in_array('Illuminate\Database\Eloquent\SoftDeletes', class_uses($modelClass))) {
             return $modelClass::withTrashed()->where($instance->getRouteKeyName(), $value)->firstOrFail();
@@ -371,16 +379,16 @@ abstract class EntityController extends Controller
         }
 
         // Load siblings (Versions) if code exists
-        if ($model instanceof \App\Models\Entity && !empty($model->code)) {
+        if ($model instanceof Entity && ! empty($model->code)) {
             $query = $model->where('code', $model->code)->where('id', '!=', $model->id);
-            
+
             $siblingFields = ['id', 'title', 'slug', 'code'];
-            if ($model instanceof \App\Models\Manuscript) {
+            if ($model instanceof Manuscript) {
                 $siblingFields[] = 'catalog_number';
             } else {
                 $query->with('versions.publisher');
             }
-            
+
             $props['siblings'] = $query->get($siblingFields); // Optimized select
         } else {
             $props['siblings'] = [];
@@ -394,7 +402,7 @@ abstract class EntityController extends Controller
      */
     protected function getFirstChildSlug(Model $model): ?string
     {
-        if (!method_exists($model, 'children')) {
+        if (! method_exists($model, 'children')) {
             return null;
         }
 
@@ -404,6 +412,7 @@ abstract class EntityController extends Controller
             if ($children && $children->isNotEmpty()) {
                 return $children->sortBy('order')->first()?->slug;
             }
+
             return null;
         }
 
@@ -411,7 +420,8 @@ abstract class EntityController extends Controller
         try {
             return $model->children()->orderBy('order')->first()?->slug;
         } catch (\Exception $e) {
-            \Log::warning("getFirstChildSlug failed for " . get_class($model) . ": " . $e->getMessage());
+            \Log::warning('getFirstChildSlug failed for '.get_class($model).': '.$e->getMessage());
+
             return null;
         }
     }
@@ -449,7 +459,7 @@ abstract class EntityController extends Controller
         if ($requestClass = $this->getUpdateRequestClass()) {
             $formRequest = $requestClass::createFrom($request);
             $formRequest->setContainer(app());
-            $formRequest->setRedirector(app(\Illuminate\Routing\Redirector::class));
+            $formRequest->setRedirector(app(Redirector::class));
             $formRequest->validateResolved();
             $data = $formRequest->validated();
         } else {
@@ -487,8 +497,8 @@ abstract class EntityController extends Controller
         $model = $this->resolveModel($request);
         Gate::authorize('delete', $model);
 
-        if (app()->bound(\App\Services\EntityManagerService::class)) {
-            app(\App\Services\EntityManagerService::class)->delete($model);
+        if (app()->bound(EntityManagerService::class)) {
+            app(EntityManagerService::class)->delete($model);
         } else {
             $model->delete();
         }
@@ -505,14 +515,14 @@ abstract class EntityController extends Controller
     public function bulkDestroy(Request $request): RedirectResponse
     {
         $ids = $request->input('ids', []);
-        
+
         // Basic validation or authorization could be added here
         // For now assuming if you can delete one, you can delete many (or we need a separate permission)
-        // Ideally we check each or check a "deleteAny" permission. 
+        // Ideally we check each or check a "deleteAny" permission.
         // Let's assume 'delete' permission check per item or just rely on global trust for now if simplicity is key,
         // BUT strict security suggests checking.
         // Fast way: check class permission.
-        
+
         $modelClass = $this->getModelClass();
         Gate::authorize('viewAny', $modelClass); // Minimal check
 
@@ -521,7 +531,7 @@ abstract class EntityController extends Controller
         $routeName = $this->getRouteName();
 
         return redirect()->route("{$routeName}.index")
-             ->with('message', $this->getDeleteSuccessMessage());
+            ->with('message', $this->getDeleteSuccessMessage());
     }
 
     /**
@@ -572,9 +582,9 @@ abstract class EntityController extends Controller
 
         $field = $request->input('field', 'is_active');
         // Validate allowed fields if needed, or rely on model casting/fillable
-        
+
         $model->forceFill([
-            $field => !$model->{$field}
+            $field => ! $model->{$field},
         ])->save();
 
         return back()->with('message', 'تم تحديث الحالة بنجاح');

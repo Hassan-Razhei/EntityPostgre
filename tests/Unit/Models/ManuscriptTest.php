@@ -2,10 +2,11 @@
 
 namespace Tests\Unit\Models;
 
-use Tests\TestCase;
-use PHPUnit\Framework\Attributes\Test;
+use App\Models\Entity;
 use App\Models\Manuscript;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class ManuscriptTest extends TestCase
 {
@@ -15,7 +16,7 @@ class ManuscriptTest extends TestCase
     public function manuscript_extends_entity()
     {
         $manuscript = new Manuscript(['title' => 'Test Manuscript']);
-        $this->assertInstanceOf(\App\Models\Entity::class, $manuscript);
+        $this->assertInstanceOf(Entity::class, $manuscript);
     }
 
     #[Test]
@@ -24,7 +25,7 @@ class ManuscriptTest extends TestCase
         $manuscript = Manuscript::create([
             'title' => 'كتاب الطب النبوي',
             'manuscript_century' => '14',
-            'pages' => 350
+            'pages' => 350,
         ]);
 
         $this->assertEquals('كتاب الطب النبوي', $manuscript->title);
@@ -40,7 +41,7 @@ class ManuscriptTest extends TestCase
     {
         $manuscript = Manuscript::create([
             'title' => 'Old Book',
-            'manuscript_century' => '10' // القرن 10 الميلادي
+            'manuscript_century' => '10', // القرن 10 الميلادي
         ]);
 
         // العمر التقريبي = السنة الحالية - (900 + 1)

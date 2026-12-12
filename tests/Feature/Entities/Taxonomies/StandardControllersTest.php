@@ -53,7 +53,7 @@ class StandardControllersTest extends TestCase
 
         $response->assertRedirect(route('publishers.index'));
         $this->assertDatabaseHas('publishers', ['name' => 'New Publisher']);
-        Storage::disk('public')->assertExists("logos/" . $logo->hashName());
+        Storage::disk('public')->assertExists('logos/'.$logo->hashName());
     }
 
     #[Test]

@@ -2,17 +2,18 @@
 
 namespace Tests\Feature\ContentNodes;
 
-use Tests\TestCase;
-use PHPUnit\Framework\Attributes\Test;
-use App\Models\Book;
-use App\Models\Video;
+use App\Models\Activity;
 use App\Models\Audio;
+use App\Models\Book;
 use App\Models\Manuscript;
 use App\Models\Tag;
-use App\Models\Activity;
+use App\Models\User;
+use App\Models\Video;
 use App\Services\EntityManagerService;
 use App\Services\EntityQueryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class PolymorphicRelationsIntegrationTest extends TestCase
 {
@@ -44,13 +45,13 @@ class PolymorphicRelationsIntegrationTest extends TestCase
         $this->assertCount(1, $audio->tags);
         $this->assertCount(1, $manuscript->tags);
 
-        $user = \App\Models\User::factory()->superAdmin()->create();
+        $user = User::factory()->superAdmin()->create();
         $this->actingAs($user);
 
         $bookActivity = Activity::factory()->create([
             'entity_id' => $book->id,
             'entity_type' => 'book',
-            'activity_type' => 'manual_log'
+            'activity_type' => 'manual_log',
         ]);
 
         $book->refresh();
@@ -60,8 +61,8 @@ class PolymorphicRelationsIntegrationTest extends TestCase
         $this->assertTrue($book->activities->contains('activity_type', 'manual_log'));
 
         // 6. اختبار Services
-        $entityService = new EntityManagerService();
-        $queryService = new EntityQueryService();
+        $entityService = new EntityManagerService;
+        $queryService = new EntityQueryService;
 
         // البحث عبر جميع الـ Entities
         $results = $queryService->search('Integration');
@@ -84,13 +85,13 @@ class PolymorphicRelationsIntegrationTest extends TestCase
     #[Test]
     public function entity_manager_service_handles_all_types()
     {
-        $service = new EntityManagerService();
+        $service = new EntityManagerService;
 
         $data = [
             'type' => 'audio',
             'title' => 'Service Created Audio',
             'duration' => 120,
-            'format' => 'mp3'
+            'format' => 'mp3',
         ];
 
         $audio = $service->create($data);

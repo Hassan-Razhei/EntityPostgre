@@ -2,16 +2,15 @@
 
 namespace Tests\Browser\Studio;
 
-use App\Models\User;
 use App\Models\Book;
 use App\Models\BookChild;
 use App\Models\Manuscript;
 use App\Models\ManuscriptPage;
-use App\Enums\ContentNodeType;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Support\Str;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
-use Illuminate\Support\Str;
-use Illuminate\Foundation\Testing\DatabaseTruncation;
 
 class StudioHierarchyTest extends DuskTestCase
 {
@@ -20,22 +19,23 @@ class StudioHierarchyTest extends DuskTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         // Ensure clean slate for content tables
         BookChild::truncate();
         ManuscriptPage::truncate();
     }
+
     /**
      * Test dynamic heading levels based on depth (H2-H6).
      */
     public function test_dynamic_heading_levels_reflect_depth()
     {
         $user = User::factory()->create();
-        $book = Book::factory()->create(['title' => 'كتاب الهيكلية الديناميكية', 'slug' => 'dynamic-hierarchy-book-' . uniqid()]);
+        $book = Book::factory()->create(['title' => 'كتاب الهيكلية الديناميكية', 'slug' => 'dynamic-hierarchy-book-'.uniqid()]);
 
         // Depth 0: Root (H2)
         $rootId = (string) Str::uuid();
-        $root = new BookChild();
+        $root = new BookChild;
         $root->_id = $rootId;
         $root->book_id = $book->id;
         $root->slug = 'root-node';
@@ -43,12 +43,12 @@ class StudioHierarchyTest extends DuskTestCase
         $root->title = 'الكتاب الأول';
         $root->order = 1;
         $root->parent_id = null;
-        $root->content = "<p>نص الجذر</p>";
+        $root->content = '<p>نص الجذر</p>';
         $root->save();
 
         // Depth 1: Level 1 (H3)
         $level1Id = (string) Str::uuid();
-        $level1 = new BookChild();
+        $level1 = new BookChild;
         $level1->_id = $level1Id;
         $level1->book_id = $book->id;
         $level1->slug = 'level-1-node';
@@ -56,12 +56,12 @@ class StudioHierarchyTest extends DuskTestCase
         $level1->title = 'الجزء الأول';
         $level1->order = 2;
         $level1->parent_id = $rootId;
-        $level1->content = "<p>نص المستوى الأول</p>";
+        $level1->content = '<p>نص المستوى الأول</p>';
         $level1->save();
 
         // Depth 2: Level 2 (H4)
         $level2Id = (string) Str::uuid();
-        $level2 = new BookChild();
+        $level2 = new BookChild;
         $level2->_id = $level2Id;
         $level2->book_id = $book->id;
         $level2->slug = 'level-2-node';
@@ -69,18 +69,18 @@ class StudioHierarchyTest extends DuskTestCase
         $level2->title = 'الباب الأول';
         $level2->order = 3;
         $level2->parent_id = $level1Id;
-        $level2->content = "<p>نص المستوى الثاني</p>";
+        $level2->content = '<p>نص المستوى الثاني</p>';
         $level2->save();
 
         $this->browse(function (Browser $browser) use ($user, $book, $rootId, $level1Id, $level2Id) {
             $browser->loginAs($user)
-                    ->visit("/studio/book/{$book->slug}")
-                    ->waitForText('الكتاب الأول', 10)
-                    
+                ->visit("/studio/book/{$book->slug}")
+                ->waitForText('الكتاب الأول', 10)
+
                     // Verify correct heading tags for each depth
-                    ->assertPresent("h2.structure-marker[data-id='{$rootId}']")
-                    ->assertPresent("h3.structure-marker[data-id='{$level1Id}']")
-                    ->assertPresent("h4.structure-marker[data-id='{$level2Id}']");
+                ->assertPresent("h2.structure-marker[data-id='{$rootId}']")
+                ->assertPresent("h3.structure-marker[data-id='{$level1Id}']")
+                ->assertPresent("h4.structure-marker[data-id='{$level2Id}']");
         });
     }
 
@@ -90,11 +90,11 @@ class StudioHierarchyTest extends DuskTestCase
     public function test_paragraphs_always_render_as_normal_text()
     {
         $user = User::factory()->create();
-        $book = Book::factory()->create(['title' => 'اختبار الفقرات', 'slug' => 'paragraph-test-book-' . uniqid()]);
+        $book = Book::factory()->create(['title' => 'اختبار الفقرات', 'slug' => 'paragraph-test-book-'.uniqid()]);
 
         // Paragraph as Root (Depth 0) -> Should be P
         $p1Id = (string) Str::uuid();
-        $p1 = new BookChild();
+        $p1 = new BookChild;
         $p1->_id = $p1Id;
         $p1->book_id = $book->id;
         $p1->slug = 'p1';
@@ -102,16 +102,16 @@ class StudioHierarchyTest extends DuskTestCase
         $p1->title = 'الفقرة الأولى';
         $p1->order = 1;
         $p1->parent_id = null;
-        $p1->content = "بقية نص الفقرة الأولى";
+        $p1->content = 'بقية نص الفقرة الأولى';
         $p1->save();
 
         $this->browse(function (Browser $browser) use ($user, $book, $p1Id) {
             $browser->loginAs($user)
-                    ->visit("/studio/book/{$book->slug}")
-                    ->waitForText('الفقرة الأولى', 10)
-                    ->waitFor(".structure-marker-text[data-id='{$p1Id}']", 10)
-                    ->assertPresent(".structure-marker-text[data-id='{$p1Id}']")
-                    ->assertMissing(".structure-marker[data-id='{$p1Id}']");
+                ->visit("/studio/book/{$book->slug}")
+                ->waitForText('الفقرة الأولى', 10)
+                ->waitFor(".structure-marker-text[data-id='{$p1Id}']", 10)
+                ->assertPresent(".structure-marker-text[data-id='{$p1Id}']")
+                ->assertMissing(".structure-marker[data-id='{$p1Id}']");
         });
     }
 
@@ -121,11 +121,11 @@ class StudioHierarchyTest extends DuskTestCase
     public function test_clicking_header_loads_entire_branch()
     {
         $user = User::factory()->create();
-        $book = Book::factory()->create(['title' => 'اختبار التجميع', 'slug' => 'branch-test-book-' . uniqid()]);
+        $book = Book::factory()->create(['title' => 'اختبار التجميع', 'slug' => 'branch-test-book-'.uniqid()]);
 
         // Create structure: Chapter -> (Masalah 1, Masalah 2)
         $parentChapterId = (string) Str::uuid();
-        $parentChapter = new BookChild();
+        $parentChapter = new BookChild;
         $parentChapter->_id = $parentChapterId;
         $parentChapter->book_id = $book->id;
         $parentChapter->slug = 'parent-chapter';
@@ -137,7 +137,7 @@ class StudioHierarchyTest extends DuskTestCase
         $parentChapter->save();
 
         $child1Id = (string) Str::uuid();
-        $child1 = new BookChild();
+        $child1 = new BookChild;
         $child1->_id = $child1Id;
         $child1->book_id = $book->id;
         $child1->slug = 'child-1';
@@ -148,16 +148,16 @@ class StudioHierarchyTest extends DuskTestCase
         $child1->content = 'محتوى المسألة 1';
         $child1->save();
 
-        $this->browse(function (Browser $browser) use ($user, $book, $parentChapterId, $child1Id) {
+        $this->browse(function (Browser $browser) use ($user, $book, $parentChapterId) {
             $browser->loginAs($user)
-                    ->visit("/studio/book/{$book->slug}")
-                    ->waitForText('الفصل الجامع')
-                    ->waitFor("h2.structure-marker[data-id='{$parentChapterId}']")
-                    
+                ->visit("/studio/book/{$book->slug}")
+                ->waitForText('الفصل الجامع')
+                ->waitFor("h2.structure-marker[data-id='{$parentChapterId}']")
+
                     // Click the parent header (should trigger branch load)
-                    ->click("h2.structure-marker[data-id='{$parentChapterId}']")
-                    ->waitForText('المسألة الأولى')
-                    ->assertSee('محتوى المسألة 1');
+                ->click("h2.structure-marker[data-id='{$parentChapterId}']")
+                ->waitForText('المسألة الأولى')
+                ->assertSee('محتوى المسألة 1');
         });
     }
 
@@ -167,10 +167,10 @@ class StudioHierarchyTest extends DuskTestCase
     public function test_shared_folio_between_parents()
     {
         $user = User::factory()->create();
-        $manu = Manuscript::factory()->create(['title' => 'مخطوط التشارك', 'slug' => 'shared-folio-manu-' . uniqid()]);
+        $manu = Manuscript::factory()->create(['title' => 'مخطوط التشارك', 'slug' => 'shared-folio-manu-'.uniqid()]);
 
         $bab1Id = (string) Str::uuid();
-        $bab1 = new ManuscriptPage();
+        $bab1 = new ManuscriptPage;
         $bab1->manuscript_id = $manu->id;
         $bab1->_id = $bab1Id;
         $bab1->slug = 'bab-1';
@@ -182,7 +182,7 @@ class StudioHierarchyTest extends DuskTestCase
         $bab1->save();
 
         $bab2Id = (string) Str::uuid();
-        $bab2 = new ManuscriptPage();
+        $bab2 = new ManuscriptPage;
         $bab2->manuscript_id = $manu->id;
         $bab2->_id = $bab2Id;
         $bab2->slug = 'bab-2';
@@ -194,7 +194,7 @@ class StudioHierarchyTest extends DuskTestCase
         $bab2->save();
 
         $folioId = (string) Str::uuid();
-        $folio = new ManuscriptPage();
+        $folio = new ManuscriptPage;
         $folio->manuscript_id = $manu->id;
         $folio->_id = $folioId;
         $folio->slug = 'folio-5b';
@@ -204,29 +204,29 @@ class StudioHierarchyTest extends DuskTestCase
         $folio->parent_id = $bab1Id;
         $folio->content = '<p>نص الورقة المشتركة</p>';
         $folio->save();
-        $this->browse(function (Browser $browser) use ($user, $manu, $bab1Id, $bab2Id) {
+        $this->browse(function (Browser $browser) use ($user, $manu, $bab1Id) {
             $browser->loginAs($user)
-                    ->visit("/studio/manuscript/{$manu->slug}")
-                    ->waitForText('الباب الأول', 10)
-                    ->script([
-                        'console.log("FULL DOM DUMP:", document.body.innerHTML);'
-                    ]);
+                ->visit("/studio/manuscript/{$manu->slug}")
+                ->waitForText('الباب الأول', 10)
+                ->script([
+                    'console.log("FULL DOM DUMP:", document.body.innerHTML);',
+                ]);
 
             $logs = $browser->driver->manage()->getLog('browser');
             foreach ($logs as $log) {
                 if (str_contains($log['message'], 'FULL DOM DUMP')) {
                     echo "--- DOM DUMP START ---\n";
-                    echo $log['message'] . "\n";
+                    echo $log['message']."\n";
                     echo "--- DOM DUMP END ---\n";
                 }
             }
 
             $browser->waitFor(".structure-marker[data-id='{$bab1Id}']", 10)
-                    
+
                     // Verify under Bab 1
-                    ->click(".structure-marker[data-id='{$bab1Id}']")
-                    ->waitForText('الورقة 5ب');
-                    
+                ->click(".structure-marker[data-id='{$bab1Id}']")
+                ->waitForText('الورقة 5ب');
+
             // TODO: Logic for second parent if we implement multi-parenting in DB
         });
     }
@@ -237,16 +237,16 @@ class StudioHierarchyTest extends DuskTestCase
     public function test_exhaustive_node_type_matrix()
     {
         $user = User::factory()->create();
-        $book = Book::factory()->create(['title' => 'مصفوفة الأنواع', 'slug' => 'matrix-book-' . uniqid()]);
+        $book = Book::factory()->create(['title' => 'مصفوفة الأنواع', 'slug' => 'matrix-book-'.uniqid()]);
 
         $types = [
-            'sub-book', 'part', 'volume', 'bab', 'chapter', 
-            'section', 'masalah', 'page', 'folio'
+            'sub-book', 'part', 'volume', 'bab', 'chapter',
+            'section', 'masalah', 'page', 'folio',
         ];
 
         foreach ($types as $index => $type) {
             $id = (string) Str::uuid();
-            $node = new BookChild();
+            $node = new BookChild;
             $node->book_id = $book->id;
             $node->_id = $id;
             $node->slug = "node-{$type}";
@@ -260,9 +260,9 @@ class StudioHierarchyTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($user, $book, $types) {
             $browser->loginAs($user)
-                    ->visit("/studio/book/{$book->slug}")
-                    ->waitFor('.structure-marker');
-            
+                ->visit("/studio/book/{$book->slug}")
+                ->waitFor('.structure-marker');
+
             foreach ($types as $type) {
                 // Assert each type is present with its structure-marker
                 $browser->assertPresent(".structure-marker[data-type='{$type}']");

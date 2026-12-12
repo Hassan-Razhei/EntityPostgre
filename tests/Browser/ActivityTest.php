@@ -40,7 +40,7 @@ class ActivityTest extends DuskTestCase
     public function test_can_filter_activities_by_type(): void
     {
         $user = User::factory()->create();
-        
+
         Activity::factory()->create([
             'description' => 'Created Item',
             'user_id' => $user->id,
@@ -74,7 +74,7 @@ class ActivityTest extends DuskTestCase
     public function test_can_search_activities(): void
     {
         $user = User::factory()->create();
-        
+
         Activity::factory()->create([
             'description' => 'UniqueSearchTerm',
             'user_id' => $user->id,

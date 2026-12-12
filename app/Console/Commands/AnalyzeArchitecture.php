@@ -35,39 +35,40 @@ class AnalyzeArchitecture extends Command
             $directories = $this->selectDirectoriesInteractively();
         }
 
-        $recursive = !$this->option('no-recursive');
-        $outputFile = $this->option('output') ?: 'architecture_analysis_' . date('Ymd_His') . '.md';
+        $recursive = ! $this->option('no-recursive');
+        $outputFile = $this->option('output') ?: 'architecture_analysis_'.date('Ymd_His').'.md';
 
-        $this->info("📁 Working Directory: " . base_path());
-        $this->info("📅 Analysis Date: " . now()->format('Y-m-d H:i:s'));
-        $this->info("🔍 Scanning Directories: " . implode(', ', $directories));
-        $this->info("♻️  Recursive: " . ($recursive ? 'Yes' : 'No'));
-        $this->info("📄 Output File: " . $outputFile);
+        $this->info('📁 Working Directory: '.base_path());
+        $this->info('📅 Analysis Date: '.now()->format('Y-m-d H:i:s'));
+        $this->info('🔍 Scanning Directories: '.implode(', ', $directories));
+        $this->info('♻️  Recursive: '.($recursive ? 'Yes' : 'No'));
+        $this->info('📄 Output File: '.$outputFile);
         $this->newLine();
 
         // Initialize file content in Markdown format
-        $this->addToFile("# 📊 Project Architecture Analysis");
-        $this->addToFile("");
-        $this->addToFile("**Generated:** " . now()->format('Y-m-d H:i:s'));
-        $this->addToFile("");
-        $this->addToFile("**Working Directory:** `" . base_path() . "`");
-        $this->addToFile("");
-        $this->addToFile("**Scanned Directories:**");
+        $this->addToFile('# 📊 Project Architecture Analysis');
+        $this->addToFile('');
+        $this->addToFile('**Generated:** '.now()->format('Y-m-d H:i:s'));
+        $this->addToFile('');
+        $this->addToFile('**Working Directory:** `'.base_path().'`');
+        $this->addToFile('');
+        $this->addToFile('**Scanned Directories:**');
         foreach ($directories as $dir) {
             $this->addToFile("- `$dir`");
         }
-        $this->addToFile("");
-        $this->addToFile("**Recursive Scan:** " . ($recursive ? 'Yes' : 'No'));
-        $this->addToFile("");
-        $this->addToFile("---");
+        $this->addToFile('');
+        $this->addToFile('**Recursive Scan:** '.($recursive ? 'Yes' : 'No'));
+        $this->addToFile('');
+        $this->addToFile('---');
 
         // Analysis sections
         $this->displayHeader('PROJECT STATISTICS');
         $this->displayStatistics($directories, $recursive);
 
         foreach ($directories as $directory) {
-            if (!File::isDirectory(base_path($directory))) {
+            if (! File::isDirectory(base_path($directory))) {
                 $this->warn("⚠️  Directory not found: $directory");
+
                 continue;
             }
 
@@ -89,7 +90,7 @@ class AnalyzeArchitecture extends Command
 
         $this->newLine();
         $this->info('✅ Analysis completed successfully!');
-        $this->info("📄 Report saved to: " . base_path($outputFile));
+        $this->info('📄 Report saved to: '.base_path($outputFile));
         $this->newLine();
 
         return Command::SUCCESS;
@@ -135,6 +136,7 @@ class AnalyzeArchitecture extends Command
 
         if (empty($input)) {
             $this->info('✓ Analyzing all available directories');
+
             return $existingDirs;
         }
 
@@ -147,12 +149,13 @@ class AnalyzeArchitecture extends Command
         $selectedDirs = [];
 
         foreach ($selectedNumbers as $num) {
-            if (!is_numeric($num)) {
+            if (! is_numeric($num)) {
                 $this->error("Invalid input: $num");
+
                 continue;
             }
 
-            $index = (int)$num - 1;
+            $index = (int) $num - 1;
             if (isset($existingDirs[$index])) {
                 $selectedDirs[] = $existingDirs[$index];
             } else {
@@ -162,6 +165,7 @@ class AnalyzeArchitecture extends Command
 
         if (empty($selectedDirs)) {
             $this->error('No valid directories selected. Using defaults.');
+
             return ['app/Http/Controllers', 'app/Models', 'app/Services'];
         }
 
@@ -181,20 +185,22 @@ class AnalyzeArchitecture extends Command
         $this->info("═══ $title ═══");
         $this->newLine();
 
-        $this->addToFile("");
-        $this->addToFile("## " . $title);
-        $this->addToFile("");
+        $this->addToFile('');
+        $this->addToFile('## '.$title);
+        $this->addToFile('');
     }
 
     protected function displayStatistics($directories, $recursive)
     {
         // Add table header
-        $this->addToFile("| Directory | PHP Files |");
-        $this->addToFile("|-----------|-----------|");
+        $this->addToFile('| Directory | PHP Files |');
+        $this->addToFile('|-----------|-----------|');
 
         foreach ($directories as $directory) {
             $path = base_path($directory);
-            if (!File::isDirectory($path)) continue;
+            if (! File::isDirectory($path)) {
+                continue;
+            }
 
             $files = $this->getPhpFiles($path, $recursive);
             $count = count($files);
@@ -209,7 +215,7 @@ class AnalyzeArchitecture extends Command
         $this->newLine();
         $line = "📊 Total PHP files: {$this->stats['total_files']}";
         $this->info($line);
-        $this->addToFile("");
+        $this->addToFile('');
         $this->addToFile("**Total PHP Files:** {$this->stats['total_files']}");
     }
 
@@ -247,11 +253,11 @@ class AnalyzeArchitecture extends Command
         $privateCount = count($privateMatches[0] ?? []);
         $pestCount = count($pestMatches[0] ?? []);
 
-        $relativePath = str_replace(base_path() . '/', '', $filePath);
+        $relativePath = str_replace(base_path().'/', '', $filePath);
 
-        $this->addToFile("");
+        $this->addToFile('');
         $this->addToFile("### 📄 `$relativePath`");
-        $this->addToFile("");
+        $this->addToFile('');
         $this->addToFile("- **Lines:** $lines");
 
         if ($pestCount > 0) {
@@ -259,22 +265,22 @@ class AnalyzeArchitecture extends Command
         }
 
         $this->addToFile("- **Functions:** $publicCount public, $protectedCount protected, $privateCount private");
-        $this->addToFile("");
+        $this->addToFile('');
 
         if ($publicCount > 0) {
-            $this->addToFile("**Public Functions:**");
+            $this->addToFile('**Public Functions:**');
             foreach ($publicMatches[0] as $func) {
                 $this->addToFile("- `$func`");
             }
-            $this->addToFile("");
+            $this->addToFile('');
         }
 
         if ($pestCount > 0) {
-            $this->addToFile("**Pest Tests:**");
+            $this->addToFile('**Pest Tests:**');
             foreach ($pestMatches[0] as $test) {
                 $this->addToFile("- `$test`");
             }
-            $this->addToFile("");
+            $this->addToFile('');
         }
 
         $this->stats['total_lines'] += $lines;
@@ -285,22 +291,24 @@ class AnalyzeArchitecture extends Command
     {
         $line = '🔍 CRUD Functions Distribution:';
         $this->info($line);
-        $this->addToFile("");
+        $this->addToFile('');
         $this->newLine();
 
         $crudMethods = ['index', 'show', 'store', 'update', 'destroy'];
 
         foreach ($directories as $directory) {
             $path = base_path($directory);
-            if (!File::isDirectory($path)) continue;
+            if (! File::isDirectory($path)) {
+                continue;
+            }
 
             $dirLine = "**Directory:** `$directory`";
             $this->info("  Directory: $directory");
-            $this->addToFile("");
+            $this->addToFile('');
             $this->addToFile($dirLine);
-            $this->addToFile("");
-            $this->addToFile("| Method | Count |");
-            $this->addToFile("|--------|-------|");
+            $this->addToFile('');
+            $this->addToFile('| Method | Count |');
+            $this->addToFile('|--------|-------|');
 
             foreach ($crudMethods as $method) {
                 $count = 0;
@@ -323,8 +331,8 @@ class AnalyzeArchitecture extends Command
 
         $suggestion = '💡 **Suggestion:** Consider using a Base Controller or Trait for repeated CRUD logic';
         $this->info($suggestion);
-        $this->addToFile("");
-        $this->addToFile("> 💡 **Suggestion:** Consider using a Base Controller or Trait for repeated CRUD logic");
+        $this->addToFile('');
+        $this->addToFile('> 💡 **Suggestion:** Consider using a Base Controller or Trait for repeated CRUD logic');
     }
 
     protected function displayLargestFiles($directories)
@@ -333,7 +341,9 @@ class AnalyzeArchitecture extends Command
 
         foreach ($directories as $directory) {
             $path = base_path($directory);
-            if (!File::isDirectory($path)) continue;
+            if (! File::isDirectory($path)) {
+                continue;
+            }
 
             $files = $this->getPhpFiles($path, true);
             foreach ($files as $file) {
@@ -346,11 +356,11 @@ class AnalyzeArchitecture extends Command
         arsort($allFiles);
         $top10 = array_slice($allFiles, 0, 10, true);
 
-        $this->addToFile("| Lines | File |");
-        $this->addToFile("|-------|------|");
+        $this->addToFile('| Lines | File |');
+        $this->addToFile('|-------|------|');
 
         foreach ($top10 as $file => $lines) {
-            $relativePath = str_replace(base_path() . '/', '', $file);
+            $relativePath = str_replace(base_path().'/', '', $file);
             $line = "   📏 $lines lines → $relativePath";
             $this->line($line);
             $this->addToFile("| $lines | `$relativePath` |");
@@ -362,7 +372,9 @@ class AnalyzeArchitecture extends Command
         $largeFiles = 0;
         foreach ($directories as $directory) {
             $path = base_path($directory);
-            if (!File::isDirectory($path)) continue;
+            if (! File::isDirectory($path)) {
+                continue;
+            }
 
             $files = $this->getPhpFiles($path, true);
             foreach ($files as $file) {
@@ -375,26 +387,26 @@ class AnalyzeArchitecture extends Command
 
         if ($largeFiles > 0) {
             $warning = "⚠️  Found $largeFiles files with >300 lines";
-            $suggestion = "   → Consider breaking them into smaller classes";
+            $suggestion = '   → Consider breaking them into smaller classes';
             $this->warn($warning);
             $this->line($suggestion);
-            $this->addToFile("");
+            $this->addToFile('');
             $this->addToFile("> ⚠️ **Warning:** Found $largeFiles files with >300 lines");
-            $this->addToFile("> ");
-            $this->addToFile("> Consider breaking them into smaller classes");
+            $this->addToFile('> ');
+            $this->addToFile('> Consider breaking them into smaller classes');
             $this->newLine();
         }
 
-        $this->info("📊 Summary:");
+        $this->info('📊 Summary:');
         $this->info("   Total Files: {$this->stats['total_files']}");
         $this->info("   Total Lines: {$this->stats['total_lines']}");
         $this->info("   Total Functions: {$this->stats['total_functions']}");
 
-        $this->addToFile("");
-        $this->addToFile("### 📊 Summary");
-        $this->addToFile("");
-        $this->addToFile("| Metric | Count |");
-        $this->addToFile("|--------|-------|");
+        $this->addToFile('');
+        $this->addToFile('### 📊 Summary');
+        $this->addToFile('');
+        $this->addToFile('| Metric | Count |');
+        $this->addToFile('|--------|-------|');
         $this->addToFile("| Total Files | {$this->stats['total_files']} |");
         $this->addToFile("| Total Lines | {$this->stats['total_lines']} |");
         $this->addToFile("| Total Functions | {$this->stats['total_functions']} |");
@@ -407,7 +419,7 @@ class AnalyzeArchitecture extends Command
         }
 
         return collect(File::files($directory))
-            ->filter(fn($file) => $file->getExtension() === 'php')
+            ->filter(fn ($file) => $file->getExtension() === 'php')
             ->all();
     }
 }

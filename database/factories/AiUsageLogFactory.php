@@ -2,11 +2,14 @@
 
 namespace Database\Factories;
 
+use App\Ai\Agents\ArchiveResearchAgent;
+use App\Ai\Agents\EntityCatalogingAgent;
+use App\Ai\Agents\StudioEditorAgent;
 use App\Models\AiUsageLog;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\AiUsageLog>
+ * @extends Factory<AiUsageLog>
  */
 class AiUsageLogFactory extends Factory
 {
@@ -37,9 +40,9 @@ class AiUsageLogFactory extends Factory
             'conversation_id' => $this->faker->optional(0.5)->uuid(),
             'operation' => $this->faker->randomElement(['chat', 'stream', 'embedding']),
             'agent_class' => $this->faker->optional(0.4)->randomElement([
-                \App\Ai\Agents\ArchiveResearchAgent::class,
-                \App\Ai\Agents\StudioEditorAgent::class,
-                \App\Ai\Agents\EntityCatalogingAgent::class,
+                ArchiveResearchAgent::class,
+                StudioEditorAgent::class,
+                EntityCatalogingAgent::class,
             ]),
             'provider' => $meta['provider'],
             'model' => $model,

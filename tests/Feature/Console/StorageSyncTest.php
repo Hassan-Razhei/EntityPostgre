@@ -6,8 +6,6 @@ use App\Models\Audio;
 use App\Models\Book;
 use App\Models\ContentNode;
 use App\Models\Manuscript;
-use App\Models\Version;
-use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;

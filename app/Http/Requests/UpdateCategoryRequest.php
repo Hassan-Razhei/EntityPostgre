@@ -16,7 +16,7 @@ class UpdateCategoryRequest extends FormRequest
         return [
             'name' => 'sometimes|string|max:255',
             'parent_id' => 'nullable|uuid|exists:categories,id',
-            'description' => 'nullable|string'
+            'description' => 'nullable|string',
         ];
     }
 }

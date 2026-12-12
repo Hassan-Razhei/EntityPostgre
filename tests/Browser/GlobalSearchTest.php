@@ -2,10 +2,9 @@
 
 namespace Tests\Browser;
 
-use App\Models\User;
-use App\Models\Book;
 use App\Models\Author;
-use App\Models\Series;
+use App\Models\Book;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -38,7 +37,7 @@ class GlobalSearchTest extends DuskTestCase
         $book = Book::factory()->create(['title' => 'Philosophy Book']);
         $author = Author::factory()->create(['name' => 'Al-Farabi']);
 
-        $this->browse(function (Browser $browser) use ($user, $book, $author) {
+        $this->browse(function (Browser $browser) use ($user) {
             $browser->loginAs($user)
                 ->visit('/search?q=Philosophy')
                 ->waitForText('Philosophy Book')

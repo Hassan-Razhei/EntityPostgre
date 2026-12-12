@@ -2,13 +2,14 @@
 
 namespace App\Console\Commands;
 
-use App\Models\ContentNode;
 use App\Helpers\SlugHelper;
+use App\Models\ContentNode;
 use Illuminate\Console\Command;
 
 class RegenerateContentSlugs extends Command
 {
     protected $signature = 'content:regenerate-slugs';
+
     protected $description = 'Regenerate slugs for all content nodes using SlugHelper on PostgreSQL';
 
     public function handle()
@@ -21,12 +22,12 @@ class RegenerateContentSlugs extends Command
             foreach ($items as $item) {
                 if ($item->title) {
                     $newSlug = SlugHelper::arabicSlug($item->title);
-                    
+
                     // Ensure uniqueness
                     $originalSlug = $newSlug;
                     $counter = 1;
                     while (ContentNode::where('slug', $newSlug)->where('id', '!=', $item->id)->exists()) {
-                        $newSlug = $originalSlug . '-' . $counter;
+                        $newSlug = $originalSlug.'-'.$counter;
                         $counter++;
                     }
 
@@ -38,6 +39,7 @@ class RegenerateContentSlugs extends Command
         });
 
         $this->info("✓ Regenerated {$count} ContentNode slugs successfully!");
+
         return 0;
     }
 }

@@ -3,7 +3,6 @@
 namespace Tests\Feature\System;
 
 use App\Models\User;
-use App\Models\Book;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -14,7 +13,7 @@ class RouteCheckTest extends TestCase
     public function test_dashboard_is_accessible()
     {
         $user = User::factory()->superAdmin()->create();
-        
+
         $response = $this->actingAs($user)->get('/superadmin/dashboard');
 
         $response->assertStatus(200);

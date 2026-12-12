@@ -2,11 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\Tag;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Tag>
+ * @extends Factory<Tag>
  */
 class TagFactory extends Factory
 {
@@ -18,9 +19,10 @@ class TagFactory extends Factory
     public function definition(): array
     {
         $name = $this->faker->unique()->words(2, true);
+
         return [
             'name' => ucfirst($name),
-            'slug' => Str::slug($name) . '-' . $this->faker->unique()->numberBetween(1, 999999),
+            'slug' => Str::slug($name).'-'.$this->faker->unique()->numberBetween(1, 999999),
             'type' => $this->faker->randomElement(['general', 'topic', 'period', 'theme', 'keyword']),
             'created_at' => now(),
             'updated_at' => now(),

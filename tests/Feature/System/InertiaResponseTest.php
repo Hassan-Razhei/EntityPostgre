@@ -2,18 +2,20 @@
 
 namespace Tests\Feature\System;
 
-use Tests\TestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use App\Models\User;
-use App\Models\Book;
 use App\Models\Audio;
-use App\Models\Video;
-use App\Models\Manuscript;
+use App\Models\Book;
 use App\Models\Category;
-use App\Models\Tag;
 use App\Models\Collection;
+use App\Models\Manuscript;
+use App\Models\Series;
+use App\Models\Tag;
+use App\Models\User;
+use App\Models\Video;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Response;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class InertiaResponseTest extends TestCase
 {
@@ -73,7 +75,7 @@ class InertiaResponseTest extends TestCase
     {
         Collection::factory()->count(3)->create();
         $response = $this->get('/collections');
-        if (!$response->baseResponse instanceof \Inertia\Response) {
+        if (! $response->baseResponse instanceof Response) {
             // dd($response->getContent());
         }
         $response->assertInertia(fn (Assert $page) => $page->component('Collections/Index'));
@@ -82,7 +84,7 @@ class InertiaResponseTest extends TestCase
     #[Test]
     public function it_renders_series_index_page()
     {
-        \App\Models\Series::factory()->count(3)->create();
+        Series::factory()->count(3)->create();
         $this->get('/series')->assertInertia(fn (Assert $page) => $page->component('Series/Index'));
     }
 }

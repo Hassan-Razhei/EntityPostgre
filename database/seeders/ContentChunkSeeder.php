@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 class ContentChunkSeeder extends Seeder
 {
     private const CHUNK_SIZE = 600;
+
     private const OVERLAP = 60;
 
     public function run(): void

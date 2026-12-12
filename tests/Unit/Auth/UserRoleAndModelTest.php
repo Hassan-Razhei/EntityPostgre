@@ -95,7 +95,7 @@ class UserRoleAndModelTest extends TestCase
     #[Test]
     public function it_enforces_mass_assignment_guardrail(): void
     {
-        $user = new User();
+        $user = new User;
 
         // الحصانة 3: استبعاد role و is_active من $fillable
         $this->assertNotContains(
@@ -113,7 +113,7 @@ class UserRoleAndModelTest extends TestCase
     #[Test]
     public function it_casts_role_and_is_active_correctly(): void
     {
-        $user = new User();
+        $user = new User;
         $user->role = 'chief_editor';
         $user->is_active = 1;
 
@@ -130,13 +130,13 @@ class UserRoleAndModelTest extends TestCase
     #[Test]
     public function it_provides_helper_methods_on_user_model(): void
     {
-        $admin = new User();
+        $admin = new User;
         $admin->role = UserRole::SUPER_ADMIN;
 
-        $editor = new User();
+        $editor = new User;
         $editor->role = UserRole::EDITOR;
 
-        $guest = new User();
+        $guest = new User;
         $guest->role = UserRole::GUEST;
 
         // 1. isSuperAdmin

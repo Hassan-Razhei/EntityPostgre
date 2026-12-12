@@ -91,7 +91,7 @@ class AssetPagination
     {
         $default = self::DEFAULT_PER_PAGE;
 
-        if (!$request || !$request->has('per_page')) {
+        if (! $request || ! $request->has('per_page')) {
             return $default;
         }
 

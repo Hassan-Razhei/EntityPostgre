@@ -2,8 +2,9 @@
 
 namespace Tests\Feature\Entities\Books;
 
-use App\Models\User;
+use App\Models\Author;
 use App\Models\Book;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -17,7 +18,7 @@ class BookWorkflowTest extends TestCase
     {
         Storage::fake('media');
         $user = User::factory()->superAdmin()->create();
-        $author = \App\Models\Author::factory()->create(['name' => 'Test Author']);
+        $author = Author::factory()->create(['name' => 'Test Author']);
 
         $cover = UploadedFile::fake()->image('cover.jpg');
         $pdf = UploadedFile::fake()->create('book.pdf', 100, 'application/pdf');
@@ -49,11 +50,11 @@ class BookWorkflowTest extends TestCase
         $version = $book->versions->first();
 
         $this->assertNotNull($version->file_path);
-        // Cover might be on book or version depending on implementation, 
+        // Cover might be on book or version depending on implementation,
         // currently BookManagerService doesn't set cover_path on Version yet (logic was simple),
-        // but let's check if it was saved at all. 
-        // Actually BookController handles 'cover_path' merge into data, but BookManagerService logic 
-        // needs to be checked. For now let's assume BookController put it in $data. 
+        // but let's check if it was saved at all.
+        // Actually BookController handles 'cover_path' merge into data, but BookManagerService logic
+        // needs to be checked. For now let's assume BookController put it in $data.
         // Wait, BookManagerService creates Book without cover_path in current logic?
         // Let's check BookManagerService logic.
         // It uses $data['cover_path']? No, it strips it out for Book creation currently.
@@ -71,16 +72,16 @@ class BookWorkflowTest extends TestCase
     {
         Storage::fake('media');
         $user = User::factory()->superAdmin()->create();
-        $author = \App\Models\Author::factory()->create(['name' => 'Old Author']);
+        $author = Author::factory()->create(['name' => 'Old Author']);
         $book = Book::factory()->create(['title' => 'Old Title']);
         $book->authors()->attach($author);
         // Create initial version for update to work ideally
         $book->versions()->create([
-            'file_path' => 'old/path.pdf'
+            'file_path' => 'old/path.pdf',
         ]);
 
         $newCover = UploadedFile::fake()->image('new_cover.jpg');
-        $newAuthor = \App\Models\Author::factory()->create(['name' => 'New Author']);
+        $newAuthor = Author::factory()->create(['name' => 'New Author']);
 
         $response = $this->actingAs($user)->put(route('books.update', $book), [
             'title' => 'Updated Title',

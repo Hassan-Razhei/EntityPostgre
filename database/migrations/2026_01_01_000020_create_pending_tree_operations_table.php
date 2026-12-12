@@ -2,10 +2,11 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * تشغيل المايجريشن لجدول الصندوق الصادر لعمليات الشجرة الضخمة (pending_tree_operations).
      */
@@ -20,7 +21,7 @@ return new class extends Migration {
             $table->bigIncrements('id')->comment('المعرّف التسلسلي');
             $table->string('entity_type', 50)->comment('نوع الأصل');
             $table->uuid('entity_id')->comment('معرف الأصل');
-            if (!$isPgsql) {
+            if (! $isPgsql) {
                 $table->text('root_path')->comment('مسار الجذر');
             }
             $table->string('operation', 30)->comment('نوع العملية');

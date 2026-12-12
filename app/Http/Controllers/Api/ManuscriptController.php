@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Manuscript;
 use App\Services\EntityManagerService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ManuscriptController extends Controller
 {
@@ -41,7 +40,7 @@ class ManuscriptController extends Controller
 
         return response()->json([
             'message' => 'تم إنشاء المخطوطة بنجاح',
-            'data' => $manuscript
+            'data' => $manuscript,
         ], 201);
     }
 
@@ -62,7 +61,7 @@ class ManuscriptController extends Controller
 
         return response()->json([
             'message' => 'تم تحديث المخطوطة بنجاح',
-            'data' => $manuscript
+            'data' => $manuscript,
         ]);
     }
 
@@ -74,7 +73,7 @@ class ManuscriptController extends Controller
         $this->manager->delete($manuscript);
 
         return response()->json([
-            'message' => 'تم حذف المخطوطة بنجاح'
+            'message' => 'تم حذف المخطوطة بنجاح',
         ]);
     }
 }

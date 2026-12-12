@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCollectionRequest;
+use App\Http\Requests\UpdateCollectionRequest;
 use App\Models\Collection;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 /**
  * CollectionController - Refactored to inherit EntityController
@@ -13,11 +17,30 @@ use Illuminate\Http\RedirectResponse;
 class CollectionController extends EntityController
 {
     // Configuration
-    protected function getModelClass(): string { return Collection::class; }
-    protected function getViewPath(): string { return 'Collections'; }
-    protected function getRouteName(): string { return 'collections'; }
-    protected function getStoreRequestClass(): ?string { return \App\Http\Requests\StoreCollectionRequest::class; }
-    protected function getUpdateRequestClass(): ?string { return \App\Http\Requests\UpdateCollectionRequest::class; }
+    protected function getModelClass(): string
+    {
+        return Collection::class;
+    }
+
+    protected function getViewPath(): string
+    {
+        return 'Collections';
+    }
+
+    protected function getRouteName(): string
+    {
+        return 'collections';
+    }
+
+    protected function getStoreRequestClass(): ?string
+    {
+        return StoreCollectionRequest::class;
+    }
+
+    protected function getUpdateRequestClass(): ?string
+    {
+        return UpdateCollectionRequest::class;
+    }
 
     // Customization
     protected function getRelations(): array
@@ -25,26 +48,49 @@ class CollectionController extends EntityController
         if (request()->routeIs('collections.index')) {
             return ['user'];
         }
+
         return ['books', 'videos', 'audio', 'manuscripts', 'user'];
     }
 
-    protected function getWithCount(): array { return ['books', 'videos', 'audio', 'manuscripts']; }
-    protected function getSearchFields(): array { return ['name', 'description']; }
-    protected function getPerPage(): int { return 15; }
+    protected function getWithCount(): array
+    {
+        return ['books', 'videos', 'audio', 'manuscripts'];
+    }
 
-    protected function getCreateSuccessMessage(): string { return 'تم إنشاء المجموعة بنجاح'; }
-    protected function getUpdateSuccessMessage(): string { return 'تم تحديث المجموعة بنجاح'; }
-    protected function getDeleteSuccessMessage(): string { return 'تم حذف المجموعة بنجاح'; }
+    protected function getSearchFields(): array
+    {
+        return ['name', 'description'];
+    }
+
+    protected function getPerPage(): int
+    {
+        return 15;
+    }
+
+    protected function getCreateSuccessMessage(): string
+    {
+        return 'تم إنشاء المجموعة بنجاح';
+    }
+
+    protected function getUpdateSuccessMessage(): string
+    {
+        return 'تم تحديث المجموعة بنجاح';
+    }
+
+    protected function getDeleteSuccessMessage(): string
+    {
+        return 'تم حذف المجموعة بنجاح';
+    }
 
     /**
      * Persist Collection with user ownership
      */
     protected function persistModel(Model $model, array $data, Request $request): void
     {
-        if (!$model->exists && empty($data['user_id'])) {
-            $data['user_id'] = auth()->id() ?? \App\Models\User::first()?->id;
+        if (! $model->exists && empty($data['user_id'])) {
+            $data['user_id'] = auth()->id() ?? User::first()?->id;
         }
-        if (!isset($data['is_public'])) {
+        if (! isset($data['is_public'])) {
             $data['is_public'] = false;
         }
         $model->fill($data);
@@ -70,7 +116,7 @@ class CollectionController extends EntityController
             'entity_id' => 'required|string',
         ]);
 
-        $modelClass = \Illuminate\Database\Eloquent\Relations\Relation::getMorphedModel($validated['entity_type']) ?? $validated['entity_type'];
+        $modelClass = Relation::getMorphedModel($validated['entity_type']) ?? $validated['entity_type'];
         $entity = $modelClass::findOrFail($validated['entity_id']);
 
         $collection->addEntity($entity);

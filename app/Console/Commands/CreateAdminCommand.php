@@ -35,17 +35,20 @@ class CreateAdminCommand extends Command
         $name = $this->ask('أدخل اسم المدير العام');
         if (empty($name)) {
             $this->error('اسم المدير العام مطلوب ولا يمكن أن يكون فارغاً!');
+
             return self::FAILURE;
         }
 
         $email = $this->ask('أدخل البريد الإلكتروني');
-        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (empty($email) || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->error('البريد الإلكتروني غير صالح أو فارغ!');
+
             return self::FAILURE;
         }
 
         if (User::where('email', $email)->exists()) {
             $this->error("البريد الإلكتروني [{$email}] مسجل مسبقاً في المنظومة!");
+
             return self::FAILURE;
         }
 
@@ -54,15 +57,17 @@ class CreateAdminCommand extends Command
 
         if (empty($password) || strlen($password) < 8) {
             $this->error('يجب ألا تقل كلمة المرور عن 8 خانات!');
+
             return self::FAILURE;
         }
 
         if ($password !== $confirmPassword) {
             $this->error('كلمة المرور وتأكيدها غير متطابقة!');
+
             return self::FAILURE;
         }
 
-        $admin = new User();
+        $admin = new User;
         $admin->name = $name;
         $admin->email = $email;
         $admin->password = Hash::make($password);

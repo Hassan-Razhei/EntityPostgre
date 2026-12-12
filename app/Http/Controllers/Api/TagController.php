@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\SlugHelper;
 use App\Http\Controllers\Controller;
-
 use App\Models\Tag;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Str;
+use Illuminate\Http\Request;
 
 class TagController extends Controller
 {
@@ -28,18 +27,18 @@ class TagController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'type' => 'nullable|string'
+            'type' => 'nullable|string',
         ]);
 
         $tag = Tag::create([
             'name' => $request->input('name'),
-            'slug' => \App\Helpers\SlugHelper::generate($request->input('name')),
-            'type' => $request->input('type')
+            'slug' => SlugHelper::generate($request->input('name')),
+            'type' => $request->input('type'),
         ]);
 
         return response()->json([
             'message' => 'تم إنشاء الـ Tag بنجاح',
-            'data' => $tag
+            'data' => $tag,
         ], 201);
     }
 
@@ -58,14 +57,14 @@ class TagController extends Controller
     {
         $request->validate([
             'name' => 'sometimes|string|max:255',
-            'type' => 'nullable|string'
+            'type' => 'nullable|string',
         ]);
 
         $tag->update($request->only(['name', 'type']));
 
         return response()->json([
             'message' => 'تم تحديث الـ Tag بنجاح',
-            'data' => $tag
+            'data' => $tag,
         ]);
     }
 
@@ -77,7 +76,7 @@ class TagController extends Controller
         $tag->delete();
 
         return response()->json([
-            'message' => 'تم حذف الـ Tag بنجاح'
+            'message' => 'تم حذف الـ Tag بنجاح',
         ]);
     }
 }

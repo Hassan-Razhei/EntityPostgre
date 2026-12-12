@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Storage;
 
-use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class MediaStreamTest extends TestCase
 {
     protected array $createdFiles = [];
+
     protected array $createdDirs = [];
 
     protected function tearDown(): void
@@ -29,10 +29,10 @@ class MediaStreamTest extends TestCase
 
     protected function createMediaFile(string $relativePath, int $sizeBytes): string
     {
-        $fullPath = storage_path('app/public/' . $relativePath);
+        $fullPath = storage_path('app/public/'.$relativePath);
         $dir = dirname($fullPath);
 
-        if (!is_dir($dir)) {
+        if (! is_dir($dir)) {
             mkdir($dir, 0755, true);
             $this->createdDirs[] = $dir;
         }
@@ -42,7 +42,7 @@ class MediaStreamTest extends TestCase
             : '';
 
         $padding = max(0, $sizeBytes - strlen($header));
-        file_put_contents($fullPath, $header . str_repeat('X', $padding));
+        file_put_contents($fullPath, $header.str_repeat('X', $padding));
         $this->createdFiles[] = $fullPath;
 
         return $fullPath;
@@ -119,7 +119,7 @@ class MediaStreamTest extends TestCase
     public function test_stream_aborts_404_if_path_is_a_directory(): void
     {
         $dirPath = storage_path('app/public/test_stream_dir');
-        if (!is_dir($dirPath)) {
+        if (! is_dir($dirPath)) {
             mkdir($dirPath, 0755, true);
             $this->createdDirs[] = $dirPath;
         }

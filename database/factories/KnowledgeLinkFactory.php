@@ -4,10 +4,11 @@ namespace Database\Factories;
 
 use App\Models\KnowledgeLink;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\KnowledgeLink>
+ * @extends Factory<KnowledgeLink>
  */
 class KnowledgeLinkFactory extends Factory
 {
@@ -44,7 +45,7 @@ class KnowledgeLinkFactory extends Factory
     /**
      * ربط كيانين قائمين مع بناء URN تلقائياً.
      */
-    public function between(\Illuminate\Database\Eloquent\Model $source, \Illuminate\Database\Eloquent\Model $target, string $relation = 'cites'): static
+    public function between(Model $source, Model $target, string $relation = 'cites'): static
     {
         return $this->state(fn () => [
             'source_type' => $source->getMorphClass(),

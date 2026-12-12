@@ -17,6 +17,7 @@ use Tests\TestCase;
 class PaginationResolveTest extends TestCase
 {
     use RefreshDatabase;
+
     #[Test]
     public function paginate_يقرأ_page_من_الطلب(): void
     {

@@ -2,20 +2,20 @@
 
 namespace Tests\Unit\Models;
 
-use App\Models\User;
-use Tests\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 use App\Models\Activity;
-use App\Models\Comment;
-use App\Models\Note;
-use App\Models\Deletion;
-use App\Models\Collection;
-use App\Models\Series;
-use App\Models\Book;
-use App\Models\Video;
 use App\Models\Audio;
+use App\Models\Book;
+use App\Models\Collection;
+use App\Models\Comment;
+use App\Models\Deletion;
 use App\Models\Manuscript;
+use App\Models\Note;
+use App\Models\Series;
+use App\Models\User;
+use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class ActivityTest extends TestCase
 {
@@ -32,7 +32,7 @@ class ActivityTest extends TestCase
     }
 
     #[Test]
-    public function testActivityCanRecordEventsForAllEntityTypes()
+    public function test_activity_can_record_events_for_all_entity_types()
     {
         // تحقق من وجود مستخدمين
         if (User::count() === 0) {
@@ -41,14 +41,14 @@ class ActivityTest extends TestCase
             $user = User::first();
         }
 
-        $book = \App\Models\Book::factory()->create();
+        $book = Book::factory()->create();
 
         $activity = Activity::create([
             'entity_id' => $book->id,
             'entity_type' => 'book',
             'activity_type' => 'created',
             'user_id' => $user->id,
-            'description' => 'Book was created'
+            'description' => 'Book was created',
         ]);
 
         $this->assertInstanceOf(Activity::class, $activity);
@@ -71,7 +71,7 @@ class ActivityTest extends TestCase
                 'entity_type' => $this->getMorphType($entity),
                 'activity_type' => 'created',
                 'user_id' => $user->id,
-                'description' => class_basename($entity) . ' was created',
+                'description' => class_basename($entity).' was created',
             ]);
 
             $this->assertNotNull($activity);
@@ -188,7 +188,7 @@ class ActivityTest extends TestCase
         ];
 
         foreach ($models as $modelClass) {
-            $model = new $modelClass();
+            $model = new $modelClass;
 
             // All should have entity_id and entity_type
             $this->assertContains('entity_id', $model->getFillable());
@@ -208,7 +208,7 @@ class ActivityTest extends TestCase
         ];
 
         foreach ($models as $modelClass) {
-            $model = new $modelClass();
+            $model = new $modelClass;
             $this->assertTrue(method_exists($model, 'getEntitiesAttribute'));
         }
     }

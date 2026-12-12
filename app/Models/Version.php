@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property string $id
@@ -23,14 +26,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int|null $pages
  * @property int|null $published_year
  * @property int $edition_number
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property-read \Illuminate\Database\Eloquent\Model $versionable
- * @property-read \App\Models\Publisher|null $publisher
- * @mixin \Illuminate\Database\Eloquent\Builder
- * @property-read \App\Models\Language|null $language
- * @property-read \App\Models\Shelf|null $shelf
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ * @property-read Model $versionable
+ * @property-read Publisher|null $publisher
+ *
+ * @mixin Builder
+ *
+ * @property-read Language|null $language
+ * @property-read Shelf|null $shelf
  * @property-read string|null $file_url
  */
 class Version extends Model
@@ -135,7 +140,7 @@ class Version extends Model
             return $this->file_path;
         }
 
-        return \Illuminate\Support\Facades\Storage::disk('media')->url($this->file_path);
+        return Storage::disk('media')->url($this->file_path);
     }
 
     public function getCoverUrlAttribute(): ?string
@@ -148,6 +153,6 @@ class Version extends Model
             return $this->cover_path;
         }
 
-        return \Illuminate\Support\Facades\Storage::disk('media')->url($this->cover_path);
+        return Storage::disk('media')->url($this->cover_path);
     }
 }

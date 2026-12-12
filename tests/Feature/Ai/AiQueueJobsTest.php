@@ -11,6 +11,7 @@ use App\Models\ContentChunk;
 use App\Models\ContentNode;
 use App\Models\User;
 use App\Services\Ai\Rag\ArchiveIndexingService;
+use App\Services\AiAccessService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -117,7 +118,7 @@ test('run entity cataloging job records structured suggestions in activities and
     ]);
 
     (new RunEntityCatalogingJob($cataloger->id, $book->getMorphClass(), $book->id))
-        ->handle(app(\App\Services\AiAccessService::class));
+        ->handle(app(AiAccessService::class));
 
     $activity = Activity::where('entity_id', $book->id)
         ->where('activity_type', 'ai_cataloging_suggestion')
@@ -129,7 +130,7 @@ test('run entity cataloging job records structured suggestions in activities and
 
     // إذا تم تجميد المفهرس قبل تشغيل المهمة تُرفض فوراً
     expect(fn () => (new RunEntityCatalogingJob($frozenCataloger->id, $book->getMorphClass(), $book->id))
-        ->handle(app(\App\Services\AiAccessService::class)))
+        ->handle(app(AiAccessService::class)))
         ->toThrow(AuthorizationException::class);
 });
 

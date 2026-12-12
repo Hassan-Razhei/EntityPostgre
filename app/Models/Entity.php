@@ -2,34 +2,38 @@
 
 namespace App\Models;
 
+use App\Helpers\SlugHelper;
 use App\Traits\HasCommonScopes;
+use App\Traits\HasPolymorphicRelations;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use App\Traits\HasPolymorphicRelations;
 
 /**
  * @property string $id
  * @property string $title
  * @property string $slug
  * @property int $serial_number
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property string|null $file_path
  * @property int|null $duration
  * @property-read string $type
  * @property-read string $formatted_serial_number
- * @mixin \Illuminate\Database\Eloquent\Builder
+ *
+ * @mixin Builder
  * @mixin \Illuminate\Database\Query\Builder
  */
 abstract class Entity extends Model
 {
-    use HasFactory, SoftDeletes, HasPolymorphicRelations, HasCommonScopes, HasUuids;
-
+    use HasCommonScopes, HasFactory, HasPolymorphicRelations, HasUuids, SoftDeletes;
 
     /**
      * الخصائص المشتركة لجميع Entities
@@ -43,7 +47,7 @@ abstract class Entity extends Model
         static::saving(function ($entity) {
             // توليد الـ slug عند الإنشاء، وإعادة توليده عند تغيّر العنوان، مع ضمان التفرّد.
             if (empty($entity->slug) || $entity->isDirty('title')) {
-                $base = \App\Helpers\SlugHelper::generate($entity->title) ?: Str::uuid()->toString();
+                $base = SlugHelper::generate($entity->title) ?: Str::uuid()->toString();
                 $slug = $base;
                 $suffix = 2;
 
@@ -104,7 +108,7 @@ abstract class Entity extends Model
 
     public function getFormattedSerialNumberAttribute(): string
     {
-        return '#' . str_pad($this->serial_number, 5, '0', STR_PAD_LEFT);
+        return '#'.str_pad($this->serial_number, 5, '0', STR_PAD_LEFT);
     }
 
     public function getCoverUrlAttribute(): ?string
@@ -118,7 +122,7 @@ abstract class Entity extends Model
             return $path;
         }
 
-        return \Illuminate\Support\Facades\Storage::disk('media')->url($path);
+        return Storage::disk('media')->url($path);
     }
 
     public function getFileUrlAttribute(): ?string
@@ -132,12 +136,12 @@ abstract class Entity extends Model
             return $path;
         }
 
-        return \Illuminate\Support\Facades\Storage::disk('media')->url($path);
+        return Storage::disk('media')->url($path);
     }
 
     public static function getCached($id)
     {
-        $cacheKey = "entity." . static::class . ".{$id}";
+        $cacheKey = 'entity.'.static::class.".{$id}";
 
         return Cache::remember($cacheKey, now()->addHours(1), function () use ($id) {
             return static::find($id);
@@ -149,7 +153,7 @@ abstract class Entity extends Model
      */
     public function getCachedWithRelations()
     {
-        $cacheKey = "entity." . $this->getMorphClass() . ".{$this->getKey()}.with_relations";
+        $cacheKey = 'entity.'.$this->getMorphClass().".{$this->getKey()}.with_relations";
 
         return Cache::remember($cacheKey, now()->addHours(1), function () {
             return $this->load(['tags', 'categories', 'activities', 'comments', 'reviews']);
@@ -161,7 +165,7 @@ abstract class Entity extends Model
      */
     public function getCachedStats()
     {
-        $cacheKey = "entity." . $this->getMorphClass() . ".{$this->getKey()}.stats";
+        $cacheKey = 'entity.'.$this->getMorphClass().".{$this->getKey()}.stats";
 
         return Cache::remember($cacheKey, now()->addMinutes(30), function () {
             return [

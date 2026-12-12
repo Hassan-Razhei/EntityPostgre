@@ -20,16 +20,16 @@ namespace App\Enums;
 enum ContentStatus: string
 {
     // ─── الحالات العشر ───────────────────────────────────────────────
-    case DRAFT       = 'draft';
+    case DRAFT = 'draft';
     case TRANSCRIBED = 'transcribed';
-    case VERIFIED    = 'verified';
-    case REVISED     = 'revised';
-    case CURRICULUM  = 'curriculum';
-    case SCHOLARLY   = 'scholarly';
-    case PUBLISHED   = 'published';
-    case TYPESET     = 'typeset';
-    case COLLATED    = 'collated';
-    case EDITED      = 'edited';
+    case VERIFIED = 'verified';
+    case REVISED = 'revised';
+    case CURRICULUM = 'curriculum';
+    case SCHOLARLY = 'scholarly';
+    case PUBLISHED = 'published';
+    case TYPESET = 'typeset';
+    case COLLATED = 'collated';
+    case EDITED = 'edited';
 
     // ─────────────────────────────────────────────────────────────────
     // 1. التسمية العربية (المصدر الوحيد — تُغني عن STATUS_LABELS في JS)
@@ -37,16 +37,16 @@ enum ContentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::DRAFT       => 'مسودة 🔴',
+            self::DRAFT => 'مسودة 🔴',
             self::TRANSCRIBED => 'مفرغ ✍️',
-            self::VERIFIED    => 'مطابق 🔍',
-            self::REVISED     => 'معدل ✏️',
-            self::CURRICULUM  => 'منهج 🎓',
-            self::SCHOLARLY   => 'محكّم 🏅',
-            self::PUBLISHED   => 'منشور 🌐',
-            self::TYPESET     => 'مصفوف 🖨️',
-            self::COLLATED    => 'مقابل 📋',
-            self::EDITED      => 'محقق 🔬',
+            self::VERIFIED => 'مطابق 🔍',
+            self::REVISED => 'معدل ✏️',
+            self::CURRICULUM => 'منهج 🎓',
+            self::SCHOLARLY => 'محكّم 🏅',
+            self::PUBLISHED => 'منشور 🌐',
+            self::TYPESET => 'مصفوف 🖨️',
+            self::COLLATED => 'مقابل 📋',
+            self::EDITED => 'محقق 🔬',
         };
     }
 
@@ -56,16 +56,16 @@ enum ContentStatus: string
     public function color(): string
     {
         return match ($this) {
-            self::DRAFT       => '#f59e0b',
+            self::DRAFT => '#f59e0b',
             self::TRANSCRIBED => '#8b5cf6',
-            self::VERIFIED    => '#06b6d4',
-            self::REVISED     => '#3b82f6',
-            self::CURRICULUM  => '#ec4899',
-            self::SCHOLARLY   => '#a855f7',
-            self::PUBLISHED   => '#10b981',
-            self::TYPESET     => '#06b6d4',
-            self::COLLATED    => '#3b82f6',
-            self::EDITED      => '#a855f7',
+            self::VERIFIED => '#06b6d4',
+            self::REVISED => '#3b82f6',
+            self::CURRICULUM => '#ec4899',
+            self::SCHOLARLY => '#a855f7',
+            self::PUBLISHED => '#10b981',
+            self::TYPESET => '#06b6d4',
+            self::COLLATED => '#3b82f6',
+            self::EDITED => '#a855f7',
         };
     }
 
@@ -78,11 +78,11 @@ enum ContentStatus: string
     public function group(): string
     {
         return match ($this) {
-            self::PUBLISHED, self::SCHOLARLY            => 'published',
-            self::DRAFT                                  => 'draft',
+            self::PUBLISHED, self::SCHOLARLY => 'published',
+            self::DRAFT => 'draft',
             self::TRANSCRIBED, self::VERIFIED,
             self::REVISED, self::CURRICULUM,
-            self::TYPESET, self::COLLATED, self::EDITED  => 'progress',
+            self::TYPESET, self::COLLATED, self::EDITED => 'progress',
         };
     }
 
@@ -93,16 +93,16 @@ enum ContentStatus: string
     public function weight(): int
     {
         return match ($this) {
-            self::DRAFT       => 0,
+            self::DRAFT => 0,
             self::TRANSCRIBED => 10,
-            self::VERIFIED    => 20,
-            self::TYPESET     => 20,   // مسار المخطوطات
-            self::REVISED     => 30,
-            self::COLLATED    => 30,   // مسار المخطوطات
-            self::CURRICULUM  => 40,
-            self::EDITED      => 40,   // مسار المخطوطات
-            self::SCHOLARLY   => 50,
-            self::PUBLISHED   => 100,
+            self::VERIFIED => 20,
+            self::TYPESET => 20,   // مسار المخطوطات
+            self::REVISED => 30,
+            self::COLLATED => 30,   // مسار المخطوطات
+            self::CURRICULUM => 40,
+            self::EDITED => 40,   // مسار المخطوطات
+            self::SCHOLARLY => 50,
+            self::PUBLISHED => 100,
         };
     }
 
@@ -158,12 +158,13 @@ enum ContentStatus: string
         $result = [];
         foreach (self::cases() as $status) {
             $result[$status->value] = [
-                'label'  => $status->label(),
-                'color'  => $status->color(),
-                'group'  => $status->group(),
+                'label' => $status->label(),
+                'color' => $status->color(),
+                'group' => $status->group(),
                 'weight' => $status->weight(),
             ];
         }
+
         return $result;
     }
 
@@ -174,10 +175,10 @@ enum ContentStatus: string
     public static function assetStatuses(): array
     {
         return [
-            'books'       => array_map(fn($s) => $s->value, self::forAsset('book')),
-            'manuscripts' => array_map(fn($s) => $s->value, self::forAsset('manuscript')),
-            'audios'      => array_map(fn($s) => $s->value, self::forAsset('audio')),
-            'videos'      => array_map(fn($s) => $s->value, self::forAsset('video')),
+            'books' => array_map(fn ($s) => $s->value, self::forAsset('book')),
+            'manuscripts' => array_map(fn ($s) => $s->value, self::forAsset('manuscript')),
+            'audios' => array_map(fn ($s) => $s->value, self::forAsset('audio')),
+            'videos' => array_map(fn ($s) => $s->value, self::forAsset('video')),
         ];
     }
 
@@ -189,6 +190,7 @@ enum ContentStatus: string
         if ($value === null) {
             return null;
         }
+
         return self::tryFrom($value);
     }
 

@@ -2,10 +2,11 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * تشغيل المايجريشن لجدول أقفال الاستوديو التحريري السريع (studio_locks) - الوثيقة الحاكمة (ADR-013).
      * التثبيت: UNLOGGED + node_id مفتاحاً، بلا عمود node_type وبلا FKs؛ التمييز في طبقة الخدمة بالنطاق.

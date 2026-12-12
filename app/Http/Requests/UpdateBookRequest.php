@@ -20,7 +20,7 @@ class UpdateBookRequest extends FormRequest
             'publisher_id' => 'nullable|exists:publishers,id',
             'isbn' => 'nullable|string|max:20',
             'pages' => 'nullable|integer|min:1',
-            'published_year' => 'nullable|integer|min:1000|max:' . (date('Y') + 1),
+            'published_year' => 'nullable|integer|min:1000|max:'.(date('Y') + 1),
             'edition_number' => 'nullable|integer|min:1',
             'description' => 'nullable|string',
             'cover' => 'sometimes|nullable|image|max:2048',

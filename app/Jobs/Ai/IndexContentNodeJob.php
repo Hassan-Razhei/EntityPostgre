@@ -41,7 +41,7 @@ class IndexContentNodeJob implements ShouldBeUnique, ShouldQueue, ShouldQueueAft
 
     public function uniqueId(): string
     {
-        return 'ai-index-node-' . $this->nodeId;
+        return 'ai-index-node-'.$this->nodeId;
     }
 
     public function handle(ArchiveIndexingService $indexingService): void

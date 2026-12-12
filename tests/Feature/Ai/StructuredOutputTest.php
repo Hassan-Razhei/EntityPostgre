@@ -66,7 +66,7 @@ test('heritage text structuring agent enforces studio access and builds valid ti
     $response = (new HeritageTextStructuringAgent($transcriber, $book))
         ->prompt('نسّق هذا النص');
 
-    $tiptapDoc = (new TiptapDocumentBuilder())->fromStructuredBlocks($response['blocks']);
+    $tiptapDoc = (new TiptapDocumentBuilder)->fromStructuredBlocks($response['blocks']);
 
     expect($tiptapDoc['type'])->toBe('doc')
         ->and($tiptapDoc['content'])->toHaveCount(4)
@@ -81,7 +81,7 @@ test('heritage text structuring agent enforces studio access and builds valid ti
         'content_json' => $tiptapDoc,
     ]);
 
-    $extracted = (new ContentNodeTextExtractor())->extract($node);
+    $extracted = (new ContentNodeTextExtractor)->extract($node);
     expect($extracted)->toContain('## باب طلب العلم')
         ->and($extracted)->toContain('﴿قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ﴾ [سورة الزمر آية 9]')
         ->and($extracted)->toContain('[شعر (حكيم)]: تعلم فليس المرء يولد عالماً *** وليس أخو علم كمن هو جاهل');

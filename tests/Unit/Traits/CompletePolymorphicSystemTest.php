@@ -2,22 +2,22 @@
 
 namespace Tests\Unit\Traits;
 
-
-use Tests\TestCase;
-use App\Models\Book;
-use App\Models\Video;
-use App\Models\Audio;
-use App\Models\Manuscript;
 use App\Models\Activity;
-use App\Models\Comment;
-use App\Models\Note;
-use App\Models\Deletion;
+use App\Models\Audio;
+use App\Models\Book;
+use App\Models\Category;
 use App\Models\Collection;
+use App\Models\Comment;
+use App\Models\Deletion;
+use App\Models\Manuscript;
+use App\Models\Note;
 use App\Models\Series;
 use App\Models\Tag;
-use App\Models\Category;
+use App\Models\User;
+use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class CompletePolymorphicSystemTest extends TestCase
 {
@@ -28,7 +28,7 @@ class CompletePolymorphicSystemTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->user = \App\Models\User::factory()->create();
+        $this->user = User::factory()->create();
     }
 
     #[Test]

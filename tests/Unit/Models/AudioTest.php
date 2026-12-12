@@ -2,10 +2,11 @@
 
 namespace Tests\Unit\Models;
 
-use Tests\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 use App\Models\Audio;
+use App\Models\Entity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class AudioTest extends TestCase
 {
@@ -15,7 +16,7 @@ class AudioTest extends TestCase
     public function audio_extends_entity()
     {
         $audio = new Audio(['title' => 'Test Audio']);
-        $this->assertInstanceOf(\App\Models\Entity::class, $audio);
+        $this->assertInstanceOf(Entity::class, $audio);
     }
 
     #[Test]
@@ -26,7 +27,7 @@ class AudioTest extends TestCase
             'duration' => 3600, // ساعة
             'format' => 'mp3',
             'bitrate' => 128,
-            'sample_rate' => 44100
+            'sample_rate' => 44100,
         ]);
 
         $this->assertEquals('Quran Recitation', $audio->title);
@@ -42,7 +43,7 @@ class AudioTest extends TestCase
     {
         $audio = Audio::create([
             'title' => 'Short Audio',
-            'duration' => 125 // دقيقتان و5 ثواني
+            'duration' => 125, // دقيقتان و5 ثواني
         ]);
 
         $this->assertEquals(2.08, round($audio->duration_in_minutes, 2));

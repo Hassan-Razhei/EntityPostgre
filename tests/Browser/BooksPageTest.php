@@ -2,9 +2,9 @@
 
 namespace Tests\Browser;
 
-use App\Models\User;
-use App\Models\Book;
 use App\Models\Author;
+use App\Models\Book;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -38,7 +38,7 @@ class BooksPageTest extends DuskTestCase
         $book = Book::factory()->create(['title' => 'Unique Book Title']);
         $book->authors()->attach($author);
 
-        $this->browse(function (Browser $browser) use ($user, $book) {
+        $this->browse(function (Browser $browser) use ($user) {
             $browser->loginAs($user)
                 ->visit('/books')
                 ->waitForText('Unique Book Title')
@@ -91,7 +91,7 @@ class BooksPageTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($user, $book) {
             $browser->loginAs($user)
-                ->visit('/books/' . $book->slug)
+                ->visit('/books/'.$book->slug)
                 ->waitForText('Details Book')
                 ->assertSee('Details Book');
         });

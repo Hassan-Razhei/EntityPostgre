@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 /**
  * Step 5: ContentNodeController 🎮
- * 
+ *
  * Handles persistence for new content nodes added via Studio.
  */
 class ContentNodeController extends Controller
@@ -29,24 +29,28 @@ class ContentNodeController extends Controller
             'type' => 'required|string',
             'title' => 'required|string',
             'time' => 'nullable|numeric',
-            'parent_id' => 'nullable|string'
+            'parent_id' => 'nullable|string',
         ]);
 
         $entityType = EntityType::tryFrom($type);
-        if (!$entityType) abort(404, 'Invalid entity type');
+        if (! $entityType) {
+            abort(404, 'Invalid entity type');
+        }
 
         $modelClass = $entityType->modelClass();
         $entity = $modelClass::where('slug', $slug)->first();
 
-        if (!$entity) abort(404, 'Parent entity not found');
+        if (! $entity) {
+            abort(404, 'Parent entity not found');
+        }
 
         // Step 13: Media Duration Validation ⏳
         if ($request->filled('time') && ($entityType === EntityType::AUDIO || $entityType === EntityType::VIDEO)) {
             $duration = $entity->duration ?? 0;
             if ($request->input('time') > $duration) {
                 return response()->json([
-                    'message' => 'تعذر الإضافة: الوقت المدخل يتجاوز مدة ملف الميديا (' . $duration . ' ثانية)',
-                    'errors' => ['time' => ['الوقت المدخل يتجاوز مدة الملف']]
+                    'message' => 'تعذر الإضافة: الوقت المدخل يتجاوز مدة ملف الميديا ('.$duration.' ثانية)',
+                    'errors' => ['time' => ['الوقت المدخل يتجاوز مدة الملف']],
                 ], 422);
             }
         }
@@ -65,8 +69,8 @@ class ContentNodeController extends Controller
             'redirect' => route('studio.show', [
                 'type' => $type,
                 'slug' => $slug,
-                'childId' => $node->_id ?? $node->id
-            ])
+                'childId' => $node->_id ?? $node->id,
+            ]),
         ]);
     }
 }

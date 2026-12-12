@@ -29,7 +29,7 @@ class IndexEntityArchiveJob implements ShouldBeUnique, ShouldQueue, ShouldQueueA
 
     public function uniqueId(): string
     {
-        return 'ai-index-entity-' . $this->entityType . '-' . $this->entityId;
+        return 'ai-index-entity-'.$this->entityType.'-'.$this->entityId;
     }
 
     public function handle(): void

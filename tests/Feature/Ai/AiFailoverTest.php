@@ -21,7 +21,7 @@ test('failover service includes only configured providers and prioritizes health
         'ai.providers.openai.key' => '',
     ]);
 
-    $failover = new AiFailoverService();
+    $failover = new AiFailoverService;
     $failover->clearDegraded('gemini');
     $failover->clearDegraded('openrouter');
 
@@ -58,7 +58,7 @@ test('agent automatically fails over on rate limit exception and marks provider 
         'ai.providers.openai.key' => null,
     ]);
 
-    $failover = new AiFailoverService();
+    $failover = new AiFailoverService;
     $failover->clearDegraded('gemini');
     $failover->clearDegraded('openrouter');
 
@@ -69,7 +69,7 @@ test('agent automatically fails over on rate limit exception and marks provider 
             throw RateLimitedException::forProvider('gemini', 429);
         }
 
-        return 'تمت الإجابة بنجاح عبر المزود الاحتياطي: ' . $provider->name();
+        return 'تمت الإجابة بنجاح عبر المزود الاحتياطي: '.$provider->name();
     });
 
     $response = (new ArchiveResearchAgent(actor: $editor))
@@ -89,7 +89,7 @@ test('non-failoverable invalid api key exception is not swallowed by failover', 
         'ai.providers.openai.key' => null,
     ]);
 
-    $failover = new AiFailoverService();
+    $failover = new AiFailoverService;
     $failover->clearDegraded('gemini');
 
     $editor = User::factory()->create(['role' => UserRole::EDITOR]);
@@ -115,6 +115,6 @@ test('embeddings provider stays pinned and does not mix vector spaces', function
         'ai.default_for_embeddings' => 'gemini',
     ]);
 
-    $failover = new AiFailoverService();
+    $failover = new AiFailoverService;
     expect($failover->embeddingsProvider())->toBe('gemini');
 });

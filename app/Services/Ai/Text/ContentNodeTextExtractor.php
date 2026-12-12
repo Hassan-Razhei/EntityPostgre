@@ -3,11 +3,12 @@
 namespace App\Services\Ai\Text;
 
 use App\Models\ContentNode;
+use Illuminate\Database\Eloquent\Model;
 
 class ContentNodeTextExtractor
 {
     public function __construct(
-        protected ArabicTextNormalizer $normalizer = new ArabicTextNormalizer(),
+        protected ArabicTextNormalizer $normalizer = new ArabicTextNormalizer,
     ) {}
 
     /**
@@ -57,7 +58,7 @@ class ContentNodeTextExtractor
         }
 
         $entity = $node->entity;
-        $entityTitle = $entity instanceof \Illuminate\Database\Eloquent\Model ? $entity->getAttribute('title') : null;
+        $entityTitle = $entity instanceof Model ? $entity->getAttribute('title') : null;
         if (filled($entityTitle)) {
             array_unshift($segments, trim((string) $entityTitle));
         }
@@ -73,6 +74,7 @@ class ContentNodeTextExtractor
         // Support array of root blocks (e.g. content_blocks)
         if (array_is_list($node)) {
             $parts = array_map(fn ($item) => is_array($item) ? $this->extractFromTiptap($item) : '', $node);
+
             return implode("\n\n", array_filter($parts, fn ($p) => $p !== ''));
         }
 

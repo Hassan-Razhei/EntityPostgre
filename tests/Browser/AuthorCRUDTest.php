@@ -2,8 +2,8 @@
 
 namespace Tests\Browser;
 
-use App\Models\User;
 use App\Models\Author;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -56,8 +56,8 @@ class AuthorCRUDTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($user, $author) {
             $browser->loginAs($user)
-                ->visit('/authors/' . $author->id . '/edit')
-                ->assertPathIs('/authors/' . $author->id . '/edit')
+                ->visit('/authors/'.$author->id.'/edit')
+                ->assertPathIs('/authors/'.$author->id.'/edit')
                 ->waitFor('#name')
                 ->assertInputValue('#name', 'Author To Edit');
         });
@@ -73,7 +73,7 @@ class AuthorCRUDTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($user, $author) {
             $browser->loginAs($user)
-                ->visit('/authors/' . $author->id)
+                ->visit('/authors/'.$author->id)
                 ->waitForText('السيرة الذاتية')
                 ->assertSee('Author Details');
         });

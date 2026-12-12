@@ -2,12 +2,12 @@
 
 namespace Tests\Unit\Models;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
-use PHPUnit\Framework\Attributes\Test;
-use App\Models\Tag;
 use App\Models\Book;
+use App\Models\Tag;
 use App\Models\Video;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class TagTest extends TestCase
 {
@@ -18,7 +18,7 @@ class TagTest extends TestCase
     {
         $tag = new Tag([
             'name' => 'PHP',
-            'slug' => 'php'
+            'slug' => 'php',
         ]);
 
         $this->assertEquals('PHP', $tag->name);
@@ -29,7 +29,7 @@ class TagTest extends TestCase
     public function tag_slug_is_generated_from_name()
     {
         $tag = Tag::create([
-            'name' => 'Laravel Framework'
+            'name' => 'Laravel Framework',
         ]);
 
         $this->assertEquals('laravel-framework', $tag->slug);
@@ -40,7 +40,7 @@ class TagTest extends TestCase
     {
         $tag = Tag::create([
             'name' => 'Programming',
-            'type' => 'category'
+            'type' => 'category',
         ]);
 
         $this->assertEquals('category', $tag->type);

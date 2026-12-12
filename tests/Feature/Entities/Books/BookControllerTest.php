@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Entities\Books;
 
+use App\Models\Author;
 use App\Models\Book;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -40,7 +41,7 @@ class BookControllerTest extends TestCase
     #[Test]
     public function can_search_books_by_title_or_author()
     {
-        $author = \App\Models\Author::factory()->create(['name' => 'Specific Author']);
+        $author = Author::factory()->create(['name' => 'Specific Author']);
         $book1 = Book::factory()->create(['title' => 'Specific Title']);
         $book2 = Book::factory()->create(['title' => 'Another Book']);
         $book2->authors()->attach($author);
@@ -82,8 +83,8 @@ class BookControllerTest extends TestCase
         // Assert storage
         // Note: Exact path depends on MediaManager logic, usually defaults to books/hash.pdf or similar
         // We just check if files were stored generally
-        Storage::disk('media')->assertExists("books/" . $file->hashName());
-        Storage::disk('media')->assertExists("covers/" . $cover->hashName());
+        Storage::disk('media')->assertExists('books/'.$file->hashName());
+        Storage::disk('media')->assertExists('covers/'.$cover->hashName());
     }
 
     #[Test]
@@ -102,7 +103,7 @@ class BookControllerTest extends TestCase
         $book->refresh();
         $response->assertRedirect(route('books.show', $book));
         $this->assertDatabaseHas('books', ['id' => $book->id, 'title' => 'Updated Title']);
-        Storage::disk('media')->assertExists("books/" . $newFile->hashName());
+        Storage::disk('media')->assertExists('books/'.$newFile->hashName());
     }
 
     #[Test]

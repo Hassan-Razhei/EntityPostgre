@@ -1,6 +1,9 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\EntityServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\EntityServiceProvider::class,
+    AppServiceProvider::class,
+    EntityServiceProvider::class,
 ];

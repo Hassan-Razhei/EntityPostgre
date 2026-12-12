@@ -2,12 +2,19 @@
 
 namespace Tests\Feature\Dashboard;
 
-use App\Models\User;
-use App\Models\Book;
-use App\Models\Manuscript;
 use App\Models\Audio;
-use App\Models\Video;
 use App\Models\Author;
+use App\Models\Book;
+use App\Models\Category;
+use App\Models\Collection;
+use App\Models\Manuscript;
+use App\Models\Publisher;
+use App\Models\Series;
+use App\Models\Tag;
+use App\Models\Topic;
+use App\Models\User;
+use App\Models\Version;
+use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\Test;
@@ -23,7 +30,9 @@ class SuperAdminDashboardTest extends TestCase
     use RefreshDatabase;
 
     private User $superAdmin;
+
     private User $editor;
+
     private User $viewer;
 
     protected function setUp(): void
@@ -171,7 +180,7 @@ class SuperAdminDashboardTest extends TestCase
             'slug' => 'ibn-hajar',
         ]);
 
-        $publisher = \App\Models\Publisher::factory()->create([
+        $publisher = Publisher::factory()->create([
             'name' => 'دار الرسالة العالمية',
             'slug' => 'dar-al-risalah',
         ]);
@@ -207,12 +216,12 @@ class SuperAdminDashboardTest extends TestCase
     #[Test]
     public function it_shares_live_categories_tags_versions_and_studio_data(): void
     {
-        $category = \App\Models\Category::factory()->create([
+        $category = Category::factory()->create([
             'name' => 'علوم الحديث النبوي',
             'slug' => 'ulum-al-hadith',
         ]);
 
-        $tag = \App\Models\Tag::factory()->create([
+        $tag = Tag::factory()->create([
             'name' => 'نادر ونفيس',
             'slug' => 'nader-wa-nafees',
         ]);
@@ -222,7 +231,7 @@ class SuperAdminDashboardTest extends TestCase
             'slug' => 'fath-al-bari',
         ]);
 
-        $version = \App\Models\Version::factory()->create([
+        $version = Version::factory()->create([
             'versionable_type' => 'book',
             'versionable_id' => $book->id,
             'title' => 'طبعة بولاق الأولى',
@@ -251,18 +260,18 @@ class SuperAdminDashboardTest extends TestCase
     #[Test]
     public function it_shares_live_collections_series_and_topics_data(): void
     {
-        $collection = \App\Models\Collection::factory()->create([
+        $collection = Collection::factory()->create([
             'name' => 'خزانة التراث الأندلسي',
             'description' => 'مختارات من نوادر المخطوطات والكتب الأندلسية',
             'is_public' => true,
         ]);
 
-        $series = \App\Models\Series::factory()->create([
+        $series = Series::factory()->create([
             'title' => 'سلسلة أعلام الحديث',
             'description' => 'موسوعة تراجم أئمة الرواية والدراية',
         ]);
 
-        $topic = \App\Models\Topic::factory()->create([
+        $topic = Topic::factory()->create([
             'name' => 'فقه المعاملات المالية المعاصرة',
             'slug' => 'contemporary-financial-fiqh',
         ]);
@@ -285,4 +294,3 @@ class SuperAdminDashboardTest extends TestCase
             );
     }
 }
-

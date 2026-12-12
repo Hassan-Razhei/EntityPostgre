@@ -66,7 +66,7 @@ class AiDoctorCommand extends Command
         $checks[] = [
             'check' => 'required_tables',
             'ok' => $tablesOk,
-            'detail' => $tablesOk ? 'all 6 present' : 'missing: ' . implode(', ', $missingTables),
+            'detail' => $tablesOk ? 'all 6 present' : 'missing: '.implode(', ', $missingTables),
         ];
         if (! $tablesOk) {
             $hasFailure = true;

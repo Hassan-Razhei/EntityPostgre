@@ -1,10 +1,11 @@
 <?php
+
 // app/Observers/EntityLifecycleObserver.php
 
 namespace App\Observers;
 
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
+use App\Helpers\SlugHelper;
+use App\Models\Manuscript;
 
 class EntityLifecycleObserver
 {
@@ -18,8 +19,8 @@ class EntityLifecycleObserver
         }
 
         // Generate Code for Manuscripts
-        if (get_class($entity) === \App\Models\Manuscript::class && empty($entity->code)) {
-            $entity->code = \App\Helpers\SlugHelper::uniqueCode(get_class($entity), $entity->title);
+        if (get_class($entity) === Manuscript::class && empty($entity->code)) {
+            $entity->code = SlugHelper::uniqueCode(get_class($entity), $entity->title);
         }
     }
 
@@ -30,7 +31,7 @@ class EntityLifecycleObserver
     {
         // Slug generation is now handled by Entity boot() method if title is dirty
         // but we keep this as a secondary check or for manual updates
-        if ($entity->isDirty('title') && !$entity->isDirty('slug')) {
+        if ($entity->isDirty('title') && ! $entity->isDirty('slug')) {
             $entity->slug = $this->generateUniqueSlug($entity->title, $entity);
         }
     }
@@ -48,7 +49,7 @@ class EntityLifecycleObserver
         $hasTitle = in_array('title', $entity->getFillable()) ||
             property_exists($entity, 'title');
 
-        return $hasSlug && $hasTitle && !empty($entity->title) && empty($entity->slug);
+        return $hasSlug && $hasTitle && ! empty($entity->title) && empty($entity->slug);
     }
 
     /**
@@ -56,7 +57,7 @@ class EntityLifecycleObserver
      */
     private function generateUniqueSlug(string $title, $entity): string
     {
-        return \App\Helpers\SlugHelper::uniqueSlug(get_class($entity), $title);
+        return SlugHelper::uniqueSlug(get_class($entity), $title);
     }
 
     /**

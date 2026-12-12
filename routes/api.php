@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AudioController;
+use App\Http\Controllers\Api\BookContentOrderController;
 use App\Http\Controllers\Api\BookController;
+use App\Http\Controllers\Api\BookExportController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CollectionController;
 use App\Http\Controllers\Api\CommentController;
@@ -38,9 +40,9 @@ Route::middleware(['auth:sanctum'])->name('api.')->group(function () {
     Route::apiResource('notes', NoteController::class);
     Route::apiResource('deletions', DeletionController::class)->only(['index', 'show']);
     // Order Management
-    Route::post('books/{book}/contents/reorder', [App\Http\Controllers\Api\BookContentOrderController::class, 'update'])->name('books.contents.reorder');
+    Route::post('books/{book}/contents/reorder', [BookContentOrderController::class, 'update'])->name('books.contents.reorder');
 
     // Export Engine
-    Route::get('books/{book}/export/{format}', [App\Http\Controllers\Api\BookExportController::class, 'exportBook'])->name('books.export');
-    Route::get('book-children/{child}/export/{format}', [App\Http\Controllers\Api\BookExportController::class, 'exportChild'])->name('book-children.export');
+    Route::get('books/{book}/export/{format}', [BookExportController::class, 'exportBook'])->name('books.export');
+    Route::get('book-children/{child}/export/{format}', [BookExportController::class, 'exportChild'])->name('book-children.export');
 });

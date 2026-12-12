@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -17,10 +16,15 @@ class RoutingZonesTest extends TestCase
     use RefreshDatabase;
 
     private User $superAdmin;
+
     private User $chiefEditor;
+
     private User $editor;
+
     private User $transcriber;
+
     private User $researcher;
+
     private User $inactiveUser;
 
     protected function setUp(): void

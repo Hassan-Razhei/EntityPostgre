@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Entities\Common;
 
-use App\Models\Manuscript;
 use App\Models\Audio;
-use App\Models\Video;
+use App\Models\Manuscript;
 use App\Models\User;
+use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,7 +17,7 @@ class EntityVersioningTest extends TestCase
     {
         $data = [
             'title' => 'Sahih Bukhari - Test Copy',
-            'slug' => 'sahih-bukhari-test-' . uniqid(),
+            'slug' => 'sahih-bukhari-test-'.uniqid(),
             'original_title' => 'Al-Jami Al-Sahih',
             'code' => 'BUKHARI_TEST_001',
             'scribe' => 'Ibn Al-Waraq',
@@ -38,12 +38,12 @@ class EntityVersioningTest extends TestCase
 
     public function test_can_group_entities_by_code()
     {
-        $code = 'GROUP_' . uniqid();
+        $code = 'GROUP_'.uniqid();
 
         // Create 2 manuscripts with same code
-        $m1 = Manuscript::create(['title' => 'Copy A', 'slug' => 'copy-a-' . uniqid(), 'code' => $code]);
-        $m2 = Manuscript::create(['title' => 'Copy B', 'slug' => 'copy-b-' . uniqid(), 'code' => $code]);
-        $m3 = Manuscript::create(['title' => 'Copy C', 'slug' => 'copy-c-' . uniqid(), 'code' => 'OTHER_CODE']);
+        $m1 = Manuscript::create(['title' => 'Copy A', 'slug' => 'copy-a-'.uniqid(), 'code' => $code]);
+        $m2 = Manuscript::create(['title' => 'Copy B', 'slug' => 'copy-b-'.uniqid(), 'code' => $code]);
+        $m3 = Manuscript::create(['title' => 'Copy C', 'slug' => 'copy-c-'.uniqid(), 'code' => 'OTHER_CODE']);
 
         // Fetch cousins using the logic we plan to use in Controller
         $siblingsValid = Manuscript::where('code', $code)->get();
@@ -60,9 +60,9 @@ class EntityVersioningTest extends TestCase
 
     public function test_audio_versioning()
     {
-        $code = 'AUDIO_GRP_' . uniqid();
-        $a1 = Audio::create(['title' => 'Recitation A', 'slug' => 'rec-a-' . uniqid(), 'code' => $code]);
-        $a2 = Audio::create(['title' => 'Recitation B', 'slug' => 'rec-b-' . uniqid(), 'code' => $code]);
+        $code = 'AUDIO_GRP_'.uniqid();
+        $a1 = Audio::create(['title' => 'Recitation A', 'slug' => 'rec-a-'.uniqid(), 'code' => $code]);
+        $a2 = Audio::create(['title' => 'Recitation B', 'slug' => 'rec-b-'.uniqid(), 'code' => $code]);
 
         $siblings = Audio::where('code', $code)->get();
         $this->assertEquals(2, $siblings->count());
@@ -70,9 +70,9 @@ class EntityVersioningTest extends TestCase
 
     public function test_video_versioning()
     {
-        $code = 'VID_GRP_' . uniqid();
-        $v1 = Video::create(['title' => 'Lesson 1 HD', 'slug' => 'vid-1-' . uniqid(), 'code' => $code]);
-        $v2 = Video::create(['title' => 'Lesson 1 SD', 'slug' => 'vid-2-' . uniqid(), 'code' => $code]);
+        $code = 'VID_GRP_'.uniqid();
+        $v1 = Video::create(['title' => 'Lesson 1 HD', 'slug' => 'vid-1-'.uniqid(), 'code' => $code]);
+        $v2 = Video::create(['title' => 'Lesson 1 SD', 'slug' => 'vid-2-'.uniqid(), 'code' => $code]);
 
         $siblings = Video::where('code', $code)->get();
         $this->assertEquals(2, $siblings->count());
@@ -81,9 +81,9 @@ class EntityVersioningTest extends TestCase
     public function test_controller_passes_siblings_to_view()
     {
         // 1. Create Data
-        $code = 'CONTROLLER_TEST_' . uniqid();
-        $mMain = Manuscript::create(['title' => 'Main Copy', 'slug' => 'main-' . uniqid(), 'code' => $code]);
-        $mSibling = Manuscript::create(['title' => 'Sibling Copy', 'slug' => 'sibling-' . uniqid(), 'code' => $code]);
+        $code = 'CONTROLLER_TEST_'.uniqid();
+        $mMain = Manuscript::create(['title' => 'Main Copy', 'slug' => 'main-'.uniqid(), 'code' => $code]);
+        $mSibling = Manuscript::create(['title' => 'Sibling Copy', 'slug' => 'sibling-'.uniqid(), 'code' => $code]);
 
         // 2. act as user
         $user = User::factory()->superAdmin()->create();

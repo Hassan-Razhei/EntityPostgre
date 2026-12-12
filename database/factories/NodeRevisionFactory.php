@@ -7,7 +7,7 @@ use App\Models\NodeRevision;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\NodeRevision>
+ * @extends Factory<NodeRevision>
  */
 class NodeRevisionFactory extends Factory
 {

@@ -3,7 +3,6 @@
 namespace Tests\Feature\Storage;
 
 use App\Models\Book;
-use App\Models\ContentNode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
@@ -30,7 +29,7 @@ class SyncProtectionTest extends TestCase
         $child = $book->nodes()->where('title', 'Chapter 1')->first();
         $child->update([
             'content_blocks' => [['type' => 'paragraph', 'content' => 'Manual Edit']],
-            'is_manually_edited' => true
+            'is_manually_edited' => true,
         ]);
 
         // 4. Modify File

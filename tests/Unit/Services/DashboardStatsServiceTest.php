@@ -22,7 +22,7 @@ class DashboardStatsServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new DashboardStatsService();
+        $this->service = new DashboardStatsService;
     }
 
     #[Test]

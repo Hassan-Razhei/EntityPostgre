@@ -2,13 +2,14 @@
 
 namespace Tests\Unit\Models;
 
-use App\Models\User;
-use Tests\TestCase;
-use PHPUnit\Framework\Attributes\Test;
-use App\Models\Book;
-use App\Models\Tag;
 use App\Models\Activity;
+use App\Models\Book;
+use App\Models\Entity;
+use App\Models\Tag;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class BookTest extends TestCase
 {
@@ -17,8 +18,8 @@ class BookTest extends TestCase
     #[Test]
     public function book_extends_entity_abstract_class()
     {
-        $book = new Book();
-        $this->assertInstanceOf(\App\Models\Entity::class, $book);
+        $book = new Book;
+        $this->assertInstanceOf(Entity::class, $book);
     }
 
     #[Test]

@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
@@ -14,9 +16,9 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property string $user_id
  * @property string $action
  * @property array|null $description
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property-read \App\Models\User $user
- * @property-read \Illuminate\Database\Eloquent\Model $entity
+ * @property Carbon|null $created_at
+ * @property-read User $user
+ * @property-read Model $entity
  */
 class Activity extends Model
 {
@@ -34,7 +36,7 @@ class Activity extends Model
         'user_id',
         'entity_id',
         'entity_type',
-        'changes'
+        'changes',
     ];
 
     protected $casts = [
@@ -47,7 +49,7 @@ class Activity extends Model
         return $this->morphTo();
     }
 
-    public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }

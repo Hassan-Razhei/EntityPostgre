@@ -2,10 +2,11 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * تشغيل المايجريشن لجدول أنساب الذرات ومحفّزاته (ADR-012) - الوثيقة الحاكمة (3.9.1).
      * التثبيت: تسمية anchor الموحدة + الفهرس العكسي الجزئي + منع الحلقات + مواءمة الروابط.

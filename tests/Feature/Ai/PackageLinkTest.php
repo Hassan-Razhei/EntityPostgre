@@ -1,5 +1,16 @@
 <?php
 
+use App\Ai\Adapters\ActivityAuditRecorder;
+use App\Ai\Adapters\EntityAuthorizer;
+use App\Ai\Adapters\EntityContentProvider;
+use App\Ai\Adapters\EntityResolver;
+use App\Ai\Adapters\LegacyChunkStore;
+use App\Ai\Adapters\LegacyConversationStore;
+use App\Ai\Adapters\LegacyUsageRecorder;
+use App\Ai\Agents\ArchiveResearchAgent;
+use App\Ai\Agents\EntityCatalogingAgent;
+use App\Ai\Agents\HeritageTextStructuringAgent;
+use App\Ai\Agents\StudioEditorAgent;
 use EntityAi\Contracts\AgentRegistry;
 use EntityAi\Contracts\AiAuditRecorder;
 use EntityAi\Contracts\AiUsageRecorder;
@@ -10,18 +21,20 @@ use EntityAi\Contracts\EmbeddingProvider;
 use EntityAi\Contracts\ProvidesIndexableContent;
 use EntityAi\Contracts\ResolvesAiEntity;
 use EntityAi\Contracts\StreamResponder;
+use EntityAi\Rag\LaravelAiEmbeddingProvider;
+use EntityAi\Streaming\DefaultStreamResponder;
 
 it('binds every package contract to an EntityPostgre adapter', function () {
     $expected = [
-        AuthorizesAi::class => App\Ai\Adapters\EntityAuthorizer::class,
-        ResolvesAiEntity::class => App\Ai\Adapters\EntityResolver::class,
-        ProvidesIndexableContent::class => App\Ai\Adapters\EntityContentProvider::class,
-        AiAuditRecorder::class => App\Ai\Adapters\ActivityAuditRecorder::class,
-        AiUsageRecorder::class => App\Ai\Adapters\LegacyUsageRecorder::class,
-        ConversationStore::class => App\Ai\Adapters\LegacyConversationStore::class,
-        ChunkStore::class => App\Ai\Adapters\LegacyChunkStore::class,
-        EmbeddingProvider::class => EntityAi\Rag\LaravelAiEmbeddingProvider::class,
-        StreamResponder::class => EntityAi\Streaming\DefaultStreamResponder::class,
+        AuthorizesAi::class => EntityAuthorizer::class,
+        ResolvesAiEntity::class => EntityResolver::class,
+        ProvidesIndexableContent::class => EntityContentProvider::class,
+        AiAuditRecorder::class => ActivityAuditRecorder::class,
+        AiUsageRecorder::class => LegacyUsageRecorder::class,
+        ConversationStore::class => LegacyConversationStore::class,
+        ChunkStore::class => LegacyChunkStore::class,
+        EmbeddingProvider::class => LaravelAiEmbeddingProvider::class,
+        StreamResponder::class => DefaultStreamResponder::class,
     ];
 
     foreach ($expected as $contract => $implementation) {
@@ -32,10 +45,10 @@ it('binds every package contract to an EntityPostgre adapter', function () {
 it('registers the domain agents as package modes', function () {
     $registry = app(AgentRegistry::class);
 
-    expect($registry->forMode('research'))->toBeInstanceOf(App\Ai\Agents\ArchiveResearchAgent::class)
-        ->and($registry->forMode('studio'))->toBeInstanceOf(App\Ai\Agents\StudioEditorAgent::class)
-        ->and($registry->forMode('curate'))->toBeInstanceOf(App\Ai\Agents\EntityCatalogingAgent::class)
-        ->and($registry->forMode('structure'))->toBeInstanceOf(App\Ai\Agents\HeritageTextStructuringAgent::class);
+    expect($registry->forMode('research'))->toBeInstanceOf(ArchiveResearchAgent::class)
+        ->and($registry->forMode('studio'))->toBeInstanceOf(StudioEditorAgent::class)
+        ->and($registry->forMode('curate'))->toBeInstanceOf(EntityCatalogingAgent::class)
+        ->and($registry->forMode('structure'))->toBeInstanceOf(HeritageTextStructuringAgent::class);
 });
 
 it('preserves the legacy AI route names while serving package controllers', function () {

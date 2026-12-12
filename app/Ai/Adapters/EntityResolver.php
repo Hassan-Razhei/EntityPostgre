@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Ai\Adapters;
 
+use App\Models\Audio;
+use App\Models\Book;
+use App\Models\ContentNode;
+use App\Models\Manuscript;
+use App\Models\Video;
 use EntityAi\Contracts\ResolvesAiEntity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -17,11 +22,11 @@ class EntityResolver implements ResolvesAiEntity
 {
     /** @var array<string, class-string<Model>> */
     protected const ALIASES = [
-        'book' => \App\Models\Book::class,
-        'manuscript' => \App\Models\Manuscript::class,
-        'audio' => \App\Models\Audio::class,
-        'video' => \App\Models\Video::class,
-        'content_node' => \App\Models\ContentNode::class,
+        'book' => Book::class,
+        'manuscript' => Manuscript::class,
+        'audio' => Audio::class,
+        'video' => Video::class,
+        'content_node' => ContentNode::class,
     ];
 
     public function resolve(?string $type, ?string $identifier): ?object

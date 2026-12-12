@@ -1,11 +1,12 @@
 <?php
+
 // app/Observers/EntityCacheObserver.php
 
 namespace App\Observers;
 
 use App\Models\Entity;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class EntityCacheObserver
 {
@@ -13,19 +14,20 @@ class EntityCacheObserver
 
     protected function isProcessing(Model $model, string $task): bool
     {
-        $key = get_class($model) . ':' . ($model->id ?? 'new') . ':' . $task;
+        $key = get_class($model).':'.($model->id ?? 'new').':'.$task;
+
         return isset(static::$processing[$key]);
     }
 
     protected function startProcessing(Model $model, string $task): void
     {
-        $key = get_class($model) . ':' . ($model->id ?? 'new') . ':' . $task;
+        $key = get_class($model).':'.($model->id ?? 'new').':'.$task;
         static::$processing[$key] = true;
     }
 
     protected function stopProcessing(Model $model, string $task): void
     {
-        $key = get_class($model) . ':' . ($model->id ?? 'new') . ':' . $task;
+        $key = get_class($model).':'.($model->id ?? 'new').':'.$task;
         unset(static::$processing[$key]);
     }
 
@@ -36,7 +38,9 @@ class EntityCacheObserver
 
     public function created($model): void
     {
-        if ($this->isProcessing($model, 'all')) return;
+        if ($this->isProcessing($model, 'all')) {
+            return;
+        }
         $this->startProcessing($model, 'all');
 
         try {
@@ -49,7 +53,9 @@ class EntityCacheObserver
 
     public function updated($model): void
     {
-        if ($this->isProcessing($model, 'all')) return;
+        if ($this->isProcessing($model, 'all')) {
+            return;
+        }
         $this->startProcessing($model, 'all');
 
         try {
@@ -63,7 +69,9 @@ class EntityCacheObserver
 
     public function deleted($model): void
     {
-        if ($this->isProcessing($model, 'all')) return;
+        if ($this->isProcessing($model, 'all')) {
+            return;
+        }
         $this->startProcessing($model, 'all');
 
         try {
@@ -76,7 +84,9 @@ class EntityCacheObserver
 
     public function restored($model): void
     {
-        if ($this->isProcessing($model, 'all')) return;
+        if ($this->isProcessing($model, 'all')) {
+            return;
+        }
         $this->startProcessing($model, 'all');
 
         try {
@@ -89,7 +99,9 @@ class EntityCacheObserver
 
     public function forceDeleted($model): void
     {
-        if ($this->isProcessing($model, 'all')) return;
+        if ($this->isProcessing($model, 'all')) {
+            return;
+        }
         $this->startProcessing($model, 'all');
 
         try {
@@ -190,7 +202,7 @@ class EntityCacheObserver
      */
     protected function warmEntityCache($model): void
     {
-        if (!$model instanceof Entity) {
+        if (! $model instanceof Entity) {
             return;
         }
 
@@ -201,7 +213,7 @@ class EntityCacheObserver
         Cache::remember(
             "entity.{$entityType}.{$entityId}",
             now()->addHours(1),
-            fn() => $model->fresh()
+            fn () => $model->fresh()
         );
 
         // تدفئة كاش الـ Entity مع العلاقات
@@ -231,7 +243,7 @@ class EntityCacheObserver
         Cache::remember(
             "entity.{$entityType}.{$entityId}.stats",
             now()->addMinutes(30),
-            fn() => $this->generateEntityStats($model)
+            fn () => $this->generateEntityStats($model)
         );
     }
 

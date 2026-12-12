@@ -2,12 +2,13 @@
 
 namespace Tests\Unit\Models;
 
-use Tests\TestCase;
-use PHPUnit\Framework\Attributes\Test;
-use App\Models\Category;
 use App\Models\Book;
+use App\Models\Category;
 use App\Models\Video;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class CategoryTest extends TestCase
 {
@@ -164,7 +165,7 @@ class CategoryTest extends TestCase
     public function category_name_is_required()
     {
         // 1. Arrange
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         // 2. Act
         Category::create([
@@ -183,7 +184,7 @@ class CategoryTest extends TestCase
         ]);
 
         // 2. Act & Assert
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         Category::create([
             'name' => 'Second Category',

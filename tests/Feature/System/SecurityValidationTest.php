@@ -3,7 +3,6 @@
 namespace Tests\Feature\System;
 
 use App\Models\User;
-use App\Models\Book;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -22,7 +21,7 @@ class SecurityValidationTest extends TestCase
     {
         $bookData = [
             'title' => 'Test Book',
-            'type' => 'book'
+            'type' => 'book',
         ];
 
         $response = $this->post(route('books.store'), $bookData);
@@ -32,7 +31,7 @@ class SecurityValidationTest extends TestCase
 
     public function test_authenticated_user_can_create_book()
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = User::factory()->superAdmin()->create();
 
         $response = $this->actingAs($user)->post(route('books.store'), [
@@ -46,7 +45,7 @@ class SecurityValidationTest extends TestCase
 
     public function test_validation_fails_for_empty_title()
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = User::factory()->superAdmin()->create();
 
         $response = $this->actingAs($user)
@@ -60,7 +59,7 @@ class SecurityValidationTest extends TestCase
 
     public function test_authenticated_user_can_create_video()
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = User::factory()->superAdmin()->create();
 
         $response = $this->actingAs($user)->post(route('videos.store'), [
@@ -73,7 +72,7 @@ class SecurityValidationTest extends TestCase
 
     public function test_authenticated_user_can_create_audio()
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = User::factory()->superAdmin()->create();
 
         $response = $this->actingAs($user)->post(route('audios.store'), [
@@ -86,7 +85,7 @@ class SecurityValidationTest extends TestCase
 
     public function test_authenticated_user_can_create_manuscript()
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = User::factory()->superAdmin()->create();
 
         $response = $this->actingAs($user)->post(route('manuscripts.store'), [

@@ -4,17 +4,17 @@ namespace App\Traits;
 
 use App\Models\Activity;
 use App\Models\Audio;
-use App\Models\Book;
-use App\Models\Comment;
-use App\Models\Manuscript;
-use App\Models\Tag;
-use App\Models\Category;
-use App\Models\Note;
-use App\Models\Deletion;
-use App\Models\Collection;
-use App\Models\Series;
 use App\Models\Author;
+use App\Models\Book;
 use App\Models\Booker;
+use App\Models\Category;
+use App\Models\Collection;
+use App\Models\Comment;
+use App\Models\Deletion;
+use App\Models\Manuscript;
+use App\Models\Note;
+use App\Models\Series;
+use App\Models\Tag;
 use App\Models\Version;
 use App\Models\Video;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -121,21 +121,21 @@ trait HasPolymorphicRelations
     /**
      * Accessor أساسي لجمع الـ Entities (لـ Tag, Category, Collection, Series)
      */
-    protected function getPolymorphicEntities(string $relationName, string $pivotTable = null): EloquentCollection
+    protected function getPolymorphicEntities(string $relationName, ?string $pivotTable = null): EloquentCollection
     {
-        $results = new EloquentCollection();
+        $results = new EloquentCollection;
 
         foreach ($this->getSupportedEntityTypes() as $typeClass) {
             if (class_exists($typeClass)) {
                 $entities = $typeClass::whereHas($relationName, function ($query) {
-                    $query->where($this->getTable() . '.id', $this->id);
+                    $query->where($this->getTable().'.id', $this->id);
                 })->get();
 
                 // إضافة pivot data
                 if ($pivotTable) {
                     $entities->each(function ($entity) use ($relationName) {
                         $pivot = $entity->{$relationName}()
-                            ->where($this->getTable() . '.id', $this->id)
+                            ->where($this->getTable().'.id', $this->id)
                             ->first()
                             ->pivot ?? null;
 
@@ -193,6 +193,7 @@ trait HasPolymorphicRelations
 
         if (method_exists($entity, $method)) {
             $entity->{$method}()->attach($this->id, $pivotData);
+
             return true;
         }
 
@@ -208,6 +209,7 @@ trait HasPolymorphicRelations
 
         if (method_exists($entity, $method)) {
             $entity->{$method}()->detach($this->id);
+
             return true;
         }
 
@@ -223,7 +225,7 @@ trait HasPolymorphicRelations
 
         if (method_exists($entity, $method)) {
             return $entity->{$method}()
-                ->where($this->getTable() . '.id', $this->id)
+                ->where($this->getTable().'.id', $this->id)
                 ->exists();
         }
 
@@ -239,7 +241,7 @@ trait HasPolymorphicRelations
 
         if (method_exists($entity, $method)) {
             $pivot = $entity->{$method}()
-                ->where($this->getTable() . '.id', $this->id)
+                ->where($this->getTable().'.id', $this->id)
                 ->first()
                 ->pivot ?? null;
 
@@ -272,7 +274,7 @@ trait HasPolymorphicRelations
             $ids[] = $tag->id;
         }
 
-        if (!empty($ids)) {
+        if (! empty($ids)) {
             $this->tags()->syncWithoutDetaching($ids);
         }
 
@@ -294,7 +296,7 @@ trait HasPolymorphicRelations
             $ids[] = $category->id;
         }
 
-        if (!empty($ids)) {
+        if (! empty($ids)) {
             $this->categories()->syncWithoutDetaching($ids);
         }
 
@@ -327,4 +329,3 @@ trait HasPolymorphicRelations
         return Tag::whereIn('id', $commonTagIds)->get();
     }
 }
-

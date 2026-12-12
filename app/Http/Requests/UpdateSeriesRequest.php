@@ -16,7 +16,7 @@ class UpdateSeriesRequest extends FormRequest
         return [
             'title' => 'sometimes|string|max:255',
             'description' => 'nullable|string',
-            'order_column' => 'integer'
+            'order_column' => 'integer',
         ];
     }
 }

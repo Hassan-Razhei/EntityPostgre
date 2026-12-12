@@ -86,7 +86,7 @@ class UpdateContentNodeTool implements Approvable, Tool
         ];
 
         DB::transaction(function () use ($node, $entity, $newContentHtml, $newTitle, $reason, $oldSnapshot) {
-            $node->createVersion('AI Approved Edit: ' . $reason);
+            $node->createVersion('AI Approved Edit: '.$reason);
 
             if ($newTitle !== null && $newTitle !== '') {
                 $node->title = $newTitle;

@@ -2,10 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Activity;
+use App\Models\Book;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Activity>
+ * @extends Factory<Activity>
  */
 class ActivityFactory extends Factory
 {
@@ -17,11 +20,11 @@ class ActivityFactory extends Factory
     public function definition(): array
     {
         return [
-            'entity_id' => \App\Models\Book::factory(),
+            'entity_id' => Book::factory(),
             'entity_type' => 'book', // Morph map alias
             'activity_type' => $this->faker->word(),
             'description' => $this->faker->sentence(),
-            'user_id' => \App\Models\User::factory(),
+            'user_id' => User::factory(),
             'created_at' => now(),
         ];
     }

@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  * «لا نص قرآني مُختلَق». لا تستخدم هذا المصنع لبذر بيانات حقيقية؛ استورد الآيات
  * من مصدر موثوق عبر QuranSeeder.
  *
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\QuranAyah>
+ * @extends Factory<QuranAyah>
  */
 class QuranAyahFactory extends Factory
 {

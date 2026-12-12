@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  * ملاحظة: الأسماء هنا اصطناعية وليست أسماء سور حقيقية؛ بيانات السور الحقيقية
  * تُبذر من QuranSeeder.
  *
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\QuranSurah>
+ * @extends Factory<QuranSurah>
  */
 class QuranSurahFactory extends Factory
 {

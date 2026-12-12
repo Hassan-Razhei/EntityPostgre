@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Collection;
-use Illuminate\Http\Request;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CollectionController extends Controller
 {
@@ -30,19 +30,19 @@ class CollectionController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'is_public' => 'boolean'
+            'is_public' => 'boolean',
         ]);
 
         $collection = Collection::create([
             'name' => $request->input('name'),
             'description' => $request->input('description'),
             'is_public' => $request->input('is_public') ?? false,
-            'user_id' => auth()->id() ?? \App\Models\User::first()?->id, // Fallback for dev
+            'user_id' => auth()->id() ?? User::first()?->id, // Fallback for dev
         ]);
 
         return response()->json([
             'message' => 'تم إنشاء المجموعة بنجاح',
-            'data' => $collection
+            'data' => $collection,
         ], 201);
     }
 
@@ -62,14 +62,14 @@ class CollectionController extends Controller
         $request->validate([
             'name' => 'sometimes|string|max:255',
             'description' => 'nullable|string',
-            'is_public' => 'boolean'
+            'is_public' => 'boolean',
         ]);
 
         $collection->update($request->only(['name', 'description', 'is_public']));
 
         return response()->json([
             'message' => 'تم تحديث المجموعة بنجاح',
-            'data' => $collection
+            'data' => $collection,
         ]);
     }
 
@@ -82,7 +82,7 @@ class CollectionController extends Controller
         $collection->delete();
 
         return response()->json([
-            'message' => 'تم حذف المجموعة بنجاح'
+            'message' => 'تم حذف المجموعة بنجاح',
         ]);
     }
 }

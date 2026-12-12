@@ -2,26 +2,30 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Helpers\SlugHelper;
+use App\Traits\HasPolymorphicRelations;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
-use Illuminate\Support\Str;
-use App\Models\Entity;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+
 /**
  * @property string $id
  * @property string $name
  * @property string $slug
  * @property string $type
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Support\Collection $entities
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection $entities
  * @property-read int $entities_count
  */
 class Tag extends Model
 {
-    use \App\Traits\HasPolymorphicRelations;
-    use \Illuminate\Database\Eloquent\Factories\HasFactory;
-    use HasUuids, \App\Traits\TaxonomyRelationships;
+    use \App\Traits\TaxonomyRelationships, HasUuids;
+    use HasFactory;
+    use HasPolymorphicRelations;
 
     protected function getTaxonomyPivotTable(): string
     {
@@ -45,11 +49,10 @@ class Tag extends Model
 
         static::creating(function ($tag) {
             if (empty($tag->slug)) {
-                $tag->slug = \App\Helpers\SlugHelper::generate($tag->name);
+                $tag->slug = SlugHelper::generate($tag->name);
             }
         });
     }
-
 
     /**
      * Accessor للـ Entities

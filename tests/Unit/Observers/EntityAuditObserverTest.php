@@ -2,14 +2,16 @@
 
 namespace Tests\Unit\Observers;
 
-use Tests\TestCase;
-use PHPUnit\Framework\Attributes\Test;
-use App\Models\Book;
-use App\Models\Video;
+use App\Models\Activity;
 use App\Models\Audio;
+use App\Models\Book;
 use App\Models\Manuscript;
+use App\Models\User;
+use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class EntityAuditObserverTest extends TestCase
 {
@@ -38,7 +40,7 @@ class EntityAuditObserverTest extends TestCase
         $this->assertDatabaseHas('activities', [
             'entity_type' => 'book',
             'entity_id' => $book->id,
-            'activity_type' => 'created'
+            'activity_type' => 'created',
         ]);
     }
 
@@ -57,7 +59,7 @@ class EntityAuditObserverTest extends TestCase
         $this->assertDatabaseHas('activities', [
             'entity_type' => 'video',
             'entity_id' => $video->id,
-            'activity_type' => 'created'
+            'activity_type' => 'created',
         ]);
     }
 
@@ -75,7 +77,7 @@ class EntityAuditObserverTest extends TestCase
         $this->assertDatabaseHas('activities', [
             'entity_type' => 'audio',
             'entity_id' => $audio->id,
-            'activity_type' => 'created'
+            'activity_type' => 'created',
         ]);
     }
 
@@ -93,7 +95,7 @@ class EntityAuditObserverTest extends TestCase
         $this->assertDatabaseHas('activities', [
             'entity_type' => 'manuscript',
             'entity_id' => $manuscript->id,
-            'activity_type' => 'created'
+            'activity_type' => 'created',
         ]);
     }
 
@@ -114,10 +116,10 @@ class EntityAuditObserverTest extends TestCase
         $this->assertDatabaseHas('activities', [
             'entity_type' => 'book',
             'entity_id' => $book->id,
-            'activity_type' => 'updated'
+            'activity_type' => 'updated',
         ]);
 
-        $activity = \App\Models\Activity::where('entity_id', $book->id)
+        $activity = Activity::where('entity_id', $book->id)
             ->where('activity_type', 'updated')
             ->first();
 
@@ -143,7 +145,7 @@ class EntityAuditObserverTest extends TestCase
         $this->assertDatabaseHas('activities', [
             'entity_type' => 'video',
             'entity_id' => $video->id,
-            'activity_type' => 'deleted'
+            'activity_type' => 'deleted',
         ]);
     }
 
@@ -158,7 +160,7 @@ class EntityAuditObserverTest extends TestCase
     public function it_creates_complete_audit_trail()
     {
         // Arrange
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
         $this->actingAs($user);
 
         // Act
@@ -167,11 +169,11 @@ class EntityAuditObserverTest extends TestCase
         $book->delete();
 
         // Assert
-        $this->assertCount(3, \App\Models\Activity::where('entity_id', $book->id)->get());
+        $this->assertCount(3, Activity::where('entity_id', $book->id)->get());
         $this->assertDatabaseHas('activities', [
             'entity_id' => $book->id,
             'user_id' => $user->id,
-            'activity_type' => 'created'
+            'activity_type' => 'created',
         ]);
     }
 
@@ -183,8 +185,8 @@ class EntityAuditObserverTest extends TestCase
     public function it_saves_audit_logs_to_database()
     {
         // This is covered by other tests but specifically checking the record count
-        $count = \App\Models\Activity::count();
+        $count = Activity::count();
         Book::factory()->create();
-        $this->assertEquals($count + 1, \App\Models\Activity::count());
+        $this->assertEquals($count + 1, Activity::count());
     }
 }

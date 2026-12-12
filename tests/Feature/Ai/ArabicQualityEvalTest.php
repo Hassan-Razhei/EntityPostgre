@@ -47,7 +47,7 @@ test('arabic golden dataset achieves high recall and mrr with zero draft leakage
     $researcher = User::factory()->create(['role' => UserRole::RESEARCHER]);
     $fixture = json_decode(file_get_contents(base_path('tests/Fixtures/ai_arabic_golden_dataset.json')), true, 512, JSON_THROW_ON_ERROR);
 
-    $indexer = new ArchiveIndexingService();
+    $indexer = new ArchiveIndexingService;
     $cases = [];
     $forbiddenDraftIds = [];
 
@@ -88,10 +88,11 @@ test('arabic golden dataset achieves high recall and mrr with zero draft leakage
     // ربط كل الحالات بقائمة المسودات الممنوعة
     $cases = array_map(function (array $case) use ($forbiddenDraftIds) {
         $case['forbidden_node_ids'] = $forbiddenDraftIds;
+
         return $case;
     }, $cases);
 
-    $report = (new RagQualityEvaluator())->evaluate($cases, $researcher, defaultK: 3);
+    $report = (new RagQualityEvaluator)->evaluate($cases, $researcher, defaultK: 3);
 
     expect($report['total'])->toBe(5)
         ->and($report['recall_at_k'])->toBeGreaterThanOrEqual(0.90)

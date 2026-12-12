@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Note;
-use Illuminate\Http\Request;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class NoteController extends Controller
 {
@@ -33,14 +33,14 @@ class NoteController extends Controller
 
         $note = Note::create([
             'content' => $request->input('content'),
-            'user_id' => auth()->id() ?? \App\Models\User::first()?->id,
+            'user_id' => auth()->id() ?? User::first()?->id,
             'entity_id' => $request->input('entity_id') ?? $request->input('notable_id'),
             'entity_type' => $request->input('entity_type') ?? $request->input('notable_type'),
         ]);
 
         return response()->json([
             'message' => 'تم إضافة الملاحظة بنجاح',
-            'data' => $note
+            'data' => $note,
         ], 201);
     }
 
@@ -58,14 +58,14 @@ class NoteController extends Controller
     public function update(Request $request, Note $note): JsonResponse
     {
         $request->validate([
-            'content' => 'required|string'
+            'content' => 'required|string',
         ]);
 
         $note->update($request->only('content'));
 
         return response()->json([
             'message' => 'تم تحديث الملاحظة بنجاح',
-            'data' => $note
+            'data' => $note,
         ]);
     }
 
@@ -77,7 +77,7 @@ class NoteController extends Controller
         $note->delete();
 
         return response()->json([
-            'message' => 'تم حذف الملاحظة بنجاح'
+            'message' => 'تم حذف الملاحظة بنجاح',
         ]);
     }
 }

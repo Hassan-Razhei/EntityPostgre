@@ -35,7 +35,7 @@ class AuthorizationMatrixTest extends TestCase
         $this->assertSame(
             $expected,
             $actual,
-            "فشل التدقيق في المصفوفة: الدور [{$role->value} - {$roleLabel}] في العملية [{$operation}]. المتوقع: " . ($expected ? 'مسموح (TRUE)' : 'محظور (FALSE)') . " ولكن الفعلي: " . ($actual ? 'مسموح' : 'محظور')
+            "فشل التدقيق في المصفوفة: الدور [{$role->value} - {$roleLabel}] في العملية [{$operation}]. المتوقع: ".($expected ? 'مسموح (TRUE)' : 'محظور (FALSE)').' ولكن الفعلي: '.($actual ? 'مسموح' : 'محظور')
         );
     }
 

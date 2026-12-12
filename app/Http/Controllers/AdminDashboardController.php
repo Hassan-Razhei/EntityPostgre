@@ -9,7 +9,6 @@ use App\Models\Author;
 use App\Models\Book;
 use App\Models\Category;
 use App\Models\Collection;
-use App\Models\Comment;
 use App\Models\Manuscript;
 use App\Models\Publisher;
 use App\Models\Series;
@@ -53,7 +52,6 @@ class AdminDashboardController extends Controller
         // حساب إحصائيات قمرة القيادة الشاملة عبر الخدمة المخصصة
         $stats = $this->statsService->getStats();
 
-
         // جلب آخر النشاطات الحية من جدول النشاطات
         $recentActivities = Activity::with(['user', 'entity'])
             ->latest()
@@ -94,10 +92,10 @@ class AdminDashboardController extends Controller
                 $this->applyAssetFilters(Book::query(), $request, ['title', 'author', 'isbn'], ['category']),
                 $request,
                 [
-                    'الأحدث'   => 'created_at',
-                    'الأقدم'   => 'created_at',
-                    'أبجدياً'   => 'title',
-                    'الصفحات'   => 'serial_number',
+                    'الأحدث' => 'created_at',
+                    'الأقدم' => 'created_at',
+                    'أبجدياً' => 'title',
+                    'الصفحات' => 'serial_number',
                 ],
                 [
                     'الأحدث' => 'desc',
@@ -112,7 +110,7 @@ class AdminDashboardController extends Controller
                 'map' => function ($book) {
                     return [
                         'id' => $book->id,
-                        'serial' => '#' . str_pad($book->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
+                        'serial' => '#'.str_pad($book->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
                         'title' => $book->title,
                         'slug' => $book->slug,
                         'author' => $book->author ?: ($book->authors->first()?->name ?? 'غير محدد'),
@@ -120,8 +118,8 @@ class AdminDashboardController extends Controller
                         'isbn' => $book->isbn ?? '—',
                         'status' => $book->status ?? 'draft',
                         'description' => $book->description ?? 'لا يوجد وصف متاح للمصنف حالياً.',
-                        'has_cover' => (bool)$book->cover_path,
-                        'has_file' => (bool)$book->file_path || $book->versions->isNotEmpty(),
+                        'has_cover' => (bool) $book->cover_path,
+                        'has_file' => (bool) $book->file_path || $book->versions->isNotEmpty(),
                         'created_at_human' => $book->created_at?->diffForHumans() ?? 'مؤخراً',
                         'reader_url' => "/books/{$book->slug}/reader",
                         'studio_url' => "/studio/book/{$book->slug}",
@@ -137,16 +135,16 @@ class AdminDashboardController extends Controller
                 $this->applyAssetFilters(Manuscript::query(), $request, ['title', 'scribe', 'catalog_number', 'original_title'], ['category']),
                 $request,
                 [
-                    'الأحدث'  => 'created_at',
-                    'الأقدم'  => 'created_at',
-                    'أبجدياً'  => 'title',
-                    'الأجزاء'  => 'parts',
+                    'الأحدث' => 'created_at',
+                    'الأقدم' => 'created_at',
+                    'أبجدياً' => 'title',
+                    'الأجزاء' => 'parts',
                 ],
                 [
-                    'الأحدث'  => 'desc',
-                    'الأقدم'  => 'asc',
-                    'أبجدياً'  => 'asc',
-                    'الأجزاء'  => 'desc',
+                    'الأحدث' => 'desc',
+                    'الأقدم' => 'asc',
+                    'أبجدياً' => 'asc',
+                    'الأجزاء' => 'desc',
                 ]
             )->with('authors'),
             $request,
@@ -154,8 +152,8 @@ class AdminDashboardController extends Controller
                 'map' => function ($m) {
                     return [
                         'id' => $m->id,
-                        'serial' => '#' . str_pad($m->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
-                        'code' => $m->code ?? ('MS-' . strtoupper(substr(md5($m->id), 0, 4)) . '-01'),
+                        'serial' => '#'.str_pad($m->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
+                        'code' => $m->code ?? ('MS-'.strtoupper(substr(md5($m->id), 0, 4)).'-01'),
                         'title' => $m->title,
                         'original_title' => $m->original_title ?? $m->title,
                         'slug' => $m->slug,
@@ -163,20 +161,20 @@ class AdminDashboardController extends Controller
                         'scribe' => $m->scribe ?? ($m->authors->first()?->name ?? 'غير محدد'),
                         'copyist' => $m->scribe ?? ($m->authors->first()?->name ?? 'غير محدد'),
                         'copy_date' => $m->copy_date ?? '—',
-                        'century' => $m->manuscript_century_label ?? ($m->manuscript_century ? ('القرن ' . $m->manuscript_century . 'هـ') : 'القرن 7هـ'),
-                        'parts_count' => $m->parts ? ($m->parts . ' أجزاء') : 'كامل',
+                        'century' => $m->manuscript_century_label ?? ($m->manuscript_century ? ('القرن '.$m->manuscript_century.'هـ') : 'القرن 7هـ'),
+                        'parts_count' => $m->parts ? ($m->parts.' أجزاء') : 'كامل',
                         'dimensions' => $m->dimensions ?? '28 × 20 سم',
-                        'lines_count' => $m->lines_per_page ? ($m->lines_per_page . ' سطر') : '22 سطر',
+                        'lines_count' => $m->lines_per_page ? ($m->lines_per_page.' سطر') : '22 سطر',
                         'script_type' => $m->script_type ?? 'نسخ أندلسي',
                         'source_library' => $m->location ?? 'مكتبة كوبريلي - إسطنبول',
-                        'shelf_number' => $m->catalog_number ?? ('MS-' . rand(100, 999)),
+                        'shelf_number' => $m->catalog_number ?? ('MS-'.rand(100, 999)),
                         'condition' => 'ممتازة 95%',
                         'status' => $m->status ?? 'draft',
                         'notes' => $m->notes ?? 'نسخة خزائنية متقنة ومحققة.',
                         'description' => $m->description ?? 'مخطوط نفيس من ذخائر المجموعات التراثية.',
                         'files' => '🖼️ غلاف + 📜 لوحات',
-                        'has_cover' => (bool)$m->cover_path,
-                        'has_file' => (bool)$m->file_path,
+                        'has_cover' => (bool) $m->cover_path,
+                        'has_file' => (bool) $m->file_path,
                         'created_at_human' => $m->created_at?->diffForHumans() ?? 'مؤخراً',
                         'reader_url' => "/dev/manuscripter/{$m->slug}",
                         'studio_url' => "/studio/manuscript/{$m->slug}",
@@ -192,16 +190,16 @@ class AdminDashboardController extends Controller
                 $this->applyAssetFilters(Audio::query(), $request, ['title', 'code'], ['category']),
                 $request,
                 [
-                    'الأحدث'   => 'created_at',
-                    'الأقدم'   => 'created_at',
-                    'أبجدياً'   => 'title',
-                    'المدة'    => 'duration_ms',
+                    'الأحدث' => 'created_at',
+                    'الأقدم' => 'created_at',
+                    'أبجدياً' => 'title',
+                    'المدة' => 'duration_ms',
                 ],
                 [
-                    'الأحدث'   => 'desc',
-                    'الأقدم'   => 'asc',
-                    'أبجدياً'   => 'asc',
-                    'المدة'    => 'desc',
+                    'الأحدث' => 'desc',
+                    'الأقدم' => 'asc',
+                    'أبجدياً' => 'asc',
+                    'المدة' => 'desc',
                 ]
             )->with('authors'),
             $request,
@@ -209,16 +207,16 @@ class AdminDashboardController extends Controller
                 'map' => function ($a) {
                     return [
                         'id' => $a->id,
-                        'serial' => '#' . str_pad($a->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
-                        'code' => $a->code ?? ('AUD-' . strtoupper(substr(md5($a->id), 0, 4)) . '-01'),
+                        'serial' => '#'.str_pad($a->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
+                        'code' => $a->code ?? ('AUD-'.strtoupper(substr(md5($a->id), 0, 4)).'-01'),
                         'title' => $a->title,
                         'slug' => $a->slug,
                         'author' => $a->authors->first()?->name ?? 'غير محدد',
-                        'duration' => gmdate('H:i:s', (int)(($a->duration_ms ?: 3600000) / 1000)),
+                        'duration' => gmdate('H:i:s', (int) (($a->duration_ms ?: 3600000) / 1000)),
                         'format' => strtoupper($a->format ?? 'MP3'),
-                        'bitrate' => $a->bitrate ? ($a->bitrate . ' kbps') : '320 kbps',
-                        'sample_rate' => $a->sample_rate ? ($a->sample_rate . ' kHz') : '44.1 kHz',
-                        'file_size' => $a->file_size ? ($a->file_size . ' MB') : '95 MB',
+                        'bitrate' => $a->bitrate ? ($a->bitrate.' kbps') : '320 kbps',
+                        'sample_rate' => $a->sample_rate ? ($a->sample_rate.' kHz') : '44.1 kHz',
+                        'file_size' => $a->file_size ? ($a->file_size.' MB') : '95 MB',
                         'status' => $a->status ?? 'draft',
                         'description' => $a->description ?? 'تسجيل صوتي عالي النقاء متزامن مع النص.',
                         'files' => '🎧 صوتي + 🖼️ غلاف',
@@ -237,16 +235,16 @@ class AdminDashboardController extends Controller
                 $this->applyAssetFilters(Video::query(), $request, ['title', 'code'], ['category']),
                 $request,
                 [
-                    'الأحدث'   => 'created_at',
-                    'الأقدم'   => 'created_at',
-                    'أبجدياً'   => 'title',
-                    'المدة'    => 'duration_ms',
+                    'الأحدث' => 'created_at',
+                    'الأقدم' => 'created_at',
+                    'أبجدياً' => 'title',
+                    'المدة' => 'duration_ms',
                 ],
                 [
-                    'الأحدث'   => 'desc',
-                    'الأقدم'   => 'asc',
-                    'أبجدياً'   => 'asc',
-                    'المدة'    => 'desc',
+                    'الأحدث' => 'desc',
+                    'الأقدم' => 'asc',
+                    'أبجدياً' => 'asc',
+                    'المدة' => 'desc',
                 ]
             )->with('authors'),
             $request,
@@ -254,12 +252,12 @@ class AdminDashboardController extends Controller
                 'map' => function ($v) {
                     return [
                         'id' => $v->id,
-                        'serial' => '#' . str_pad($v->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
-                        'code' => $v->code ?? ('VID-' . strtoupper(substr(md5($v->id), 0, 4)) . '-01'),
+                        'serial' => '#'.str_pad($v->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
+                        'code' => $v->code ?? ('VID-'.strtoupper(substr(md5($v->id), 0, 4)).'-01'),
                         'title' => $v->title,
                         'slug' => $v->slug,
                         'author' => $v->authors->first()?->name ?? 'غير محدد',
-                        'duration' => gmdate('H:i:s', (int)(($v->duration_ms ?: 5400000) / 1000)),
+                        'duration' => gmdate('H:i:s', (int) (($v->duration_ms ?: 5400000) / 1000)),
                         'format' => strtoupper($v->format ?? 'MP4'),
                         'file_size' => '1.4 GB',
                         'status' => $v->status ?? 'draft',
@@ -280,16 +278,16 @@ class AdminDashboardController extends Controller
                 $this->applyAssetFilters(Author::query(), $request, ['name', 'bio']),
                 $request,
                 [
-                    'الأحدث'   => 'created_at',
-                    'الأقدم'   => 'created_at',
-                    'أبجدياً'   => 'name',
-                    'الكتب'    => 'books_count',
+                    'الأحدث' => 'created_at',
+                    'الأقدم' => 'created_at',
+                    'أبجدياً' => 'name',
+                    'الكتب' => 'books_count',
                 ],
                 [
-                    'الأحدث'   => 'desc',
-                    'الأقدم'   => 'asc',
-                    'أبجدياً'   => 'asc',
-                    'الكتب'    => 'desc',
+                    'الأحدث' => 'desc',
+                    'الأقدم' => 'asc',
+                    'أبجدياً' => 'asc',
+                    'الكتب' => 'desc',
                 ]
             )->withCount('books'),
             $request,
@@ -297,7 +295,7 @@ class AdminDashboardController extends Controller
                 'map' => function ($author) {
                     return [
                         'id' => $author->id,
-                        'serial' => '#' . str_pad($author->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
+                        'serial' => '#'.str_pad($author->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
                         'name' => $author->name,
                         'slug' => $author->slug,
                         'century_lived' => $author->century_lived ?? 'القرن 8 هـ',
@@ -306,7 +304,7 @@ class AdminDashboardController extends Controller
                             : ($author->death_year ? "توفي {$author->death_year} هـ" : 'عصر متقدم'),
                         'original_region' => $author->original_region ?? 'الجزيرة العربية',
                         'madhab' => $author->madhab ?? 'مجتهد',
-                        'works_count' => ($author->books_count ?: 1) . ' مصنفاً بالأرشيف',
+                        'works_count' => ($author->books_count ?: 1).' مصنفاً بالأرشيف',
                         'books_count' => $author->books_count ?? 0,
                         'bio' => $author->bio ?? 'عَلَم من أئمة الإسلام ومصنف بارز في العلوم الشرعية والتاريخية.',
                         'tag' => 'عَلَم محقق 🏛️',
@@ -323,14 +321,14 @@ class AdminDashboardController extends Controller
                 $this->applyAssetFilters(Publisher::query(), $request, ['name']),
                 $request,
                 [
-                    'الأحدث'   => 'created_at',
-                    'الأقدم'   => 'created_at',
-                    'أبجدياً'   => 'name',
+                    'الأحدث' => 'created_at',
+                    'الأقدم' => 'created_at',
+                    'أبجدياً' => 'name',
                 ],
                 [
-                    'الأحدث'   => 'desc',
-                    'الأقدم'   => 'asc',
-                    'أبجدياً'   => 'asc',
+                    'الأحدث' => 'desc',
+                    'الأقدم' => 'asc',
+                    'أبجدياً' => 'asc',
                 ]
             ),
             $request,
@@ -338,7 +336,7 @@ class AdminDashboardController extends Controller
                 'map' => function ($pub) {
                     return [
                         'id' => $pub->id,
-                        'serial' => '#' . str_pad($pub->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
+                        'serial' => '#'.str_pad($pub->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
                         'name' => $pub->name,
                         'slug' => $pub->slug,
                         'country' => $pub->country_code ?? 'بيروت - لبنان',
@@ -393,14 +391,14 @@ class AdminDashboardController extends Controller
             ->map(function ($v) {
                 return [
                     'id' => $v->id,
-                    'title' => $v->title ?: ($v->versionable?->title ? "طبعة " . $v->versionable->title : "إصدار #{$v->edition_number}"),
+                    'title' => $v->title ?: ($v->versionable?->title ? 'طبعة '.$v->versionable->title : "إصدار #{$v->edition_number}"),
                     'edition_number' => $v->edition_number,
                     'versionable_title' => $v->versionable?->title ?? '—',
                     'versionable_type' => $v->versionable_type,
                     'versionable_slug' => $v->versionable?->slug ?? '',
                     'publisher_name' => $v->publisher?->name ?? 'الأرشيف الموحد',
                     'format' => strtoupper($v->format ?? 'PDF'),
-                    'file_size_human' => $v->file_size ? round($v->file_size / 1048576, 1) . ' MB' : '—',
+                    'file_size_human' => $v->file_size ? round($v->file_size / 1048576, 1).' MB' : '—',
                     'created_at_human' => $v->created_at?->diffForHumans() ?? 'مؤخراً',
                 ];
             });
@@ -435,11 +433,12 @@ class AdminDashboardController extends Controller
                     + ($col->manuscripts_count ?? 0)
                     + ($col->audio_count ?? 0)
                     + ($col->videos_count ?? 0);
+
                 return [
                     'id' => $col->id,
                     'name' => $col->name,
                     'description' => $col->description ?: 'مجموعة مختارة لتنظيم الأصول التراثية والمعرفية.',
-                    'is_public' => (bool)$col->is_public,
+                    'is_public' => (bool) $col->is_public,
                     'user_name' => $col->user?->name ?? 'المشرف العام',
                     'entities_count' => $entitiesCount,
                     'show_url' => "/collections/{$col->id}",
@@ -504,4 +503,3 @@ class AdminDashboardController extends Controller
         ]);
     }
 }
-

@@ -38,7 +38,7 @@ class MediaStorageAndUploadTest extends TestCase
         $this->assertNotNull(config('filesystems.disks.media'), 'The media disk must be configured in filesystems.php');
         $this->assertEquals('local', config('filesystems.disks.media.driver'));
 
-        $testPath = 'tests/unit_test_' . uniqid() . '.txt';
+        $testPath = 'tests/unit_test_'.uniqid().'.txt';
         $content = 'Testing Media Disk I/O';
 
         // Write
@@ -52,7 +52,7 @@ class MediaStorageAndUploadTest extends TestCase
 
         // URL format
         $url = Storage::disk('media')->url($testPath);
-        $this->assertStringContainsString('/media/' . $testPath, $url);
+        $this->assertStringContainsString('/media/'.$testPath, $url);
 
         // Delete
         $deleted = Storage::disk('media')->delete($testPath);
@@ -67,11 +67,11 @@ class MediaStorageAndUploadTest extends TestCase
     {
         $user = User::factory()->superAdmin()->create();
 
-        $fakePdf = UploadedFile::fake()->create('sample_book_' . uniqid() . '.pdf', 50, 'application/pdf');
-        $fakeCover = UploadedFile::fake()->image('book_cover_' . uniqid() . '.jpg', 200, 300);
+        $fakePdf = UploadedFile::fake()->create('sample_book_'.uniqid().'.pdf', 50, 'application/pdf');
+        $fakeCover = UploadedFile::fake()->image('book_cover_'.uniqid().'.jpg', 200, 300);
 
         $response = $this->actingAs($user)->post(route('books.store'), [
-            'title' => 'Test Storage Book ' . uniqid(),
+            'title' => 'Test Storage Book '.uniqid(),
             'description' => 'Test book uploaded to media disk',
             'file' => $fakePdf,
             'cover' => $fakeCover,
@@ -92,9 +92,9 @@ class MediaStorageAndUploadTest extends TestCase
 
         // Verify URL accessors
         $this->assertNotNull($book->cover_url);
-        $this->assertStringContainsString('/media/' . $book->cover_path, $book->cover_url);
+        $this->assertStringContainsString('/media/'.$book->cover_path, $book->cover_url);
         $this->assertNotNull($book->file_url);
-        $this->assertStringContainsString('/media/' . $book->file_path, $book->file_url);
+        $this->assertStringContainsString('/media/'.$book->file_path, $book->file_url);
 
         // Verify physical existence on the media disk
         $this->assertTrue(
@@ -114,11 +114,11 @@ class MediaStorageAndUploadTest extends TestCase
     {
         $user = User::factory()->superAdmin()->create();
 
-        $fakeCover = UploadedFile::fake()->image('ms_cover_' . uniqid() . '.jpg', 300, 400);
+        $fakeCover = UploadedFile::fake()->image('ms_cover_'.uniqid().'.jpg', 300, 400);
 
         $response = $this->actingAs($user)->post(route('manuscripts.store'), [
-            'title' => 'Test Storage Manuscript ' . uniqid(),
-            'code' => 'MS_STORAGE_' . uniqid(),
+            'title' => 'Test Storage Manuscript '.uniqid(),
+            'code' => 'MS_STORAGE_'.uniqid(),
             'description' => 'Test manuscript uploaded to media disk',
             'cover' => $fakeCover,
         ]);
@@ -144,11 +144,11 @@ class MediaStorageAndUploadTest extends TestCase
     {
         $user = User::factory()->superAdmin()->create();
 
-        $fakeAudio = UploadedFile::fake()->create('sample_audio_' . uniqid() . '.mp3', 100, 'audio/mpeg');
-        $fakeCover = UploadedFile::fake()->image('audio_cover_' . uniqid() . '.jpg', 200, 200);
+        $fakeAudio = UploadedFile::fake()->create('sample_audio_'.uniqid().'.mp3', 100, 'audio/mpeg');
+        $fakeCover = UploadedFile::fake()->image('audio_cover_'.uniqid().'.jpg', 200, 200);
 
         $response = $this->actingAs($user)->post(route('audios.store'), [
-            'title' => 'Test Storage Audio ' . uniqid(),
+            'title' => 'Test Storage Audio '.uniqid(),
             'file' => $fakeAudio,
             'cover' => $fakeCover,
         ]);
@@ -175,11 +175,11 @@ class MediaStorageAndUploadTest extends TestCase
     {
         $user = User::factory()->superAdmin()->create();
 
-        $fakeVideo = UploadedFile::fake()->create('sample_video_' . uniqid() . '.mp4', 200, 'video/mp4');
-        $fakeCover = UploadedFile::fake()->image('video_cover_' . uniqid() . '.jpg', 200, 200);
+        $fakeVideo = UploadedFile::fake()->create('sample_video_'.uniqid().'.mp4', 200, 'video/mp4');
+        $fakeCover = UploadedFile::fake()->image('video_cover_'.uniqid().'.jpg', 200, 200);
 
         $response = $this->actingAs($user)->post(route('videos.store'), [
-            'title' => 'Test Storage Video ' . uniqid(),
+            'title' => 'Test Storage Video '.uniqid(),
             'file' => $fakeVideo,
             'cover' => $fakeCover,
         ]);
@@ -206,11 +206,11 @@ class MediaStorageAndUploadTest extends TestCase
     {
         $user = User::factory()->superAdmin()->create();
 
-        $initialPdf = UploadedFile::fake()->create('initial_' . uniqid() . '.pdf', 50, 'application/pdf');
-        $initialCover = UploadedFile::fake()->image('initial_cover_' . uniqid() . '.jpg', 200, 300);
+        $initialPdf = UploadedFile::fake()->create('initial_'.uniqid().'.pdf', 50, 'application/pdf');
+        $initialCover = UploadedFile::fake()->image('initial_cover_'.uniqid().'.jpg', 200, 300);
 
         $this->actingAs($user)->post(route('books.store'), [
-            'title' => 'Update Test Book ' . uniqid(),
+            'title' => 'Update Test Book '.uniqid(),
             'file' => $initialPdf,
             'cover' => $initialCover,
         ]);
@@ -223,11 +223,11 @@ class MediaStorageAndUploadTest extends TestCase
         $this->createdFiles[] = $oldFilePath;
         $this->createdFiles[] = $oldCoverPath;
 
-        $newPdf = UploadedFile::fake()->create('replaced_' . uniqid() . '.pdf', 60, 'application/pdf');
-        $newCover = UploadedFile::fake()->image('replaced_cover_' . uniqid() . '.jpg', 250, 350);
+        $newPdf = UploadedFile::fake()->create('replaced_'.uniqid().'.pdf', 60, 'application/pdf');
+        $newCover = UploadedFile::fake()->image('replaced_cover_'.uniqid().'.jpg', 250, 350);
 
         $response = $this->actingAs($user)->put(route('books.update', $book), [
-            'title' => $book->title . ' (Updated)',
+            'title' => $book->title.' (Updated)',
             'file' => $newPdf,
             'cover' => $newCover,
         ]);
@@ -251,7 +251,7 @@ class MediaStorageAndUploadTest extends TestCase
     {
         $user = User::factory()->superAdmin()->create();
         $book = Book::create([
-            'title' => 'Inertia Props Book ' . uniqid(),
+            'title' => 'Inertia Props Book '.uniqid(),
             'cover_path' => 'covers/unit_test_cover.jpg',
             'file_path' => 'books/unit_test_book.pdf',
         ]);
@@ -262,7 +262,7 @@ class MediaStorageAndUploadTest extends TestCase
         $response = $this->actingAs($user)->get(route('books.show', $book));
 
         $response->assertStatus(200);
-        $response->assertInertia(function ($page) use ($book) {
+        $response->assertInertia(function ($page) {
             $page->component('Books/Show')
                 ->has('book')
                 ->where('book.cover_path', 'covers/unit_test_cover.jpg')
@@ -283,7 +283,7 @@ class MediaStorageAndUploadTest extends TestCase
         $invalidFile = UploadedFile::fake()->create('not_a_book.txt', 10, 'text/plain');
 
         $response = $this->actingAs($user)->post(route('books.store'), [
-            'title' => 'Invalid Book ' . uniqid(),
+            'title' => 'Invalid Book '.uniqid(),
             'file' => $invalidFile,
         ]);
 

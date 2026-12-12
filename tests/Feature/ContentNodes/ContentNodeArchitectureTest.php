@@ -6,7 +6,6 @@ use App\Models\Audio;
 use App\Models\Book;
 use App\Models\ContentNode;
 use App\Models\Manuscript;
-use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -39,15 +38,15 @@ class ContentNodeArchitectureTest extends TestCase
                     [
                         'type' => 'paragraph',
                         'content' => [
-                            ['type' => 'text', 'text' => 'يُرْفَعُ حَدَثُ بِمُطْلَقٍ']
-                        ]
-                    ]
-                ]
+                            ['type' => 'text', 'text' => 'يُرْفَعُ حَدَثُ بِمُطْلَقٍ'],
+                        ],
+                    ],
+                ],
             ],
             'metadata' => [
                 'page_number' => 12,
-                'hadith_count' => 0
-            ]
+                'hadith_count' => 0,
+            ],
         ]);
 
         $this->assertDatabaseHas('content_nodes', [
@@ -122,7 +121,7 @@ class ContentNodeArchitectureTest extends TestCase
         $book->nodes()->create([
             'type' => 'chapter',
             'title' => 'فصل الكتاب',
-            'order' => 1
+            'order' => 1,
         ]);
         $this->assertCount(1, $book->children);
         $this->assertEquals('فصل الكتاب', $book->children->first()->title);
@@ -133,7 +132,7 @@ class ContentNodeArchitectureTest extends TestCase
             'type' => 'segment',
             'title' => 'المقطع الأول',
             'order' => 1,
-            'metadata' => ['start_time' => 0.0, 'end_time' => 120.5]
+            'metadata' => ['start_time' => 0.0, 'end_time' => 120.5],
         ]);
         $this->assertCount(1, $audio->children);
         $this->assertEquals(0.0, $audio->children->first()->start_time);
@@ -147,8 +146,8 @@ class ContentNodeArchitectureTest extends TestCase
             'order' => 1,
             'metadata' => [
                 'folio_number' => '1-أ',
-                'image_url' => 'manuscripts/ms-1/page-1a.jpg'
-            ]
+                'image_url' => 'manuscripts/ms-1/page-1a.jpg',
+            ],
         ]);
         $this->assertCount(1, $manuscript->children);
         $this->assertEquals('1-أ', $manuscript->children->first()->folio_number);
@@ -180,14 +179,14 @@ class ContentNodeArchitectureTest extends TestCase
                                 'marks' => [
                                     [
                                         'type' => 'scholarlyFootnote',
-                                        'attrs' => ['content' => 'أي في النسخة الأزهرية', 'marker' => '1']
-                                    ]
-                                ]
-                            ]
-                        ]
-                    ]
-                ]
-            ]
+                                        'attrs' => ['content' => 'أي في النسخة الأزهرية', 'marker' => '1'],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
         ]);
 
         $retrieved = ContentNode::find($node->id);
@@ -206,7 +205,7 @@ class ContentNodeArchitectureTest extends TestCase
         $book->nodes()->create([
             'type' => 'chapter',
             'title' => 'فصل سيحذف مع الكتاب',
-            'order' => 1
+            'order' => 1,
         ]);
 
         $this->assertEquals(1, ContentNode::where('entity_id', $book->id)->count());

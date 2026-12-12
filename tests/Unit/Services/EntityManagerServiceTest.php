@@ -2,13 +2,13 @@
 
 namespace Tests\Unit\Services;
 
-use Tests\TestCase;
-use App\Services\EntityManagerService;
 use App\Models\Book;
 use App\Models\Video;
-use Illuminate\Validation\ValidationException;
+use App\Services\EntityManagerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class EntityManagerServiceTest extends TestCase
 {
@@ -19,7 +19,7 @@ class EntityManagerServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new EntityManagerService();
+        $this->service = new EntityManagerService;
     }
 
     #[Test]
@@ -36,7 +36,7 @@ class EntityManagerServiceTest extends TestCase
             'type' => 'book',
             'title' => 'New Book Title',
             'author' => 'Book Author',
-            'isbn' => '1234567890123'
+            'isbn' => '1234567890123',
         ];
 
         $entity = $this->service->create($data);
@@ -54,7 +54,7 @@ class EntityManagerServiceTest extends TestCase
             'type' => 'video',
             'title' => 'Tutorial Video',
             'duration' => 3600,
-            'format' => 'mp4'
+            'format' => 'mp4',
         ];
 
         $entity = $this->service->create($data);
@@ -86,7 +86,7 @@ class EntityManagerServiceTest extends TestCase
 
         $data = [
             'type' => 'invalid_type',
-            'title' => 'Test'
+            'title' => 'Test',
         ];
 
         $this->service->create($data);
@@ -97,11 +97,11 @@ class EntityManagerServiceTest extends TestCase
     {
         $book = Book::create([
             'title' => 'Original Title',
-            'author' => 'Author'
+            'author' => 'Author',
         ]);
 
         $updated = $this->service->update($book, [
-            'title' => 'Updated Title'
+            'title' => 'Updated Title',
         ]);
 
         $this->assertTrue($updated);
@@ -114,7 +114,7 @@ class EntityManagerServiceTest extends TestCase
     {
         $book = Book::create([
             'title' => 'Book to Delete',
-            'author' => 'Author'
+            'author' => 'Author',
         ]);
 
         $deleted = $this->service->delete($book);
@@ -128,7 +128,7 @@ class EntityManagerServiceTest extends TestCase
     {
         $book = Book::create([
             'title' => 'Book to Restore',
-            'author' => 'Author'
+            'author' => 'Author',
         ]);
 
         $book->delete();
@@ -144,13 +144,13 @@ class EntityManagerServiceTest extends TestCase
     {
         $book = Book::create([
             'title' => 'Original Title',
-            'author' => 'Author'
+            'author' => 'Author',
         ]);
 
         $this->assertEquals('original-title', $book->slug);
 
         $this->service->update($book, [
-            'title' => 'Completely New Title'
+            'title' => 'Completely New Title',
         ]);
 
         $this->assertEquals('completely-new-title', $book->fresh()->slug);
@@ -163,7 +163,7 @@ class EntityManagerServiceTest extends TestCase
         try {
             $this->service->create([
                 'type' => 'invalid_type',
-                'title' => 'Test'
+                'title' => 'Test',
             ]);
 
             $this->fail('Expected ValidationException was not thrown');

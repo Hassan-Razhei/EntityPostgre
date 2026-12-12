@@ -3,11 +3,15 @@
 namespace App\Services;
 
 use App\Enums\EntityType;
-use App\Models\Entity;
-use App\Models\Book;
-use App\Models\Video;
+use App\Models\Activity;
 use App\Models\Audio;
+use App\Models\Book;
+use App\Models\Deletion;
+use App\Models\Entity;
 use App\Models\Manuscript;
+use App\Models\User;
+use App\Models\Video;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -28,7 +32,7 @@ class EntityManagerService
         $entity = $entityClass::query()->create($data);
 
         $this->logActivity($entity, 'created', "تم إنشاء {$type} جديد: {$entity->title}", [
-            'after' => $entity->toArray()
+            'after' => $entity->toArray(),
         ]);
 
         return $entity;
@@ -45,9 +49,9 @@ class EntityManagerService
         $success = $entity->update($data);
 
         if ($success) {
-            $this->logActivity($entity, 'updated', "تم تحديث الـ " . class_basename($entity) . ": {$entity->title}", [
+            $this->logActivity($entity, 'updated', 'تم تحديث الـ '.class_basename($entity).": {$entity->title}", [
                 'before' => $oldData,
-                'after' => $entity->only(array_keys($data))
+                'after' => $entity->only(array_keys($data)),
             ]);
         }
 
@@ -59,12 +63,12 @@ class EntityManagerService
      */
     public function delete(Entity $entity): bool
     {
-        \App\Models\Deletion::query()->create([
+        Deletion::query()->create([
             'entity_id' => $entity->id,
             'entity_type' => get_class($entity),
-            'user_id' => \Illuminate\Support\Facades\Auth::id() ?? \App\Models\User::first()?->id,
+            'user_id' => Auth::id() ?? User::first()?->id,
             'reason' => 'حذف من لوحة التحكم',
-            'data' => $entity->toArray()
+            'data' => $entity->toArray(),
         ]);
 
         return $entity->delete();
@@ -77,8 +81,9 @@ class EntityManagerService
     {
         $success = $entity->restore();
         if ($success) {
-            $this->logActivity($entity, 'restored', "تم استعادة الـ " . class_basename($entity) . ": {$entity->title}");
+            $this->logActivity($entity, 'restored', 'تم استعادة الـ '.class_basename($entity).": {$entity->title}");
         }
+
         return $success;
     }
 
@@ -87,13 +92,13 @@ class EntityManagerService
      */
     protected function logActivity(Entity $entity, string $type, string $description, array $changes = []): void
     {
-        \App\Models\Activity::query()->create([
-            'user_id' => \Illuminate\Support\Facades\Auth::id() ?? \App\Models\User::first()?->id,
+        Activity::query()->create([
+            'user_id' => Auth::id() ?? User::first()?->id,
             'entity_id' => $entity->id,
             'entity_type' => get_class($entity),
             'activity_type' => $type,
             'description' => $description,
-            'changes' => $changes
+            'changes' => $changes,
         ]);
     }
 
@@ -104,13 +109,13 @@ class EntityManagerService
     {
         $rules = [
             'title' => 'required|string|max:255',
-            'type' => 'required|in:' . implode(',', EntityType::values())
+            'type' => 'required|in:'.implode(',', EntityType::values()),
         ];
 
         // إضافة شروط خاصة بكل نوع
         if (isset($data['type'])) {
             $entityType = EntityType::tryFrom($data['type']);
-            
+
             if ($entityType === EntityType::MANUSCRIPT) {
                 $rules['century'] = 'nullable|integer';
             } elseif ($entityType === EntityType::BOOK) {
@@ -131,7 +136,7 @@ class EntityManagerService
     private function validateUpdate(Entity $entity, array $data): void
     {
         $validator = Validator::make($data, [
-            'title' => 'sometimes|string|max:255'
+            'title' => 'sometimes|string|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -144,7 +149,7 @@ class EntityManagerService
      */
     private function resolveEntityClass(string $type): string
     {
-        return match($type) {
+        return match ($type) {
             'book' => Book::class,
             'video' => Video::class,
             'audio' => Audio::class,

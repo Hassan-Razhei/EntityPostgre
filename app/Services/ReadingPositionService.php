@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
-use App\Models\User;
 use App\Models\Entity;
 use App\Models\ReadingPosition;
+use App\Models\User;
 
 class ReadingPositionService
 {

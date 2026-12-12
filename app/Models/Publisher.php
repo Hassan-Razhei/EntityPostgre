@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use App\Helpers\SlugHelper;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin Builder
  */
 class Publisher extends Model
 {
@@ -95,13 +97,13 @@ class Publisher extends Model
 
         static::creating(function ($publisher) {
             if (empty($publisher->slug)) {
-                $publisher->slug = \App\Helpers\SlugHelper::generate($publisher->name);
+                $publisher->slug = SlugHelper::generate($publisher->name);
             }
         });
 
         static::updating(function ($publisher) {
             if (empty($publisher->slug)) {
-                $publisher->slug = \App\Helpers\SlugHelper::generate($publisher->name);
+                $publisher->slug = SlugHelper::generate($publisher->name);
             }
         });
     }

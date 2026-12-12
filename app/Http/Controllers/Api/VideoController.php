@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Video;
 use App\Services\EntityManagerService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class VideoController extends Controller
 {
@@ -41,7 +40,7 @@ class VideoController extends Controller
 
         return response()->json([
             'message' => 'تم إنشاء الفيديو بنجاح',
-            'data' => $video
+            'data' => $video,
         ], 201);
     }
 
@@ -62,7 +61,7 @@ class VideoController extends Controller
 
         return response()->json([
             'message' => 'تم تحديث الفيديو بنجاح',
-            'data' => $video
+            'data' => $video,
         ]);
     }
 
@@ -74,7 +73,7 @@ class VideoController extends Controller
         $this->manager->delete($video);
 
         return response()->json([
-            'message' => 'تم حذف الفيديو بنجاح'
+            'message' => 'تم حذف الفيديو بنجاح',
         ]);
     }
 }

@@ -17,7 +17,7 @@ class StoreManuscriptRequest extends FormRequest
             'title' => 'required|string|max:255',
             'original_title' => 'nullable|string|max:255',
             'code' => 'nullable|string|max:100',
-            
+
             // Physical Metadata
             'catalog_number' => 'nullable|string|max:100',
             'scribe' => 'nullable|string|max:255',
@@ -32,14 +32,14 @@ class StoreManuscriptRequest extends FormRequest
             'is_autograph' => 'boolean',
             'manuscript_start' => 'nullable|string',
             'manuscript_end' => 'nullable|string',
-            
+
             'manuscript_century' => 'nullable|string|max:255',
             'manuscript_century_label' => 'nullable|string|max:255',
 
             'author_ids' => 'nullable|array',
             'author_ids.*' => 'exists:authors,id',
             'publisher_id' => 'nullable|exists:publishers,id',
-            'published_year' => 'nullable|integer|min:1|max:' . (date('Y') + 1),
+            'published_year' => 'nullable|integer|min:1|max:'.(date('Y') + 1),
             'description' => 'nullable|string',
             'cover' => 'nullable|image|max:2048',
             'file' => 'nullable|mimes:pdf|max:51200', // 50MB

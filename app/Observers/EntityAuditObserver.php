@@ -1,12 +1,10 @@
 <?php
+
 // app/Observers/EntityAuditObserver.php
 
 namespace App\Observers;
 
-use App\Models\Book;
-use App\Models\Video;
-use App\Models\Audio;
-use App\Models\Manuscript;
+use App\Models\Activity;
 use Illuminate\Support\Facades\Log;
 
 class EntityAuditObserver
@@ -68,7 +66,7 @@ class EntityAuditObserver
         ]);
 
         // حفظ في قاعدة البيانات
-        \App\Models\Activity::create([
+        Activity::create([
             'activity_type' => $action,
             'entity_id' => $entity->getKey(),
             'entity_type' => $entityType, // يستعمل الـ morph map alias

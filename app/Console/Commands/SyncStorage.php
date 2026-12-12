@@ -3,37 +3,45 @@
 namespace App\Console\Commands;
 
 use App\Enums\EntityType;
-use App\Enums\ContentNodeType;
 use App\Models\Audio;
+use App\Models\Book;
+use App\Models\Manuscript;
+use App\Models\Tag;
 use App\Models\Video;
+use App\Services\Book\MarkdownStructureParser;
+use App\Services\EntityContentService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\Finder\SplFileInfo;
 
 class SyncStorage extends Command
 {
     protected $signature = 'storage:sync {path? : Optional external path to sync} {--force : Force update metadata for existing items}';
+
     protected $description = 'Scan storage directory (or external path via symlink) and register new media files';
 
     public function handle()
     {
         $this->info('Starting storage synchronization...');
-        
+
         $targetPath = $this->argument('path');
 
         // Default: Scan internal storage
-        if (!$targetPath) {
+        if (! $targetPath) {
             $this->scanDirectory(null, '');
         } else {
             // External Path Logic
-            if (!File::exists($targetPath)) {
+            if (! File::exists($targetPath)) {
                 $this->error("External path not found: $targetPath");
+
                 return;
             }
 
             // 1. Create Symlink Directory if not exists
             $importsDir = storage_path('app/public/imports');
-            if (!File::exists($importsDir)) {
+            if (! File::exists($importsDir)) {
                 File::makeDirectory($importsDir, 0755, true);
             }
 
@@ -42,12 +50,13 @@ class SyncStorage extends Command
             $linkPath = "$importsDir/$folderName";
 
             // 3. Create Symlink if not exists
-            if (!is_link($linkPath)) {
+            if (! is_link($linkPath)) {
                 try {
                     symlink($targetPath, $linkPath);
                     $this->info("Created symlink: imports/$folderName -> $targetPath");
                 } catch (\Exception $e) {
-                    $this->error("Failed to create symlink. Check permissions.");
+                    $this->error('Failed to create symlink. Check permissions.');
+
                     return;
                 }
             } else {
@@ -61,35 +70,33 @@ class SyncStorage extends Command
         $this->info('Synchronization completed successfully!');
     }
 
-
-
     protected function scanDirectory($directory, $baseRelativePath)
     {
         if ($directory) {
             $this->info("Scanning directory: $directory");
             $allFiles = File::allFiles($directory);
         } else {
-            $this->info("Scanning default storage (public)");
-            $allFiles = \Illuminate\Support\Facades\Storage::disk('public')->allFiles();
+            $this->info('Scanning default storage (public)');
+            $allFiles = Storage::disk('public')->allFiles();
             // Convert to SplFileInfo-like objects or adapt the loop
         }
-        
+
         $count = 0;
 
         // Grouping for bundles (Manuscripts)
         $manuscriptFolders = [];
 
         foreach ($allFiles as $file) {
-            if ($file instanceof \Symfony\Component\Finder\SplFileInfo) {
+            if ($file instanceof SplFileInfo) {
                 $ext = strtolower($file->getExtension());
                 $fullPath = $file->getPathname();
                 $itemFilename = pathinfo($file->getFilename(), PATHINFO_FILENAME);
                 $relativeDir = $file->getRelativePath();
-                
+
                 // Calculate relative path for DB/Web
                 if ($baseRelativePath) {
                     $relativePathInside = $file->getRelativePathname();
-                    $relativePath = $baseRelativePath . '/' . $relativePathInside;
+                    $relativePath = $baseRelativePath.'/'.$relativePathInside;
                     $relativePath = str_replace('//', '/', $relativePath);
                 } else {
                     $relativePath = $file->getRelativePathname();
@@ -97,7 +104,7 @@ class SyncStorage extends Command
             } else {
                 // It's a string path (from Storage::allFiles)
                 $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-                $fullPath = \Illuminate\Support\Facades\Storage::disk('public')->path($file);
+                $fullPath = Storage::disk('public')->path($file);
                 $itemFilename = pathinfo($file, PATHINFO_FILENAME);
                 $relativeDir = dirname($file);
                 $relativePath = $file;
@@ -119,11 +126,11 @@ class SyncStorage extends Command
                     [
                         'id' => (string) Str::uuid(),
                         'title' => $this->cleanTitle($itemFilename),
-                        'slug' => Str::slug($itemFilename) . '-' . Str::random(6),
+                        'slug' => Str::slug($itemFilename).'-'.Str::random(6),
                         'type' => EntityType::AUDIO->value,
                         'author_id' => 1,
                         'duration_ms' => 0,
-                        'description' => 'Automatically synced from storage.'
+                        'description' => 'Automatically synced from storage.',
                     ]
                 );
             }
@@ -134,27 +141,27 @@ class SyncStorage extends Command
                     [
                         'id' => (string) Str::uuid(),
                         'title' => $this->cleanTitle($itemFilename),
-                        'slug' => Str::slug($itemFilename) . '-' . Str::random(6),
+                        'slug' => Str::slug($itemFilename).'-'.Str::random(6),
                         'type' => EntityType::VIDEO->value,
                         'author_id' => 1,
                         'duration_ms' => 0,
-                        'description' => 'Automatically synced from storage.'
+                        'description' => 'Automatically synced from storage.',
                     ]
                 );
             }
             // 3. Books (Markdown/PDF)
             elseif (in_array($ext, $bookExts)) {
-                 $media = \App\Models\Book::where('file_path', $relativePath)
+                $media = Book::where('file_path', $relativePath)
                     ->orWhere('slug', Str::slug($itemFilename))
                     ->first();
 
-                 if ($media) {
-                     $media->update([
-                         'file_path' => $relativePath,
-                         'type' => EntityType::BOOK->value,
-                     ]);
-                 } else {
-                     $media = \App\Models\Book::create([
+                if ($media) {
+                    $media->update([
+                        'file_path' => $relativePath,
+                        'type' => EntityType::BOOK->value,
+                    ]);
+                } else {
+                    $media = Book::create([
                         'id' => (string) Str::uuid(),
                         'title' => $this->cleanTitle($itemFilename),
                         'slug' => Str::slug($itemFilename), // Simple slug for specific test case 'sira'
@@ -162,39 +169,40 @@ class SyncStorage extends Command
                         'author_id' => 1,
                         'pages' => 0,
                         'description' => 'Automatically synced from storage.',
-                        'file_path' => $relativePath
+                        'file_path' => $relativePath,
                     ]);
-                 }
+                }
 
-                 // If it's a markdown file, sync content
-                 if ($ext === 'md') {
-                     $this->syncMarkdownContent($media, $fullPath);
-                 }
+                // If it's a markdown file, sync content
+                if ($ext === 'md') {
+                    $this->syncMarkdownContent($media, $fullPath);
+                }
             }
             // 4. Manuscript (Images in Folder) - Collect first, process later or real-time?
             // Test implication: 'manuscripts/Bundle_X/page1.jpg' -> Bundle_X is the Manuscript.
             elseif (in_array($ext, $imageExts) && str_contains($relativePath, 'manuscripts/')) {
-                 $parentFolderName = basename($relativeDir);
-                 $folderName = ($parentFolderName === 'manuscripts') ? $itemFilename : $parentFolderName;
-                 $manuscriptFolders[$folderName][] = [
-                     'file' => $file,
-                     'relativePath' => $relativePath
-                 ];
-                 continue; // Skip individual file processing for now
+                $parentFolderName = basename($relativeDir);
+                $folderName = ($parentFolderName === 'manuscripts') ? $itemFilename : $parentFolderName;
+                $manuscriptFolders[$folderName][] = [
+                    'file' => $file,
+                    'relativePath' => $relativePath,
+                ];
+
+                continue; // Skip individual file processing for now
             }
 
             // Sync Tags & Metadata
             if ($media) {
-                 if ($media->wasRecentlyCreated) {
+                if ($media->wasRecentlyCreated) {
                     $this->line("   + Registered: $relativePath");
                     $count++;
-                    
+
                     // Add tags from directory structure
                     foreach ($pathParts as $part) {
-                         if (!empty($part) && !in_array($part, ['audio', 'video', 'books', 'audios', 'videos'])) {
-                              $tag = \App\Models\Tag::firstOrCreate(['name' => $part, 'slug' => Str::slug($part)]);
-                              $media->tags()->syncWithoutDetaching([$tag->id]);
-                         }
+                        if (! empty($part) && ! in_array($part, ['audio', 'video', 'books', 'audios', 'videos'])) {
+                            $tag = Tag::firstOrCreate(['name' => $part, 'slug' => Str::slug($part)]);
+                            $media->tags()->syncWithoutDetaching([$tag->id]);
+                        }
                     }
 
                     // Create initial version
@@ -205,48 +213,56 @@ class SyncStorage extends Command
                         'format' => $ext,
                     ]);
                 }
-                
+
                 // Audio/Video Metadata Updates... (Existing Logic)
-                if ($this->option('force') || (($media instanceof Audio || $media instanceof Video) && (empty($media->duration_ms) || !$media->bitrate))) {
-                     $meta = $this->getMetadata($fullPath);
-                     $updates = [];
-                     if ($meta['duration'] > 0) $updates['duration_ms'] = (int) round($meta['duration'] * 1000);
-                     if ($meta['bitrate'] > 0) $updates['bitrate'] = $meta['bitrate'];
-                     if ($meta['format']) $updates['format'] = $meta['format'];
-                     
-                     if ($this->option('force')) {
-                         $updates['description'] = 'Automatically synced from storage.';
-                     }
-                     
-                     if (!empty($updates)) $media->update($updates);
+                if ($this->option('force') || (($media instanceof Audio || $media instanceof Video) && (empty($media->duration_ms) || ! $media->bitrate))) {
+                    $meta = $this->getMetadata($fullPath);
+                    $updates = [];
+                    if ($meta['duration'] > 0) {
+                        $updates['duration_ms'] = (int) round($meta['duration'] * 1000);
+                    }
+                    if ($meta['bitrate'] > 0) {
+                        $updates['bitrate'] = $meta['bitrate'];
+                    }
+                    if ($meta['format']) {
+                        $updates['format'] = $meta['format'];
+                    }
+
+                    if ($this->option('force')) {
+                        $updates['description'] = 'Automatically synced from storage.';
+                    }
+
+                    if (! empty($updates)) {
+                        $media->update($updates);
+                    }
                 }
             }
         }
 
         // Process Manuscripts
         foreach ($manuscriptFolders as $folderName => $pages) {
-             $manuscript = \App\Models\Manuscript::firstOrCreate(
-                  ['title' => $this->cleanTitle($folderName)],
-                  [
-                      'id' => (string) Str::uuid(),
-                      'slug' => Str::slug($folderName),
-                      'type' => EntityType::MANUSCRIPT->value,
-                      'pages' => count($pages)
-                  ]
-             );
-             
-             // Setup pages
-             foreach ($pages as $index => $pageData) {
-                  $manuscript->nodes()->firstOrCreate(
-                      ['slug' => Str::slug($folderName . '-page-' . ($index + 1))],
-                      [
-                          'title' => 'Page ' . ($index + 1),
-                          'order' => $index + 1,
-                          'type' => 'page',
-                          'metadata' => ['image_url' => $pageData['relativePath']]
-                      ]
-                  );
-             }
+            $manuscript = Manuscript::firstOrCreate(
+                ['title' => $this->cleanTitle($folderName)],
+                [
+                    'id' => (string) Str::uuid(),
+                    'slug' => Str::slug($folderName),
+                    'type' => EntityType::MANUSCRIPT->value,
+                    'pages' => count($pages),
+                ]
+            );
+
+            // Setup pages
+            foreach ($pages as $index => $pageData) {
+                $manuscript->nodes()->firstOrCreate(
+                    ['slug' => Str::slug($folderName.'-page-'.($index + 1))],
+                    [
+                        'title' => 'Page '.($index + 1),
+                        'order' => $index + 1,
+                        'type' => 'page',
+                        'metadata' => ['image_url' => $pageData['relativePath']],
+                    ]
+                );
+            }
         }
 
         $this->info("Scan processed $count files.");
@@ -258,16 +274,16 @@ class SyncStorage extends Command
     protected function syncMarkdownContent($book, $filePath)
     {
         $content = File::get($filePath);
-        $parser = new \App\Services\Book\MarkdownStructureParser();
+        $parser = new MarkdownStructureParser;
         $structure = $parser->parse($content);
-        
-        $contentService = app(\App\Services\EntityContentService::class);
-        
+
+        $contentService = app(EntityContentService::class);
+
         foreach ($structure as $index => $node) {
             $existing = $book->nodes()
                 ->where('title', $node['title'])
                 ->first();
-                
+
             if ($existing && $existing->is_manually_edited) {
                 continue;
             }
@@ -276,7 +292,7 @@ class SyncStorage extends Command
                 'type' => $node['type'],
                 'title' => $node['title'],
                 'content_blocks' => $node['blocks'],
-                'order' => $index + 1
+                'order' => $index + 1,
             ];
 
             if ($existing) {
@@ -297,7 +313,7 @@ class SyncStorage extends Command
         $meta = [
             'duration' => 0,
             'bitrate' => 0,
-            'format' => ''
+            'format' => '',
         ];
 
         try {
@@ -331,6 +347,7 @@ class SyncStorage extends Command
         } catch (\Exception $e) {
             // fail silently
         }
+
         return $meta;
     }
 }

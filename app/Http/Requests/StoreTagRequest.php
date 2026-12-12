@@ -15,7 +15,7 @@ class StoreTagRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'type' => 'nullable|string'
+            'type' => 'nullable|string',
         ];
     }
 }

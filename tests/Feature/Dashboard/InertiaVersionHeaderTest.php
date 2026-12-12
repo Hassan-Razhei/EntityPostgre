@@ -2,10 +2,11 @@
 
 namespace Tests\Feature\Dashboard;
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Book;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
+use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -83,8 +84,8 @@ class InertiaVersionHeaderTest extends TestCase
     #[Test]
     public function version_تُرجع_قيمة_في_الإنتاج_و_null_في_الاختبار(): void
     {
-        $middleware = new \App\Http\Middleware\HandleInertiaRequests();
-        $request = \Illuminate\Http\Request::create('/superadmin/dashboard', 'GET');
+        $middleware = new HandleInertiaRequests;
+        $request = Request::create('/superadmin/dashboard', 'GET');
 
         // في الاختبار: null (معفاة) — وهذا ما يجعل الاختبارات تمرّ
         // دون الحاجة لهيدر الإصدار.

@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Editor;
 
-use Tests\TestCase;
-use App\Models\User;
 use App\Models\Book;
 use App\Models\Manuscript;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class EditorRoutingTest extends TestCase
 {
@@ -24,7 +24,7 @@ class EditorRoutingTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertInertia(
-            fn($page) => $page
+            fn ($page) => $page
                 ->component('Technologies/Studio/StudioLayout', false)
                 ->where('type', 'book')
         );
@@ -44,7 +44,7 @@ class EditorRoutingTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertInertia(
-            fn($page) => $page
+            fn ($page) => $page
                 ->component('Technologies/Studio/StudioLayout', false)
                 ->where('type', 'manuscript')
                 ->has('entity')

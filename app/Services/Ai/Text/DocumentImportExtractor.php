@@ -15,7 +15,7 @@ use RuntimeException;
 class DocumentImportExtractor
 {
     public function __construct(
-        protected ArabicTextNormalizer $normalizer = new ArabicTextNormalizer(),
+        protected ArabicTextNormalizer $normalizer = new ArabicTextNormalizer,
     ) {}
 
     public function extractFromPath(string $absolutePath): string
@@ -73,12 +73,12 @@ class DocumentImportExtractor
                 return "## {$titleText}";
             }
             if (is_object($titleText)) {
-                return '## ' . $this->extractPhpWordElement($titleText);
+                return '## '.$this->extractPhpWordElement($titleText);
             }
         }
 
         if ($element instanceof ListItem) {
-            return '- ' . $this->extractPhpWordElement($element->getTextObject());
+            return '- '.$this->extractPhpWordElement($element->getTextObject());
         }
 
         if ($element instanceof TextRun) {
@@ -86,6 +86,7 @@ class DocumentImportExtractor
             foreach ($element->getElements() as $child) {
                 $parts[] = $this->extractPhpWordElement($child);
             }
+
             return trim(implode('', $parts));
         }
 
@@ -97,6 +98,7 @@ class DocumentImportExtractor
                     $parts[] = $extracted;
                 }
             }
+
             return implode("\n", $parts);
         }
 
@@ -112,6 +114,7 @@ class DocumentImportExtractor
                     $rows[] = $line;
                 }
             }
+
             return implode("\n", $rows);
         }
 

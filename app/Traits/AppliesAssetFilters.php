@@ -26,7 +26,6 @@ trait AppliesAssetFilters
     /**
      * جلب أعمدة الجدول مع التخزين المؤقت للطلب
      *
-     * @param string $table
      * @return array<int, string>
      */
     protected function getTableColumns(string $table): array
@@ -37,11 +36,8 @@ trait AppliesAssetFilters
     /**
      * تطبيق فلتر الحالة والبحث على استعلام الأصل.
      *
-     * @param  Builder  $query
-     * @param  Request  $request
      * @param  array<int, string>  $searchableColumns  الأعمدة التي يبحث فيها
      * @param  array<int, string>  $filterableColumns  الأعمدة التي تُفلتر بقيمتها
-     * @return Builder
      */
     protected function applyAssetFilters(Builder $query, Request $request, array $searchableColumns = ['title'], array $filterableColumns = []): Builder
     {
@@ -62,7 +58,7 @@ trait AppliesAssetFilters
             $query->where(function (Builder $q) use ($search, $searchableColumns, $existing) {
                 foreach ($searchableColumns as $column) {
                     if (in_array($column, $existing, true)) {
-                        $q->orWhere($column, 'ILIKE', '%' . $search . '%');
+                        $q->orWhere($column, 'ILIKE', '%'.$search.'%');
                     }
                 }
             });
@@ -73,14 +69,14 @@ trait AppliesAssetFilters
             $value = $request->query($column);
             if ($value && $value !== 'all') {
                 if (in_array($column, ['category', 'tag'], true)) {
-                    if (!Str::isUuid($value)) {
+                    if (! Str::isUuid($value)) {
                         continue; // قيمة غير صالحة => يتم تجاهلها بهدوء
                     }
 
                     $relation = $column === 'category' ? 'categories' : 'tags';
                     $pivotTable = $column === 'category' ? 'categories' : 'tags';
 
-                    $query->whereHas($relation, fn (Builder $q) => $q->where($pivotTable . '.id', $value));
+                    $query->whereHas($relation, fn (Builder $q) => $q->where($pivotTable.'.id', $value));
                 } elseif (in_array($column, $existing, true)) {
                     $query->where($column, $value);
                 }
@@ -93,17 +89,14 @@ trait AppliesAssetFilters
     /**
      * تطبيق الترتيب الآمن على استعلام الأصل بناءً على قائمة بيضاء (whitelist).
      *
-     * @param  Builder  $query
-     * @param  Request  $request
      * @param  array<string, string>  $sortMap  ['الأحدث' => 'created_at', ...]
      * @param  array<string, string>  $defaultDirection  الاتجاه الافتراضي لكل خيار
-     * @return Builder
      */
     protected function applySort(Builder $query, Request $request, array $sortMap, array $defaultDirection = []): Builder
     {
         $sort = $request->query('sort');
 
-        if (!$sort || !isset($sortMap[$sort])) {
+        if (! $sort || ! isset($sortMap[$sort])) {
             return $query->latest();
         }
 
@@ -111,12 +104,12 @@ trait AppliesAssetFilters
         $table = $query->getModel()->getTable();
         $existing = $this->getTableColumns($table);
 
-        if (!in_array($column, $existing, true)) {
+        if (! in_array($column, $existing, true)) {
             return $query->latest();
         }
 
         $direction = $request->query('direction');
-        if (!in_array($direction, ['asc', 'desc'], true)) {
+        if (! in_array($direction, ['asc', 'desc'], true)) {
             $direction = $defaultDirection[$sort] ?? 'asc';
         }
 

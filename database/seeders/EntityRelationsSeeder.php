@@ -23,6 +23,7 @@ class EntityRelationsSeeder extends Seeder
     private const RANDOM_SEED = 20261130;
 
     private const TAGS_PER_ENTITY = [1, 3];
+
     private const CATEGORIES_PER_ENTITY = [1, 2];
 
     public function run(): void
@@ -36,6 +37,7 @@ class EntityRelationsSeeder extends Seeder
 
         if ($tags->isEmpty() || $categories->isEmpty()) {
             $this->command?->warn('تعذّر ربط الجسور: الوسوم أو التصنيفات غير مبذورة.');
+
             return;
         }
 

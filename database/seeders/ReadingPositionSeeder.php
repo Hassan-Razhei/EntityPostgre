@@ -14,7 +14,9 @@ use Illuminate\Database\Seeder;
 class ReadingPositionSeeder extends Seeder
 {
     private const RANDOM_SEED = 20261130;
+
     private const USERS = 20;
+
     private const POSITIONS_PER_USER = 3;
 
     public function run(): void

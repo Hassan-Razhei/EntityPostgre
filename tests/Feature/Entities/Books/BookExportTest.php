@@ -3,7 +3,6 @@
 namespace Tests\Feature\Entities\Books;
 
 use App\Models\Book;
-use App\Models\ContentNode;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -13,7 +12,9 @@ class BookExportTest extends TestCase
     use RefreshDatabase;
 
     protected $user;
+
     protected $book;
+
     protected $child;
 
     protected function setUp(): void
@@ -27,9 +28,9 @@ class BookExportTest extends TestCase
             'content_blocks' => [
                 [
                     'type' => 'paragraph',
-                    'content' => [['type' => 'text', 'text' => 'Hello World Arabic السلام عليكم']]
-                ]
-            ]
+                    'content' => [['type' => 'text', 'text' => 'Hello World Arabic السلام عليكم']],
+                ],
+            ],
         ]);
     }
 

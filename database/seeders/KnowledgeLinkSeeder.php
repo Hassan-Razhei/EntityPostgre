@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Book;
 use App\Models\KnowledgeLink;
 use App\Models\MatnNode;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 
 /**
@@ -52,7 +53,7 @@ class KnowledgeLinkSeeder extends Seeder
         $this->command?->info("Seeded {$created} knowledge links (created/updated).");
     }
 
-    private function link(Book $book, \Illuminate\Database\Eloquent\Model $target, string $relation, string $note, int $index): int
+    private function link(Book $book, Model $target, string $relation, string $note, int $index): int
     {
         $sourceType = $book->getMorphClass();
         $sourceId = (string) $book->getKey();

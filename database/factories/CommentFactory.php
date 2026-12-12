@@ -2,10 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Book;
+use App\Models\Comment;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Comment>
+ * @extends Factory<Comment>
  */
 class CommentFactory extends Factory
 {
@@ -17,10 +20,10 @@ class CommentFactory extends Factory
     public function definition(): array
     {
         return [
-            'entity_id' => \App\Models\Book::factory(),
+            'entity_id' => Book::factory(),
             'entity_type' => 'book',
             'content' => $this->faker->paragraph(),
-            'user_id' => \App\Models\User::factory(),
+            'user_id' => User::factory(),
             'created_at' => now(),
             'updated_at' => now(),
         ];

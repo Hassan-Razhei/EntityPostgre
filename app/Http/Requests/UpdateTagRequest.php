@@ -15,7 +15,7 @@ class UpdateTagRequest extends FormRequest
     {
         return [
             'name' => 'sometimes|string|max:255',
-            'type' => 'nullable|string'
+            'type' => 'nullable|string',
         ];
     }
 }

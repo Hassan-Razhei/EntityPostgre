@@ -5,9 +5,11 @@ namespace App\Ai\Tools;
 use App\Models\Audio;
 use App\Models\Author;
 use App\Models\Book;
+use App\Models\Category;
 use App\Models\ContentNode;
 use App\Models\Entity;
 use App\Models\Manuscript;
+use App\Models\Tag;
 use App\Models\User;
 use App\Models\Video;
 use App\Services\AiAccessService;
@@ -93,9 +95,9 @@ class GetEntityDetailsTool implements Tool
 
         /** @var Collection<int, Author> $authors */
         $authors = $entity->getRelationValue('authors');
-        /** @var Collection<int, \App\Models\Category> $categories */
+        /** @var Collection<int, Category> $categories */
         $categories = $entity->getRelationValue('categories');
-        /** @var Collection<int, \App\Models\Tag> $tags */
+        /** @var Collection<int, Tag> $tags */
         $tags = $entity->getRelationValue('tags');
 
         $payload = [

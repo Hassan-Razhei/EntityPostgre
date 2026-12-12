@@ -19,7 +19,7 @@ class StoreAudioRequest extends FormRequest
             'author_ids' => 'nullable|array',
             'author_ids.*' => 'exists:authors,id',
             'publisher_id' => 'nullable|exists:publishers,id',
-            'published_year' => 'nullable|integer|min:1000|max:' . (date('Y') + 1),
+            'published_year' => 'nullable|integer|min:1000|max:'.(date('Y') + 1),
             'description' => 'nullable|string',
             'cover' => 'nullable|image|max:2048',
             'file' => 'nullable|mimes:mp3,wav|max:51200', // 50MB

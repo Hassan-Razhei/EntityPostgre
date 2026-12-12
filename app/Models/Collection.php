@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Traits\HasPolymorphicRelations;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
@@ -11,16 +14,16 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
  * @property string $user_id
  * @property string|null $description
  * @property bool $is_public
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\User $user
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User $user
  * @property-read \Illuminate\Support\Collection $entities
  */
 class Collection extends Model
 {
-    use \App\Traits\HasPolymorphicRelations;
-    use \Illuminate\Database\Eloquent\Factories\HasFactory;
-    use HasUuids, \App\Traits\TaxonomyRelationships;
+    use \App\Traits\TaxonomyRelationships, HasUuids;
+    use HasFactory;
+    use HasPolymorphicRelations;
 
     protected function getTaxonomyPivotTable(): string
     {
@@ -56,7 +59,7 @@ class Collection extends Model
 
         return $this->attachToEntity($entity, 'collections', [
             'order_column' => $currentMax + 1,
-            'added_at' => now()
+            'added_at' => now(),
         ]);
     }
 }

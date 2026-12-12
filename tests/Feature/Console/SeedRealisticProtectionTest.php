@@ -4,8 +4,8 @@ namespace Tests\Feature\Console;
 
 use App\Models\Book;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 /**
  * اختبارات نظام حماية أمر seed-realistic
@@ -24,7 +24,7 @@ class SeedRealisticProtectionTest extends TestCase
     protected function tearDown(): void
     {
         // إعادة البيئة إلى local بعد كل اختبار
-        $this->app->detectEnvironment(fn() => 'local');
+        $this->app->detectEnvironment(fn () => 'local');
         parent::tearDown();
     }
 
@@ -67,7 +67,7 @@ class SeedRealisticProtectionTest extends TestCase
     #[Test]
     public function يُحظر_الأمر_في_الإنتاج_بدون_force(): void
     {
-        $this->app->detectEnvironment(fn() => 'production');
+        $this->app->detectEnvironment(fn () => 'production');
 
         $this->artisan('project:seed-realistic --count=2')
             ->expectsOutputToContain('هذا الأمر محظور في بيئة الإنتاج')
@@ -79,7 +79,7 @@ class SeedRealisticProtectionTest extends TestCase
     #[Test]
     public function يُحظر_الأمر_في_الإنتاج_مع_force_بدون_token(): void
     {
-        $this->app->detectEnvironment(fn() => 'production');
+        $this->app->detectEnvironment(fn () => 'production');
         config(['app.seed_secret' => $this->validToken]);
 
         $this->artisan('project:seed-realistic --force --count=2')
@@ -92,7 +92,7 @@ class SeedRealisticProtectionTest extends TestCase
     #[Test]
     public function يُحظر_الأمر_في_الإنتاج_مع_token_خاطئ(): void
     {
-        $this->app->detectEnvironment(fn() => 'production');
+        $this->app->detectEnvironment(fn () => 'production');
         config(['app.seed_secret' => $this->validToken]);
 
         $this->artisan('project:seed-realistic --force --token=wrong-token-xyz --count=2')
@@ -103,9 +103,9 @@ class SeedRealisticProtectionTest extends TestCase
     }
 
     #[Test]
-    public function يُحظر_الأمر_في_الإنتاج_عند_غياب_SEED_SECRET_من_env(): void
+    public function يُحظر_الأمر_في_الإنتاج_عند_غياب_see_d_secre_t_من_env(): void
     {
-        $this->app->detectEnvironment(fn() => 'production');
+        $this->app->detectEnvironment(fn () => 'production');
         config(['app.seed_secret' => null]);
 
         $this->artisan('project:seed-realistic --force --token=any-token --count=2')
@@ -122,7 +122,7 @@ class SeedRealisticProtectionTest extends TestCase
     #[Test]
     public function يعمل_الأمر_في_الإنتاج_مع_force_و_token_صحيح(): void
     {
-        $this->app->detectEnvironment(fn() => 'production');
+        $this->app->detectEnvironment(fn () => 'production');
         config(['app.seed_secret' => $this->validToken]);
 
         $this->artisan("project:seed-realistic --force --token={$this->validToken} --count=2")
@@ -140,7 +140,7 @@ class SeedRealisticProtectionTest extends TestCase
     #[Test]
     public function يُلغى_حتى_في_الإنتاج_إذا_رفض_المستخدم_التأكيد_الأخير(): void
     {
-        $this->app->detectEnvironment(fn() => 'production');
+        $this->app->detectEnvironment(fn () => 'production');
         config(['app.seed_secret' => $this->validToken]);
 
         $this->artisan("project:seed-realistic --force --token={$this->validToken} --count=2")
@@ -161,11 +161,11 @@ class SeedRealisticProtectionTest extends TestCase
     #[Test]
     public function يرفض_token_شبه_صحيح_يختلف_بحرف_واحد(): void
     {
-        $this->app->detectEnvironment(fn() => 'production');
+        $this->app->detectEnvironment(fn () => 'production');
         config(['app.seed_secret' => $this->validToken]);
 
         // token يبدأ بنفس الأحرف لكنه مختلف بحرف أخير
-        $almostCorrect = substr($this->validToken, 0, -1) . 'X';
+        $almostCorrect = substr($this->validToken, 0, -1).'X';
 
         $this->artisan("project:seed-realistic --force --token={$almostCorrect} --count=2")
             ->expectsOutputToContain('المفتاح السري غير صحيح')

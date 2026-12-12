@@ -46,7 +46,7 @@ test('archive indexing service chunks, embeds to pgvector, and skips unchanged c
         'content' => '<p>شروط الوضوء والطهارة للصلاة في المذهب الشافعي.</p>',
     ]);
 
-    $indexer = new ArchiveIndexingService();
+    $indexer = new ArchiveIndexingService;
 
     $countFirst = $indexer->indexNode($node);
     expect($countFirst)->toBe(1)
@@ -92,12 +92,12 @@ test('hybrid rag search combines pgvector and arabic tsvector and enforces visib
         'content' => '<p>تفاصيل الطهارة والوضوء في المسودة غير المنشورة.</p>',
     ]);
 
-    $indexer = new ArchiveIndexingService();
+    $indexer = new ArchiveIndexingService;
     $indexer->indexNode($pubWudu);
     $indexer->indexNode($pubAstronomy);
     $indexer->indexNode($draftWudu);
 
-    $rag = new HybridRagSearchService();
+    $rag = new HybridRagSearchService;
 
     // الباحث العام يرى المنشور فقط وتتطابق النتيجة بالمسارين الدلالي والنصي معاً
     $publicResults = $rag->search('ما أحكام الطهارة والوضوء؟', $researcher);

@@ -11,12 +11,10 @@ use App\Models\Comment;
 use App\Models\Manuscript;
 use App\Models\Note;
 use App\Models\Series;
-use App\Models\Tag;
-use App\Models\User;
 use App\Models\Video;
-use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class ConsoleCommandsTest extends TestCase
@@ -34,7 +32,7 @@ class ConsoleCommandsTest extends TestCase
                 'yes'
             )
             ->expectsOutput("Starting exhaustive realistic data seeding (Count: {$count} for each type)...")
-            ->expectsOutput("Seeding completed successfully with all relationships!")
+            ->expectsOutput('Seeding completed successfully with all relationships!')
             ->assertExitCode(0);
 
         // 2. Verify Entity Counts
@@ -58,7 +56,7 @@ class ConsoleCommandsTest extends TestCase
             $this->assertDatabaseHas('activities', [
                 'entity_id' => $entity->id,
                 'entity_type' => $entity->getMorphClass(),
-                'activity_type' => 'viewed'
+                'activity_type' => 'viewed',
             ]);
         }
 
@@ -91,7 +89,7 @@ class ConsoleCommandsTest extends TestCase
         foreach (Series::all() as $series) {
             $this->assertGreaterThanOrEqual(3, $series->entities->count());
             // Check ordering
-            $positions = $series->entities->map(fn($e) => $e->pivot_data['position'])->toArray();
+            $positions = $series->entities->map(fn ($e) => $e->pivot_data['position'])->toArray();
             $this->assertEquals($positions, array_unique($positions)); // Unique positions
         }
     }
@@ -121,7 +119,7 @@ class ConsoleCommandsTest extends TestCase
         $this->assertDatabaseHas('versions', [
             'versionable_id' => $book->id,
             'versionable_type' => 'book',
-            'file_path' => 'books/test-book.pdf'
+            'file_path' => 'books/test-book.pdf',
         ]);
 
         // B. Other types also have versions now
@@ -130,7 +128,7 @@ class ConsoleCommandsTest extends TestCase
         $this->assertDatabaseHas('versions', [
             'versionable_id' => $audio->id,
             'versionable_type' => 'audio',
-            'file_path' => 'audios/test-audio.mp3'
+            'file_path' => 'audios/test-audio.mp3',
         ]);
 
         $this->assertDatabaseHas('manuscripts', ['title' => 'Test Ms']);

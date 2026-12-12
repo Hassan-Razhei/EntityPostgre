@@ -2,13 +2,14 @@
 
 namespace Tests\Unit\Observers;
 
-use Tests\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 use App\Models\Book;
-use App\Models\Tag;
 use App\Models\Category;
+use App\Models\Tag;
+use App\Observers\EntityCacheObserver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 class EntityCacheObserverTest extends TestCase
 {
@@ -21,7 +22,7 @@ class EntityCacheObserverTest extends TestCase
         Cache::flush();
 
         // تسجيل الـ Observer
-        $observer = \App\Observers\EntityCacheObserver::class;
+        $observer = EntityCacheObserver::class;
         Book::observe($observer);
         Tag::observe($observer);
         Category::observe($observer);
@@ -31,9 +32,9 @@ class EntityCacheObserverTest extends TestCase
     public function it_invalidates_cache_when_entity_is_created()
     {
         // Arrange
-        Cache::remember('entities.recent', 3600, fn() => ['test']);
-        Cache::remember('entities.all', 3600, fn() => ['test']);
-        Cache::remember('entities.Book.all', 3600, fn() => ['test']);
+        Cache::remember('entities.recent', 3600, fn () => ['test']);
+        Cache::remember('entities.all', 3600, fn () => ['test']);
+        Cache::remember('entities.Book.all', 3600, fn () => ['test']);
 
         // Act
         Book::create(['title' => 'Test Book', 'author' => 'Author']);
@@ -48,7 +49,7 @@ class EntityCacheObserverTest extends TestCase
     public function it_invalidates_tag_cache_when_tag_is_created()
     {
         // Arrange
-        Cache::remember('Tags.all', 3600, fn() => ['test']);
+        Cache::remember('Tags.all', 3600, fn () => ['test']);
 
         // Act
         Tag::create(['name' => 'Science']);
@@ -61,7 +62,7 @@ class EntityCacheObserverTest extends TestCase
     public function it_invalidates_category_cache_when_category_is_created()
     {
         // Arrange
-        Cache::remember('Categories.all', 3600, fn() => ['test']);
+        Cache::remember('Categories.all', 3600, fn () => ['test']);
 
         // Act
         Category::create(['name' => 'Fiction']);
@@ -74,11 +75,11 @@ class EntityCacheObserverTest extends TestCase
     public function it_clears_all_entity_cache()
     {
         // Arrange
-        Cache::remember('entities.recent', 3600, fn() => ['data']);
-        Cache::remember('entities.popular', 3600, fn() => ['data']);
-        Cache::remember('entities.Book.all', 3600, fn() => ['data']);
+        Cache::remember('entities.recent', 3600, fn () => ['data']);
+        Cache::remember('entities.popular', 3600, fn () => ['data']);
+        Cache::remember('entities.Book.all', 3600, fn () => ['data']);
 
-        $observer = new \App\Observers\EntityCacheObserver();
+        $observer = new EntityCacheObserver;
 
         // Act
         $observer->clearEntityCache();

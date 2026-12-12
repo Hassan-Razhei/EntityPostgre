@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\SlugHelper;
 use App\Http\Controllers\Controller;
-
 use App\Models\Category;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Str;
+use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
@@ -31,19 +30,19 @@ class CategoryController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'parent_id' => 'nullable|uuid|exists:categories,id',
-            'description' => 'nullable|string'
+            'description' => 'nullable|string',
         ]);
 
         $category = Category::create([
             'name' => $request->input('name'),
-            'slug' => \App\Helpers\SlugHelper::generate($request->input('name')),
+            'slug' => SlugHelper::generate($request->input('name')),
             'parent_id' => $request->input('parent_id'),
             'description' => $request->input('description'),
         ]);
 
         return response()->json([
             'message' => 'تم إنشاء التصنيف بنجاح',
-            'data' => $category
+            'data' => $category,
         ], 201);
     }
 
@@ -63,14 +62,14 @@ class CategoryController extends Controller
         $request->validate([
             'name' => 'sometimes|string|max:255',
             'parent_id' => 'nullable|uuid|exists:categories,id',
-            'description' => 'nullable|string'
+            'description' => 'nullable|string',
         ]);
 
         $category->update($request->only(['name', 'parent_id', 'description']));
 
         return response()->json([
             'message' => 'تم تحديث التصنيف بنجاح',
-            'data' => $category
+            'data' => $category,
         ]);
     }
 
@@ -83,7 +82,7 @@ class CategoryController extends Controller
         $category->delete();
 
         return response()->json([
-            'message' => 'تم حذف التصنيف بنجاح'
+            'message' => 'تم حذف التصنيف بنجاح',
         ]);
     }
 }

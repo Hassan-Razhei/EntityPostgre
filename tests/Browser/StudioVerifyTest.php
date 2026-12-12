@@ -2,8 +2,8 @@
 
 namespace Tests\Browser;
 
-use App\Models\User;
 use App\Models\Audio;
+use App\Models\User;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
@@ -12,11 +12,11 @@ class StudioVerifyTest extends DuskTestCase
     public function test_verify_studio_in_real_browser()
     {
         $this->browse(function (Browser $browser) {
-            $user  = User::first();
+            $user = User::first();
             // استخدام أي audio موجود بدلاً من slug ثابت قد يتغير بعد كل seed
             $audio = Audio::whereHas('nodes')->first() ?? Audio::first();
 
-            if (!$user || !$audio) {
+            if (! $user || ! $audio) {
                 $this->markTestSkipped('لا توجد بيانات كافية — شغّل: php artisan project:seed-realistic');
             }
 

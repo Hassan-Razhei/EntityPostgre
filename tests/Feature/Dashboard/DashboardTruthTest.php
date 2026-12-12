@@ -2,9 +2,10 @@
 
 namespace Tests\Feature\Dashboard;
 
-use App\Models\Author;
 use App\Models\Audio;
+use App\Models\Author;
 use App\Models\Book;
+use App\Models\Category;
 use App\Models\Manuscript;
 use App\Models\Publisher;
 use App\Models\User;
@@ -49,12 +50,12 @@ class DashboardTruthTest extends TestCase
     private array $assets = ['books', 'manuscripts', 'audios', 'videos', 'authors', 'publishers'];
 
     private array $models = [
-        'books'       => Book::class,
+        'books' => Book::class,
         'manuscripts' => Manuscript::class,
-        'audios'      => Audio::class,
-        'videos'      => Video::class,
-        'authors'     => Author::class,
-        'publishers'  => Publisher::class,
+        'audios' => Audio::class,
+        'videos' => Video::class,
+        'authors' => Author::class,
+        'publishers' => Publisher::class,
     ];
 
     protected function setUp(): void
@@ -68,7 +69,7 @@ class DashboardTruthTest extends TestCase
     private function props(string $query = ''): array
     {
         $response = $this->actingAs($this->superAdmin)
-            ->get('/superadmin/dashboard' . $query);
+            ->get('/superadmin/dashboard'.$query);
 
         return $response->viewData('page')['props'] ?? [];
     }
@@ -226,7 +227,7 @@ class DashboardTruthTest extends TestCase
         // ?status=draft يُسقط الصفحة بـ SQLSTATE[42703].
         foreach (['authors', 'publishers'] as $key) {
             $response = $this->actingAs($this->superAdmin)
-                ->get("/superadmin/dashboard?status=draft");
+                ->get('/superadmin/dashboard?status=draft');
 
             $response->assertOk();
         }
@@ -245,7 +246,7 @@ class DashboardTruthTest extends TestCase
         Book::factory()->count(5)->create(['title' => 'كتاب آخر']);
 
         $db = Book::where('title', 'ILIKE', '%البخاري%')->count();
-        $rows = $this->asset('books', '?search=' . urlencode('البخاري') . '&per_page=5')['meta']['total'];
+        $rows = $this->asset('books', '?search='.urlencode('البخاري').'&per_page=5')['meta']['total'];
 
         $this->assertSame($db, $rows, "البحث أرجع {$rows} والصحيح {$db}");
     }
@@ -257,7 +258,7 @@ class DashboardTruthTest extends TestCase
         // ⇒ SQLSTATE[42703] يُسقط الأصول الستة كلها.
         foreach ($this->assets as $key) {
             $response = $this->actingAs($this->superAdmin)
-                ->get('/superadmin/dashboard?search=' . urlencode('ا'));
+                ->get('/superadmin/dashboard?search='.urlencode('ا'));
 
             $response->assertOk();
         }
@@ -270,7 +271,7 @@ class DashboardTruthTest extends TestCase
     #[Test]
     public function فلتر_التصنيف_يُرجع_عدد_القاعدة_لكل_أصل(): void
     {
-        $category = \App\Models\Category::factory()->create();
+        $category = Category::factory()->create();
 
         $book = Book::factory()->create();
         $book->categories()->attach($category->id);
@@ -285,10 +286,10 @@ class DashboardTruthTest extends TestCase
         $video->categories()->attach($category->id);
 
         $expected = [
-            'books'       => 1,
+            'books' => 1,
             'manuscripts' => 1,
-            'audios'      => 1,
-            'videos'      => 1,
+            'audios' => 1,
+            'videos' => 1,
         ];
 
         foreach ($expected as $key => $exp) {
@@ -299,7 +300,7 @@ class DashboardTruthTest extends TestCase
     }
 
     #[Test]
-    public function قيمة_تصنيف_غير_UUID_لا_يُسقط_الصفحة(): void
+    public function قيمة_تصنيف_غير_uui_d_لا_يُسقط_الصفحة(): void
     {
         // PostgreSQL يرفض النص في مقارنة uuid ⇒ SQLSTATE[22P02]
         foreach ($this->assets as $key) {
@@ -315,13 +316,13 @@ class DashboardTruthTest extends TestCase
     // ════════════════════════════════════════════════════════════════
 
     #[Test]
-    public function الترتيب_أبجدياً_فعلي_في_SQL(): void
+    public function الترتيب_أبجدياً_فعلي_في_sql(): void
     {
         Book::factory()->create(['title' => 'ب']);
         Book::factory()->create(['title' => 'أ']);
         Book::factory()->create(['title' => 'ج']);
 
-        $titles = array_column($this->asset('books', '?sort=' . urlencode('أبجدياً'))['data'], 'title');
+        $titles = array_column($this->asset('books', '?sort='.urlencode('أبجدياً'))['data'], 'title');
         $sorted = $titles;
         sort($sorted, SORT_STRING);
 
@@ -337,7 +338,7 @@ class DashboardTruthTest extends TestCase
 
         foreach ($this->assets as $key) {
             $response = $this->actingAs($this->superAdmin)
-                ->get('/superadmin/dashboard?sort=' . urlencode('الأجزاء'));
+                ->get('/superadmin/dashboard?sort='.urlencode('الأجزاء'));
 
             $response->assertOk();
         }
@@ -349,7 +350,7 @@ class DashboardTruthTest extends TestCase
         Book::factory()->count(3)->create();
 
         $response = $this->actingAs($this->superAdmin)
-            ->get('/superadmin/dashboard?sort=' . urlencode('password'));
+            ->get('/superadmin/dashboard?sort='.urlencode('password'));
 
         $response->assertOk();
     }
@@ -385,13 +386,13 @@ class DashboardTruthTest extends TestCase
 
         $queries = [
             '',
-            '?search=' . urlencode('ا'),
-            '?sort=' . urlencode('الأحدث'),
-            '?sort=' . urlencode('الأقدم'),
-            '?sort=' . urlencode('أبجدياً'),
-            '?sort=' . urlencode('الأجزاء'),
-            '?sort=' . urlencode('المدة'),
-            '?sort=' . urlencode('password'),
+            '?search='.urlencode('ا'),
+            '?sort='.urlencode('الأحدث'),
+            '?sort='.urlencode('الأقدم'),
+            '?sort='.urlencode('أبجدياً'),
+            '?sort='.urlencode('الأجزاء'),
+            '?sort='.urlencode('المدة'),
+            '?sort='.urlencode('password'),
             '?category=x',
             '?page=99',
             '?per_page=1000',
@@ -426,14 +427,14 @@ class DashboardTruthTest extends TestCase
         $response->assertOk()->assertInertia(
             fn (Assert $page) => $page
                 ->whereAllType([
-                    'statusMeta'    => 'array',
+                    'statusMeta' => 'array',
                     'assetStatuses' => 'array',
-                    'stats'         => 'array',
-                    'books.meta'    => 'array',
-                    'books.meta.total'        => 'integer',
-                    'books.meta.per_page'     => 'integer',
+                    'stats' => 'array',
+                    'books.meta' => 'array',
+                    'books.meta.total' => 'integer',
+                    'books.meta.per_page' => 'integer',
                     'books.meta.current_page' => 'integer',
-                    'books.meta.last_page'    => 'integer',
+                    'books.meta.last_page' => 'integer',
                 ])
         );
     }

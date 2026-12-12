@@ -2,14 +2,17 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
-use Illuminate\Support\Facades\File;
+use App\Models\Activity;
 use App\Models\Author;
 use App\Models\Category;
 use App\Models\Manuscript;
-use App\Models\Activity;
 use App\Models\User;
+use App\Services\EntityContentService;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Spatie\SimpleExcel\SimpleExcelReader;
 
 class SyncManuscriptsData extends Command
 {
@@ -18,7 +21,7 @@ class SyncManuscriptsData extends Command
      *
      * @var string
      */
-    protected $signature = "manuscriptsData:sync {file? : The path to the source file} {--source= : The source name} {--dry-run : Preview changes}";
+    protected $signature = 'manuscriptsData:sync {file? : The path to the source file} {--source= : The source name} {--dry-run : Preview changes}';
 
     /**
      * The console command description.
@@ -36,13 +39,15 @@ class SyncManuscriptsData extends Command
         $source = $this->option('source');
         $isDryRun = $this->option('dry-run');
 
-        if (!$filePath) {
-            $this->error("Please provide a file path.");
+        if (! $filePath) {
+            $this->error('Please provide a file path.');
+
             return 1;
         }
 
-        if (!File::exists($filePath)) {
+        if (! File::exists($filePath)) {
             $this->error("File not found: $filePath");
+
             return 1;
         }
 
@@ -50,17 +55,18 @@ class SyncManuscriptsData extends Command
         $this->info("Processing file: $filePath ($extension)");
 
         if ($isDryRun) {
-            $this->warn("⚠ DRY RUN MODE: No changes will be saved to the database.");
+            $this->warn('⚠ DRY RUN MODE: No changes will be saved to the database.');
         }
 
         $rows = $this->loadData($filePath, $extension);
 
         if (empty($rows)) {
-            $this->warn("No data found in file.");
+            $this->warn('No data found in file.');
+
             return 0;
         }
 
-        $this->info("Found " . count($rows) . " rows. Starting sync...");
+        $this->info('Found '.count($rows).' rows. Starting sync...');
 
         $bar = $this->output->createProgressBar(count($rows));
         $bar->start();
@@ -79,7 +85,7 @@ class SyncManuscriptsData extends Command
                     $stats['skipped']++;
                 }
             } catch (\Exception $e) {
-                $this->error("Error at row $index: " . $e->getMessage());
+                $this->error("Error at row $index: ".$e->getMessage());
                 $stats['errors']++;
             }
             $bar->advance();
@@ -88,11 +94,11 @@ class SyncManuscriptsData extends Command
         $bar->finish();
         $this->newLine();
 
-        if ($stats['imported'] > 0 && !$isDryRun) {
+        if ($stats['imported'] > 0 && ! $isDryRun) {
             Activity::create([
                 'activity_type' => 'synced',
-                'description' => "مزامنة " . $stats['imported'] . " مخطوط من الملف: " . basename($filePath),
-                'user_id' => \Illuminate\Support\Facades\Auth::id() ?? User::first()?->id,
+                'description' => 'مزامنة '.$stats['imported'].' مخطوط من الملف: '.basename($filePath),
+                'user_id' => Auth::id() ?? User::first()?->id,
                 'entity_id' => $lastManuscriptId,
                 'entity_type' => Manuscript::class,
             ]);
@@ -103,7 +109,7 @@ class SyncManuscriptsData extends Command
             ['Skipped', $stats['skipped']],
             ['Errors', $stats['errors']],
         ]);
-        
+
         return 0;
     }
 
@@ -111,45 +117,50 @@ class SyncManuscriptsData extends Command
     {
         if (in_array($extension, ['csv', 'xlsx', 'ods'])) {
             // Check for Spatie Simple Excel
-            if (!class_exists(\Spatie\SimpleExcel\SimpleExcelReader::class)) {
-                $this->error("Spatie Simple Excel is required for CSV/Excel/ODS. Please run: composer require spatie/simple-excel");
-                // Fallback for CSV if simple-excel is missing? 
+            if (! class_exists(SimpleExcelReader::class)) {
+                $this->error('Spatie Simple Excel is required for CSV/Excel/ODS. Please run: composer require spatie/simple-excel');
+                // Fallback for CSV if simple-excel is missing?
                 if ($extension === 'csv') {
                     return $this->loadCsvNative($filePath);
                 }
-                throw new \Exception("Spatie Simple Excel is required for CSV/Excel/ODS. Please run: composer require spatie/simple-excel");
+                throw new \Exception('Spatie Simple Excel is required for CSV/Excel/ODS. Please run: composer require spatie/simple-excel');
             }
-            
+
             // Use Spatie Reader
             $rows = [];
-            \Spatie\SimpleExcel\SimpleExcelReader::create($filePath)->getRows()->each(function(array $row) use (&$rows) {
+            SimpleExcelReader::create($filePath)->getRows()->each(function (array $row) use (&$rows) {
                 $rows[] = $row;
             });
+
             return $rows;
         } elseif ($extension === 'json') {
             $json = json_decode(File::get($filePath), true);
+
             return $json ?? [];
         } elseif ($extension === 'xml') {
-            $this->error("XML support not implemented yet.");
+            $this->error('XML support not implemented yet.');
+
             return [];
         }
 
         $this->error("Unsupported file extension: $extension");
+
         return [];
     }
 
     protected function loadCsvNative($filePath)
     {
         $rows = [];
-        if (($handle = fopen($filePath, "r")) !== FALSE) {
-            $header = fgetcsv($handle, 1000, ",");
-            while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+        if (($handle = fopen($filePath, 'r')) !== false) {
+            $header = fgetcsv($handle, 1000, ',');
+            while (($data = fgetcsv($handle, 1000, ',')) !== false) {
                 if (count($header) === count($data)) {
-                     $rows[] = array_combine($header, $data);
+                    $rows[] = array_combine($header, $data);
                 }
             }
             fclose($handle);
         }
+
         return $rows;
     }
 
@@ -157,8 +168,9 @@ class SyncManuscriptsData extends Command
     {
         // 1. Validate Mandatory Fields
         $title = $row['اسم المخطوط'] ?? $row['العنوان'] ?? null;
-        if (!$title) {
+        if (! $title) {
             $this->warn("Row $index: Missing Title. Skipped.");
+
             return;
         }
 
@@ -185,13 +197,14 @@ class SyncManuscriptsData extends Command
         $description = $row['المحتوى'] ?? '';
         $notes = $this->cleanValue($row['ملاحظات'] ?? '');
         $inscriptions = $this->cleanValue($row['الفوائد'] ?? '');
-        
+
         // Metadata Parsing
         $centuryData = $this->parseCentury($copyDate);
-        $isAutograph = $this->checkAutograph($description . ' ' . $notes);
+        $isAutograph = $this->checkAutograph($description.' '.$notes);
 
         if ($isDryRun) {
             $this->info("   [DRY RUN] Would create manuscript: $title ($catalogNumber)");
+
             return;
         }
 
@@ -208,18 +221,18 @@ class SyncManuscriptsData extends Command
         $manuscript = Manuscript::updateOrCreate(
             $searchKey,
             [
-                'title'                    => $title,
-                'original_title'           => $title,
-                'catalog_number'           => $catalogNumber,
-                'copy_date'                => $copyDate,
-                'scribe'                   => $scribe,
-                'parts'                    => $parts,
-                'manuscript_century'       => $centuryData['century'],
+                'title' => $title,
+                'original_title' => $title,
+                'catalog_number' => $catalogNumber,
+                'copy_date' => $copyDate,
+                'scribe' => $scribe,
+                'parts' => $parts,
+                'manuscript_century' => $centuryData['century'],
                 'manuscript_century_label' => $centuryData['label'],
-                'is_autograph'             => $isAutograph,
-                'description'              => $description,
-                'notes'                    => $notes,
-                'inscriptions'             => $inscriptions,
+                'is_autograph' => $isAutograph,
+                'description' => $description,
+                'notes' => $notes,
+                'inscriptions' => $inscriptions,
             ]
         );
 
@@ -230,32 +243,35 @@ class SyncManuscriptsData extends Command
         if ($author && $author->id !== 0) {
             $manuscript->authors()->syncWithoutDetaching([$author->id]);
         }
-        
+
         // 6. Content / Pages Parsing
-        if (!empty($description)) {
-             $pages = $this->parsePages($description);
-             if (count($pages) > 1) {
-                 // We found page markers! Sync them to MongoDB
-                 if (!$isDryRun) {
-                     $this->syncManuscriptPages($manuscript, $pages);
-                 } else {
-                     $this->info("   [DRY RUN] Would create " . count($pages) . " pages from description.");
-                 }
-             }
+        if (! empty($description)) {
+            $pages = $this->parsePages($description);
+            if (count($pages) > 1) {
+                // We found page markers! Sync them to MongoDB
+                if (! $isDryRun) {
+                    $this->syncManuscriptPages($manuscript, $pages);
+                } else {
+                    $this->info('   [DRY RUN] Would create '.count($pages).' pages from description.');
+                }
+            }
         }
+
         return $manuscript;
     }
 
     protected function findOrCreateAuthor($name, $data, $isDryRun)
     {
-        if ($isDryRun) return (object) ['id' => 0, 'slug' => 'dry-run'];
+        if ($isDryRun) {
+            return (object) ['id' => 0, 'slug' => 'dry-run'];
+        }
 
         // Normalize Name (Simple)
         $name = trim($name);
-        
+
         $author = Author::where('full_name', 'LIKE', $name)->first();
 
-        if (!$author) {
+        if (! $author) {
             $author = Author::create([
                 'full_name' => $name,
                 'famous_name' => $name,
@@ -267,15 +283,17 @@ class SyncManuscriptsData extends Command
         } else {
             // Enrich optional fields if missing
             $updated = false;
-            if (!$author->madhab && !empty($data['madhab'])) {
+            if (! $author->madhab && ! empty($data['madhab'])) {
                 $author->madhab = $data['madhab'];
                 $updated = true;
             }
-            if (!$author->original_region && !empty($data['region'])) {
+            if (! $author->original_region && ! empty($data['region'])) {
                 $author->original_region = $data['region'];
                 $updated = true;
             }
-            if ($updated) $author->save();
+            if ($updated) {
+                $author->save();
+            }
         }
 
         return $author;
@@ -283,8 +301,10 @@ class SyncManuscriptsData extends Command
 
     protected function findOrCreateCategory($name, $isDryRun)
     {
-        if ($isDryRun) return (object) ['id' => 0];
-        
+        if ($isDryRun) {
+            return (object) ['id' => 0];
+        }
+
         return Category::firstOrCreate(
             ['name' => trim($name)],
             ['slug' => Str::slug($name, '-', null)]
@@ -293,35 +313,45 @@ class SyncManuscriptsData extends Command
 
     protected function cleanValue($value)
     {
-        if (!$value) return null;
+        if (! $value) {
+            return null;
+        }
         $value = trim($value);
-        if (in_array($value, ['لا يوجد', '(-)', '-', 'غير محدد'])) return null;
+        if (in_array($value, ['لا يوجد', '(-)', '-', 'غير محدد'])) {
+            return null;
+        }
+
         return $value;
     }
 
     protected function parseCentury($dateString)
     {
-        if (!$dateString) return ['century' => null, 'label' => null];
-        
+        if (! $dateString) {
+            return ['century' => null, 'label' => null];
+        }
+
         // Extract 3 or 4 digits (Hijri Year)
         if (preg_match('/(\d{3,4})/', $dateString, $matches)) {
             $year = (int) $matches[1];
             $century = ceil($year / 100);
+
             return [
                 'century' => (string) $century,
-                'label' => "القرن " . $this->numberToOrdinal($century)
+                'label' => 'القرن '.$this->numberToOrdinal($century),
             ];
         }
+
         return ['century' => null, 'label' => null];
     }
 
     protected function numberToOrdinal($n)
     {
         $ordinals = [
-             1 => 'الأول', 2 => 'الثاني', 3 => 'الثالث', 4 => 'الرابع', 5 => 'الخامس',
-             6 => 'السادس', 7 => 'السابع', 8 => 'الثامن', 9 => 'التاسع', 10 => 'العاشر',
-             11 => 'الحادي عشر', 12 => 'الثاني عشر', 13 => 'الثالث عشر', 14 => 'الرابع عشر', 15 => 'الخامس عشر'
+            1 => 'الأول', 2 => 'الثاني', 3 => 'الثالث', 4 => 'الرابع', 5 => 'الخامس',
+            6 => 'السادس', 7 => 'السابع', 8 => 'الثامن', 9 => 'التاسع', 10 => 'العاشر',
+            11 => 'الحادي عشر', 12 => 'الثاني عشر', 13 => 'الثالث عشر', 14 => 'الرابع عشر', 15 => 'الخامس عشر',
         ];
+
         return $ordinals[$n] ?? $n;
     }
 
@@ -329,8 +359,11 @@ class SyncManuscriptsData extends Command
     {
         $keywords = ['بخط المؤلف', 'وعليه خطه', 'بخط المصنف', 'Autograph', 'مسودة المؤلف'];
         foreach ($keywords as $keyword) {
-            if (Str::contains($text, $keyword)) return true;
+            if (Str::contains($text, $keyword)) {
+                return true;
+            }
         }
+
         return false;
     }
 
@@ -342,40 +375,43 @@ class SyncManuscriptsData extends Command
 
         foreach ($lines as $line) {
             $line = trim($line);
-            
+
             // Detect Page Markers (Same regex as SyncManuscriptPages)
             if (preg_match('/\[(?:ص|صفحة)\s*(\d+)\]/u', $line, $matches) || preg_match('/^-+\s*(?:Page|صفحة)\s*(\d+)\s*-+$/ui', $line, $matches)) {
-                 $pageNumber = (int) $matches[1];
-                 
-                 if ($currentPage) {
-                     $parsed[] = $currentPage;
-                 }
-                 
-                 $currentPage = [
-                     'number' => $pageNumber,
-                     'content' => ''
-                 ];
+                $pageNumber = (int) $matches[1];
+
+                if ($currentPage) {
+                    $parsed[] = $currentPage;
+                }
+
+                $currentPage = [
+                    'number' => $pageNumber,
+                    'content' => '',
+                ];
             } else {
-                 if ($currentPage) {
-                     $currentPage['content'] .= $line . "\n";
-                 } elseif (!empty($line) && empty($parsed)) {
-                     // Content before first page marker? Treat as Page 1 or Intro
-                     $currentPage = ['number' => 1, 'content' => $line . "\n"];
-                 }
+                if ($currentPage) {
+                    $currentPage['content'] .= $line."\n";
+                } elseif (! empty($line) && empty($parsed)) {
+                    // Content before first page marker? Treat as Page 1 or Intro
+                    $currentPage = ['number' => 1, 'content' => $line."\n"];
+                }
             }
         }
-        if ($currentPage) $parsed[] = $currentPage;
+        if ($currentPage) {
+            $parsed[] = $currentPage;
+        }
+
         return $parsed;
     }
 
     protected function syncManuscriptPages($manuscript, $pages)
     {
-        $contentService = app(\App\Services\EntityContentService::class);
-        $startOrder     = (int) $contentService->getMaxOrder($manuscript) + 1;
-        $nodeType       = 'page';
+        $contentService = app(EntityContentService::class);
+        $startOrder = (int) $contentService->getMaxOrder($manuscript) + 1;
+        $nodeType = 'page';
 
         foreach ($pages as $index => $page) {
-            $title   = "صفحة {$page['number']}";
+            $title = "صفحة {$page['number']}";
             $content = trim($page['content']);
 
             // التحقق من التكرار — page_number في metadata JSONB (ليس عمود مباشر)
@@ -389,38 +425,40 @@ class SyncManuscriptsData extends Command
 
             // أنشئ النود أولاً للحصول على ID حقيقي (نفس نمط SyncManuscriptPages)
             $node = $contentService->createNode($manuscript, [
-                'type'        => $nodeType,
-                'title'       => $title,
-                'slug'        => "page-{$page['number']}-" . \Illuminate\Support\Str::random(6),
-                'content'     => '',
+                'type' => $nodeType,
+                'title' => $title,
+                'slug' => "page-{$page['number']}-".Str::random(6),
+                'content' => '',
                 'json_content' => [],
-                'plain_text'  => strip_tags($content),
+                'plain_text' => strip_tags($content),
                 'page_number' => $page['number'],   // يصل لـ metadata عبر EntityContentService
-                'order'       => $startOrder + $index,
+                'order' => $startOrder + $index,
             ]);
 
             // استخدام ID الحقيقي من قاعدة البيانات وليس UUID عشوائي
-            $nodeId      = $node->id;
+            $nodeId = $node->id;
             $jsonContent = $this->generateJsonContent($title, $content, $nodeId);
 
             // كل سطر في فقرة منفصلة (كما كان في MongoDB)
-            $paragraphs  = array_filter(array_map('trim', explode("\n", $content)));
-            $contentHtml = implode('', array_map(fn($l) => "<p>{$l}</p>", $paragraphs));
-            if (empty($contentHtml)) $contentHtml = '<p></p>';
+            $paragraphs = array_filter(array_map('trim', explode("\n", $content)));
+            $contentHtml = implode('', array_map(fn ($l) => "<p>{$l}</p>", $paragraphs));
+            if (empty($contentHtml)) {
+                $contentHtml = '<p></p>';
+            }
 
-            $headerHtml = "<h4 class=\"structure-marker\" data-segment-link=\"true\" "
-                        . "data-id=\"{$nodeId}\" data-type=\"{$nodeType}\">{$title}</h4>";
+            $headerHtml = '<h4 class="structure-marker" data-segment-link="true" '
+                        ."data-id=\"{$nodeId}\" data-type=\"{$nodeType}\">{$title}</h4>";
 
             $node->update([
-                'content_html' => $headerHtml . $contentHtml,
+                'content_html' => $headerHtml.$contentHtml,
                 'content_json' => $jsonContent,
             ]);
         }
 
-        $this->info("   + Synced " . count($pages) . " pages to PostgreSQL.");
+        $this->info('   + Synced '.count($pages).' pages to PostgreSQL.');
     }
 
-   protected function generateJsonContent($title, $rawContent, $nodeId)
+    protected function generateJsonContent($title, $rawContent, $nodeId)
     {
         $contentNodes = [];
 
@@ -434,30 +472,32 @@ class SyncManuscriptsData extends Command
                 'id' => null,
                 'data-segment-link' => 'true',
                 'data-id' => $nodeId,
-                'data-type' => 'page'
+                'data-type' => 'page',
             ],
             'content' => [
-                 [
+                [
                     'type' => 'text',
                     'marks' => [
                         [
                             'type' => 'segmentLink',
                             'attrs' => [
                                 'link' => 'true',
-                                'json' => $nodeId
-                            ]
-                        ]
+                                'json' => $nodeId,
+                            ],
+                        ],
                     ],
-                    'text' => $title
-                 ]
-            ]
+                    'text' => $title,
+                ],
+            ],
         ];
 
         // 2. Add Content paragraphs
         $lines = explode("\n", trim($rawContent));
         foreach ($lines as $line) {
             $line = trim($line);
-            if (empty($line)) continue;
+            if (empty($line)) {
+                continue;
+            }
 
             $contentNodes[] = [
                 'type' => 'paragraph',
@@ -465,15 +505,15 @@ class SyncManuscriptsData extends Command
                 'content' => [
                     [
                         'type' => 'text',
-                        'text' => $line
-                    ]
-                ]
+                        'text' => $line,
+                    ],
+                ],
             ];
         }
 
         return [
             'type' => 'doc',
-            'content' => $contentNodes
+            'content' => $contentNodes,
         ];
     }
 }

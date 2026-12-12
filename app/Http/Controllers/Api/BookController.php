@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Book;
 use App\Services\EntityManagerService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
@@ -41,7 +40,7 @@ class BookController extends Controller
 
         return response()->json([
             'message' => 'تم إنشاء الكتاب بنجاح',
-            'data' => $book
+            'data' => $book,
         ], 201);
     }
 
@@ -62,7 +61,7 @@ class BookController extends Controller
 
         return response()->json([
             'message' => 'تم تحديث الكتاب بنجاح',
-            'data' => $book
+            'data' => $book,
         ]);
     }
 
@@ -74,7 +73,7 @@ class BookController extends Controller
         $this->manager->delete($book);
 
         return response()->json([
-            'message' => 'تم حذف الكتاب بنجاح'
+            'message' => 'تم حذف الكتاب بنجاح',
         ]);
     }
 }

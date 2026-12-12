@@ -2,11 +2,10 @@
 
 namespace Tests\Feature\Entities\Common;
 
-use App\Models\User;
-use App\Models\Book;
-use App\Models\Video;
 use App\Models\Audio;
 use App\Models\Manuscript;
+use App\Models\User;
+use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -19,7 +18,7 @@ class EntityWorkflowTest extends TestCase
     public function test_authenticated_user_can_create_video_with_files()
     {
         Storage::fake('media');
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = User::factory()->superAdmin()->create();
 
         $cover = UploadedFile::fake()->image('video_cover.jpg');
@@ -51,12 +50,12 @@ class EntityWorkflowTest extends TestCase
     public function test_authenticated_user_can_update_video_with_files()
     {
         Storage::fake('media');
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = User::factory()->superAdmin()->create();
         $video = Video::factory()->create(['title' => 'Old Video']);
 
         $newCover = UploadedFile::fake()->image('new_cover.jpg');
-        
+
         $response = $this->actingAs($user)->post(route('videos.update', $video), [
             '_method' => 'PUT',
             'title' => 'Updated Video',
@@ -74,7 +73,7 @@ class EntityWorkflowTest extends TestCase
     public function test_authenticated_user_can_create_audio_with_files()
     {
         Storage::fake('media');
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = User::factory()->superAdmin()->create();
 
         $audioFile = UploadedFile::fake()->create('song.mp3', 3000, 'audio/mpeg');
@@ -96,7 +95,7 @@ class EntityWorkflowTest extends TestCase
     public function test_authenticated_user_can_create_manuscript_with_files()
     {
         Storage::fake('media');
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = User::factory()->superAdmin()->create();
 
         $pdf = UploadedFile::fake()->create('ancient.pdf', 2000, 'application/pdf');

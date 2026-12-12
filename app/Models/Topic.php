@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use App\Helpers\SlugHelper;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin Builder
  */
 class Topic extends Model
 {
@@ -36,13 +38,13 @@ class Topic extends Model
 
         static::creating(function ($topic) {
             if (empty($topic->slug)) {
-                $topic->slug = \App\Helpers\SlugHelper::generate($topic->name);
+                $topic->slug = SlugHelper::generate($topic->name);
             }
         });
 
         static::updating(function ($topic) {
             if (empty($topic->slug)) {
-                $topic->slug = \App\Helpers\SlugHelper::generate($topic->name);
+                $topic->slug = SlugHelper::generate($topic->name);
             }
         });
     }

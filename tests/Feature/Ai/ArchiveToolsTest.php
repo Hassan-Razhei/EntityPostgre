@@ -84,7 +84,7 @@ test('read content node tool scopes access, navigates hierarchy, and truncates s
         'entity_id' => $draftBook->id,
         'title' => 'الباب الأول',
         'slug' => 'bab-1',
-        'content' => '<p>' . str_repeat('نص تراثي محقق ', 50) . '</p>',
+        'content' => '<p>'.str_repeat('نص تراثي محقق ', 50).'</p>',
         'is_manually_edited' => true,
     ]);
 
@@ -136,7 +136,7 @@ test('search archive taxonomy tool scopes author works by visibility', function 
 
 test('archive research agent exposes all four tools and runs with fake', function () {
     $editor = User::factory()->create(['role' => UserRole::EDITOR]);
-    $agent = (new ArchiveResearchAgent())->forUser($editor);
+    $agent = (new ArchiveResearchAgent)->forUser($editor);
 
     expect(iterator_to_array($agent->tools()))->toHaveCount(5);
 

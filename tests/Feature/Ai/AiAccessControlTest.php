@@ -18,7 +18,7 @@ test('frozen user cannot view entities or prompt agent', function () {
     ]);
 
     $publishedBook = Book::factory()->create(['status' => 'published']);
-    $access = new AiAccessService();
+    $access = new AiAccessService;
 
     expect($access->canViewEntity($frozenEditor, $publishedBook))->toBeFalse();
     expect($access->scopeVisibleEntities(Book::query(), $frozenEditor)->count())->toBe(0);
@@ -50,7 +50,7 @@ test('guests and general researchers only see published entities and nodes', fun
         'content' => '<p>محتوى منشور للعامة</p>',
     ]);
 
-    $access = new AiAccessService();
+    $access = new AiAccessService;
 
     // التحقق من نطاق الكيانات والعقد للباحث العام والزائر
     expect($access->canViewEntity(null, $draftBook))->toBeFalse();
@@ -95,7 +95,7 @@ test('studio roles and verified researchers can access draft entities and nodes 
         'is_manually_edited' => true,
     ]);
 
-    $access = new AiAccessService();
+    $access = new AiAccessService;
 
     // القراءة في النطاق المقيد
     expect($access->canViewEntity($verifiedResearcher, $draftBook))->toBeTrue();

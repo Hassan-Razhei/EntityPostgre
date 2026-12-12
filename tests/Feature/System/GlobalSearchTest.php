@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\System;
 
-use App\Models\User;
-use App\Models\Book;
 use App\Models\Author;
+use App\Models\Book;
 use App\Models\Series;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -32,7 +32,7 @@ class GlobalSearchTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('search'));
         $response->assertStatus(200);
         $response->assertInertia(
-            fn($page) => $page
+            fn ($page) => $page
                 ->component('Search/Index')
                 ->has('results')
                 ->has('term')
@@ -49,7 +49,7 @@ class GlobalSearchTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('search', ['q' => 'Deep']));
         $response->assertStatus(200);
         $response->assertInertia(
-            fn($page) => $page
+            fn ($page) => $page
                 ->where('term', 'Deep')
                 ->has('results.books', 1)
                 ->where('results.books.0.title', 'Deep Learning Book')
@@ -59,7 +59,7 @@ class GlobalSearchTest extends TestCase
         // Search for 'Ian'
         $response = $this->actingAs($this->user)->get(route('search', ['q' => 'Ian']));
         $response->assertInertia(
-            fn($page) => $page
+            fn ($page) => $page
                 ->where('term', 'Ian')
                 ->has('results.authors', 1)
                 ->where('results.authors.0.name', 'Ian Goodfellow')
@@ -68,7 +68,7 @@ class GlobalSearchTest extends TestCase
         // Search for 'Series'
         $response = $this->actingAs($this->user)->get(route('search', ['q' => 'Series']));
         $response->assertInertia(
-            fn($page) => $page
+            fn ($page) => $page
                 ->where('term', 'Series')
                 ->has('results.series', 1)
         );
@@ -78,7 +78,7 @@ class GlobalSearchTest extends TestCase
     {
         $response = $this->actingAs($this->user)->get(route('search'));
         $response->assertInertia(
-            fn($page) => $page
+            fn ($page) => $page
                 ->where('results', [])
                 ->where('term', '')
         );

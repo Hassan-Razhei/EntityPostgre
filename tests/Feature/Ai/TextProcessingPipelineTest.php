@@ -13,8 +13,8 @@ use PhpOffice\PhpWord\PhpWord;
 uses(RefreshDatabase::class);
 
 test('arabic text normalizer preserves diacritics for embedding and normalizes for search', function () {
-    $normalizer = new ArabicTextNormalizer();
-    $raw = "  قَالَ الإِمَامُ الشَّافِعِيُّ: الـعِلْمُ نُورٌ — صفحة ١٢٣  ";
+    $normalizer = new ArabicTextNormalizer;
+    $raw = '  قَالَ الإِمَامُ الشَّافِعِيُّ: الـعِلْمُ نُورٌ — صفحة ١٢٣  ';
 
     $forDisplay = $normalizer->cleanForDisplayOrEmbedding($raw);
     expect($forDisplay)->toContain('الإِمَامُ')
@@ -63,7 +63,7 @@ test('content node extractor extracts tiptap heritage nodes and hierarchy path',
         ],
     ]);
 
-    $extractor = new ContentNodeTextExtractor();
+    $extractor = new ContentNodeTextExtractor;
     $text = $extractor->extract($chapter);
     $path = $extractor->buildHierarchyPath($chapter);
 
@@ -74,7 +74,7 @@ test('content node extractor extracts tiptap heritage nodes and hierarchy path',
 });
 
 test('arabic text chunker splits long texts with safe overlap and search normalization', function () {
-    $chunker = new ArabicTextChunker();
+    $chunker = new ArabicTextChunker;
 
     $paragraph = str_repeat('هذا فصلٌ في أصول الفقه والاستدلال بالكتاب والسنة. ', 15);
     $longText = "{$paragraph}\n\n{$paragraph}\n\n{$paragraph}";
@@ -95,14 +95,14 @@ test('document import extractor reads txt and real docx files', function () {
 
     file_put_contents($txtPath, "مقدمة الكتاب\n\nالنص التجريبي الأول.");
 
-    $phpWord = new PhpWord();
+    $phpWord = new PhpWord;
     $section = $phpWord->addSection();
     $section->addText('بسم الله الرحمن الرحيم');
     $section->addText('فصل في آداب الطلب والبحث العلمي.');
     $writer = IOFactory::createWriter($phpWord, 'Word2007');
     $writer->save($docxPath);
 
-    $extractor = new DocumentImportExtractor();
+    $extractor = new DocumentImportExtractor;
 
     expect($extractor->extractFromPath($txtPath))->toContain('مقدمة الكتاب')
         ->and($extractor->extractFromPath($docxPath))->toContain('بسم الله الرحمن الرحيم')

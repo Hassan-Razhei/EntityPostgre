@@ -18,29 +18,29 @@ test('conversation memory persists real rows in postgresql, loads history, and s
         'نعم، وفيه تعريف المصطلحات.',
     ]);
 
-    $first = (new ArchiveResearchAgent())
+    $first = (new ArchiveResearchAgent)
         ->forUser($owner)
         ->prompt('ما موضوع الباب الأول؟');
 
     expect($first->conversationId)->not->toBeNull();
     $conversationId = $first->conversationId;
 
-    $service = new AiConversationService();
+    $service = new AiConversationService;
 
     // ربط المحادثة بسياق الكتاب والعقدة
     expect($service->attachEntityContext($conversationId, $owner, $book, 'chapter-1'))->toBeTrue();
 
     // تحميل الذاكرة مباشرة عبر الوكيل من PostgreSQL
-    $agent = (new ArchiveResearchAgent())->continue($conversationId, as: $owner);
+    $agent = (new ArchiveResearchAgent)->continue($conversationId, as: $owner);
     expect($agent->messages())->toHaveCount(2);
 
     // متابعة آخر محادثة للمستخدم تلقائياً
-    $resumed = (new ArchiveResearchAgent())->continueLastConversation($owner);
+    $resumed = (new ArchiveResearchAgent)->continueLastConversation($owner);
     expect($resumed->currentConversation())->toBe($conversationId);
 
     $second = $resumed->prompt('هل يحتوي على تعريف المصطلحات؟');
     expect((string) $second)->toBe('نعم، وفيه تعريف المصطلحات.');
-    expect((new ArchiveResearchAgent())->continue($conversationId, as: $owner)->messages())->toHaveCount(4);
+    expect((new ArchiveResearchAgent)->continue($conversationId, as: $owner)->messages())->toHaveCount(4);
 
     // جلب محادثات الكتاب للمالك
     $ownedList = $service->listForUser($owner, $book);

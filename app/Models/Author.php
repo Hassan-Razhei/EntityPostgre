@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Helpers\SlugHelper;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property string $id
@@ -14,10 +18,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $bio
  * @property int|null $birth_year
  * @property int|null $death_year
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ *
+ * @mixin Builder
  */
 class Author extends Model
 {
@@ -34,14 +39,14 @@ class Author extends Model
                 $author->famous_name = $author->full_name;
             }
 
-            if (!$author->slug) {
-                $author->slug = \App\Helpers\SlugHelper::generate($author->full_name ?? $author->famous_name ?? null) . '-' . \Illuminate\Support\Str::random(6);
+            if (! $author->slug) {
+                $author->slug = SlugHelper::generate($author->full_name ?? $author->famous_name ?? null).'-'.Str::random(6);
             }
         });
 
         static::updating(function ($author) {
-            if ($author->isDirty('full_name') && !$author->slug) {
-                $author->slug = \App\Helpers\SlugHelper::generate($author->full_name ?? $author->famous_name ?? null) . '-' . \Illuminate\Support\Str::random(6);
+            if ($author->isDirty('full_name') && ! $author->slug) {
+                $author->slug = SlugHelper::generate($author->full_name ?? $author->famous_name ?? null).'-'.Str::random(6);
             }
         });
     }

@@ -8,6 +8,7 @@ use EntityAi\Contracts\ChunkStore;
 use EntityAi\Rag\DocumentChunk;
 use EntityAi\Rag\SearchHit;
 use EntityAi\Support\Text\ArabicTextNormalizer;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -209,7 +210,7 @@ class LegacyChunkStore implements ChunkStore
     }
 
     /** @param  array<string, mixed>  $filters */
-    protected function filteredQuery(array $filters): \Illuminate\Database\Query\Builder
+    protected function filteredQuery(array $filters): Builder
     {
         $query = DB::table($this->table());
 

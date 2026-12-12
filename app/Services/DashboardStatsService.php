@@ -18,6 +18,7 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Models\Version;
 use App\Models\Video;
+use App\Services\Ai\AiCostService;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Schema;
 
@@ -49,22 +50,22 @@ class DashboardStatsService
 
         return [
             // ─── إجماليات الكيانات ───────────────────────────────────────────
-            'books'       => Book::count(),
+            'books' => Book::count(),
             'manuscripts' => Manuscript::count(),
-            'audios'      => Audio::count(),
-            'videos'      => Video::count(),
-            'authors'     => Author::count(),
-            'publishers'  => Publisher::count(),
-            'categories'  => Category::count(),
-            'tags'        => Tag::count(),
-            'users'       => User::count(),
+            'audios' => Audio::count(),
+            'videos' => Video::count(),
+            'authors' => Author::count(),
+            'publishers' => Publisher::count(),
+            'categories' => Category::count(),
+            'tags' => Tag::count(),
+            'users' => User::count(),
             'collections' => Collection::count(),
-            'series'      => Series::count(),
-            'topics'      => Topic::count(),
-            'comments'    => Comment::count(),
-            'activities'  => Activity::count(),
-            'versions'    => Version::count(),
-            'deletions'   => $deletionsCount,
+            'series' => Series::count(),
+            'topics' => Topic::count(),
+            'comments' => Comment::count(),
+            'activities' => Activity::count(),
+            'versions' => Version::count(),
+            'deletions' => $deletionsCount,
 
             // ─── إحصائيات دورة حياة الأصول (حالات منفصلة من ContentStatus) ──
             ...$this->statusCounts(Book::class, 'books'),
@@ -73,14 +74,14 @@ class DashboardStatsService
             ...$this->statusCounts(Video::class, 'videos'),
 
             // ─── الاستوديو والقمع (تُغذّي DashboardStatsView) ───────────────
-            'studio_books'       => Book::whereIn('status', ['draft', 'transcribed', 'verified', 'revised', 'curriculum'])->count(),
+            'studio_books' => Book::whereIn('status', ['draft', 'transcribed', 'verified', 'revised', 'curriculum'])->count(),
             'studio_manuscripts' => Manuscript::whereIn('status', ['draft', 'typeset', 'collated', 'edited'])->count(),
-            'studio_audios'      => Audio::whereIn('status', ['draft', 'transcribed', 'verified', 'revised', 'curriculum'])->count(),
-            'studio_videos'      => Video::whereIn('status', ['draft', 'transcribed', 'verified', 'revised', 'curriculum'])->count(),
-            'funnel_drafts'      => Book::where('status', 'draft')->count(),
-            'funnel_reviewed'    => Book::whereIn('status', ['transcribed', 'verified'])->count(),
-            'funnel_scholarly'   => Book::whereIn('status', ['revised', 'curriculum', 'scholarly'])->count(),
-            'funnel_published'   => Book::where('status', 'published')->count(),
+            'studio_audios' => Audio::whereIn('status', ['draft', 'transcribed', 'verified', 'revised', 'curriculum'])->count(),
+            'studio_videos' => Video::whereIn('status', ['draft', 'transcribed', 'verified', 'revised', 'curriculum'])->count(),
+            'funnel_drafts' => Book::where('status', 'draft')->count(),
+            'funnel_reviewed' => Book::whereIn('status', ['transcribed', 'verified'])->count(),
+            'funnel_scholarly' => Book::whereIn('status', ['revised', 'curriculum', 'scholarly'])->count(),
+            'funnel_published' => Book::where('status', 'published')->count(),
         ];
     }
 
@@ -88,7 +89,6 @@ class DashboardStatsService
      * حساب أعداد كل حالة تحريرية لأصل معين من ContentStatus
      *
      * @param  class-string  $modelClass
-     * @param  string        $assetKey
      * @return array<string, int>
      */
     public function statusCounts(string $modelClass, string $assetKey): array
@@ -115,8 +115,6 @@ class DashboardStatsService
 
     /**
      * جلب قائمة موحدة بالمحذوفات الناعمة الحية (Soft-deleted entities)
-     *
-     * @return SupportCollection
      */
     public function getSoftDeletions(): SupportCollection
     {
@@ -192,6 +190,6 @@ class DashboardStatsService
      */
     public function getAiUsageStats(int $days = 30): array
     {
-        return app(\App\Services\Ai\AiCostService::class)->getDashboardSummary($days);
+        return app(AiCostService::class)->getDashboardSummary($days);
     }
 }

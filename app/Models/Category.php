@@ -2,13 +2,17 @@
 
 namespace App\Models;
 
+use App\Helpers\SlugHelper;
+use Database\Factories\CategoryFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Relations\MorphToMany;
-use Illuminate\Support\Str;
-
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
@@ -16,17 +20,18 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $slug
  * @property string|null $description
  * @property string|null $parent_id
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property-read \App\Models\Category|null $parent
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\Category[] $children
- * @mixin \Illuminate\Database\Eloquent\Builder
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ * @property-read Category|null $parent
+ * @property-read Collection|Category[] $children
+ *
+ * @mixin Builder
  */
 class Category extends Model
 {
-    /** @use HasFactory<\Database\Factories\CategoryFactory> */
-    use HasFactory, HasUuids, SoftDeletes, \App\Traits\TaxonomyRelationships;
+    /** @use HasFactory<CategoryFactory> */
+    use \App\Traits\TaxonomyRelationships, HasFactory, HasUuids, SoftDeletes;
 
     protected function getTaxonomyPivotTable(): string
     {
@@ -52,19 +57,18 @@ class Category extends Model
         });
     }
 
-
     /**
      * Generate a unique slug for the category.
      */
     protected static function generateUniqueSlug($name)
     {
-        $slug = \App\Helpers\SlugHelper::generate($name);
+        $slug = SlugHelper::generate($name);
         $originalSlug = $slug;
         $count = 1;
 
         // التحقق من وجود slug مشابه
         while (static::where('slug', $slug)->exists()) {
-            $slug = $originalSlug . '-' . $count;
+            $slug = $originalSlug.'-'.$count;
             $count++;
         }
 
@@ -74,7 +78,7 @@ class Category extends Model
     /**
      * علاقة مع الكاتيجوري الأب.
      */
-    public function parent(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function parent(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'parent_id');
     }
@@ -82,7 +86,7 @@ class Category extends Model
     /**
      * علاقة مع الكاتيجوريات الفرعية.
      */
-    public function children(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function children(): HasMany
     {
         return $this->hasMany(Category::class, 'parent_id');
     }
@@ -108,6 +112,7 @@ class Category extends Model
     public function getBreadcrumbs(): string
     {
         $path = $this->getHierarchyPath();
+
         return collect($path)->pluck('name')->join(' > ');
     }
 }

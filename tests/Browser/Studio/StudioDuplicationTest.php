@@ -2,36 +2,37 @@
 
 namespace Tests\Browser\Studio;
 
-use App\Models\User;
 use App\Models\Audio;
+use App\Models\AudioSegment;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Support\Str;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
-use Illuminate\Support\Str;
-use Illuminate\Foundation\Testing\DatabaseTruncation;
-use App\Models\AudioSegment;
 
 class StudioDuplicationTest extends DuskTestCase
 {
     use DatabaseTruncation;
+
     /**
      * @test
      */
     public function it_does_not_duplicate_content_on_multiple_saves()
     {
         $this->browse(function (Browser $browser) {
-            $user = User::query()->where('email', 'test-editor@example.com')->first() 
+            $user = User::query()->where('email', 'test-editor@example.com')->first()
                 ?? User::factory()->create(['email' => 'test-editor@example.com']);
-            
+
             // Create target audio
             $audio = Audio::factory()->create([
                 'title' => 'Duplication Test Audio',
-                'slug' => 'duplication-test-' . uniqid(),
-                'duration' => 600
+                'slug' => 'duplication-test-'.uniqid(),
+                'duration' => 600,
             ]);
 
             // Add one initial node via manual creation for deterministic ID
             $nodeId = (string) Str::uuid();
-            $node = new AudioSegment();
+            $node = new AudioSegment;
             $node->_id = $nodeId;
             $node->audio_id = $audio->id;
             $node->type = 'segment';
@@ -48,22 +49,22 @@ class StudioDuplicationTest extends DuskTestCase
                 // We should be in Full View by default if no childId
                 ->assertSee('كامل المحتوى')
                 ->assertSee('المقطع الأول')
-                
+
                 // SAVE 1
                 ->click('#studio-save-btn')
                 ->waitForText('تم الحفظ بنجاح', 10)
                 ->pause(1000)
-                
+
                 // SAVE 2
                 ->click('#studio-save-btn')
                 ->waitForText('تم الحفظ بنجاح', 10)
                 ->pause(1000)
-                
+
                 // SAVE 3
                 ->click('#studio-save-btn')
                 ->waitForText('تم الحفظ بنجاح', 10)
                 ->pause(1000)
-                
+
                 // Refresh to check persisted state
                 ->refresh()
                 ->waitFor('#studio-save-btn')
@@ -73,7 +74,7 @@ class StudioDuplicationTest extends DuskTestCase
             // We use a script to check the occurrence count
             // IMPORTANT: Wait for any background syncs
             $browser->pause(2000);
-            
+
             $count = $browser->script("
                 return document.querySelectorAll('.tiptap .structure-marker[data-id=\"{$nodeId}\"]').length;
             ")[0];
