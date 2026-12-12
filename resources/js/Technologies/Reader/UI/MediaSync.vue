@@ -1,5 +1,10 @@
 <script setup>
 import { ref, watch, inject, onMounted, computed, nextTick } from 'vue';
+import {
+    isTimeInSegment,
+    resolveSegmentBounds,
+    segmentProgressPercent,
+} from '../mediaSyncBounds';
 
 const props = defineProps({
     currentTime: {
@@ -29,11 +34,11 @@ const applyImageAltFallback = () => {
 onMounted(() => nextTick(applyImageAltFallback));
 watch(() => props.hierarchy, () => nextTick(applyImageAltFallback), { deep: true });
 
+const segments = computed(() => resolveSegmentBounds(props.hierarchy));
+
 // Find active segment in hierarchy based on current playback time
 const activeSegmentIndex = computed(() => {
-    return props.hierarchy.findIndex(node => 
-        props.currentTime >= node.start_time && props.currentTime <= node.end_time
-    );
+    return segments.value.findIndex(node => isTimeInSegment(props.currentTime, node));
 });
 
 // Auto-scroll logic to keep current segment in view
@@ -52,7 +57,7 @@ watch(activeSegmentIndex, (newIndex) => {
 // 2. Watch activeSlug for manual navigation (from TOC etc.)
 watch(() => props.activeSlug, (newSlug) => {
     if (!newSlug) return;
-    const index = props.hierarchy.findIndex(n => n.slug === newSlug);
+    const index = segments.value.findIndex(n => n.slug === newSlug);
     if (index !== -1 && segmentRefs.value[index]) {
         // Only scroll if it's not already the active time segment 
         // to avoid double scrolling or interfering with play scroll
@@ -90,7 +95,7 @@ const handleScroll = (e) => {
             @scroll="handleScroll"
         >
             <div 
-                v-for="(node, index) in hierarchy" 
+                v-for="(node, index) in segments"
                 :key="node.id"
                 :ref="el => segmentRefs[index] = el"
                 :class="[
@@ -112,7 +117,7 @@ const handleScroll = (e) => {
                         مقطع {{ index + 1 }}
                     </span>
                     <span class="text-xs font-mono font-bold opacity-40 group-hover:opacity-100 transition-opacity">
-                        {{ formatTime(node.start_time) }} - {{ formatTime(node.end_time) }}
+                        {{ formatTime(node.start_time) }} - {{ node.end_time === null ? '—' : formatTime(node.end_time) }}
                     </span>
                 </div>
 
@@ -124,13 +129,13 @@ const handleScroll = (e) => {
                 ></p>
 
                 <!-- Progress inside segment -->
-                <div 
-                    v-if="activeSegmentIndex === index"
+                <div
+                    v-if="activeSegmentIndex === index && segmentProgressPercent(currentTime, node) !== null"
                     class="mt-6 h-1 w-full bg-blue-500/10 rounded-full overflow-hidden"
                 >
-                    <div 
+                    <div
                         class="h-full bg-blue-500 transition-all duration-300"
-                        :style="{ width: `${((currentTime - node.start_time) / (node.end_time - node.start_time)) * 100}%` }"
+                        :style="{ width: `${segmentProgressPercent(currentTime, node)}%` }"
                     ></div>
                 </div>
             </div>
