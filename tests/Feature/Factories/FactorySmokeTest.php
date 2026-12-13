@@ -13,6 +13,7 @@ use App\Models\Book;
 use App\Models\ContentChunk;
 use App\Models\ContentNode;
 use App\Models\Deletion;
+use App\Models\DocumentLock;
 use App\Models\KnowledgeLink;
 use App\Models\Language;
 use App\Models\Manuscript;
@@ -23,6 +24,7 @@ use App\Models\QuranAyah;
 use App\Models\QuranSurah;
 use App\Models\ReadingPosition;
 use App\Models\Shelf;
+use App\Models\StudioLock;
 use App\Models\Version;
 use App\Models\Video;
 use Illuminate\Database\QueryException;
@@ -393,6 +395,32 @@ class FactorySmokeTest extends TestCase
         $embedding = AiUsageLog::factory()->embedding()->create();
         $this->assertSame('embedding', $embedding->operation);
         $this->assertSame(0, $embedding->output_tokens);
+    }
+
+    #[Test]
+    public function document_lock_factory_creates_a_lease(): void
+    {
+        $lock = DocumentLock::factory()->create();
+
+        $this->assertModelExists($lock);
+        $this->assertTrue($lock->expires_at->isFuture());
+
+        $expired = DocumentLock::factory()->expired()->create();
+
+        $this->assertTrue($expired->expires_at->isPast());
+    }
+
+    #[Test]
+    public function studio_lock_factory_creates_a_lease(): void
+    {
+        $lock = StudioLock::factory()->create();
+
+        $this->assertModelExists($lock);
+        $this->assertTrue($lock->expires_at->isFuture());
+
+        $expired = StudioLock::factory()->expired()->create();
+
+        $this->assertTrue($expired->expires_at->isPast());
     }
 
     // ==================== أدوات مساعدة ====================

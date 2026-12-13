@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -16,6 +17,8 @@ use Illuminate\Support\Carbon;
  */
 class StudioLock extends Model
 {
+    use HasFactory;
+
     protected $table = 'studio_locks';
 
     protected $primaryKey = 'node_id';
