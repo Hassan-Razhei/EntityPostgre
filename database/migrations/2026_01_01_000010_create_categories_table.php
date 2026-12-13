@@ -14,11 +14,8 @@ return new class extends Migration
     {
         $isPgsql = Schema::getConnection()->getDriverName() === 'pgsql';
 
-        if ($isPgsql) {
-            // امتدادات Postgres المشتركة: ltree لمسارات الشجرة و pg_trgm لفهارس البحث النصي.
-            DB::statement('CREATE EXTENSION IF NOT EXISTS ltree;');
-            DB::statement('CREATE EXTENSION IF NOT EXISTS pg_trgm;');
-        }
+        // امتدادات PostgreSQL (ltree, pg_trgm, vector) تُنشأ في
+        // 0001_01_01_000003_create_postgres_extensions.php قبل هذا الجدول.
 
         Schema::create('categories', function (Blueprint $table) use ($isPgsql) {
             $table->comment('شجرة التصنيف');
@@ -88,7 +85,8 @@ BEGIN
     END IF;
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql
+SET search_path = pg_catalog, public, pg_temp;
 SQL);
             DB::statement('DROP TRIGGER IF EXISTS trg_categories_path_before ON categories;');
             DB::statement(<<<'SQL'

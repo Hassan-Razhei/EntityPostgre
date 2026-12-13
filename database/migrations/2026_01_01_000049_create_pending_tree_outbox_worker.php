@@ -75,6 +75,7 @@ return new class extends Migration
                 RETURN v_processed;
             END;
             $$ LANGUAGE plpgsql
+            SET search_path = pg_catalog, public, pg_temp
         SQL);
     }
 

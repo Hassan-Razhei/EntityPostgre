@@ -58,6 +58,7 @@ return new class extends Migration
                     RETURN NEW;
                 END;
                 $$ LANGUAGE plpgsql
+                SET search_path = pg_catalog, public, pg_temp
                 SQL,
                 <<<'SQL'
                 CREATE TRIGGER trg_auto_version_node_revisions

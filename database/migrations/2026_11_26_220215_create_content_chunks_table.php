@@ -9,9 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (DB::getDriverName() === 'pgsql') {
-            Schema::ensureVectorExtensionExists();
-        }
+        // امتداد vector يُنشأ في 0001_01_01_000003_create_postgres_extensions.php.
 
         Schema::create('content_chunks', function (Blueprint $table) {
             $table->uuid('id')->primary();
@@ -27,14 +25,14 @@ return new class extends Migration
             $table->string('embedding_model', 100)->nullable();
             $table->string('content_hash', 64)->index();
             $table->jsonb('metadata')->nullable();
-            $table->timestamps();
+            $table->timestampsTz(6);
 
             $table->unique(['content_node_id', 'chunk_index'], 'content_chunks_node_chunk_unique');
             $table->index('search_vector', 'content_chunks_search_vector_gin', 'gin');
         });
 
         if (DB::getDriverName() === 'pgsql') {
-            DB::statement('CREATE INDEX content_chunks_embedding_hnsw_idx ON content_chunks USING hnsw (embedding vector_cosine_ops)');
+            DB::statement('CREATE INDEX IF NOT EXISTS content_chunks_embedding_hnsw_idx ON content_chunks USING hnsw (embedding vector_cosine_ops)');
         }
     }
 

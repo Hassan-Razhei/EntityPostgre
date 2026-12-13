@@ -54,6 +54,7 @@ return new class extends Migration
                 )
                 SELECT * FROM provenance_tree ORDER BY depth ASC;
                 $$ LANGUAGE sql STABLE
+                SET search_path = pg_catalog, public, pg_temp
                 SQL,
                 <<<'SQL'
                 CREATE OR REPLACE FUNCTION trg_prevent_cyclic_block_lineage()
@@ -87,6 +88,7 @@ return new class extends Migration
                     RETURN NEW;
                 END;
                 $$ LANGUAGE plpgsql
+                SET search_path = pg_catalog, public, pg_temp
                 SQL,
                 <<<'SQL'
                 CREATE OR REPLACE FUNCTION trg_auto_reconcile_knowledge_links()
@@ -103,6 +105,7 @@ return new class extends Migration
                     RETURN NEW;
                 END;
                 $$ LANGUAGE plpgsql
+                SET search_path = pg_catalog, public, pg_temp
                 SQL,
                 <<<'SQL'
                 CREATE TRIGGER trg_prevent_cyclic_block_lineage

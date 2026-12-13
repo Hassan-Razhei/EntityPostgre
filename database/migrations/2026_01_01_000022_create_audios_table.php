@@ -24,6 +24,7 @@ return new class extends Migration
             $table->string('slug', 255)->unique()->comment('المعرف النصي');
             $table->string('code', 50)->nullable()->comment('الرمز التحقيقي');
             $table->string('status', 30)->default('draft')->comment('حالة التسجيل');
+            $table->boolean('is_restricted')->default(false)->comment('الكيان مقيد ويحتاج صلاحية استعراض خاصة');
 
             // الوصف والمحتوى
             $table->string('content_type', 50)->default('lecture')->comment('نوع المحتوى');
@@ -88,6 +89,7 @@ return new class extends Migration
                 "ALTER TABLE audios ADD CONSTRAINT chk_audios_status CHECK (status IN ('draft', 'transcribed', 'verified', 'revised', 'curriculum', 'published'));",
                 "ALTER TABLE audios ADD CONSTRAINT chk_audios_transcription CHECK (transcription_status IN ('not_started', 'in_progress', 'reviewed', 'final'));",
                 'CREATE INDEX IF NOT EXISTS idx_audios_metadata_gin ON audios USING GIN (metadata);',
+                'CREATE INDEX IF NOT EXISTS idx_audios_is_restricted ON audios (status, id) WHERE is_restricted = true;',
             ];
             foreach ($statements as $statement) {
                 DB::statement($statement);

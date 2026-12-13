@@ -29,6 +29,7 @@ return new class extends Migration
             $table->integer('volumes_count')->default(1)->comment('عدد المجلدات');
             $table->integer('pages_count')->default(0)->comment('عدد الصفحات');
             $table->string('status', 30)->default('draft')->comment('حالة المصنف');
+            $table->boolean('is_restricted')->default(false)->comment('الكيان مقيد ويحتاج صلاحية استعراض خاصة');
             $table->foreignUuid('original_language_id')->nullable()->constrained('languages')->nullOnDelete()->comment('اللغة الأصلية');
             $table->foreignUuid('translation_language_id')->nullable()->constrained('languages')->nullOnDelete()->comment('لغة الترجمة');
             $table->string('ddc_number', 50)->nullable()->comment('رقم تصنيف');
@@ -70,6 +71,7 @@ return new class extends Migration
             $statements = [
                 "ALTER TABLE books ADD CONSTRAINT chk_books_status CHECK (status IN ('draft', 'transcribed', 'verified', 'revised', 'curriculum', 'scholarly', 'published'));",
                 'CREATE INDEX IF NOT EXISTS idx_books_metadata_gin ON books USING GIN (metadata);',
+                'CREATE INDEX IF NOT EXISTS idx_books_is_restricted ON books (status, id) WHERE is_restricted = true;',
             ];
             foreach ($statements as $statement) {
                 DB::statement($statement);

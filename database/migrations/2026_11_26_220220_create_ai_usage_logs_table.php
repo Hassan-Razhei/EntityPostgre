@@ -23,7 +23,7 @@ return new class extends Migration
             $table->unsignedInteger('reasoning_tokens')->default(0);
             $table->unsignedInteger('total_tokens')->default(0);
             $table->decimal('estimated_cost_usd', 12, 6)->default(0);
-            $table->timestamps();
+            $table->timestampsTz(6);
 
             $table->index(['user_id', 'created_at'], 'ai_usage_user_date_idx');
         });

@@ -19,7 +19,7 @@ return new class extends AiMigration
             $table->string('participant_type')->nullable();
             $table->uuid('participant_id')->nullable();
             $table->string('title');
-            $table->timestamps();
+            $table->timestampsTz(6);
             $table->nullableUuidMorphs('entity');
             $table->string('node_slug')->nullable()->index();
 
@@ -43,7 +43,7 @@ return new class extends AiMigration
             $table->text('usage');
             $table->text('meta');
             $table->string('status', 25);
-            $table->timestamps();
+            $table->timestampsTz(6);
 
             $table->index(['conversation_id', 'participant_type', 'participant_id', 'updated_at'], 'conversation_index');
             $table->index(['participant_type', 'participant_id', 'agent'], 'participant_index');

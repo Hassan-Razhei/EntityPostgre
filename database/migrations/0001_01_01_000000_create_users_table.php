@@ -20,14 +20,14 @@ return new class extends Migration
             $table->string('email')->unique()->comment('البريد');
             $table->string('role', 50)->default('guest')->index()->comment('الدور');
             $table->boolean('is_active')->default(true)->index()->comment('نشط');
-            $table->timestamp('email_verified_at')->nullable()->comment('التحقق');
+            $table->timestampTz('email_verified_at', 6)->nullable()->comment('التحقق');
             $table->string('password')->comment('المرور');
             $table->jsonb('metadata')->default('{}')->comment('البيانات');
             $table->string('last_studio_type')->nullable()->comment('الاستوديو');
             $table->string('last_studio_slug')->nullable()->comment('الأصل');
             $table->string('last_studio_child_id')->nullable()->comment('العقدة');
             $table->rememberToken();
-            $table->timestamps();
+            $table->timestampsTz(6);
 
             $table->index('created_at', 'idx_users_created_at');
         });
@@ -39,7 +39,7 @@ return new class extends Migration
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('token');
-            $table->timestamp('created_at')->nullable();
+            $table->timestampTz('created_at', 6)->nullable();
         });
 
         Schema::create('sessions', function (Blueprint $table) {

@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('original_title', 500)->nullable()->comment('العنوان الأصلي');
             $table->string('slug', 255)->unique()->comment('المعرف النصي');
             $table->string('status', 30)->default('draft')->comment('حالة النسخة');
+            $table->boolean('is_restricted')->default(false)->comment('الكيان مقيد ويحتاج صلاحية استعراض خاصة');
             $table->string('code', 50)->nullable()->comment('الرمز التحقيقي');
             $table->string('catalog_number', 100)->nullable()->comment('رقم الفهرس');
             $table->string('parts', 255)->nullable()->comment('أجزاء النسخة');
@@ -107,6 +108,7 @@ return new class extends Migration
                 "ALTER TABLE manuscripts ADD CONSTRAINT chk_manuscripts_completeness CHECK (completeness_status IN ('complete', 'fragment', 'incomplete_beginning', 'incomplete_end', 'mutilated'));",
                 'CREATE INDEX IF NOT EXISTS idx_manuscripts_codicological_gin ON manuscripts USING GIN (codicological_records);',
                 'CREATE INDEX IF NOT EXISTS idx_manuscripts_metadata_gin ON manuscripts USING GIN (metadata);',
+                'CREATE INDEX IF NOT EXISTS idx_manuscripts_is_restricted ON manuscripts (status, id) WHERE is_restricted = true;',
             ];
             foreach ($statements as $statement) {
                 DB::statement($statement);

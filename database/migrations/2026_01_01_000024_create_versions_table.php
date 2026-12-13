@@ -59,6 +59,7 @@ return new class extends Migration
                 "ALTER TABLE versions ADD CONSTRAINT chk_versions_type CHECK (versionable_type IN ('book', 'manuscript', 'audio', 'video'));",
                 "ALTER TABLE versions ADD CONSTRAINT chk_versions_ocr CHECK (ocr_status IN ('none', 'in_progress', 'completed', 'verified'));",
                 'CREATE INDEX IF NOT EXISTS idx_versions_default ON versions(versionable_id, is_default) WHERE is_default IS TRUE;',
+                'CREATE UNIQUE INDEX IF NOT EXISTS uniq_versions_default ON versions(versionable_type, versionable_id) WHERE is_default IS TRUE;',
                 'CREATE INDEX IF NOT EXISTS idx_versions_isbn ON versions(isbn) WHERE isbn IS NOT NULL;',
             ];
             foreach ($statements as $statement) {

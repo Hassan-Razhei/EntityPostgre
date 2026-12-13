@@ -24,6 +24,7 @@ return new class extends Migration
                 RETURN pg_catalog.hashtextextended(p_namespace || ':' || p_entity_id::text, 0::bigint);
             END;
             $$ LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE
+            SET search_path = pg_catalog, public, pg_temp
             SQL,
             <<<'SQL'
             CREATE OR REPLACE FUNCTION normalize_arabic_text(input_text TEXT) RETURNS TEXT AS $$
@@ -33,6 +34,7 @@ return new class extends Migration
                            '[إأآا]', 'ا', 'g'),
                        '[ىي]', 'ي', 'g');
             $$ LANGUAGE SQL IMMUTABLE PARALLEL SAFE
+            SET search_path = pg_catalog, public, pg_temp
             SQL,
             <<<'SQL'
             CREATE OR REPLACE FUNCTION move_content_node(
@@ -169,6 +171,7 @@ return new class extends Migration
                 END;
             END;
             $$ LANGUAGE plpgsql
+            SET search_path = pg_catalog, public, pg_temp
             SQL,
             <<<'SQL'
             CREATE OR REPLACE FUNCTION fn_content_node_before_write()
@@ -207,6 +210,7 @@ return new class extends Migration
                 RETURN NEW;
             END;
             $$ LANGUAGE plpgsql
+            SET search_path = pg_catalog, public, pg_temp
             SQL,
             <<<'SQL'
             DROP TRIGGER IF EXISTS trg_content_node_before_write ON content_nodes
@@ -231,6 +235,7 @@ return new class extends Migration
                 RETURN NULL;
             END;
             $$ LANGUAGE plpgsql
+            SET search_path = pg_catalog, public, pg_temp
             SQL,
             <<<'SQL'
             DROP TRIGGER IF EXISTS trg_content_node_mark_parent_non_leaf ON content_nodes
@@ -258,6 +263,7 @@ return new class extends Migration
                 RETURN NULL;
             END;
             $$ LANGUAGE plpgsql
+            SET search_path = pg_catalog, public, pg_temp
             SQL,
             <<<'SQL'
             DROP TRIGGER IF EXISTS trg_content_node_refresh_parent_leaf ON content_nodes
@@ -281,6 +287,7 @@ return new class extends Migration
                 RETURN NEW;
             END;
             $$ LANGUAGE plpgsql
+            SET search_path = pg_catalog, public, pg_temp
             SQL,
             <<<'SQL'
             DROP TRIGGER IF EXISTS trg_content_node_parent_id_guard ON content_nodes
@@ -357,6 +364,7 @@ return new class extends Migration
                 RETURN NEW;
             END;
             $$ LANGUAGE plpgsql
+            SET search_path = pg_catalog, public, pg_temp
             SQL,
             <<<'SQL'
             DROP TRIGGER IF EXISTS trg_sync_content_node_soft_delete ON content_nodes
