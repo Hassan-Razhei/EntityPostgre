@@ -1,5 +1,8 @@
 * text=auto eol=lf
 
+# Vendored Tanzil source files keep their distribution whitespace verbatim.
+database/data/quran/* -whitespace
+
 *.blade.php diff=html
 *.css diff=css
 *.html diff=html
