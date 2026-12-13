@@ -6,9 +6,10 @@ name: CI
 
 on:
   push:
-    branches: [EntityRev]
+    branches: [EntityRev, main]
   pull_request:
-    branches: [EntityRev]
+    branches: [EntityRev, main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -104,6 +105,9 @@ jobs:
 
       - name: Run Vitest with coverage
         run: npm run test:coverage
+        env:
+          LARAVEL_BYPASS_ENV_CHECK: "1"
+          TZ: UTC
 
       - name: Upload coverage report
         if: always()
