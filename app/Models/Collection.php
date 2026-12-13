@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\HasPolymorphicRelations;
+use App\Traits\TaxonomyRelationships;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,9 +22,9 @@ use Illuminate\Support\Carbon;
  */
 class Collection extends Model
 {
-    use \App\Traits\TaxonomyRelationships, HasUuids;
     use HasFactory;
     use HasPolymorphicRelations;
+    use HasUuids, TaxonomyRelationships;
 
     protected function getTaxonomyPivotTable(): string
     {

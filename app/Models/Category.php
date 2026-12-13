@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Helpers\SlugHelper;
+use App\Traits\TaxonomyRelationships;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -31,7 +32,7 @@ use Illuminate\Support\Carbon;
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
-    use \App\Traits\TaxonomyRelationships, HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasUuids, SoftDeletes, TaxonomyRelationships;
 
     protected function getTaxonomyPivotTable(): string
     {
