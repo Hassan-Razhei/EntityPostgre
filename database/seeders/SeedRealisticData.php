@@ -9,6 +9,9 @@ use App\Models\User;
 use App\Models\Video;
 use Illuminate\Database\Seeder;
 
+/**
+ * @deprecated التنفيذ الفعّال هو App\Console\Commands\SeedRealisticData.
+ */
 class SeedRealisticData extends Seeder
 {
     /**
