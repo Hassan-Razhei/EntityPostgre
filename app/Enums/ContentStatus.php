@@ -14,7 +14,9 @@ namespace App\Enums;
  *   - ترتيب المراحل (weight)
  *   - تعيين الحالات لكل نوع أصل (forAsset)
  *
- * المرجع: database/migrations/2026_01_01_000020-000023 (enum status)
+ * المرجع: database/migrations/2026_01_01_000016_create_books_table.php،
+ *   000018_create_manuscripts_table.php، 000019_create_audios_table.php،
+ *   000021_create_videos_table.php (enum status)
  * ════════════════════════════════════════════════════════════════════════
  */
 enum ContentStatus: string

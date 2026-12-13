@@ -393,34 +393,62 @@ graph TD
 
 ## 🗄 Complete Database Schema Reference
 
-The system database schema consists of **23 sequential PostgreSQL migrations**:
+The system database schema consists of **47 sequential PostgreSQL migrations**:
 
 ```
 database/migrations/
 ├── 0001_01_01_000000_create_users_table.php
 ├── 0001_01_01_000001_create_cache_table.php
 ├── 0001_01_01_000002_create_jobs_table.php
-├── 2026_01_01_000003_create_personal_access_tokens_table.php
-├── 2026_01_01_000010_create_categories_table.php
-├── 2026_01_01_000011_create_tags_table.php
-├── 2026_01_01_000012_create_collections_table.php
-├── 2026_01_01_000013_create_series_table.php
-├── 2026_01_01_000014_create_publishers_table.php
-├── 2026_01_01_000015_create_languages_table.php
-├── 2026_01_01_000016_create_shelves_table.php
-├── 2026_01_01_000017_create_topics_table.php
-├── 2026_01_01_000018_create_authors_table.php
-├── 2026_01_01_000019_create_bookers_table.php
-├── 2026_01_01_000020_create_books_table.php
-├── 2026_01_01_000021_create_manuscripts_table.php
-├── 2026_01_01_000022_create_audios_table.php
-├── 2026_01_01_000023_create_videos_table.php
-├── 2026_01_01_000024_create_versions_table.php
-├── 2026_01_01_000030_create_content_nodes_table.php
-├── 2026_01_01_000040_create_taxonomies_and_authors_pivots_table.php
-├── 2026_01_01_000041_create_reading_positions_table.php
-└── 2026_01_01_000042_create_user_interactions_table.php
+├── 0001_01_01_000003_create_postgres_extensions.php
+├── 2026_01_01_000001_create_personal_access_tokens_table.php
+├── 2026_01_01_000002_create_categories_table.php
+├── 2026_01_01_000003_create_tags_table.php
+├── 2026_01_01_000004_create_collections_table.php
+├── 2026_01_01_000005_create_authorables_table.php
+├── 2026_01_01_000006_create_series_table.php
+├── 2026_01_01_000007_create_bookables_table.php
+├── 2026_01_01_000008_create_publishers_table.php
+├── 2026_01_01_000009_create_languages_table.php
+├── 2026_01_01_000010_create_quran_surahs_table.php
+├── 2026_01_01_000011_create_quran_ayahs_table.php
+├── 2026_01_01_000012_create_shelves_table.php
+├── 2026_01_01_000013_create_topics_table.php
+├── 2026_01_01_000014_create_authors_table.php
+├── 2026_01_01_000015_create_bookers_table.php
+├── 2026_01_01_000016_create_books_table.php
+├── 2026_01_01_000017_create_pending_tree_operations_table.php
+├── 2026_01_01_000018_create_manuscripts_table.php
+├── 2026_01_01_000019_create_audios_table.php
+├── 2026_01_01_000020_create_node_revisions_table.php
+├── 2026_01_01_000021_create_videos_table.php
+├── 2026_01_01_000022_create_versions_table.php
+├── 2026_01_01_000023_create_categorizables_table.php
+├── 2026_01_01_000024_create_taggables_table.php
+├── 2026_01_01_000025_create_collectables_table.php
+├── 2026_01_01_000026_create_content_nodes_table.php
+├── 2026_01_01_000027_create_seriables_table.php
+├── 2026_01_01_000028_create_book_topic_table.php
+├── 2026_01_01_000029_create_comments_table.php
+├── 2026_01_01_000030_create_notes_table.php
+├── 2026_01_01_000031_create_activities_table.php
+├── 2026_01_01_000032_create_deletions_table.php
+├── 2026_01_01_000033_create_reading_positions_table.php
+├── 2026_01_01_000034_create_matn_nodes_table.php
+├── 2026_01_01_000035_create_studio_locks_table.php
+├── 2026_01_01_000036_create_node_redirects_table.php
+├── 2026_01_01_000037_create_knowledge_links_table.php
+├── 2026_01_01_000038_create_block_lineage_table.php
+├── 2026_01_01_000039_create_node_utility_functions.php
+├── 2026_01_01_000040_create_pending_tree_outbox_worker_function.php
+├── 2026_11_26_220208_create_agent_conversations_table.php
+├── 2026_11_26_220215_create_content_chunks_table.php
+└── 2026_11_26_220220_create_ai_usage_logs_table.php
 ```
+
+> **Upgrade note:** the `2026_01_01_*` batch was renumbered once during development.
+> Rebuild any existing development database with `php artisan migrate:fresh --seed`;
+> do not run plain `migrate` on a database created with the old filenames.
 
 ### Key Relational Tables
 
@@ -536,7 +564,7 @@ Access the application in your browser:
 | Command | Description |
 |---|---|
 | `php artisan user:create-admin` | Provisions the initial Super Admin account for production deployments with interactive prompts or CLI flags (`--name`, `--email`, `--password`) |
-| `php artisan migrate:fresh --seed` | Drops all tables, runs all 23 PostgreSQL migrations cleanly, and seeds basic system taxonomies |
+| `php artisan migrate:fresh --seed` | Drops all tables, runs all 47 PostgreSQL migrations cleanly, and seeds basic system taxonomies |
 | `php artisan project:seed-realistic` | Seeds comprehensive realistic datasets: 10 books, 10 manuscripts, 10 audios, 10 videos, and 250+ hierarchical content nodes |
 | `php artisan storage:sync` | Scans `storage/app/public/` recursively and synchronizes books, manuscripts, audios, and videos |
 | `php artisan storage:sync --path=/path` | Synchronizes content from a specific custom storage directory |
