@@ -40,7 +40,7 @@ return new class extends Migration
             $table->index('type', 'idx_bookers_type');
         });
 
-        // قيد الجدول المحوري الذي سُبق في الترتيب (bookers يُنشأ في 000019)
+        // قيد الجدول المحوري الذي سُبق في الترتيب (bookers يُنشأ في 000015)
         Schema::table('bookables', function (Blueprint $table) {
             $table->foreign('booker_id')->references('id')->on('bookers')->cascadeOnDelete();
         });
@@ -56,6 +56,11 @@ return new class extends Migration
      */
     public function down(): void
     {
+        // إزالة قيد المفتاح الأجنبي التابع قبل حذف الجدول
+        Schema::table('bookables', function (Blueprint $table) {
+            $table->dropForeign(['booker_id']);
+        });
+
         Schema::dropIfExists('bookers');
     }
 };

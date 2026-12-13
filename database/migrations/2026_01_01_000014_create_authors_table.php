@@ -57,7 +57,7 @@ return new class extends Migration
             $table->index('canonical_urn', 'idx_authors_canonical_urn');
         });
 
-        // قيود الجداول المحورية التي سُبقت في الترتيب (authors يُنشأ في 000018)
+        // قيود الجداول المحورية التي سُبقت في الترتيب (authors يُنشأ في 000014)
         Schema::table('authorables', function (Blueprint $table) {
             $table->foreign('author_id')->references('id')->on('authors')->cascadeOnDelete();
         });
@@ -76,6 +76,14 @@ return new class extends Migration
      */
     public function down(): void
     {
+        // إزالة قيود المفاتيح الأجنبية التابعة قبل حذف الجدول
+        Schema::table('authorables', function (Blueprint $table) {
+            $table->dropForeign(['author_id']);
+        });
+        Schema::table('series', function (Blueprint $table) {
+            $table->dropForeign(['author_id']);
+        });
+
         Schema::dropIfExists('authors');
     }
 };
