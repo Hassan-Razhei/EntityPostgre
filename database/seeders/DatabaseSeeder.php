@@ -36,6 +36,7 @@ class DatabaseSeeder extends Seeder
             ActivitySeeder::class,
             AudioSeeder::class,
             BookSeeder::class,
+            DeletionSeeder::class,
             CategorySeeder::class,
             CollectionSeeder::class,
             CommentSeeder::class,
