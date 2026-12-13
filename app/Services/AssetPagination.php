@@ -58,6 +58,22 @@ class AssetPagination
             $page = max(1, (int) $request->input('page'));
         }
 
+        // ── ترتيب حتمي بين الصفحات ─────────────────────────────
+        // الأعمدة الزمنية قد تتساوى (إنشاء عدة سجلات في الثانية نفسها)،
+        // فيختار PostgreSQL ترتيباً غير ثابت بين الطلبات وقد يتكرر صف
+        // بين صفحتين. نضيف المفتاح الأساسي كtie-breaker أخير بنفس اتجاه
+        // الترتيب الأول، مع الإبقاء على ترتيب المستخدم كما هو.
+        $orders = $query->getQuery()->orders ?? [];
+        $keyName = $query->getModel()->getQualifiedKeyName();
+        $alreadyOrderedByKey = collect($orders)->contains(
+            static fn (array $order): bool => ($order['column'] ?? null) === $keyName,
+        );
+
+        if (! $alreadyOrderedByKey) {
+            $direction = strtolower((string) ($orders[0]['direction'] ?? 'desc')) === 'asc' ? 'asc' : 'desc';
+            $query->orderBy($keyName, $direction);
+        }
+
         $paginator = $query->paginate($perPage, ['*'], $pageName, $page);
 
         // map يُطبّق على عناصر الصفحة الحالية فقط لا على كل النتائج
