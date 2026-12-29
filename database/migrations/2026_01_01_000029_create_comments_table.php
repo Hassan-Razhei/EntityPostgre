@@ -27,6 +27,8 @@ return new class extends Migration
             $table->text('content')->comment('نص التعليق');
             $table->string('status', 20)->default('approved')->comment('حالة التعليق');
             $table->boolean('is_internal')->default(false)->comment('ملاحظة داخلية');
+            $table->integer('likes_count')->default(0);
+            $table->jsonb('metadata')->default('{}');
 
             // التواريخ
             $table->timestampTz('created_at', 6)->useCurrent()->comment('تاريخ الإنشاء');

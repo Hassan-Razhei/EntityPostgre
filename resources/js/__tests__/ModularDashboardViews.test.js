@@ -387,7 +387,8 @@ describe('Modular Dashboard Views (Cycle 23 TDD)', () => {
           id: 'ms-1',
           title: 'الموطأ للإمام مالك - رواية يحيى بن يحيى الليثي',
           author: 'مالك بن أنس',
-          code: 'MS-AR-842',
+          work_code: 'MS-AR-842',
+          copy_symbol: 'B1',
           condition: 'مرمم بالكامل',
           script_type: 'كوفي أندلسي عتيق',
           studio_url: '/studio/manuscript/muwatta-ms',
@@ -405,7 +406,10 @@ describe('Modular Dashboard Views (Cycle 23 TDD)', () => {
 
       expect(wrapper.text()).toContain('المخطوطات');
       expect(wrapper.text()).toContain('الموطأ للإمام مالك');
+      expect(wrapper.text()).toContain('رمز المصنف');
+      expect(wrapper.text()).toContain('رمز النسخة');
       expect(wrapper.text()).toContain('MS-AR-842');
+      expect(wrapper.text()).toContain('B1');
       expect(wrapper.text()).toContain('مرمم بالكامل');
     });
 
@@ -415,6 +419,8 @@ describe('Modular Dashboard Views (Cycle 23 TDD)', () => {
           id: 'aud-1',
           title: 'شرح العقيدة الواسطية - الشريط الأول',
           speaker: 'الشيخ محمد بن صالح العثيمين',
+          event_code: 'AUD-WST-01',
+          copy_symbol: 'T1',
           duration: '45:20',
           format: 'MP3',
         },
@@ -431,6 +437,10 @@ describe('Modular Dashboard Views (Cycle 23 TDD)', () => {
 
       expect(wrapper.text()).toContain('الصوتيات');
       expect(wrapper.text()).toContain('شرح العقيدة الواسطية');
+      expect(wrapper.text()).toContain('رمز الحدث');
+      expect(wrapper.text()).toContain('رمز التسجيل');
+      expect(wrapper.text()).toContain('AUD-WST-01');
+      expect(wrapper.text()).toContain('T1');
       expect(wrapper.text()).toContain('45:20');
       expect(wrapper.text()).toContain('MP3');
     });

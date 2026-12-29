@@ -87,6 +87,18 @@ const formatDate = (dateString) => {
                   {{ audio.formatted_serial_number }}
                 </span>
                 <span
+                  v-if="audio.event_code"
+                  class="bg-emerald-900/50 px-3 py-1 rounded-full border border-emerald-500/20 backdrop-blur-sm font-mono"
+                >
+                  رمز الحدث: {{ audio.event_code }}
+                </span>
+                <span
+                  v-if="audio.copy_symbol"
+                  class="bg-emerald-900/50 px-3 py-1 rounded-full border border-emerald-500/20 backdrop-blur-sm font-mono"
+                >
+                  رمز التسجيل: {{ audio.copy_symbol }}
+                </span>
+                <span
                   v-if="audio.versions?.[0]?.published_year"
                   class="bg-emerald-900/50 px-3 py-1 rounded-full border border-emerald-500/20 backdrop-blur-sm"
                 >
@@ -118,7 +130,7 @@ const formatDate = (dateString) => {
                     :href="route('audios.show', sibling.slug)"
                     class="px-4 py-1.5 bg-white/5 hover:bg-emerald-500 hover:text-emerald-950 border border-white/10 rounded-full text-[10px] font-bold text-emerald-100 transition-all"
                   >
-                    {{ sibling.title.substring(0, 30) }}{{ sibling.title.length > 30 ? '...' : '' }}
+                    {{ sibling.title.substring(0, 30) }}{{ sibling.title.length > 30 ? '...' : '' }}<span v-if="sibling.copy_symbol"> · {{ sibling.copy_symbol }}</span>
                   </Link>
                 </div>
               </div>
@@ -508,6 +520,22 @@ const formatDate = (dateString) => {
                 </div>
                 <div class="md:col-span-2 text-sm font-mono font-bold text-gray-900 dark:text-white">
                   {{ audio.formatted_serial_number }}
+                </div>
+              </div>
+              <div v-if="audio.event_code" class="grid grid-cols-1 md:grid-cols-3 p-6 hover:bg-gray-50/50 dark:hover:bg-white/2 transition-colors">
+                <div class="text-sm font-bold text-gray-500">
+                  رمز الحدث
+                </div>
+                <div class="md:col-span-2 text-sm font-mono font-bold text-gray-900 dark:text-white">
+                  {{ audio.event_code }}
+                </div>
+              </div>
+              <div v-if="audio.copy_symbol" class="grid grid-cols-1 md:grid-cols-3 p-6 hover:bg-gray-50/50 dark:hover:bg-white/2 transition-colors">
+                <div class="text-sm font-bold text-gray-500">
+                  رمز التسجيل
+                </div>
+                <div class="md:col-span-2 text-sm font-mono font-bold text-gray-900 dark:text-white">
+                  {{ audio.copy_symbol }}
                 </div>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-3 p-6 hover:bg-gray-50/50 dark:hover:bg-white/2 transition-colors">

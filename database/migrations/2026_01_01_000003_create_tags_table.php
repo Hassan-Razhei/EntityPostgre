@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -20,6 +21,8 @@ return new class extends Migration
             $table->string('name', 255)->comment('الاسم');
             $table->string('slug', 255)->unique()->comment('المعرف النصي');
             $table->string('type', 100)->default('general')->comment('نمط الوسم');
+            $table->uuid('created_by')->nullable();
+            $table->jsonb('metadata')->default('{}');
 
             // التواريخ
             $table->timestampTz('created_at', 6)->useCurrent()->comment('تاريخ الإنشاء');
@@ -27,7 +30,12 @@ return new class extends Migration
 
             // الفهارس
             $table->index('type', 'idx_tags_type');
+            $table->foreign('created_by', 'tags_created_by_fkey')->references('id')->on('users')->nullOnDelete();
         });
+
+        if (Schema::getConnection()->getDriverName() === 'pgsql') {
+            DB::statement('CREATE INDEX IF NOT EXISTS idx_tags_metadata_gin ON tags USING GIN (metadata);');
+        }
     }
 
     /**

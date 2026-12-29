@@ -22,12 +22,14 @@ return new class extends Migration
             $table->uuid('entity_id')->comment('معرف الكيان');
             $table->foreignUuid('node_id')->nullable()->constrained('content_nodes')->nullOnDelete()->comment('العقدة المستهدفة');
             $table->string('anchor_id', 100)->nullable()->comment('الموضع الذري');
+            $table->string('title', 500)->nullable();
 
             // الوصف والمحتوى
             $table->text('highlight_text')->nullable()->comment('النص المقتبس');
             $table->string('highlight_color', 30)->default('yellow')->comment('لون التظليل');
             $table->text('content')->comment('تعليق الباحث');
             $table->boolean('is_private')->default(true)->comment('خصوصية الملاحظة');
+            $table->jsonb('metadata')->default('{}');
 
             // التواريخ
             $table->timestampTz('created_at', 6)->useCurrent()->comment('تاريخ الإنشاء');

@@ -8,7 +8,7 @@ import { useManuscriptStore } from '../../Store/ManuscriptStore'
 const makeManuscript = (id, catalogNumber, pageSlugs) => ({
     id,
     catalog_number: catalogNumber,
-    code: catalogNumber,
+    work_code: catalogNumber,
     children: pageSlugs.map((slug, index) => ({
         id: `${id}-page-${index + 1}`,
         slug,
@@ -101,6 +101,25 @@ describe('ManuscriptClient entity switching', () => {
 
         expect(store.shotNumber).toBe(2)
         expect(store.manuscript.catalog_number).toBe('A-1')
+
+        wrapper.unmount()
+    })
+
+    it('derives version names from copy_symbol and work_code', async () => {
+        const main = {
+            ...makeManuscript('copy-main', null, ['main-page-1']),
+            work_code: 'GRP-1',
+            copy_symbol: 'A',
+        }
+        const sibling = {
+            ...makeManuscript('copy-sibling', null, ['sibling-page-1']),
+            work_code: 'GRP-1',
+            copy_symbol: 'B',
+        }
+
+        const wrapper = mountClient(pinia, { manuscript: main, siblings: [sibling] })
+
+        expect(store.allVersions.map(version => version.name)).toEqual(['A', 'B'])
 
         wrapper.unmount()
     })

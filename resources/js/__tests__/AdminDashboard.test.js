@@ -281,7 +281,8 @@ describe('AdminDashboard Cockpit Component (TDD)', () => {
             {
                 id: 'ms-1',
                 serial: '#20101',
-                code: 'MS-KOP-01',
+                work_code: 'MS-KOP-01',
+                copy_symbol: 'A1',
                 title: 'صحيح البخاري - نسخة كوبريلي الخزائنية',
                 slug: 'sahih-bukhari-koprulu',
                 century: 'القرن 7 هـ',
@@ -304,7 +305,10 @@ describe('AdminDashboard Cockpit Component (TDD)', () => {
 
         const contentArea = wrapper.find('#dynamicContentArea');
         expect(contentArea.html()).toContain('صحيح البخاري - نسخة كوبريلي الخزائنية');
+        expect(contentArea.html()).toContain('رمز المصنف');
+        expect(contentArea.html()).toContain('رمز النسخة');
         expect(contentArea.html()).toContain('MS-KOP-01');
+        expect(contentArea.html()).toContain('A1');
         expect(contentArea.html()).toContain('/dev/manuscripter/sahih-bukhari-koprulu');
         expect(contentArea.html()).toContain('/studio/manuscript/sahih-bukhari-koprulu');
         expect(contentArea.html()).toContain('/manuscripts/ms-1/edit');
@@ -315,7 +319,8 @@ describe('AdminDashboard Cockpit Component (TDD)', () => {
             {
                 id: 'aud-1',
                 serial: '#30101',
-                code: 'AUD-AJR-01',
+                event_code: 'AUD-AJR-01',
+                copy_symbol: 'T1',
                 title: 'شرح الآجرومية في علم العربية',
                 slug: 'sharh-ajrumiyyah',
                 duration: '01:15:30',
@@ -336,7 +341,10 @@ describe('AdminDashboard Cockpit Component (TDD)', () => {
         const contentArea = wrapper.find('#dynamicContentArea');
         expect(contentArea.html()).toContain('audiosDataTable');
         expect(contentArea.html()).toContain('شرح الآجرومية في علم العربية');
+        expect(contentArea.html()).toContain('رمز الحدث');
+        expect(contentArea.html()).toContain('رمز التسجيل');
         expect(contentArea.html()).toContain('AUD-AJR-01');
+        expect(contentArea.html()).toContain('T1');
         expect(contentArea.html()).toContain('/audios/sharh-ajrumiyyah/player');
         expect(contentArea.html()).toContain('/studio/audio/sharh-ajrumiyyah');
     });
@@ -346,7 +354,8 @@ describe('AdminDashboard Cockpit Component (TDD)', () => {
             {
                 id: 'vid-1',
                 serial: '#40101',
-                code: 'VID-HDT-01',
+                event_code: 'VID-HDT-01',
+                copy_symbol: 'V1',
                 title: 'مجلس علوم الحديث ومناهج المحدثين',
                 slug: 'majlis-hadith',
                 duration: '02:00:00',
@@ -367,7 +376,10 @@ describe('AdminDashboard Cockpit Component (TDD)', () => {
         const contentArea = wrapper.find('#dynamicContentArea');
         expect(contentArea.html()).toContain('videosDataTable');
         expect(contentArea.html()).toContain('مجلس علوم الحديث ومناهج المحدثين');
+        expect(contentArea.html()).toContain('رمز الحدث');
+        expect(contentArea.html()).toContain('رمز التسجيل');
         expect(contentArea.html()).toContain('VID-HDT-01');
+        expect(contentArea.html()).toContain('V1');
         expect(contentArea.html()).toContain('/videos/majlis-hadith/player');
         expect(contentArea.html()).toContain('/studio/video/majlis-hadith');
     });

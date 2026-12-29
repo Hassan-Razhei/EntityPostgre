@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -20,6 +21,11 @@ return new class extends Migration
             $table->foreignUuid('user_id')->nullable()->constrained('users')->cascadeOnDelete()->comment('الباحث');
             $table->string('name', 255)->comment('اسم المجموعة');
             $table->string('slug', 255)->nullable()->comment('المعرف النصي');
+            $table->string('canonical_urn', 255)->nullable();
+            $table->string('cover_path', 1000)->nullable();
+            $table->uuid('created_by')->nullable();
+            $table->uuid('parent_id')->nullable();
+            $table->jsonb('metadata')->default('{}');
 
             // الوصف والمحتوى
             $table->text('description')->nullable()->comment('الوصف');
@@ -34,7 +40,19 @@ return new class extends Migration
             // الفهارس
             $table->index(['user_id', 'is_public'], 'idx_collections_user');
             $table->index('slug', 'idx_collections_slug');
+            $table->index('created_by', 'idx_collections_created_by');
+            $table->index('parent_id', 'idx_collections_parent_id');
+            $table->unique('canonical_urn', 'collections_canonical_urn_key');
+            $table->foreign('created_by', 'collections_created_by_fkey')->references('id')->on('users')->nullOnDelete();
         });
+
+        Schema::table('collections', function (Blueprint $table) {
+            $table->foreign('parent_id', 'collections_parent_id_fkey')->references('id')->on('collections')->nullOnDelete();
+        });
+
+        if (Schema::getConnection()->getDriverName() === 'pgsql') {
+            DB::statement('CREATE INDEX IF NOT EXISTS idx_collections_metadata_gin ON collections USING GIN (metadata);');
+        }
     }
 
     /**

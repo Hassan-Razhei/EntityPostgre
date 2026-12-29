@@ -22,7 +22,8 @@ return new class extends Migration
             $table->string('title', 500)->comment('اسم الملف');
             $table->string('subtitle', 500)->nullable()->comment('العنوان الفرعي');
             $table->string('slug', 255)->unique()->comment('المعرف النصي');
-            $table->string('code', 50)->nullable()->comment('الرمز التحقيقي');
+            $table->string('event_code', 50)->nullable()->comment('رمز الحدث');
+            $table->string('copy_symbol', 20)->nullable()->comment('رمز التسجيل');
             $table->string('status', 30)->default('draft')->comment('حالة التسجيل');
             $table->boolean('is_restricted')->default(false)->comment('الكيان مقيد ويحتاج صلاحية استعراض خاصة');
 
@@ -30,6 +31,7 @@ return new class extends Migration
             $table->string('content_type', 50)->default('lecture')->comment('نوع المحتوى');
             $table->string('speaker', 255)->nullable()->comment('المتحدث');
             $table->foreignUuid('series_id')->nullable()->constrained('series')->nullOnDelete()->comment('السلسلة');
+            $table->uuid('base_audio_id')->nullable();
             $table->integer('episode_number')->nullable()->comment('رقم الحلقة');
             $table->string('event_name', 255)->nullable()->comment('اسم الفعالية');
             $table->date('recording_date')->nullable()->comment('تاريخ التسجيل');
@@ -41,6 +43,7 @@ return new class extends Migration
 
             // الملفات
             $table->string('file_path', 1000)->nullable()->comment('مسار الملف');
+            $table->string('folder', 1000)->nullable();
             $table->string('cover_path', 1000)->nullable()->comment('مسار الغلاف');
             $table->string('stream_url', 1000)->nullable()->comment('رابط البث');
             $table->string('external_id', 255)->nullable()->comment('معرّف المنصة');
@@ -55,6 +58,7 @@ return new class extends Migration
             $table->foreignUuid('transcriber_id')->nullable()->constrained('users')->nullOnDelete()->comment('المفرّغ');
 
             // التواريخ
+            $table->timestampTz('file_last_modified_at', 6)->nullable();
             $table->timestampTz('transcription_completed_at', 6)->nullable()->comment('اكتمال التفريغ');
             $table->integer('segments_count')->default(0)->comment('عدد المقاطع');
             $table->foreignUuid('book_id')->nullable()->constrained('books')->nullOnDelete()->comment('المصنف المرتبط');
@@ -64,6 +68,7 @@ return new class extends Migration
 
             // الميتاداتا
             $table->jsonb('metadata')->default('{}')->comment('البيانات الوصفية');
+            $table->smallInteger('keep_priority')->default(DB::raw('1'));
             $table->string('license_type', 50)->default('public_domain')->comment('نوع الترخيص');
             $table->string('copyright_status', 50)->default('unknown')->comment('حالة حقوق');
             $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete()->comment('المنشئ');
@@ -82,6 +87,12 @@ return new class extends Migration
             $table->index(['recording_hijri_year', 'status'], 'idx_audios_year_status');
             $table->index('external_id', 'idx_audios_external_id');
             $table->index('canonical_urn', 'idx_audios_canonical_urn');
+            $table->index('base_audio_id', 'idx_audios_base_audio_id');
+            $table->index('keep_priority', 'idx_audios_keep_priority');
+        });
+
+        Schema::table('audios', function (Blueprint $table) {
+            $table->foreign('base_audio_id', 'audios_base_audio_id_fkey')->references('id')->on('audios')->nullOnDelete();
         });
 
         if (Schema::getConnection()->getDriverName() === 'pgsql') {
@@ -90,6 +101,7 @@ return new class extends Migration
                 "ALTER TABLE audios ADD CONSTRAINT chk_audios_transcription CHECK (transcription_status IN ('not_started', 'in_progress', 'reviewed', 'final'));",
                 'CREATE INDEX IF NOT EXISTS idx_audios_metadata_gin ON audios USING GIN (metadata);',
                 'CREATE INDEX IF NOT EXISTS idx_audios_is_restricted ON audios (status, id) WHERE is_restricted = true;',
+                'CREATE UNIQUE INDEX uq_audios_event_copy_symbol ON audios (event_code, copy_symbol);',
             ];
             foreach ($statements as $statement) {
                 DB::statement($statement);

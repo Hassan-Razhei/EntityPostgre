@@ -19,7 +19,8 @@ class VideoFactory extends Factory
 
         return [
             'title' => $title,
-            'code' => $this->faker->optional(0.4)->bothify('VD-####'),
+            'event_code' => $this->faker->optional(0.4)->bothify('VD-####'),
+            'copy_symbol' => $this->faker->unique()->bothify('VD-CP-####-??'),
             'status' => 'draft',
             'content_type' => $this->faker->randomElement(['lecture', 'lesson', 'interview', 'documentary']),
             'speaker' => $this->faker->optional(0.8)->name(),

@@ -2,12 +2,21 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
  * @property string $title
  * @property string $slug
+ * @property string|null $event_code
+ * @property string|null $copy_symbol
+ * @property string|null $base_video_id
+ * @property int $keep_priority
+ * @property Carbon|null $file_last_modified_at
+ * @property string|null $folder
+ * @property string|null $animated_preview_path
  * @property int|null $duration_ms
  * @property string $format
  * @property string|null $description
@@ -22,7 +31,13 @@ class Video extends Entity
 
     protected $fillable = [
         'title',
-        'code',
+        'event_code',
+        'copy_symbol',
+        'base_video_id',
+        'keep_priority',
+        'file_last_modified_at',
+        'folder',
+        'animated_preview_path',
         'slug',
         'status',
         'is_restricted',
@@ -42,7 +57,25 @@ class Video extends Entity
     {
         return [
             'is_restricted' => 'boolean',
+            'keep_priority' => 'integer',
+            'file_last_modified_at' => 'datetime',
         ];
+    }
+
+    /**
+     * الفيديو الأساس الذي تتبعه هذه النسخة.
+     */
+    public function baseVideo(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'base_video_id');
+    }
+
+    /**
+     * النسخ المرتبطة بهذا الفيديو الأساس.
+     */
+    public function copies(): HasMany
+    {
+        return $this->hasMany(self::class, 'base_video_id');
     }
 
     /**

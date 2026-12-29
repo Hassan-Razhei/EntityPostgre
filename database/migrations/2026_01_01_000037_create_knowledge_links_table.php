@@ -27,18 +27,22 @@ return new class extends Migration
             $table->string('target_id', 100)->comment('معرف الهدف');
             $table->string('target_anchor_id', 100)->nullable()->comment('المعرف الذري');
             $table->string('relation_type', 50)->comment('نوع الرابط');
+            $table->string('anchor_text', 500)->nullable();
             $table->boolean('is_bidirectional')->default(false)->comment('رابط ثنائي');
             $table->decimal('weight', 3, 2)->default(1.00)->comment('وزن الرابط');
             $table->decimal('confidence', 3, 2)->default(1.00)->comment('موثوقية الرابط');
 
             // الميتاداتا
             $table->jsonb('metadata')->default('{}')->comment('البيانات الوصفية');
+            $table->text('notes')->nullable();
+            $table->string('status', 30)->default('active');
             $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete()->comment('المنشئ');
             $table->foreignUuid('verified_by')->nullable()->constrained('users')->nullOnDelete()->comment('المحقق المعتمد');
 
             // التواريخ
             $table->timestampTz('verified_at', 6)->nullable()->comment('تاريخ الاعتماد');
             $table->timestampTz('created_at', 6)->useCurrent()->comment('تاريخ الإنشاء');
+            $table->timestampTz('updated_at', 6)->default(DB::raw('now()'));
             $table->timestampTz('deleted_at', 6)->nullable()->comment('ختم الحذف');
 
             // الفهارس

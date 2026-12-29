@@ -425,4 +425,35 @@ describe('StudioLayout', () => {
         expect(removeListener).toHaveBeenCalledWith('keydown', expect.any(Function))
         expect(removeListener).toHaveBeenCalledWith('test:set-time', expect.any(Function))
     })
+
+    it('renders work_code/event_code and copy_symbol instead of legacy code in the studio header', async () => {
+        const manuscript = mountLayout({
+            type: 'manuscript',
+            entity: {
+                ...baseProps().entity,
+                work_code: 'MS-GRP-7',
+                copy_symbol: 'A2',
+                code: 'LEGACY-MANUSCRIPT-CODE',
+            },
+        })
+        await flushPromises()
+
+        expect(manuscript.text()).toContain('MS-GRP-7')
+        expect(manuscript.text()).toContain('A2')
+        expect(manuscript.text()).not.toContain('LEGACY-MANUSCRIPT-CODE')
+
+        const audio = mountLayout({
+            entity: {
+                ...baseProps().entity,
+                event_code: 'EVT-9',
+                copy_symbol: 'B1',
+                code: 'LEGACY-AUDIO-CODE',
+            },
+        })
+        await flushPromises()
+
+        expect(audio.text()).toContain('EVT-9')
+        expect(audio.text()).toContain('B1')
+        expect(audio.text()).not.toContain('LEGACY-AUDIO-CODE')
+    })
 })

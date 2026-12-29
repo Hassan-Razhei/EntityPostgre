@@ -421,10 +421,16 @@ class SeedRealisticData extends Command
                     $attributes['status'] = $videoStatuses[$i % count($videoStatuses)];
                 }
 
-                // Add versioning code (group every 3 items together)
+                // Group every 3 items by work_code (manuscripts) or event_code (audio/video)
                 if ($type !== 'shelf') {
                     $groupIndex = intdiv($i, 3);
-                    $attributes['code'] = strtoupper($type).'_GROUP_'.$groupIndex;
+                    $groupCode = strtoupper($type).'_GROUP_'.$groupIndex;
+
+                    if ($type === 'manuscript') {
+                        $attributes['work_code'] = $groupCode;
+                    } elseif (in_array($type, ['audio', 'video'], true)) {
+                        $attributes['event_code'] = $groupCode;
+                    }
                 }
 
                 if (EntityType::tryFrom($type) === EntityType::MANUSCRIPT) {
@@ -787,7 +793,6 @@ class SeedRealisticData extends Command
             'author' => 'مؤلف تجريبي',
             'isbn' => '978-000-0000-0',
             'description' => 'مسودة كتاب تم نقلها لسلة المهملات لاختبار الاستعادة والحذف النهائي.',
-            'code' => 'BOOK_TRASHED_1',
         ]);
         $trashedBook->delete();
 
@@ -803,7 +808,7 @@ class SeedRealisticData extends Command
             'title' => 'مخطوطة مسودة محذوفة',
             'catalog_number' => 'MS-TRASH-01',
             'description' => 'مخطوطة مكررة تم حذفها مؤقتاً.',
-            'code' => 'MS_TRASHED_1',
+            'work_code' => 'MS_TRASHED_1',
         ]);
         $trashedManuscript->delete();
 

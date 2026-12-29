@@ -28,6 +28,7 @@ return new class extends Migration
             $table->string('last_studio_child_id')->nullable()->comment('العقدة');
             $table->rememberToken();
             $table->timestampsTz(6);
+            $table->timestampTz('deleted_at', 6)->nullable();
 
             $table->index('created_at', 'idx_users_created_at');
         });

@@ -24,7 +24,8 @@ return new class extends Migration
             $table->string('slug', 255)->unique()->comment('المعرف النصي');
             $table->string('status', 30)->default('draft')->comment('حالة النسخة');
             $table->boolean('is_restricted')->default(false)->comment('الكيان مقيد ويحتاج صلاحية استعراض خاصة');
-            $table->string('code', 50)->nullable()->comment('الرمز التحقيقي');
+            $table->string('work_code', 50)->nullable()->comment('رمز المصنف');
+            $table->string('copy_symbol', 20)->nullable()->comment('رمز النسخة');
             $table->string('catalog_number', 100)->nullable()->comment('رقم الفهرس');
             $table->string('parts', 255)->nullable()->comment('أجزاء النسخة');
             $table->foreignUuid('book_id')->nullable()->constrained('books')->nullOnDelete()->comment('المصنف الأصل');
@@ -109,6 +110,7 @@ return new class extends Migration
                 'CREATE INDEX IF NOT EXISTS idx_manuscripts_codicological_gin ON manuscripts USING GIN (codicological_records);',
                 'CREATE INDEX IF NOT EXISTS idx_manuscripts_metadata_gin ON manuscripts USING GIN (metadata);',
                 'CREATE INDEX IF NOT EXISTS idx_manuscripts_is_restricted ON manuscripts (status, id) WHERE is_restricted = true;',
+                'CREATE UNIQUE INDEX uq_manuscripts_work_copy_symbol ON manuscripts (work_code, copy_symbol);',
             ];
             foreach ($statements as $statement) {
                 DB::statement($statement);

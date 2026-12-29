@@ -63,9 +63,11 @@ class SearchArchiveEntitiesTool implements Tool
                     $q->orWhere('isbn', 'ilike', "%{$queryTerm}%");
                 } elseif ($entityType === 'manuscript') {
                     $q->orWhere('catalog_number', 'ilike', "%{$queryTerm}%")
-                        ->orWhere('code', 'ilike', "%{$queryTerm}%");
+                        ->orWhere('work_code', 'ilike', "%{$queryTerm}%")
+                        ->orWhere('copy_symbol', 'ilike', "%{$queryTerm}%");
                 } else {
-                    $q->orWhere('code', 'ilike', "%{$queryTerm}%");
+                    $q->orWhere('event_code', 'ilike', "%{$queryTerm}%")
+                        ->orWhere('copy_symbol', 'ilike', "%{$queryTerm}%");
                 }
             });
 

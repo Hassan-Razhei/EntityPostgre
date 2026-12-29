@@ -160,19 +160,22 @@ class SuperAdminDashboardTest extends TestCase
         $manuscript = Manuscript::factory()->create([
             'title' => 'مخطوط صحيح البخاري',
             'slug' => 'sahih-bukhari-ms',
-            'code' => 'MS-BKH-01',
+            'work_code' => 'MS-BKH-01',
+            'copy_symbol' => 'CP-BKH-01',
         ]);
 
         $audio = Audio::factory()->create([
             'title' => 'شرح المقدمة الآجرومية',
             'slug' => 'sharh-ajrumiyyah',
-            'code' => 'AUD-AJR-01',
+            'event_code' => 'AUD-AJR-01',
+            'copy_symbol' => 'CP-AJR-01',
         ]);
 
         $video = Video::factory()->create([
             'title' => 'مجلس علوم الحديث',
             'slug' => 'majlis-hadith',
-            'code' => 'VID-HDT-01',
+            'event_code' => 'VID-HDT-01',
+            'copy_symbol' => 'CP-HDT-01',
         ]);
 
         $author = Author::factory()->create([
@@ -197,13 +200,19 @@ class SuperAdminDashboardTest extends TestCase
                 ->component('AdminDashboard/Index')
                 ->has('manuscripts.data', 1)
                 ->where('manuscripts.data.0.title', 'مخطوط صحيح البخاري')
-                ->where('manuscripts.data.0.code', 'MS-BKH-01')
+                ->where('manuscripts.data.0.work_code', 'MS-BKH-01')
+                ->where('manuscripts.data.0.copy_symbol', 'CP-BKH-01')
+                ->missing('manuscripts.data.0.code')
                 ->has('audios.data', 1)
                 ->where('audios.data.0.title', 'شرح المقدمة الآجرومية')
-                ->where('audios.data.0.code', 'AUD-AJR-01')
+                ->where('audios.data.0.event_code', 'AUD-AJR-01')
+                ->where('audios.data.0.copy_symbol', 'CP-AJR-01')
+                ->missing('audios.data.0.code')
                 ->has('videos.data', 1)
                 ->where('videos.data.0.title', 'مجلس علوم الحديث')
-                ->where('videos.data.0.code', 'VID-HDT-01')
+                ->where('videos.data.0.event_code', 'VID-HDT-01')
+                ->where('videos.data.0.copy_symbol', 'CP-HDT-01')
+                ->missing('videos.data.0.code')
                 ->has('authors.data', 1)
                 ->where('authors.data.0.name', 'الحافظ ابن حجر')
                 ->has('publishers.data', 1)
@@ -291,6 +300,164 @@ class SuperAdminDashboardTest extends TestCase
                 ->where('stats.collections', 1)
                 ->where('stats.series', 1)
                 ->where('stats.topics', 1)
+            );
+    }
+
+    #[Test]
+    public function it_searches_manuscripts_by_work_code(): void
+    {
+        $matching = Manuscript::factory()->create([
+            'title' => 'مخطوطة رمز المصنف',
+            'work_code' => 'WK-SRCH-001',
+            'copy_symbol' => 'CP-WK-001',
+        ]);
+
+        Manuscript::factory()->create([
+            'title' => 'مخطوطة أخرى',
+            'work_code' => 'WK-OTHER-002',
+            'copy_symbol' => 'CP-WK-002',
+        ]);
+
+        $response = $this->actingAs($this->superAdmin)
+            ->get('/superadmin/dashboard?search=WK-SRCH-001');
+
+        $response->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('AdminDashboard/Index')
+                ->has('manuscripts.data', 1)
+                ->where('manuscripts.data.0.id', $matching->id)
+                ->where('manuscripts.data.0.work_code', 'WK-SRCH-001')
+            );
+    }
+
+    #[Test]
+    public function it_searches_manuscripts_by_copy_symbol(): void
+    {
+        $matching = Manuscript::factory()->create([
+            'title' => 'مخطوطة رمز النسخة',
+            'work_code' => 'WK-CP-001',
+            'copy_symbol' => 'CP-SRCH-MS',
+        ]);
+
+        Manuscript::factory()->create([
+            'title' => 'مخطوطة نسخة أخرى',
+            'work_code' => 'WK-CP-002',
+            'copy_symbol' => 'CP-OTHER-MS',
+        ]);
+
+        $response = $this->actingAs($this->superAdmin)
+            ->get('/superadmin/dashboard?search=CP-SRCH-MS');
+
+        $response->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('AdminDashboard/Index')
+                ->has('manuscripts.data', 1)
+                ->where('manuscripts.data.0.id', $matching->id)
+                ->where('manuscripts.data.0.copy_symbol', 'CP-SRCH-MS')
+            );
+    }
+
+    #[Test]
+    public function it_searches_audios_and_videos_by_event_code(): void
+    {
+        $audio = Audio::factory()->create([
+            'title' => 'صوت رمز الحدث',
+            'event_code' => 'EV-SRCH-AUD',
+            'copy_symbol' => 'CP-EV-AUD',
+        ]);
+
+        Audio::factory()->create([
+            'title' => 'صوت حدث آخر',
+            'event_code' => 'EV-OTHER-AUD',
+            'copy_symbol' => 'CP-EV-AUD2',
+        ]);
+
+        $video = Video::factory()->create([
+            'title' => 'مرئي رمز الحدث',
+            'event_code' => 'EV-SRCH-VID',
+            'copy_symbol' => 'CP-EV-VID',
+        ]);
+
+        Video::factory()->create([
+            'title' => 'مرئي حدث آخر',
+            'event_code' => 'EV-OTHER-VID',
+            'copy_symbol' => 'CP-EV-VID2',
+        ]);
+
+        $audioResponse = $this->actingAs($this->superAdmin)
+            ->get('/superadmin/dashboard?search=EV-SRCH-AUD');
+
+        $audioResponse->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('AdminDashboard/Index')
+                ->has('audios.data', 1)
+                ->where('audios.data.0.id', $audio->id)
+                ->where('audios.data.0.event_code', 'EV-SRCH-AUD')
+                ->has('videos.data', 0)
+            );
+
+        $videoResponse = $this->actingAs($this->superAdmin)
+            ->get('/superadmin/dashboard?search=EV-SRCH-VID');
+
+        $videoResponse->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('AdminDashboard/Index')
+                ->has('videos.data', 1)
+                ->where('videos.data.0.id', $video->id)
+                ->where('videos.data.0.event_code', 'EV-SRCH-VID')
+                ->has('audios.data', 0)
+            );
+    }
+
+    #[Test]
+    public function it_searches_audios_and_videos_by_copy_symbol(): void
+    {
+        $audio = Audio::factory()->create([
+            'title' => 'صوت رمز التسجيل',
+            'event_code' => 'EV-CP-AUD',
+            'copy_symbol' => 'CP-AUD-SRCH',
+        ]);
+
+        Audio::factory()->create([
+            'title' => 'صوت تسجيل آخر',
+            'event_code' => 'EV-CP-AUD2',
+            'copy_symbol' => 'CP-AUD-OTH',
+        ]);
+
+        $video = Video::factory()->create([
+            'title' => 'مرئي رمز التسجيل',
+            'event_code' => 'EV-CP-VID',
+            'copy_symbol' => 'CP-VID-SRCH',
+        ]);
+
+        Video::factory()->create([
+            'title' => 'مرئي تسجيل آخر',
+            'event_code' => 'EV-CP-VID2',
+            'copy_symbol' => 'CP-VID-OTH',
+        ]);
+
+        $audioResponse = $this->actingAs($this->superAdmin)
+            ->get('/superadmin/dashboard?search=CP-AUD-SRCH');
+
+        $audioResponse->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('AdminDashboard/Index')
+                ->has('audios.data', 1)
+                ->where('audios.data.0.id', $audio->id)
+                ->where('audios.data.0.copy_symbol', 'CP-AUD-SRCH')
+                ->has('videos.data', 0)
+            );
+
+        $videoResponse = $this->actingAs($this->superAdmin)
+            ->get('/superadmin/dashboard?search=CP-VID-SRCH');
+
+        $videoResponse->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('AdminDashboard/Index')
+                ->has('videos.data', 1)
+                ->where('videos.data.0.id', $video->id)
+                ->where('videos.data.0.copy_symbol', 'CP-VID-SRCH')
+                ->has('audios.data', 0)
             );
     }
 }

@@ -25,6 +25,9 @@ return new class extends Migration
             $table->string('type', 50)->default('person')->comment('نوع المساهم');
             $table->integer('death_hijri_year')->nullable()->comment('سنة الوفاة');
             $table->string('country', 100)->nullable()->comment('الدولة');
+            $table->string('city', 100)->nullable();
+            $table->string('era', 100)->nullable();
+            $table->uuid('created_by')->nullable();
             $table->text('bio')->nullable()->comment('الترجمة');
 
             // الميتاداتا
@@ -38,6 +41,7 @@ return new class extends Migration
             // الفهارس
             $table->index('slug', 'idx_bookers_slug');
             $table->index('type', 'idx_bookers_type');
+            $table->foreign('created_by', 'bookers_created_by_fkey')->references('id')->on('users')->nullOnDelete();
         });
 
         // قيد الجدول المحوري الذي سُبق في الترتيب (bookers يُنشأ في 000015)

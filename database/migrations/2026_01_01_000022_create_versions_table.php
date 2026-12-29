@@ -29,6 +29,13 @@ return new class extends Migration
             $table->foreignUuid('language_id')->nullable()->constrained('languages')->nullOnDelete()->comment('اللغة');
             $table->foreignUuid('shelf_id')->nullable()->constrained('shelves')->nullOnDelete()->comment('الخزانة الحاضنة');
             $table->string('investigator_name', 255)->nullable()->comment('كاش سريع');
+            $table->string('barcode', 100)->nullable();
+            $table->string('call_number', 100)->nullable();
+            $table->integer('copies_count')->default(1);
+            $table->uuid('created_by')->nullable();
+            $table->string('edition_type', 50)->default('critical');
+            $table->string('publication_place', 255)->nullable();
+            $table->text('notes')->nullable();
 
             // الملفات
             $table->string('file_path', 1000)->nullable()->comment('مسار الملف');
@@ -52,6 +59,8 @@ return new class extends Migration
             // الفهارس
             $table->index(['versionable_type', 'versionable_id'], 'idx_versions_entity');
             $table->index('publisher_id', 'idx_versions_publisher');
+            $table->unique('barcode', 'versions_barcode_key');
+            $table->foreign('created_by', 'versions_created_by_fkey')->references('id')->on('users')->nullOnDelete();
         });
 
         if (Schema::getConnection()->getDriverName() === 'pgsql') {

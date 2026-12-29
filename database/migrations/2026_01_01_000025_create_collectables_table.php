@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('entity_type', 50)->comment('نوع الكيان');
             $table->uuid('entity_id')->comment('معرف الكيان');
             $table->integer('order_column')->default(0)->comment('ترتيب الكيان');
+            $table->text('notes')->nullable();
 
             // التواريخ
             $table->timestampTz('added_at', 6)->useCurrent()->comment('تاريخ الإضافة');

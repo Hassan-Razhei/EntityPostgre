@@ -25,6 +25,10 @@ return new class extends Migration
             $table->bigInteger('serial_number')->autoIncrement()->unique()->comment('المعرّف التسلسلي');
             $table->string('name', 255)->comment('الاسم');
             $table->string('slug', 255)->unique()->comment('المعرف النصي');
+            $table->string('canonical_urn', 255)->nullable();
+            $table->uuid('created_by')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->jsonb('metadata')->default('{}');
 
             // الوصف والمحتوى
             $table->text('description')->nullable()->comment('الوصف');
@@ -46,6 +50,8 @@ return new class extends Migration
             $table->index('parent_id', 'idx_categories_parent');
             $table->index(['parent_id', 'order_index'], 'idx_categories_order');
             $table->index('deleted_at', 'idx_categories_deleted_at');
+            $table->unique('canonical_urn', 'categories_canonical_urn_key');
+            $table->foreign('created_by', 'categories_created_by_fkey')->references('id')->on('users')->nullOnDelete();
         });
 
         Schema::table('categories', function (Blueprint $table) {
@@ -58,6 +64,7 @@ return new class extends Migration
                 'ALTER TABLE categories ADD COLUMN path LTREE;',
                 "COMMENT ON COLUMN categories.path IS 'المسار الطوبولوجي';",
                 'CREATE INDEX IF NOT EXISTS idx_categories_path_gist ON categories USING GIST (path);',
+                'CREATE INDEX IF NOT EXISTS idx_categories_metadata_gin ON categories USING GIN (metadata);',
             ];
             foreach ($statements as $statement) {
                 DB::statement($statement);

@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('authorable_type', 50)->comment('نوع الأصل');
             $table->uuid('authorable_id')->comment('معرف الأصل');
             $table->boolean('is_primary')->default(true)->comment('المؤلف الرئيسي');
+            $table->integer('order_index')->default(0);
 
             // التواريخ
             $table->timestampTz('created_at', 6)->useCurrent()->comment('تاريخ الإنشاء');

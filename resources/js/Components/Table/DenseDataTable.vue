@@ -192,10 +192,10 @@ const getColCellStyle = (col) => {
                 <span v-else>{{ row.name }}</span>
               </template>
 
-              <!-- 3. Code / Slug -->
-              <template v-else-if="col.key === 'code'">
+              <!-- 3. Entity Codes / Symbols -->
+              <template v-else-if="col.key === 'work_code' || col.key === 'event_code' || col.key === 'copy_symbol'">
                 <span style="font-family: 'Outfit', monospace; font-size: 0.75rem; color: var(--indigo); font-weight: 600;">
-                  {{ row.code }}
+                  {{ row[col.key] ?? '—' }}
                 </span>
               </template>
               <template v-else-if="col.key === 'slug'">
@@ -327,7 +327,7 @@ const getColCellStyle = (col) => {
                     style="padding: 0.12rem 0.35rem; border-radius: 4px; background: rgba(16, 185, 129, 0.15); color: #34d399; font-weight: 700;"
                   >🖼️ غلاف</span>
                   <span
-                    v-if="assetType === 'manuscripts' || row.code?.startsWith('MS')"
+                    v-if="assetType === 'manuscripts' || row.work_code?.startsWith('MS')"
                     title="لوحات متوفرة"
                     style="padding: 0.12rem 0.35rem; border-radius: 4px; background: rgba(99, 102, 241, 0.15); color: #818cf8; font-weight: 700;"
                   >📜 لوحات</span>

@@ -11,6 +11,11 @@ use Illuminate\Validation\ValidationException;
 
 class MediaManagerService
 {
+    private const VERSION_FIELDS = [
+        'file_path', 'publisher_id', 'isbn', 'pages', 'published_year',
+        'edition_number', 'format', 'file_size',
+    ];
+
     protected EntityManagerService $entityManager;
 
     public function __construct(EntityManagerService $entityManager)
@@ -48,11 +53,12 @@ class MediaManagerService
 
     public function updateMedia(Entity $entity, array $data): Entity
     {
-        $this->validateMediaData($data);
+        $this->validateMediaData($data, isUpdate: true);
 
         return DB::transaction(function () use ($entity, $data) {
-            // 1. Update basic entity details
-            $entityData = $this->prepareEntityData($data, $entity->type);
+            // 1. Update basic entity details (partial updates keep unsent attributes)
+            $entityType = $data['type'] ?? $entity->getMorphClass();
+            $entityData = $this->prepareEntityData($data, $entityType);
             $this->entityManager->update($entity, $entityData);
 
             // 2. Sync Authors
@@ -61,13 +67,14 @@ class MediaManagerService
             }
 
             // 3. Update or Create the Primary Version
-            $versionData = $this->prepareVersionData($data, $entity);
-
             /** @var Version|null $version */
             $version = $entity->versions()->first();
+            $versionData = $this->prepareVersionData($data, $entity, isUpdate: $version !== null);
 
             if ($version) {
-                $version->update($versionData);
+                if (array_intersect(array_keys($versionData), self::VERSION_FIELDS) !== []) {
+                    $version->update($versionData);
+                }
             } elseif (isset($data['file_path'])) {
                 $entity->versions()->create($versionData);
             }
@@ -78,10 +85,13 @@ class MediaManagerService
 
     protected function prepareEntityData(array $data, string $type): array
     {
-        $entityData = [
-            'title' => $data['title'],
-            'description' => $data['description'] ?? null,
-        ];
+        $entityData = [];
+
+        foreach (['title', 'description'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $entityData[$field] = $data[$field];
+            }
+        }
 
         if (isset($data['type'])) {
             $entityData['type'] = $data['type'];
@@ -95,8 +105,10 @@ class MediaManagerService
             $entityData['file_path'] = $data['file_path'];
         }
 
-        if (isset($data['code'])) {
-            $entityData['code'] = $data['code'];
+        foreach (['work_code', 'event_code', 'copy_symbol'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $entityData[$field] = $data[$field];
+            }
         }
 
         // Type-specific attributes
@@ -121,11 +133,24 @@ class MediaManagerService
         return $entityData;
     }
 
-    protected function prepareVersionData(array $data, Entity $entity): array
+    protected function prepareVersionData(array $data, Entity $entity, bool $isUpdate = false): array
     {
-        return [
+        $versionData = [
             'versionable_id' => $entity->id,
             'versionable_type' => $entity->getMorphClass(),
+        ];
+
+        if ($isUpdate) {
+            foreach (self::VERSION_FIELDS as $field) {
+                if (array_key_exists($field, $data)) {
+                    $versionData[$field] = $data[$field];
+                }
+            }
+
+            return $versionData;
+        }
+
+        return array_merge($versionData, [
             'file_path' => $data['file_path'] ?? null,
             'publisher_id' => $data['publisher_id'] ?? null,
             'isbn' => $data['isbn'] ?? null,
@@ -134,14 +159,16 @@ class MediaManagerService
             'edition_number' => $data['edition_number'] ?? 1,
             'format' => $data['format'] ?? (EntityType::tryFrom($entity->type)?->defaultFormat() ?? 'mp4'),
             'file_size' => $data['file_size'] ?? 0,
-        ];
+        ]);
     }
 
-    protected function validateMediaData(array $data): void
+    protected function validateMediaData(array $data, bool $isUpdate = false): void
     {
         $validator = Validator::make($data, [
-            'title' => 'required|string|max:255',
-            'code' => 'nullable|string|max:100',
+            'title' => ($isUpdate ? 'sometimes' : 'required').'|string|max:255',
+            'work_code' => 'nullable|string|max:50',
+            'event_code' => 'nullable|string|max:50',
+            'copy_symbol' => 'nullable|string|max:20',
             'type' => 'sometimes|required|string|in:'.implode(',', EntityType::values()),
             'file_path' => 'nullable|string',
             'author_ids' => 'nullable|array',

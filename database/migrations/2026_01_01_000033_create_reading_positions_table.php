@@ -24,8 +24,12 @@ return new class extends Migration
             $table->string('node_slug', 255)->nullable()->comment('المعرف النصي');
             $table->string('anchor_id', 100)->nullable()->comment('الموضع الذري');
             $table->integer('page_number')->nullable()->comment('الصفحة المادية');
+            $table->integer('folio_number')->nullable();
+            $table->string('folio_side', 2)->nullable();
             $table->integer('scroll_offset')->default(0)->comment('إزاحة التمرير');
             $table->decimal('timestamp', 10, 3)->nullable()->comment('موضع التشغيل');
+            $table->bigInteger('playback_position_ms')->nullable();
+            $table->string('device_info', 255)->nullable();
             $table->decimal('progress_percentage', 5, 2)->default(0.00)->comment('نسبة التقدم');
 
             // التواريخ

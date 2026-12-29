@@ -18,6 +18,7 @@ return new class extends Migration
             $table->foreignUuid('category_id')->constrained('categories')->cascadeOnDelete()->comment('التصنيف');
             $table->string('entity_type', 50)->comment('نوع الكيان');
             $table->uuid('entity_id')->comment('معرف الكيان');
+            $table->boolean('is_primary')->default(false);
 
             // التواريخ
             $table->timestampTz('created_at', 6)->useCurrent()->comment('تاريخ الإنشاء');

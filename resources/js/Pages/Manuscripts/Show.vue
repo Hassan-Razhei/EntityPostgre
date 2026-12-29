@@ -83,9 +83,21 @@ const tabs = [
 
             <!-- Info -->
             <div class="flex-1 text-center md:text-right pb-4">
-              <div class="flex items-center justify-center md:justify-start gap-2 mb-2">
+              <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2">
                 <span class="px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-wider backdrop-blur-sm">
                   {{ manuscript.formatted_serial_number }}
+                </span>
+                <span
+                  v-if="manuscript.work_code"
+                  class="px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black backdrop-blur-sm font-mono"
+                >
+                  رمز المصنف: {{ manuscript.work_code }}
+                </span>
+                <span
+                  v-if="manuscript.copy_symbol"
+                  class="px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black backdrop-blur-sm font-mono"
+                >
+                  رمز النسخة: {{ manuscript.copy_symbol }}
                 </span>
                 <span
                   v-if="manuscript.manuscript_century || manuscript.manuscript_century_label"
@@ -308,8 +320,9 @@ const tabs = [
                 <div class="font-bold text-sm text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                   {{ sibling.title }}
                 </div>
-                <div v-if="sibling.catalog_number" class="text-xs text-gray-500 mt-1">
-                  {{ sibling.catalog_number }}
+                <div v-if="sibling.catalog_number || sibling.copy_symbol" class="text-xs text-gray-500 mt-1 flex items-center gap-2">
+                  <span v-if="sibling.catalog_number" class="font-mono">{{ sibling.catalog_number }}</span>
+                  <span v-if="sibling.copy_symbol" class="font-mono">رمز النسخة: {{ sibling.copy_symbol }}</span>
                 </div>
               </Link>
             </div>
@@ -455,6 +468,14 @@ const tabs = [
             <div class="flex justify-between py-3 border-b border-gray-100 dark:border-white/5">
               <span class="text-gray-500 font-medium">الرقم التسلسلي</span>
               <span class="font-bold text-gray-900 dark:text-white font-mono">{{ manuscript.formatted_serial_number }}</span>
+            </div>
+            <div v-if="manuscript.work_code" class="flex justify-between py-3 border-b border-gray-100 dark:border-white/5">
+              <span class="text-gray-500 font-medium">رمز المصنف</span>
+              <span class="font-bold text-gray-900 dark:text-white font-mono">{{ manuscript.work_code }}</span>
+            </div>
+            <div v-if="manuscript.copy_symbol" class="flex justify-between py-3 border-b border-gray-100 dark:border-white/5">
+              <span class="text-gray-500 font-medium">رمز النسخة</span>
+              <span class="font-bold text-gray-900 dark:text-white font-mono">{{ manuscript.copy_symbol }}</span>
             </div>
             <div class="flex justify-between py-3 border-b border-gray-100 dark:border-white/5">
               <span class="text-gray-500 font-medium">العنوان</span>

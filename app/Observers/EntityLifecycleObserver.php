@@ -5,7 +5,6 @@
 namespace App\Observers;
 
 use App\Helpers\SlugHelper;
-use App\Models\Manuscript;
 
 class EntityLifecycleObserver
 {
@@ -16,11 +15,6 @@ class EntityLifecycleObserver
     {
         if ($this->shouldGenerateSlug($entity)) {
             $entity->slug = $this->generateUniqueSlug($entity->title, $entity);
-        }
-
-        // Generate Code for Manuscripts
-        if (get_class($entity) === Manuscript::class && empty($entity->code)) {
-            $entity->code = SlugHelper::uniqueCode(get_class($entity), $entity->title);
         }
     }
 

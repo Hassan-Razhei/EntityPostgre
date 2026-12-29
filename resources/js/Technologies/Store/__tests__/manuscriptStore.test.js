@@ -5,7 +5,7 @@ import { useManuscriptStore } from '../ManuscriptStore'
 const makeManuscript = (id, catalogNumber, pageSlugs) => ({
     id,
     catalog_number: catalogNumber,
-    code: catalogNumber,
+    work_code: catalogNumber,
     children: pageSlugs.map((slug, index) => ({
         id: `${id}-page-${index + 1}`,
         slug,
@@ -140,5 +140,36 @@ describe('ManuscriptStore entity state', () => {
 
         expect(store.activeSlug).toBe(ENTITY_B.children[2].slug)
         expect(store.shotNumber).toBe(3)
+    })
+
+    it('names versions from copy_symbol and work_code instead of legacy code', () => {
+        const store = useManuscriptStore()
+        const main = {
+            id: 'copy-main',
+            title: 'الأصل',
+            work_code: 'GRP-1',
+            copy_symbol: 'A',
+            code: 'OLD-MAIN',
+            children: [],
+        }
+        const sibling = {
+            id: 'copy-sibling',
+            title: 'نسخة أخرى',
+            work_code: 'GRP-1',
+            copy_symbol: 'B',
+            code: 'OLD-SIBLING',
+            children: [],
+        }
+        const fallback = {
+            id: 'copy-fallback',
+            title: 'نسخة بلا رمز نسخة',
+            work_code: 'GRP-2',
+            code: 'OLD-FALLBACK',
+            children: [],
+        }
+
+        store.setResource(main, [sibling, fallback])
+
+        expect(store.allVersions.map(version => version.name)).toEqual(['A', 'B', 'GRP-2'])
     })
 })

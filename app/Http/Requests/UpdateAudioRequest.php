@@ -15,7 +15,8 @@ class UpdateAudioRequest extends FormRequest
     {
         return [
             'title' => 'sometimes|string|max:255',
-            'code' => 'nullable|string|max:100',
+            'event_code' => 'nullable|string|max:50',
+            'copy_symbol' => 'nullable|string|max:20',
             'author_ids' => 'nullable|array',
             'author_ids.*' => 'exists:authors,id',
             'publisher_id' => 'nullable|exists:publishers,id',

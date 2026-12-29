@@ -36,6 +36,9 @@ return new class extends Migration
             $table->string('viaf_id', 50)->nullable()->comment('المعرف الدولي');
             $table->string('wikidata_id', 50)->nullable()->comment('المعرف العالمي');
             $table->boolean('is_verified')->default(false)->comment('الضبط الاستنادي');
+            $table->boolean('is_classical')->default(true);
+            $table->integer('views_count')->default(0);
+            $table->uuid('created_by')->nullable();
 
             // الملفات
             $table->string('avatar_path', 1000)->nullable()->comment('مسار الصورة');
@@ -55,6 +58,7 @@ return new class extends Migration
             $table->index('madhab', 'idx_authors_madhab');
             $table->index('viaf_id', 'idx_authors_viaf');
             $table->index('canonical_urn', 'idx_authors_canonical_urn');
+            $table->foreign('created_by', 'authors_created_by_fkey')->references('id')->on('users')->nullOnDelete();
         });
 
         // قيود الجداول المحورية التي سُبقت في الترتيب (authors يُنشأ في 000014)

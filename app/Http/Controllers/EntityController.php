@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Audio;
 use App\Models\Entity;
 use App\Models\Manuscript;
+use App\Models\Video;
 use App\Services\EntityManagerService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -378,11 +380,18 @@ abstract class EntityController extends Controller
             $props['first_content_slug'] = $this->getFirstChildSlug($model);
         }
 
-        // Load siblings (Versions) if code exists
-        if ($model instanceof Entity && ! empty($model->code)) {
-            $query = $model->where('code', $model->code)->where('id', '!=', $model->id);
+        // Load siblings (Versions) if the entity has a grouping code
+        $siblingColumn = match (true) {
+            $model instanceof Manuscript => 'work_code',
+            $model instanceof Audio, $model instanceof Video => 'event_code',
+            default => null,
+        };
+        $siblingCode = $siblingColumn ? $model->{$siblingColumn} : null;
 
-            $siblingFields = ['id', 'title', 'slug', 'code'];
+        if ($model instanceof Entity && $siblingColumn && ! empty($siblingCode)) {
+            $query = $model->where($siblingColumn, $siblingCode)->where('id', '!=', $model->id);
+
+            $siblingFields = ['id', 'title', 'slug', $siblingColumn, 'copy_symbol'];
             if ($model instanceof Manuscript) {
                 $siblingFields[] = 'catalog_number';
             } else {
