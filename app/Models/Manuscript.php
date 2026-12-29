@@ -8,6 +8,8 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $title
  * @property string $slug
+ * @property string|null $work_code
+ * @property string|null $copy_symbol
  * @property string|null $author
  * @property int|null $century
  * @property string|null $language
@@ -30,7 +32,8 @@ class Manuscript extends Entity
     protected $fillable = [
         'title',
         'original_title',
-        'code',
+        'work_code',
+        'copy_symbol',
         'slug',
         'status',
         'is_restricted',
@@ -231,14 +234,5 @@ class Manuscript extends Entity
     public function isModern(): bool
     {
         return ((int) $this->manuscript_century) >= 19; // بعد القرن 19
-    }
-
-    /**
-     * العلاقة مع نسخ المخطوطة (Versions)
-     */
-    public function versions()
-    {
-        return $this->hasMany(Version::class, 'versionable_id', 'id')
-            ->where('versionable_type', self::class);
     }
 }

@@ -25,6 +25,9 @@ return new class extends Migration
                 $table->text('root_path')->comment('مسار الجذر');
             }
             $table->string('operation', 30)->comment('نوع العملية');
+            $table->uuid('created_by')->nullable();
+            $table->jsonb('payload')->nullable();
+            $table->foreign('created_by', 'pending_tree_operations_created_by_fkey')->references('id')->on('users')->nullOnDelete();
 
             // التواريخ
             $table->timestampTz('deleted_at', 6)->nullable()->comment('ختم الحذف');

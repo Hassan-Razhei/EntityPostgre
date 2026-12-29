@@ -24,6 +24,8 @@ return new class extends Migration
             $table->string('matn_entity_type', 50)->comment('نوع الأصل');
             $table->uuid('matn_entity_id')->comment('معرف الأصل');
             $table->foreignUuid('author_id')->nullable()->constrained('authors')->nullOnDelete()->comment('الناظم');
+            $table->uuid('created_by')->nullable();
+            $table->uuid('updated_by')->nullable();
             $table->uuid('parent_id')->nullable()->comment('العقدة الأب');
             if (! $isPgsql) {
                 $table->text('path')->nullable()->comment('المسار الهرمي');
@@ -56,6 +58,8 @@ return new class extends Migration
             $table->index(['parent_id', 'order_index'], 'idx_matn_nodes_parent_order');
             $table->index(['type', 'matn_style'], 'idx_matn_nodes_type_style');
             $table->index('canonical_urn', 'idx_matn_nodes_canonical_urn');
+            $table->foreign('created_by', 'matn_nodes_created_by_fkey')->references('id')->on('users')->nullOnDelete();
+            $table->foreign('updated_by', 'matn_nodes_updated_by_fkey')->references('id')->on('users')->nullOnDelete();
         });
 
         if ($isPgsql) {

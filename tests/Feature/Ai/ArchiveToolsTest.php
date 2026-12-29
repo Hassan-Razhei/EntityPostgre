@@ -6,11 +6,13 @@ use App\Ai\Tools\ReadContentNodeTool;
 use App\Ai\Tools\SearchArchiveEntitiesTool;
 use App\Ai\Tools\SearchArchiveTaxonomyTool;
 use App\Enums\UserRole;
+use App\Models\Audio;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\ContentNode;
 use App\Models\Manuscript;
 use App\Models\User;
+use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Ai\Tools\Request;
 
@@ -144,4 +146,57 @@ test('archive research agent exposes all four tools and runs with fake', functio
     $response = $agent->prompt('ابحث عن كتب الشافعي');
 
     expect((string) $response)->toBe('تم البحث في الأرشيف.');
+});
+
+test('search archive entities tool finds manuscripts by work code and media by event code', function () {
+    $editor = User::factory()->create(['role' => UserRole::EDITOR]);
+
+    $manuscript = Manuscript::factory()->create([
+        'title' => 'مخطوطة رمز المصنف',
+        'work_code' => 'WK-TOOL-001',
+        'copy_symbol' => 'CP-TOOL-MS',
+        'status' => 'published',
+    ]);
+
+    $audio = Audio::factory()->create([
+        'title' => 'تسجيل رمز الحدث',
+        'event_code' => 'EV-TOOL-AUD',
+        'copy_symbol' => 'CP-TOOL-AU',
+        'status' => 'published',
+    ]);
+
+    $video = Video::factory()->create([
+        'title' => 'مرئي رمز الحدث',
+        'event_code' => 'EV-TOOL-VID',
+        'copy_symbol' => 'CP-TOOL-VD',
+        'status' => 'published',
+    ]);
+
+    $manuscriptResult = json_decode((string) (new SearchArchiveEntitiesTool($editor))->handle(
+        new Request(['query' => 'WK-TOOL-001', 'type' => 'manuscript'])
+    ), true);
+
+    expect($manuscriptResult['count'])->toBe(1)
+        ->and($manuscriptResult['results'][0]['id'])->toBe($manuscript->id);
+
+    $manuscriptByCopyResult = json_decode((string) (new SearchArchiveEntitiesTool($editor))->handle(
+        new Request(['query' => 'CP-TOOL-MS', 'type' => 'manuscript'])
+    ), true);
+
+    expect($manuscriptByCopyResult['count'])->toBe(1)
+        ->and($manuscriptByCopyResult['results'][0]['id'])->toBe($manuscript->id);
+
+    $audioResult = json_decode((string) (new SearchArchiveEntitiesTool($editor))->handle(
+        new Request(['query' => 'EV-TOOL-AUD', 'type' => 'audio'])
+    ), true);
+
+    expect($audioResult['count'])->toBe(1)
+        ->and($audioResult['results'][0]['id'])->toBe($audio->id);
+
+    $videoResult = json_decode((string) (new SearchArchiveEntitiesTool($editor))->handle(
+        new Request(['query' => 'EV-TOOL-VID', 'type' => 'video'])
+    ), true);
+
+    expect($videoResult['count'])->toBe(1)
+        ->and($videoResult['results'][0]['id'])->toBe($video->id);
 });

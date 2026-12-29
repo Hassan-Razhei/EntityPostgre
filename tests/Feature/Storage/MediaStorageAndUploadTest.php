@@ -118,7 +118,8 @@ class MediaStorageAndUploadTest extends TestCase
 
         $response = $this->actingAs($user)->post(route('manuscripts.store'), [
             'title' => 'Test Storage Manuscript '.uniqid(),
-            'code' => 'MS_STORAGE_'.uniqid(),
+            'work_code' => 'MS_STORAGE_'.uniqid(),
+            'copy_symbol' => 'CP-MS-'.uniqid(),
             'description' => 'Test manuscript uploaded to media disk',
             'cover' => $fakeCover,
         ]);

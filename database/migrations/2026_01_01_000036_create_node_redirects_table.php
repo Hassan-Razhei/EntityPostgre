@@ -25,6 +25,7 @@ return new class extends Migration
             $table->uuid('node_id')->comment('معرف العقدة');
             $table->foreign('node_id')->references('id')->on('content_nodes')->cascadeOnDelete();
             $table->smallInteger('http_status')->default(301)->comment('رمز التوجيه');
+            $table->jsonb('metadata')->default('{}');
 
             // التواريخ
             $table->timestampTz('created_at', 6)->useCurrent()->comment('تاريخ الإنشاء');

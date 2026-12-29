@@ -2,12 +2,20 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
  * @property string $title
  * @property string $slug
+ * @property string|null $event_code
+ * @property string|null $copy_symbol
+ * @property string|null $base_audio_id
+ * @property int $keep_priority
+ * @property Carbon|null $file_last_modified_at
+ * @property string|null $folder
  * @property int|null $duration_ms
  * @property string $format
  * @property int|null $bitrate
@@ -29,7 +37,12 @@ class Audio extends Entity
 
     protected $fillable = [
         'title',
-        'code',
+        'event_code',
+        'copy_symbol',
+        'base_audio_id',
+        'keep_priority',
+        'file_last_modified_at',
+        'folder',
         'slug',
         'status',
         'is_restricted',
@@ -52,7 +65,25 @@ class Audio extends Entity
     {
         return [
             'is_restricted' => 'boolean',
+            'keep_priority' => 'integer',
+            'file_last_modified_at' => 'datetime',
         ];
+    }
+
+    /**
+     * التسجيل الأساس الذي تتبعه هذه النسخة.
+     */
+    public function baseAudio(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'base_audio_id');
+    }
+
+    /**
+     * النسخ المرتبطة بهذا التسجيل الأساس.
+     */
+    public function copies(): HasMany
+    {
+        return $this->hasMany(self::class, 'base_audio_id');
     }
 
     /**

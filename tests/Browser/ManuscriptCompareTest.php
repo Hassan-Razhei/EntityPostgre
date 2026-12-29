@@ -19,13 +19,15 @@ class ManuscriptCompareTest extends DuskTestCase
         $manuscript = Manuscript::factory()->create([
             'title' => 'Browser Compare Manuscript',
             'slug' => 'browser-compare-manuscript',
-            'code' => 'MS-BROWSER-COMPARE',
+            'work_code' => 'MS-BROWSER-COMPARE',
+            'copy_symbol' => 'CP-BROWSER-MAIN',
         ]);
 
         $sibling = Manuscript::factory()->create([
             'title' => 'Browser Compare Sibling',
             'slug' => 'browser-compare-sibling',
-            'code' => 'MS-BROWSER-COMPARE',
+            'work_code' => 'MS-BROWSER-COMPARE',
+            'copy_symbol' => 'CP-BROWSER-SIB',
         ]);
 
         foreach ([1, 2, 3] as $index) {

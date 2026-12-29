@@ -4,10 +4,12 @@ namespace Tests\Feature\Console;
 
 use App\Enums\UserRole;
 use App\Models\Activity;
+use App\Models\Audio;
 use App\Models\Book;
 use App\Models\ContentNode;
 use App\Models\Manuscript;
 use App\Models\User;
+use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -113,5 +115,45 @@ class SeedRealisticEnhancementsTest extends TestCase
         $curatedNodes = ContentNode::all()->filter(fn ($node) => $node->is_manually_edited);
         $this->assertNotEmpty($curatedNodes, 'Expected some nodes to be marked as curated in studio');
         $this->assertNotNull($curatedNodes->first()->last_editor_id);
+    }
+
+    #[Test]
+    public function it_seeds_manuscript_work_codes_and_media_event_codes(): void
+    {
+        $this->artisan('project:seed-realistic --count=2')
+            ->expectsConfirmation(
+                '⚠️  سيتم حذف جميع البيانات الحالية وإعادة تعبئتها. هل أنت متأكد؟',
+                'yes'
+            )
+            ->assertExitCode(0);
+
+        $manuscripts = Manuscript::all();
+        $audios = Audio::all();
+        $videos = Video::all();
+
+        $this->assertCount(2, $manuscripts);
+        $this->assertCount(2, $audios);
+        $this->assertCount(2, $videos);
+
+        foreach ($manuscripts as $manuscript) {
+            $this->assertNotEmpty(
+                $manuscript->work_code,
+                "Manuscript [{$manuscript->title}] must have work_code populated by the seeder."
+            );
+        }
+
+        foreach ($audios as $audio) {
+            $this->assertNotEmpty(
+                $audio->event_code,
+                "Audio [{$audio->title}] must have event_code populated by the seeder."
+            );
+        }
+
+        foreach ($videos as $video) {
+            $this->assertNotEmpty(
+                $video->event_code,
+                "Video [{$video->title}] must have event_code populated by the seeder."
+            );
+        }
     }
 }

@@ -2,8 +2,10 @@
 
 namespace Tests\Unit\Services;
 
+use App\Models\Audio;
 use App\Models\Author;
 use App\Models\Book;
+use App\Models\Manuscript;
 use App\Models\Publisher;
 use App\Models\Version;
 use App\Services\MediaManagerService;
@@ -94,5 +96,39 @@ class MediaManagerServiceTest extends TestCase
         $this->assertNotNull($version);
         $this->assertEquals($newPublisher->id, $version->publisher_id);
         $this->assertEquals(500, $version->pages);
+    }
+
+    #[Test]
+    public function it_updates_manuscript_specific_fields_when_type_is_omitted(): void
+    {
+        $manuscript = Manuscript::factory()->create([
+            'title' => 'Original Manuscript Title',
+            'catalog_number' => 'MS-OLD-1',
+        ]);
+
+        $updated = app(MediaManagerService::class)->updateMedia($manuscript, [
+            'title' => 'Updated Manuscript Title',
+            'catalog_number' => 'MS-R4-1',
+        ]);
+
+        $this->assertSame('Updated Manuscript Title', $updated->fresh()->title);
+        $this->assertSame('MS-R4-1', $updated->fresh()->catalog_number);
+    }
+
+    #[Test]
+    public function it_updates_audio_duration_when_type_is_omitted(): void
+    {
+        $audio = Audio::factory()->create([
+            'title' => 'Original Audio Title',
+            'duration' => 100,
+        ]);
+
+        $updated = app(MediaManagerService::class)->updateMedia($audio, [
+            'title' => 'Updated Audio Title',
+            'duration' => 125,
+        ]);
+
+        $this->assertSame('Updated Audio Title', $updated->fresh()->title);
+        $this->assertSame(125, $updated->fresh()->duration);
     }
 }

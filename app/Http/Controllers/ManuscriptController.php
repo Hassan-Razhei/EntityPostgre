@@ -135,8 +135,8 @@ class ManuscriptController extends EntityController
         $manuscript->load(['children' => fn ($q) => $q->orderBy('order')]);
 
         $siblings = [];
-        if ($manuscript->code) {
-            $siblings = Manuscript::where('code', $manuscript->code)
+        if ($manuscript->work_code) {
+            $siblings = Manuscript::where('work_code', $manuscript->work_code)
                 ->where('id', '!=', $manuscript->id)
                 ->with(['children' => fn ($q) => $q->orderBy('order')])
                 ->get();

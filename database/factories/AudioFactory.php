@@ -19,7 +19,8 @@ class AudioFactory extends Factory
 
         return [
             'title' => $title,
-            'code' => $this->faker->optional(0.4)->bothify('AU-####'),
+            'event_code' => $this->faker->optional(0.4)->bothify('AU-####'),
+            'copy_symbol' => $this->faker->unique()->bothify('AU-CP-####-??'),
             'status' => 'draft',
             'content_type' => $this->faker->randomElement(['lecture', 'sermon', 'interview', 'recitation']),
             'speaker' => $this->faker->optional(0.8)->name(),

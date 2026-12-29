@@ -851,7 +851,8 @@ const submitAttach = async () => {
               </h3>
               <div class="entity-meta-tags">
                 <span v-if="row.author" class="meta-chip">{{ row.author }}</span>
-                <span v-if="row.code" class="meta-chip" style="color: var(--indigo); font-family: monospace;">{{ row.code }}</span>
+                <span v-if="row.work_code || row.event_code" class="meta-chip" style="color: var(--indigo); font-family: monospace;">{{ row.work_code || row.event_code }}</span>
+                <span v-if="row.copy_symbol" class="meta-chip" style="color: var(--indigo); font-family: monospace;">{{ row.copy_symbol }}</span>
                 <span v-if="row.isbn" class="meta-chip">{{ row.isbn }}</span>
               </div>
               <p

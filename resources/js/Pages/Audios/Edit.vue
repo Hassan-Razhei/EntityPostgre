@@ -16,7 +16,8 @@ const props = defineProps({
 
 const form = useForm({
     title: props.audio.title,
-    code: props.audio.code || '',
+    event_code: props.audio.event_code || '',
+    copy_symbol: props.audio.copy_symbol || '',
     duration: props.audio.duration || '',
     author_ids: props.audio.authors?.map(a => a.id) || [],
     publisher_id: props.audio.versions?.[0]?.publisher_id || '',
@@ -57,8 +58,8 @@ const submit = () => {
               </p>
             </div>
                         
-            <!-- Title & Code -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- العنوان والرموز -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
               <div class="md:col-span-2">
                 <InputLabel for="title">
                   عنوان التسجيل
@@ -76,18 +77,35 @@ const submit = () => {
                 </div>
               </div>
               <div>
-                <InputLabel for="code" :optional="true">
-                  كود العمل (للتكرار)
+                <InputLabel for="event_code" :optional="true">
+                  رمز الحدث
                 </InputLabel>
                 <TextInput
-                  id="code"
-                  v-model="form.code"
+                  id="event_code"
+                  v-model="form.event_code"
                   type="text"
                   class="mt-1 block w-full font-mono uppercase"
                   placeholder="مثلاً: REC_A1"
+                  maxlength="50"
                 />
-                <div v-if="form.errors.code" class="mt-2 text-sm text-red-600">
-                  {{ form.errors.code }}
+                <div v-if="form.errors.event_code" class="mt-2 text-sm text-red-600">
+                  {{ form.errors.event_code }}
+                </div>
+              </div>
+              <div>
+                <InputLabel for="copy_symbol" :optional="true">
+                  رمز التسجيل
+                </InputLabel>
+                <TextInput
+                  id="copy_symbol"
+                  v-model="form.copy_symbol"
+                  type="text"
+                  class="mt-1 block w-full font-mono"
+                  placeholder="مثلاً: T1"
+                  maxlength="20"
+                />
+                <div v-if="form.errors.copy_symbol" class="mt-2 text-sm text-red-600">
+                  {{ form.errors.copy_symbol }}
                 </div>
               </div>
             </div>

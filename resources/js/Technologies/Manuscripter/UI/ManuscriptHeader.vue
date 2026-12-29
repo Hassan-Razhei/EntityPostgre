@@ -15,7 +15,7 @@ const toggleVersion = (id) => {
             <!-- Work Title & Code -->
             <div class="flex flex-col text-white/90 mr-2">
                 <span class="text-[14px] font-bold truncate max-w-[200px]">{{ store.manuscript?.title }}</span>
-                <span class="text-[9px] text-white/40 font-mono tracking-widest uppercase">{{ (store.manuscript?.code?.includes('-') ? store.manuscript.code.split('-').slice(0, -1).join('-') : store.manuscript?.code) }}</span>
+                <span class="text-[9px] text-white/40 font-mono tracking-widest uppercase">{{ [store.manuscript?.work_code, store.manuscript?.copy_symbol].filter(Boolean).join(' • ') }}</span>
             </div>
 
             <div class="w-px h-6 bg-white/10 mx-2" />

@@ -132,7 +132,7 @@ class AdminDashboardController extends Controller
         // جلب قائمة المخطوطات الحية لقمرة القيادة (ترقيم من الخادم)
         $manuscripts = AssetPagination::paginate(
             $this->applySort(
-                $this->applyAssetFilters(Manuscript::query(), $request, ['title', 'scribe', 'catalog_number', 'original_title'], ['category']),
+                $this->applyAssetFilters(Manuscript::query(), $request, ['title', 'scribe', 'catalog_number', 'original_title', 'work_code', 'copy_symbol'], ['category']),
                 $request,
                 [
                     'الأحدث' => 'created_at',
@@ -153,7 +153,8 @@ class AdminDashboardController extends Controller
                     return [
                         'id' => $m->id,
                         'serial' => '#'.str_pad($m->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
-                        'code' => $m->code ?? ('MS-'.strtoupper(substr(md5($m->id), 0, 4)).'-01'),
+                        'work_code' => $m->work_code,
+                        'copy_symbol' => $m->copy_symbol,
                         'title' => $m->title,
                         'original_title' => $m->original_title ?? $m->title,
                         'slug' => $m->slug,
@@ -187,7 +188,7 @@ class AdminDashboardController extends Controller
         // جلب قائمة التسجيلات الصوتية الحية (ترقيم من الخادم)
         $audios = AssetPagination::paginate(
             $this->applySort(
-                $this->applyAssetFilters(Audio::query(), $request, ['title', 'code'], ['category']),
+                $this->applyAssetFilters(Audio::query(), $request, ['title', 'event_code', 'copy_symbol'], ['category']),
                 $request,
                 [
                     'الأحدث' => 'created_at',
@@ -208,7 +209,8 @@ class AdminDashboardController extends Controller
                     return [
                         'id' => $a->id,
                         'serial' => '#'.str_pad($a->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
-                        'code' => $a->code ?? ('AUD-'.strtoupper(substr(md5($a->id), 0, 4)).'-01'),
+                        'event_code' => $a->event_code,
+                        'copy_symbol' => $a->copy_symbol,
                         'title' => $a->title,
                         'slug' => $a->slug,
                         'author' => $a->authors->first()?->name ?? 'غير محدد',
@@ -232,7 +234,7 @@ class AdminDashboardController extends Controller
         // جلب قائمة المرئيات الحية (ترقيم من الخادم)
         $videos = AssetPagination::paginate(
             $this->applySort(
-                $this->applyAssetFilters(Video::query(), $request, ['title', 'code'], ['category']),
+                $this->applyAssetFilters(Video::query(), $request, ['title', 'event_code', 'copy_symbol'], ['category']),
                 $request,
                 [
                     'الأحدث' => 'created_at',
@@ -253,7 +255,8 @@ class AdminDashboardController extends Controller
                     return [
                         'id' => $v->id,
                         'serial' => '#'.str_pad($v->serial_number ?? 1, 5, '0', STR_PAD_LEFT),
-                        'code' => $v->code ?? ('VID-'.strtoupper(substr(md5($v->id), 0, 4)).'-01'),
+                        'event_code' => $v->event_code,
+                        'copy_symbol' => $v->copy_symbol,
                         'title' => $v->title,
                         'slug' => $v->slug,
                         'author' => $v->authors->first()?->name ?? 'غير محدد',

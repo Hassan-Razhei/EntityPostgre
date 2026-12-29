@@ -23,6 +23,11 @@ return new class extends Migration
             $table->string('slug', 255)->unique()->comment('المعرف النصي');
             $table->string('country_code', 3)->nullable()->comment('كود الدولة');
             $table->string('city', 100)->nullable()->comment('المدينة');
+            $table->text('address')->nullable();
+            $table->string('email', 255)->nullable();
+            $table->string('phone', 50)->nullable();
+            $table->uuid('created_by')->nullable();
+            $table->foreign('created_by', 'publishers_created_by_fkey')->references('id')->on('users')->nullOnDelete();
 
             // الملفات
             $table->string('website_url', 500)->nullable()->comment('الموقع الإلكتروني');

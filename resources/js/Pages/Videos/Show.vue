@@ -131,6 +131,18 @@ const formatDate = (dateString) => {
                   {{ (video.authors || []).map(a => a.name).join('، ') }}
                 </div>
               </div>
+              <div v-if="video.event_code">
+                <span class="block text-[10px] uppercase tracking-wider text-emerald-400 mb-1">رمز الحدث</span>
+                <div class="font-bold text-white text-lg font-mono">
+                  {{ video.event_code }}
+                </div>
+              </div>
+              <div v-if="video.copy_symbol">
+                <span class="block text-[10px] uppercase tracking-wider text-emerald-400 mb-1">رمز التسجيل</span>
+                <div class="font-bold text-white text-lg font-mono">
+                  {{ video.copy_symbol }}
+                </div>
+              </div>
             </div>
 
             <!-- Version Switcher -->
@@ -537,6 +549,22 @@ const formatDate = (dateString) => {
                   </td>
                   <td class="p-6 font-mono font-bold text-gray-900 dark:text-white dir-ltr text-right">
                     {{ video.formatted_serial_number }}
+                  </td>
+                </tr>
+                <tr v-if="video.event_code" class="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                  <td class="p-6 font-bold text-gray-500">
+                    رمز الحدث
+                  </td>
+                  <td class="p-6 font-mono font-bold text-gray-900 dark:text-white dir-ltr text-right">
+                    {{ video.event_code }}
+                  </td>
+                </tr>
+                <tr v-if="video.copy_symbol" class="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                  <td class="p-6 font-bold text-gray-500">
+                    رمز التسجيل
+                  </td>
+                  <td class="p-6 font-mono font-bold text-gray-900 dark:text-white dir-ltr text-right">
+                    {{ video.copy_symbol }}
                   </td>
                 </tr>
                 <tr class="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">

@@ -16,7 +16,8 @@ class StoreManuscriptRequest extends FormRequest
         return [
             'title' => 'required|string|max:255',
             'original_title' => 'nullable|string|max:255',
-            'code' => 'nullable|string|max:100',
+            'work_code' => 'nullable|string|max:50',
+            'copy_symbol' => 'nullable|string|max:20',
 
             // Physical Metadata
             'catalog_number' => 'nullable|string|max:100',

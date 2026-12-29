@@ -22,9 +22,12 @@ return new class extends Migration
             $table->bigInteger('serial_number')->autoIncrement()->unique()->comment('الرقم التسلسلي');
             $table->string('name', 255)->comment('الاسم');
             $table->string('slug', 255)->unique()->comment('المعرف النصي');
+            $table->string('canonical_urn', 255)->nullable();
 
             // الوصف والمحتوى
             $table->text('description')->nullable()->comment('الوصف');
+            $table->uuid('created_by')->nullable();
+            $table->jsonb('metadata')->default('{}');
             $table->uuid('parent_id')->nullable()->comment('الموضوع الأب');
             if (! $isPgsql) {
                 $table->text('path')->nullable()->comment('المسار الهرمي');
@@ -37,6 +40,8 @@ return new class extends Migration
 
             // الفهارس
             $table->index('parent_id', 'idx_topics_parent');
+            $table->unique('canonical_urn', 'topics_canonical_urn_key');
+            $table->foreign('created_by', 'topics_created_by_fkey')->references('id')->on('users')->nullOnDelete();
         });
 
         Schema::table('topics', function (Blueprint $table) {
@@ -48,6 +53,7 @@ return new class extends Migration
             DB::statement('ALTER TABLE topics ADD COLUMN path LTREE;');
             DB::statement("COMMENT ON COLUMN topics.path IS 'المسار الهرمي';");
             DB::statement('CREATE INDEX IF NOT EXISTS idx_topics_path_gist ON topics USING GIST (path);');
+            DB::statement('CREATE INDEX IF NOT EXISTS idx_topics_metadata_gin ON topics USING GIN (metadata);');
         }
     }
 

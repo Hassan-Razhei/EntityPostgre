@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -17,6 +18,7 @@ return new class extends Migration
             // البيانات الأساسية
             $table->foreignUuid('book_id')->constrained('books')->cascadeOnDelete()->comment('المصنف');
             $table->foreignUuid('topic_id')->constrained('topics')->cascadeOnDelete()->comment('الموضوع');
+            $table->timestampTz('created_at', 6)->default(DB::raw('now()'));
 
             // الفهارس
             $table->primary(['book_id', 'topic_id']);

@@ -22,7 +22,8 @@ class ManuscriptCreationIntegrationTest extends TestCase
         $manuscriptData = [
             'title' => 'Test Manuscript - Complete Flow',
             'original_title' => 'الجامع الصحيح المسند',
-            'code' => 'INTEGRATION_TEST_'.uniqid(),
+            'work_code' => 'INTEGRATION_TEST_'.uniqid(),
+            'copy_symbol' => 'CP-'.uniqid(),
             'catalog_number' => 'MS-1234-AB',
             'scribe' => 'محمد بن أحمد الكاتب',
             'copy_date' => '850 هـ',
@@ -63,7 +64,8 @@ class ManuscriptCreationIntegrationTest extends TestCase
         $this->assertDatabaseHas('manuscripts', [
             'title' => 'Test Manuscript - Complete Flow',
             'original_title' => 'الجامع الصحيح المسند',
-            'code' => $manuscriptData['code'],
+            'work_code' => $manuscriptData['work_code'],
+            'copy_symbol' => $manuscriptData['copy_symbol'],
             'catalog_number' => 'MS-1234-AB',
             'scribe' => 'محمد بن أحمد الكاتب',
             'copy_date' => '850 هـ',
@@ -71,7 +73,7 @@ class ManuscriptCreationIntegrationTest extends TestCase
         ]);
 
         // Retrieve and Verify
-        $manuscript = Manuscript::where('code', $manuscriptData['code'])->first();
+        $manuscript = Manuscript::where('work_code', $manuscriptData['work_code'])->first();
         $this->assertNotNull($manuscript);
         $this->assertEquals('نسخ', $manuscript->script_type);
         $this->assertEquals(25, $manuscript->lines_per_page);
@@ -80,13 +82,14 @@ class ManuscriptCreationIntegrationTest extends TestCase
     public function test_siblings_are_returned_in_show_response()
     {
         $user = User::factory()->superAdmin()->create();
-        $code = 'SIBLING_TEST_'.uniqid();
+        $workCode = 'SIBLING_TEST_'.uniqid();
 
         // Create Main Manuscript
         $main = Manuscript::create([
             'title' => 'Main Copy',
             'slug' => 'main-'.uniqid(),
-            'code' => $code,
+            'work_code' => $workCode,
+            'copy_symbol' => 'CP-M'.uniqid(),
             'scribe' => 'الناسخ الأول',
         ]);
 
@@ -94,7 +97,8 @@ class ManuscriptCreationIntegrationTest extends TestCase
         $sibling = Manuscript::create([
             'title' => 'Sibling Copy',
             'slug' => 'sibling-'.uniqid(),
-            'code' => $code,
+            'work_code' => $workCode,
+            'copy_symbol' => 'CP-S'.uniqid(),
             'scribe' => 'الناسخ الثاني',
         ]);
 
@@ -108,17 +112,19 @@ class ManuscriptCreationIntegrationTest extends TestCase
             ->has('manuscript')
             ->has('siblings', 1)
             ->where('siblings.0.title', 'Sibling Copy')
+            ->where('siblings.0.work_code', $workCode)
         );
     }
 
-    public function test_audio_and_video_code_field_works()
+    public function test_audio_and_video_event_code_fields_work()
     {
         $user = User::factory()->superAdmin()->create();
 
         // Test Audio
         $audioData = [
             'title' => 'Test Audio Recording',
-            'code' => 'AUDIO_TEST_'.uniqid(),
+            'event_code' => 'AUDIO_TEST_'.uniqid(),
+            'copy_symbol' => 'CP-A'.uniqid(),
             'description' => 'Test description',
         ];
 
@@ -127,13 +133,15 @@ class ManuscriptCreationIntegrationTest extends TestCase
 
         $this->assertDatabaseHas('audios', [
             'title' => 'Test Audio Recording',
-            'code' => $audioData['code'],
+            'event_code' => $audioData['event_code'],
+            'copy_symbol' => $audioData['copy_symbol'],
         ]);
 
         // Test Video
         $videoData = [
             'title' => 'Test Video Recording',
-            'code' => 'VIDEO_TEST_'.uniqid(),
+            'event_code' => 'VIDEO_TEST_'.uniqid(),
+            'copy_symbol' => 'CP-V'.uniqid(),
             'description' => 'Test description',
         ];
 
@@ -142,7 +150,8 @@ class ManuscriptCreationIntegrationTest extends TestCase
 
         $this->assertDatabaseHas('videos', [
             'title' => 'Test Video Recording',
-            'code' => $videoData['code'],
+            'event_code' => $videoData['event_code'],
+            'copy_symbol' => $videoData['copy_symbol'],
         ]);
     }
 }

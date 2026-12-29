@@ -22,7 +22,8 @@ class ManuscriptContentNodeTest extends TestCase
         $manuscript = Manuscript::create([
             'title' => 'Test Manuscript for PostgreSQL',
             'slug' => 'test-ms-'.uniqid(),
-            'code' => 'MS_PG_TEST',
+            'work_code' => 'MS_PG_TEST',
+            'copy_symbol' => 'CP-PG-001',
             'scribe' => 'Test Scribe',
             'manuscript_century' => '9',
             'manuscript_century_label' => '9 هـ',

@@ -20,11 +20,13 @@ return new class extends Migration
             $table->string('code', 10)->unique()->comment('كود اللغة');
             $table->string('name_arabic', 100)->comment('الاسم بالعربية');
             $table->string('name_native', 100)->comment('الاسم الأصلي');
+            $table->string('name_en', 100)->nullable();
             $table->string('direction', 3)->default('rtl')->comment('اتجاه الكتابة');
             $table->boolean('is_active')->default(true)->comment('حالة التفعيل');
 
             // التواريخ
             $table->timestampTz('created_at', 6)->useCurrent()->comment('تاريخ الإنشاء');
+            $table->timestampTz('updated_at', 6)->default(DB::raw('now()'));
 
             // الفهارس
             $table->index('code', 'idx_languages_code');

@@ -40,6 +40,12 @@ const props = defineProps({
 const store = useEditorStore()
 const mediaStore = useMediaStore()
 
+const entityCodeLabel = computed(() => {
+    const entityCode = props.entity?.work_code || props.entity?.event_code
+
+    return [entityCode, props.entity?.copy_symbol].filter(Boolean).join(' • ')
+})
+
 // الحفظ التلقائي يبدأ من صفحة الاستوديو فقط، لا من محرر Sandbox أو صفحات الاختبار.
 useEditorSave({ autoStart: true })
 const {
@@ -750,8 +756,8 @@ const handleMediaDeleted = () => {
                 <h1 class="text-sm font-medium text-white truncate max-w-[200px] md:max-w-md">
                     {{ props.entity.title || props.entity.original_title || 'بدون عنوان' }}
                 </h1>
-                <span v-if="props.entity.code" class="text-[10px] text-gray-400 font-mono tracking-wider">
-                    {{ props.entity.code }}
+                <span v-if="entityCodeLabel" class="text-[10px] text-gray-400 font-mono tracking-wider">
+                    {{ entityCodeLabel }}
                 </span>
             </div>
 

@@ -20,12 +20,16 @@ return new class extends Migration
             $table->string('node_type', 50)->default('content_node')->comment('نوع العقدة');
             $table->uuid('node_id')->comment('معرف العقدة');
             $table->integer('version_number')->comment('رقم الإصدار');
+            $table->string('change_type', 50)->default('edit');
+            $table->boolean('is_approved')->default(true);
+            $table->boolean('is_minor')->default(false);
 
             // الوصف والمحتوى
             $table->char('content_hash', 64)->comment('بصمة المحتوى');
             $table->string('title', 500)->comment('عنوان النسخة');
             $table->text('content_html')->nullable()->comment('لقطة النص');
             $table->jsonb('content_json')->nullable()->comment('لقطة المحرر');
+            $table->jsonb('patch_diff')->nullable();
             $table->text('plain_text')->nullable()->comment('لقطة النص');
             $table->integer('word_count')->default(0)->comment('عدد الكلمات');
             $table->integer('char_count')->default(0)->comment('عدد الحروف');

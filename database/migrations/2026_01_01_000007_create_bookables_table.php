@@ -21,6 +21,7 @@ return new class extends Migration
             $table->uuid('bookable_id')->comment('معرف الأصل');
             $table->string('role', 50)->comment('دور المساهم');
             $table->integer('order_index')->default(0)->comment('ترتيب المساهم');
+            $table->text('notes')->nullable();
 
             // التواريخ
             $table->timestampTz('created_at', 6)->useCurrent()->comment('تاريخ الإنشاء');

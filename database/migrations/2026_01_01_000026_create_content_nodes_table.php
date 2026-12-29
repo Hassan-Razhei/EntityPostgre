@@ -46,6 +46,7 @@ return new class extends Migration
             $table->integer('word_count')->default(0)->comment('عدد الكلمات');
             $table->integer('char_count')->default(0)->comment('عدد الحروف');
             $table->decimal('reading_time_minutes', 5, 1)->default(0)->comment('زمن القراءة');
+            $table->decimal('confidence_score', 3, 2)->nullable();
 
             // الوصف والمحتوى
             $table->char('content_hash', 64)->nullable()->comment('بصمة المحتوى');

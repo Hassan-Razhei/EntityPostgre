@@ -90,20 +90,10 @@ class UnifiedEditorController extends Controller
             $entity->load('children');
         }
 
-        // Load siblings for Manuscript if 'code' exists
-        if ($entityType === EntityType::MANUSCRIPT && $entity->code) {
-            $siblingsQuery = Manuscript::where('id', '!=', $entity->id)
-                ->where(function ($q) use ($entity) {
-                    $q->where('code', $entity->code);
-                    if (str_contains($entity->code, '-')) {
-                        $parts = explode('-', $entity->code);
-                        array_pop($parts);
-                        $workPrefix = implode('-', $parts);
-                        if (! empty($workPrefix)) {
-                            $q->orWhere('code', 'LIKE', $workPrefix.'-%');
-                        }
-                    }
-                })
+        // Load siblings for Manuscript grouped by work_code
+        if ($entityType === EntityType::MANUSCRIPT && $entity->work_code) {
+            $siblingsQuery = Manuscript::where('work_code', $entity->work_code)
+                ->where('id', '!=', $entity->id)
                 ->with(['children' => fn ($q) => $q->orderBy('order')]);
 
             $entity->setRelation('siblings', $siblingsQuery->get());

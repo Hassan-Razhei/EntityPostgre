@@ -15,7 +15,8 @@ const props = defineProps({
 
 const form = useForm({
     title: '',
-    code: '',
+    work_code: '',
+    copy_symbol: '',
     manuscript_century: '',
     manuscript_century_label: '',
     author_ids: [],
@@ -71,8 +72,8 @@ const submit = () => {
               </p>
             </div>
 
-            <!-- Title & Code -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- العنوان والرموز -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
               <div class="md:col-span-2">
                 <InputLabel for="title">
                   شهرة المخطوطة (العنوان)
@@ -91,19 +92,36 @@ const submit = () => {
                 </div>
               </div>
               <div>
-                <InputLabel for="code" :optional="true">
-                  كود العمل / المجموعة
+                <InputLabel for="work_code" :optional="true">
+                  رمز المصنف
                 </InputLabel>
                 <TextInput
-                  id="code"
-                  v-model="form.code"
+                  id="work_code"
+                  v-model="form.work_code"
                   type="text"
                   class="mt-1 block w-full font-mono uppercase"
                   placeholder="مثلاً: FB_GROUP_1"
+                  maxlength="50"
                 />
-                <p class="mt-1 text-[10px] text-gray-400">استخدم نفس الكود لربط النسخ المختلفة لهذا العمل</p>
-                <div v-if="form.errors.code" class="mt-2 text-sm text-red-600">
-                  {{ form.errors.code }}
+                <p class="mt-1 text-[10px] text-gray-400">استخدم نفس رمز المصنف لربط النسخ المختلفة لهذا العمل</p>
+                <div v-if="form.errors.work_code" class="mt-2 text-sm text-red-600">
+                  {{ form.errors.work_code }}
+                </div>
+              </div>
+              <div>
+                <InputLabel for="copy_symbol" :optional="true">
+                  رمز النسخة
+                </InputLabel>
+                <TextInput
+                  id="copy_symbol"
+                  v-model="form.copy_symbol"
+                  type="text"
+                  class="mt-1 block w-full font-mono"
+                  placeholder="مثلاً: A1"
+                  maxlength="20"
+                />
+                <div v-if="form.errors.copy_symbol" class="mt-2 text-sm text-red-600">
+                  {{ form.errors.copy_symbol }}
                 </div>
               </div>
             </div>
