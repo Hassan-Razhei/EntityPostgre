@@ -16,6 +16,11 @@ import ResizeHandles from './UI/ResizeHandles.vue';
 const props = defineProps({
     src: String,
     title: String,
+    subtitle: { type: String, default: null },
+    copySymbol: { type: String, default: null },
+    eventRecordings: { type: Array, default: () => [] },
+    activeRecordingId: { type: String, default: null },
+    formatLabel: { type: String, default: null },
     type: String, // 'audio' | 'video'
     poster: String,
     segments: Array,
@@ -26,10 +31,10 @@ const props = defineProps({
 });
 
 const emit = defineEmits([
-    'segment-change', 'ended', 'ready', 'timeupdate', 
+    'segment-change', 'ended', 'ready', 'timeupdate',
     'close', 'toggle-dock', 'toggle-playlist',
     'add-segment', 'delete-segment', 'update-segment',
-    'navigate-full' // Added navigate-full
+    'navigate-full', 'select-recording'
 ]);
 
 // ... (store logic) ...
@@ -69,6 +74,26 @@ watchEffect(() => {
         store.setDuration(duration.value);
     }
 });
+
+// Reset playback state when the active recording/source changes; resume if it was playing.
+watch(
+    () => props.src,
+    async (newSrc, oldSrc) => {
+        if (!oldSrc || !newSrc || newSrc === oldSrc) {
+            return;
+        }
+
+        const resumePlayback = isPlaying.value;
+        currentTime.value = 0;
+        duration.value = 0;
+
+        await nextTick();
+
+        if (resumePlayback) {
+            void play();
+        }
+    },
+);
 
 // --- Window State & Drag ---
 const windowRef = ref(null);
@@ -288,6 +313,11 @@ defineExpose({
                 <!-- HEADER -->
                 <PlayerHeader 
                     :title="title"
+                    :subtitle="subtitle"
+                    :copy-symbol="copySymbol"
+                    :event-recordings="eventRecordings"
+                    :active-recording-id="activeRecordingId"
+                    :format-label="formatLabel"
                     :is-docked="store.isDocked"
                     :is-integrated="store.isIntegrated"
                     :is-collapsed="store.isCollapsed"
@@ -297,6 +327,7 @@ defineExpose({
                     @cycle-size="store.cycleSize((props.isStudioContext || props.isIntegrated) ? ['mini', 'standard'] : ['mini', 'standard', 'theater', 'full'])"
                     @toggle-collapse="store.toggleCollapse"
                     @close="handleClose"
+                    @select-recording="(recording) => emit('select-recording', recording)"
                 />
 
                 <!-- Integrated Content Area (Touch #25) -->

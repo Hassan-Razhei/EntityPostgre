@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\EntityType;
+use App\Models\Audio;
 use App\Models\ContentNode;
 use App\Models\Entity;
+use App\Models\Video;
 use App\Services\EntityContentService;
+use App\Services\EventRecordingService;
 use App\Services\ReadingPositionService;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -19,10 +22,16 @@ class ReaderController extends Controller
 
     protected $positionService;
 
-    public function __construct(EntityContentService $contentService, ReadingPositionService $positionService)
-    {
+    protected EventRecordingService $eventRecordingService;
+
+    public function __construct(
+        EntityContentService $contentService,
+        ReadingPositionService $positionService,
+        EventRecordingService $eventRecordingService,
+    ) {
         $this->contentService = $contentService;
         $this->positionService = $positionService;
+        $this->eventRecordingService = $eventRecordingService;
     }
 
     /**
@@ -47,6 +56,11 @@ class ReaderController extends Controller
 
         if (Gate::denies('view', $entity)) {
             abort(404);
+        }
+
+        if ($entity instanceof Audio || $entity instanceof Video) {
+            $entity->loadMissing('versions');
+            $this->eventRecordingService->attachSiblings($entity);
         }
 
         // 2. Resolve Content
@@ -162,6 +176,11 @@ class ReaderController extends Controller
 
         if (Gate::denies('view', $entity)) {
             abort(404);
+        }
+
+        if ($entity instanceof Audio || $entity instanceof Video) {
+            $entity->loadMissing('versions');
+            $this->eventRecordingService->attachSiblings($entity);
         }
 
         // Query Content Nodes on PostgreSQL

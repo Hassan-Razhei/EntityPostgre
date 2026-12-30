@@ -37,6 +37,7 @@ use App\Http\Controllers\UnifiedEditorController;
 use App\Http\Controllers\VideoController;
 use App\Models\Audio;
 use App\Models\Video;
+use App\Services\EventRecordingService;
 use EntityAi\Http\Controllers\AiChatController;
 use Illuminate\Support\Facades\Route;
 
@@ -267,7 +268,8 @@ Route::middleware(['auth', 'active', 'role:transcriber,editor,chief_editor,super
             default => abort(404, 'Media type not found'),
         };
 
-        $media = $modelClass::where('slug', $slug)->with(['authors', 'versions.publisher'])->firstOrFail();
+        $media = $modelClass::where('slug', $slug)->with(['authors', 'versions.publisher', 'children'])->firstOrFail();
+        app(EventRecordingService::class)->attachSiblings($media);
 
         return Inertia\Inertia::render('Technologies/Player/Sandbox', [
             'media' => $media,

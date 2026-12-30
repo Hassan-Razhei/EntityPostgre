@@ -16,13 +16,29 @@ const props = defineProps({
     isIntegrated: { type: Boolean, default: false },
     isEmbedded: { type: Boolean, default: false },
     isStudioContext: { type: Boolean, default: false },
-    canManageSegments: { type: Boolean, default: true }
+    canManageSegments: { type: Boolean, default: true },
+    eventRecordings: { type: Array, default: () => [] }
 });
 
 const emit = defineEmits(['timeupdate', 'segment-change', 'seek', 'toggle-dock', 'navigate', 'navigate-full', 'add-node', 'deleted']);
 
 const mediaStore = useMediaStore();
 const isPlayerDocked = inject('isPlayerDocked', { value: false });
+const activeMedia = ref(props.media || null);
+
+watch(
+    () => props.media,
+    (newMedia) => {
+        if (newMedia === activeMedia.value) {
+            return;
+        }
+
+        activeMedia.value = newMedia || null;
+        mediaStore.setActiveSegment(null);
+    },
+);
+
+const currentMedia = computed(() => activeMedia.value || props.media || null);
 
 onMounted(() => {
     if (props.isEmbedded || props.isIntegrated) {
@@ -44,8 +60,8 @@ const toggleDock = inject('toggleDock', () => {});
 
 // 1. Get Segments (Tracks/Scenes) from Children
 const segments = computed(() => {
-    if (props.media?.children?.length) {
-        const list = props.media.children.map(child => ({
+    if (currentMedia.value?.children?.length) {
+        const list = currentMedia.value.children.map(child => ({
             id: child.id || child._id,
             slug: child.slug,
             label: child.title, // Map 'title' to 'label' for DraggableMediaPlayer
@@ -63,7 +79,7 @@ const segments = computed(() => {
 
 // 2. Determine Current Source
 const playerSource = computed(() => buildPlayerSource({
-    media: props.media,
+    media: currentMedia.value,
     type: props.type,
     activeChildId: props.activeChildId,
     segments: segments.value,
@@ -76,12 +92,73 @@ const currentSource = computed(() => playerSource.value.src);
 const isMediaUnavailable = computed(() => playerSource.value.unavailable);
 
 const currentPoster = computed(() => {
-    const poster = props.media?.cover_path 
-        ? props.media?.cover_url || `/media/${props.media.cover_path}` 
+    const media = currentMedia.value;
+    const poster = media?.cover_path
+        ? media?.cover_url || `/media/${media.cover_path}`
         : null;
     console.log('[PlayerClient] Poster:', poster);
     return poster;
 });
+
+const currentFormatLabel = computed(() => {
+    const format = currentMedia.value?.format || currentMedia.value?.versions?.[0]?.format;
+
+    return format ? String(format).toUpperCase() : null;
+});
+
+const activeRecordingId = computed(() => currentMedia.value?.id || currentMedia.value?.slug || null);
+
+const siblingRecordings = computed(() => {
+    if (Array.isArray(props.eventRecordings) && props.eventRecordings.length > 0) {
+        return props.eventRecordings;
+    }
+
+    return Array.isArray(props.media?.siblings) ? props.media.siblings : [];
+});
+
+const recordings = computed(() => {
+    const items = [];
+    const seen = new Set();
+
+    const push = (item) => {
+        if (!item) return;
+
+        const key = item.id || item.slug;
+
+        if (!key || seen.has(key)) return;
+
+        seen.add(key);
+        items.push(item);
+    };
+
+    push(props.media);
+    siblingRecordings.value.forEach(push);
+
+    return items.sort((a, b) => {
+        const symbolOrder = String(a.copy_symbol || '').localeCompare(String(b.copy_symbol || ''));
+
+        return symbolOrder !== 0 ? symbolOrder : String(a.title || '').localeCompare(String(b.title || ''));
+    });
+});
+
+const sameRecording = (a, b) => {
+    if (!a || !b) return false;
+    if (a.id && b.id) return a.id === b.id;
+    return Boolean(a.slug && b.slug && a.slug === b.slug);
+};
+
+const handleSelectRecording = (recording) => {
+    if (!recording) return;
+
+    const target = recordings.value.find((item) => sameRecording(item, recording)) || recording;
+
+    if (sameRecording(currentMedia.value, target)) {
+        return;
+    }
+
+    activeMedia.value = target;
+    mediaStore.setActiveSegment(null);
+};
 
 // --- Navigation ---
 const handleSegmentChange = (segment) => {
@@ -104,7 +181,7 @@ watch(segments, (newSegments) => {
     mediaStore.segments = newSegments;
 }, { immediate: true });
 
-watch(() => props.media, (newMedia) => {
+watch(activeMedia, (newMedia) => {
     mediaStore.currentMedia = newMedia;
 }, { immediate: true });
 
@@ -135,7 +212,7 @@ const handleDeleteSegment = async (segment) => {
         const id = segment.id || segment.slug;
         await axios.delete(route('api.segments.destroy', id), {
             data: {
-                entity_id: props.media.id || props.media._id,
+                entity_id: currentMedia.value?.id || currentMedia.value?._id || props.media.id || props.media._id,
                 entity_type: props.type
             }
         });
@@ -242,7 +319,12 @@ defineExpose({
         <DraggableMediaPlayer
             ref="playerRef"
             :src="currentSource"
-            :title="media?.title || 'Unknown Media'"
+            :title="currentMedia?.title || 'Unknown Media'"
+            :subtitle="currentMedia?.subtitle || null"
+            :copy-symbol="currentMedia?.copy_symbol || null"
+            :event-recordings="recordings"
+            :active-recording-id="activeRecordingId"
+            :format-label="currentFormatLabel"
             :type="type || 'video'"
             :poster="currentPoster"
             :segments="segments"
@@ -258,6 +340,7 @@ defineExpose({
             @delete-segment="handleDeleteSegment"
             @update-segment="updateSegment"
             @navigate-full="$emit('navigate-full')"
+            @select-recording="handleSelectRecording"
         />
     </div>
 </template>

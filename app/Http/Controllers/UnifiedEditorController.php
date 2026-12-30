@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use App\Enums\ContentNodeType;
 use App\Enums\EntityType;
 use App\Exceptions\StudioLockConflictException;
+use App\Models\Audio;
 use App\Models\Book;
 use App\Models\ContentNode;
 use App\Models\Entity;
 use App\Models\Manuscript;
+use App\Models\Video;
 use App\Services\EntityContentService;
+use App\Services\EventRecordingService;
 use App\Services\Studio\DocumentLockService;
 use App\Services\Studio\NodeSaveService;
 use App\Services\Studio\NodeVersionService;
@@ -27,6 +30,7 @@ class UnifiedEditorController extends Controller
         private NodeSaveService $nodeSaveService,
         private NodeVersionService $nodeVersionService,
         private DocumentLockService $documentLockService,
+        private EventRecordingService $eventRecordingService,
     ) {}
 
     /**
@@ -97,6 +101,11 @@ class UnifiedEditorController extends Controller
                 ->with(['children' => fn ($q) => $q->orderBy('order')]);
 
             $entity->setRelation('siblings', $siblingsQuery->get());
+        }
+
+        if ($entity instanceof Audio || $entity instanceof Video) {
+            $entity->loadMissing('versions');
+            $this->eventRecordingService->attachSiblings($entity);
         }
 
         // Record last active session

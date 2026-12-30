@@ -14,14 +14,18 @@ const SEGMENT_TWO = { slug: 'segment-two', title: 'Two', start: 30, end: 40 }
 
 const PlayerHeaderStub = defineComponent({
     name: 'PlayerHeader',
-    props: ['title', 'isDocked', 'isIntegrated', 'isCollapsed', 'sizeMode'],
-    emits: ['start-drag', 'toggle-dock', 'cycle-size', 'toggle-collapse', 'close'],
+    props: [
+        'title', 'subtitle', 'copySymbol', 'eventRecordings', 'activeRecordingId', 'formatLabel',
+        'isDocked', 'isIntegrated', 'isCollapsed', 'sizeMode',
+    ],
+    emits: ['start-drag', 'toggle-dock', 'cycle-size', 'toggle-collapse', 'close', 'select-recording'],
     template: `
         <div data-test="player-header">
             <button data-test="header-dock" @click="$emit('toggle-dock')">dock</button>
             <button data-test="header-close" @click="$emit('close')">close</button>
             <button data-test="header-drag" @click="$emit('start-drag', { target: { closest: () => null } })">drag</button>
             <button data-test="header-drag-control" @click="$emit('start-drag', { target: { closest: () => ({}) } })">drag-control</button>
+            <button data-test="header-select-recording" @click="$emit('select-recording', { id: 'rec-2', copy_symbol: 'A2' })">select</button>
         </div>
     `,
 })
@@ -174,6 +178,48 @@ describe('MediaPlayer', () => {
         await flushPromises()
 
         expect(mediaStore.mediaDuration).toBe(120)
+    })
+
+    it('passes header metadata to PlayerHeader and relays recording selection', async () => {
+        const recordings = [
+            { id: 'rec-1', copy_symbol: 'A1', title: 'First' },
+            { id: 'rec-2', copy_symbol: 'A2', title: 'Second' },
+        ]
+        const wrapper = mountPlayer({
+            subtitle: 'Subtitle',
+            copySymbol: 'A1',
+            eventRecordings: recordings,
+            activeRecordingId: 'rec-1',
+            formatLabel: 'MP3',
+        })
+        await flushPromises()
+
+        const header = wrapper.findComponent({ name: 'PlayerHeader' })
+        expect(header.props('subtitle')).toBe('Subtitle')
+        expect(header.props('copySymbol')).toBe('A1')
+        expect(header.props('eventRecordings')).toEqual(recordings)
+        expect(header.props('activeRecordingId')).toBe('rec-1')
+        expect(header.props('formatLabel')).toBe('MP3')
+
+        await wrapper.find('[data-test="header-select-recording"]').trigger('click')
+        expect(wrapper.emitted('select-recording')).toHaveLength(1)
+        expect(wrapper.emitted('select-recording')[0][0]).toMatchObject({ id: 'rec-2', copy_symbol: 'A2' })
+    })
+
+    it('resets time and resumes playback when the source changes while playing', async () => {
+        mediaState.isPlaying.value = true
+        mediaState.currentTime.value = 42
+        mediaState.duration.value = 120
+        const wrapper = mountPlayer({ src: '/stream/audio/one.mp3' })
+        await flushPromises()
+        mediaActions.play.mockClear()
+
+        await wrapper.setProps({ src: '/stream/audio/two.mp3' })
+        await flushPromises()
+
+        expect(mediaState.currentTime.value).toBe(0)
+        expect(mediaState.duration.value).toBe(0)
+        expect(mediaActions.play).toHaveBeenCalledTimes(1)
     })
 
     it('delegates play and seek controls', async () => {
