@@ -105,6 +105,41 @@ describe('ManuscriptClient entity switching', () => {
         wrapper.unmount()
     })
 
+    it('updates only the main manuscript version shot when activeChildId changes in compare mode', async () => {
+        const wrapper = mountClient(pinia)
+        await nextTick()
+
+        store.setCompareMode(true)
+        store.setVersionShot(SIBLING_A.id, 1)
+        await wrapper.setProps({ activeChildId: ENTITY_A.children[2].id })
+        await nextTick()
+
+        expect(store.isCompareMode).toBe(true)
+        expect(store.versionShots[ENTITY_A.id]).toBe(3)
+        expect(store.versionShots[SIBLING_A.id]).toBe(1)
+        expect(wrapper.emitted('navigate')).toBeUndefined()
+
+        wrapper.unmount()
+    })
+
+    it('does not emit navigate in compare mode when the main manuscript is not displayed', async () => {
+        const siblingB = makeManuscript('sibling-b', 'A-3', ['b-page-1', 'b-page-2'])
+        const wrapper = mountClient(pinia, { siblings: [SIBLING_A, siblingB] })
+        await nextTick()
+
+        store.setCompareMode(true)
+        store.toggleVersionSelection(ENTITY_A.id)
+        store.toggleVersionSelection(siblingB.id)
+        expect(store.displayedVersions.map(v => v.id)).toEqual([SIBLING_A.id, siblingB.id])
+
+        store.setShot(2)
+        await nextTick()
+
+        expect(wrapper.emitted('navigate')).toBeUndefined()
+
+        wrapper.unmount()
+    })
+
     it('derives version names from copy_symbol and work_code', async () => {
         const main = {
             ...makeManuscript('copy-main', null, ['main-page-1']),

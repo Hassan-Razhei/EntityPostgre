@@ -5,16 +5,20 @@ const store = useManuscriptStore()
 </script>
 
 <template>
-    <footer class="absolute bottom-0 left-0 right-0 z-10 h-12 w-full bg-gradient-to-t from-black/80 to-transparent flex items-center px-4 gap-4 transition-all">
+    <footer
+        class="absolute bottom-0 left-0 right-0 z-10 h-12 w-full bg-gradient-to-t from-black/80 to-transparent flex items-center px-4 gap-4 transition-all"
+        :class="{ 'justify-end': store.isCompareMode }"
+    >
         <!-- Filmstrip -->
         <div
-            class="flex-1 flex gap-1.5 md:gap-2 overflow-x-auto items-center custom-scrollbar h-full py-0.5 justify-start md:justify-center"
+            v-if="!store.isCompareMode"
+            class="filmstrip flex-1 flex gap-1.5 md:gap-2 overflow-x-auto items-center custom-scrollbar h-full py-0.5 justify-start md:justify-center"
             dir="ltr"
         >
             <div
                 v-for="i in store.totalPages"
                 :key="i" 
-                class="w-7 md:w-8 h-9 md:h-10 rounded-sm shadow-sm cursor-pointer transition-all hover:-translate-y-0.5 flex flex-shrink-0 items-center justify-center text-[9px] font-bold border border-white/10"
+                class="filmstrip-item w-7 md:w-8 h-9 md:h-10 rounded-sm shadow-sm cursor-pointer transition-all hover:-translate-y-0.5 flex flex-shrink-0 items-center justify-center text-[9px] font-bold border border-white/10"
                 :class="[
                     i === store.shotNumber 
                     ? 'bg-blue-600 text-white ring-1 ring-blue-400 ring-offset-1 ring-offset-black' 
@@ -27,7 +31,10 @@ const store = useManuscriptStore()
         </div>
 
         <!-- Controls & Info Group -->
-        <div class="flex items-center gap-3 border-l border-white/10 pl-3 shrink-0 h-8">
+        <div
+            class="flex items-center gap-3 border-l border-white/10 pl-3 shrink-0 h-8"
+            :class="{ 'border-l-0 pl-0': store.isCompareMode }"
+        >
             <!-- Zoom Controls -->
             <div class="flex items-center gap-1 bg-white/5 rounded-full px-1.5 py-0.5 border border-white/5 backdrop-blur-sm">
                 <button
@@ -46,7 +53,7 @@ const store = useManuscriptStore()
             </div>
 
             <!-- Page Number -->
-            <div class="flex flex-col items-end leading-none gap-0.5">
+            <div v-if="!store.isCompareMode" class="page-indicator flex flex-col items-end leading-none gap-0.5">
                 <span class="text-[9px] font-bold text-stone-500 uppercase tracking-wider">لقطة</span>
                 <span class="font-mono text-xs font-bold text-stone-300">#{{ store.shotNumber }}</span>
             </div>

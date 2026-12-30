@@ -30,20 +30,52 @@ export const useManuscriptStore = defineStore('manuscript', {
         allVersions: (state) => {
             if (!state.manuscript) return [];
 
-            return [
+            const copyLabel = (version) => {
+                const copySymbol = version.copy_symbol?.trim();
+                if (copySymbol) return copySymbol;
+
+                return version.original_title?.trim() || '';
+            };
+
+            const entries = [
                 {
                     id: state.manuscript.id,
-                    name: state.manuscript.catalog_number || state.manuscript.copy_symbol || state.manuscript.work_code || 'الأصل',
+                    name: copyLabel(state.manuscript) || state.manuscript.catalog_number || state.manuscript.work_code || 'الأصل',
                     manuscript: state.manuscript,
                     pages: state.manuscript.children || []
                 },
                 ...(state.siblings || []).map(s => ({
                     id: s.id,
-                    name: s.catalog_number || s.copy_symbol || s.work_code || s.title || 'نسخة أخرى',
+                    name: copyLabel(s) || s.catalog_number || s.work_code || s.title || 'نسخة أخرى',
                     manuscript: s,
                     pages: s.children || []
                 }))
             ];
+
+            const labelCounts = new Map();
+            for (const entry of entries) {
+                labelCounts.set(entry.name, (labelCounts.get(entry.name) || 0) + 1);
+            }
+
+            const usedLabels = new Map();
+            return entries.map((entry) => {
+                let name = entry.name;
+
+                if ((labelCounts.get(name) || 0) > 1) {
+                    const title = entry.manuscript.title?.trim();
+                    if (title && title !== name) {
+                        name = `${name} (${title})`;
+                    }
+                }
+
+                const seen = (usedLabels.get(name) || 0) + 1;
+                usedLabels.set(name, seen);
+                if (seen > 1) {
+                    name = `${name} #${seen}`;
+                }
+
+                return name === entry.name ? entry : { ...entry, name };
+            });
         },
 
         // Filtered Versions for Display
@@ -123,10 +155,29 @@ export const useManuscriptStore = defineStore('manuscript', {
         },
 
         setShot(number) {
-            if (number < 1 || number > this.totalPages) return;
-            this.shotNumber = number;
+            const parsed = Number(number);
+            if (!Number.isFinite(parsed) || parsed < 1 || parsed > this.totalPages) return;
+            this.shotNumber = parsed;
             // Sync all version shots to global shot number
             this.versionShots = {};
+        },
+
+        maxPagesForVersion(versionId) {
+            const version = this.allVersions.find(v => v.id === versionId);
+            return version?.pages?.length || this.totalPages || 1;
+        },
+
+        clampShotForVersion(versionId, shot) {
+            const parsed = Number(shot);
+            if (!Number.isFinite(parsed)) return 1;
+            const maxPages = this.maxPagesForVersion(versionId);
+            return Math.min(Math.max(1, Math.trunc(parsed)), maxPages);
+        },
+
+        ensureVersionShot(versionId) {
+            if (this.versionShots[versionId] === undefined) {
+                this.versionShots[versionId] = this.clampShotForVersion(versionId, this.shotNumber);
+            }
         },
 
         setVersionShot(versionId, number) {
@@ -148,6 +199,7 @@ export const useManuscriptStore = defineStore('manuscript', {
                 const index = this.selectedVersionIds.indexOf(versionId);
                 if (index === -1) {
                     this.selectedVersionIds.push(versionId);
+                    this.ensureVersionShot(versionId);
                 } else if (this.selectedVersionIds.length > 1) {
                     // Prevent deselecting last one
                     this.selectedVersionIds.splice(index, 1);
@@ -166,19 +218,27 @@ export const useManuscriptStore = defineStore('manuscript', {
         },
 
         setCompareMode(value) {
-            this.isCompareMode = value;
-            if (!value) {
-                // Determine which version to keep (usually the first selected or main)
-                const toKeep = this.selectedVersionIds[0] || this.manuscript?.id;
-                this.selectedVersionIds = [toKeep];
-            } else {
+            if (value) {
+                this.isCompareMode = true;
                 // Automatically select first 2 versions if only 1 was selected
                 if (this.selectedVersionIds.length <= 1 && this.allVersions.length > 1) {
                     this.selectedVersionIds = this.allVersions.slice(0, 2).map(v => v.id);
                 }
+                this.selectedVersionIds.forEach(id => this.ensureVersionShot(id));
                 // Automatically switch viewMode to 'list' so CompareView is immediately displayed
                 this.viewMode = 'list';
                 this.distributeWidths();
+            } else {
+                const toKeep = this.selectedVersionIds[0] || this.manuscript?.id;
+                this.isCompareMode = false;
+                if (toKeep) {
+                    const keptShot = this.versionShots[toKeep];
+                    this.selectedVersionIds = [toKeep];
+                    this.shotNumber = keptShot !== undefined
+                        ? keptShot
+                        : this.clampShotForVersion(toKeep, this.shotNumber);
+                }
+                this.versionShots = {};
             }
         }
     }

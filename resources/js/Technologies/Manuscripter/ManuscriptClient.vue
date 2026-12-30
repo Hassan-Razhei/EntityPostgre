@@ -31,35 +31,52 @@ watch(() => props.manuscript?.id, () => {
 
 // Watch props to update store if parent changes them
 watch(() => props.activeChildId, (newId) => {
-    if (newId) {
-        // Find shot number for ID
-        const version = store.allVersions[0]
-        if (version && version.pages) {
-            const index = version.pages.findIndex(p => (p._id || p.id) === newId)
-            if (index !== -1) {
-                store.shotNumber = index + 1
-            }
-        }
+    if (!newId) {
+        return
+    }
+
+    const version = store.allVersions[0]
+    if (!version || !version.pages) {
+        return
+    }
+
+    const index = version.pages.findIndex(p => (p._id || p.id) === newId || p.slug === newId)
+    if (index === -1) {
+        return
+    }
+
+    if (store.isCompareMode) {
+        // Compare mode keeps a shot per copy: only update the main copy's shot.
+        store.setVersionShot(version.id, index + 1)
+    } else {
+        store.shotNumber = index + 1
     }
 })
 
 // Watch Store Shot Changes -> Emit Navigation
 watch(() => store.shotNumber, (newShot) => {
-    // Logic to emit navigate
-    const version = store.allVersions[0]
-    if (version && version.pages) {
-        const page = version.pages[newShot - 1]
-        const pageId = page?._id || page?.id
-        
-        // Prevent auto-navigation on initial load if in Full View (null activeChildId)
-        // We assume Shot 1 is the default visual state and shouldn't trigger a route change
-        if (!props.activeChildId && newShot === 1) {
-            return
-        }
+    const mainVersion = store.allVersions[0]
+    if (!mainVersion || !mainVersion.pages) {
+        return
+    }
 
-        if (pageId && pageId !== props.activeChildId) {
-            emit('navigate', pageId)
-        }
+    // Only the main manuscript has route-addressable nodes; sibling copies stay local.
+    const viewingMain = store.displayedVersions.some(version => version.id === mainVersion.id)
+    if (!viewingMain) {
+        return
+    }
+
+    const page = mainVersion.pages[newShot - 1]
+    const pageId = page?._id || page?.id
+
+    // Prevent auto-navigation on initial load if in Full View (null activeChildId)
+    // We assume Shot 1 is the default visual state and shouldn't trigger a route change
+    if (!props.activeChildId && newShot === 1) {
+        return
+    }
+
+    if (pageId && pageId !== props.activeChildId) {
+        emit('navigate', pageId)
     }
 })
 
